@@ -1,0 +1,551 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<XCSS version="1.1">
+  <Predefines/>
+  <CSSData><![CDATA[/***************************************************************************************
+ * BES XCSS - LF (Left Frame)
+ * 영역        : 좌측 프레임
+ * 대상 화면   : besframebase\Form_Left.xfdl
+ * 파일        : E:\BES\workspace\bes\src\main\bes-ui\_resource_\_xcss_\bes_LF_css.xcss
+ * 연결        : E:\BES\workspace\bes\src\main\bes-ui\Application_Desktop.xadl
+ * 이미지      : E:\BES\workspace\bes\src\main\bes-ui\_resource_\_theme_\blue\bes_image\main\
+ * 설명        : 메뉴 / 즐겨찾기 탭, 아코디언 메뉴 트리, 접힘 아이콘 바(40px)
+ * 시안        : bes-image\main\BES_좌측메뉴_최종_[메뉴,즐겨찾기,접힘].png
+ *---------------------------------------------------------------------------------------
+ * 2026-11-28  Built1  영역코드 기준 파일 분리 (130.표준 CSS 적용 - 표준 CSS 영역 및 코드)
+ * 2026-11-28  Built1  좌측 메뉴 최종안 적용 (시안1 구조 + 시안2 색상, 아이콘 #1F3F73)
+ * 2026-11-28  Built1  메뉴 접기 손잡이 besLeftHandleFold / besLeftHandleUnfold 추가
+ * 2026-11-28  Built1  메뉴 / 즐겨찾기 탭 글꼴 = 좌측 대메뉴 글꼴 (bold 13px Pretendard)
+ * 2026-11-28  Built1  선택 메뉴 왼쪽 강조선 : 셀 테두리 → 배경 이미지(bg_menu_sel_bar.png)
+ * 2026-11-28  Built1  좌측 경계선 분리 (탭 줄 #8FA7CB / 메뉴 #C9D5E6), 선택 박스 라운드 4px
+ * 2026-11-28  Built1  메뉴바 톤업 시안 2 적용 : 블루 띠 #B9CBE4, 알약형 탭, 반투명 선택 색
+ * 2026-11-28  Built1  메뉴명 왼쪽 정렬, 접기(«) 버튼 제거
+ * 2026-11-28  Built1  선택 탭 #0E8C78 (MDI 선택 탭과 동일), 아이콘 버튼 padding 0, 트리 → 펼침 아이콘 열
+ *
+ * 색상        : 탭 줄 · 상단 메뉴 #B9CBE4 (트랙 #A9BEDC) / 선택 탭 흰 알약 + 네이비 글자 / 미선택 #2E4B78
+ *               바탕 #F7F9FC / 그룹 #24365A / 업무 메뉴 #4A5568
+ *               선택 업무 메뉴 #D5E0EF (#B9CBE4 55% 반투명 효과) + 왼쪽 3px #4E6A99, 글자 #1F3F73
+ *               버튼 테두리 #C2C4C6 (업무 화면 공통 버튼과 동일)
+ * 2026-11-28  Built1  글꼴 변경 (A안) : 본문 18px 미만 Pretendard → Malgun Gothic (윈도우 화면에서 또렷하게), 큰 제목만 Pretendard
+ * 2026-11-28  Built1  글꼴 일괄 관리 : 모든 font 를 "BESFont" 로 통일 (실제 글꼴은 _font_\bes_font.css 에서 한 번만 지정)
+ * 2026-11-29  Built1  최종 조합 시안 적용 (BES_좌측메뉴_최종조합_시안.png)
+ *                     탭 줄 스틸 네이비 #3F5A80 / 선택 탭 #4E6C96 + 아래 3px 청록 #6CC0B6 / 미선택 글자 #C6D2E3
+ *                     바탕 #F4F7FB, 열린 그룹 흰 카드 besLeftMenuCard (#DDE4EE, 라운드 8px)
+ *                     그룹 아이콘 폴더 ico_folder_close/open.png, 탭 아이콘 tab_menu_on/off, tab_fav_on/off
+ *                     선택 메뉴 #DCE6F3 + 왼쪽 3px #3F5A80 직각 (bg_menu_sel_bar_n.png)
+ * 2026-11-29  Built1  그룹 아이콘 굵은 화살표 ico_tree_arrow_close/open.png, 업무 메뉴 점 ico_menu_dot(_sel).png, 카드 사각형
+ * 2026-11-29  Built1  그룹 카드 besLeftMenuCard · 점 아이콘 삭제, 메뉴 글자 굵게 해제 (선택 메뉴는 색으로만 구분)
+ * 2026-11-29  Built1  중메뉴(그룹) 글자 굵게 + #2E4B78 (열림 · 닫힘 동일)
+ * 2026-11-29  Built1  선택 메뉴 남색 바 위치 : 왼쪽 → 오른쪽 (메뉴명 셀 배경 이미지 repeat-y right)
+ * 2026-11-29  Built1  오른쪽 남색 바 : 배경 이미지(right 위치 미적용) → 셀 오른쪽 테두리 3px #3F5A80
+ * 2026-11-29  Built1  현재 화면 표시 : Grid 선택 행 → menuChildActive / menuChildIconActive / menuMarkActive (활성 화면 기준, 유지)
+ *                     표시 열(3번째) : 접힌 그룹 안 현재 화면 menuMarkGroup(남색 점), 열린 화면 menuMarkTab(회색 점)
+ * 2026-11-29  Built1  메뉴 분석 추천안 : 열린 그룹 배경 #E3EAF4 + 왼쪽 남색 바 4px (ico_tree_arrow_open_sel.png 28×30, 화살표 포함),
+ *                     현재 화면 menuChildActive 강조색 #3F5A80 굵은 글자 (배경 · 오른쪽 바 삭제)
+ * 2026-11-29  Built1  탭 아래 흰색 3px 선 : 선택 · 미선택 모두 고정
+ * 2026-11-29  Built1  시안 4 : 점 표시 열(menuMark*) 삭제, 열린 그룹 + 하위 메뉴 흰 바탕, 현재 화면 남색 보통 글자 + 붉은 삼각형(bg_menu_active_mark.png),
+ *                     닫힌 그룹 안 현재 화면 menuParentActive (그룹 줄 붉은 삼각형)
+ * 2026-11-29  Built1  탭 : 선택 탭 아래 청록선 → 흰색 3px 고정, 마우스 오버 시 선택 · 미선택 모두 한 톤 밝게, 모든 상태 지정 (테마 기본 모양 방지)
+ ***************************************************************************************/
+
+/* ===== 1. 배경 ===== */
+/* 좌측 메뉴 바탕 #F7F9FC, 오른쪽 경계 #E1E7F0 */
+.Form.besLeftForm
+{
+    background : #F4F7FB;
+    -nexa-border : 0px none;
+}
+
+/* 좌측 메뉴 오른쪽 경계선 (Form_Left : sta_lineTop · sta_lineBody)
+   탭 줄(블루 띠) 구간 #8FA7CB 진하게, 메뉴 구간 #C9D5E6 → 흰색 틈 없이 영역 구분 */
+.Static.besLeftLineTop
+{
+    background : #34507A;
+}
+
+.Static.besLeftLineBody
+{
+    background : #C9D5E6;
+}
+
+/* 탭 줄 : 상단 메뉴와 같은 블루 #B9CBE4 (한 줄 띠), 아래 경계 #A9BEDC */
+.Div.besLeftTabDiv
+{
+    background : #3F5A80;
+    -nexa-border : 0px none;
+}
+
+.Div.besLeftMenuDiv,
+.Div.besLeftRailDiv
+{
+    background : transparent;
+    -nexa-border : 0px none;
+}
+
+/* ===== 2. 탭 (메뉴 / 즐겨찾기) : 네이비 띠, 선택 탭 한 톤 밝게 + 아래 흰색 3px 선 (선택 · 미선택 모두, 2026-11-29) =====
+   - 마우스 오버 : 선택 · 미선택 탭 모두 한 톤 밝게
+   - 상태(focused · userstatus pushed · selected)를 모두 지정하여 테마 기본 버튼 모양이 나오지 않도록 함
+   - 선택자는 한 번씩만 사용 (중복 선택자 경고 방지) */
+/* 미선택 탭 */
+.Button.besLeftTabMenu,
+.Button.besLeftTabMenu[status=focused],
+.Button.besLeftTabMenu[userstatus=pushed],
+.Button.besLeftTabMenu[userstatus=selected]
+{
+    background : transparent;
+    border-radius : 0px;
+    color : #C6D2E3;
+    font : bold 13px "BESFont", "Malgun Gothic", "Arial";
+    -nexa-border : 0px none, 0px none, 3px solid #FFFFFF, 0px none;   /* 아래 흰색 3px 선 : 선택과 무관하게 고정 */
+    -nexa-edge : none;
+    -nexa-icon : URL('theme://bes_image/main/tab_menu_off.png');
+    -nexa-icon-position : left;
+    -nexa-text-padding : 0px 0px 0px 6px;
+    -nexa-padding : 3px 0px 0px 0px;
+    cursor : pointer;
+}
+
+.Button.besLeftTabFav,
+.Button.besLeftTabFav[status=focused],
+.Button.besLeftTabFav[userstatus=pushed],
+.Button.besLeftTabFav[userstatus=selected]
+{
+    background : transparent;
+    border-radius : 0px;
+    color : #C6D2E3;
+    font : bold 13px "BESFont", "Malgun Gothic", "Arial";
+    -nexa-border : 0px none, 0px none, 3px solid #FFFFFF, 0px none;   /* 아래 흰색 3px 선 : 선택과 무관하게 고정 */
+    -nexa-edge : none;
+    -nexa-icon : URL('theme://bes_image/main/tab_fav_off.png');
+    -nexa-icon-position : left;
+    -nexa-text-padding : 0px 0px 0px 6px;
+    -nexa-padding : 3px 0px 0px 0px;
+    cursor : pointer;
+}
+
+/* 미선택 탭 마우스 오버 */
+.Button.besLeftTabMenu[status=mouseover],
+.Button.besLeftTabMenu[status=mouseover][userstatus=pushed],
+.Button.besLeftTabMenu[status=mouseover][userstatus=selected]
+{
+    background : #48668F;
+    border-radius : 0px;
+    color : #FFFFFF;
+    font : bold 13px "BESFont", "Malgun Gothic", "Arial";
+    -nexa-border : 0px none, 0px none, 3px solid #FFFFFF, 0px none;   /* 아래 흰색 3px 선 : 선택과 무관하게 고정 */
+    -nexa-edge : none;
+    -nexa-icon : URL('theme://bes_image/main/tab_menu_off.png');
+    -nexa-icon-position : left;
+    -nexa-text-padding : 0px 0px 0px 6px;
+    -nexa-padding : 3px 0px 0px 0px;
+    cursor : pointer;
+}
+
+.Button.besLeftTabFav[status=mouseover],
+.Button.besLeftTabFav[status=mouseover][userstatus=pushed],
+.Button.besLeftTabFav[status=mouseover][userstatus=selected]
+{
+    background : #48668F;
+    border-radius : 0px;
+    color : #FFFFFF;
+    font : bold 13px "BESFont", "Malgun Gothic", "Arial";
+    -nexa-border : 0px none, 0px none, 3px solid #FFFFFF, 0px none;   /* 아래 흰색 3px 선 : 선택과 무관하게 고정 */
+    -nexa-edge : none;
+    -nexa-icon : URL('theme://bes_image/main/tab_fav_off.png');
+    -nexa-icon-position : left;
+    -nexa-text-padding : 0px 0px 0px 6px;
+    -nexa-padding : 3px 0px 0px 0px;
+    cursor : pointer;
+}
+
+/* 선택 탭 */
+.Button.besLeftTabMenuSel,
+.Button.besLeftTabMenuSel[status=focused],
+.Button.besLeftTabMenuSel[userstatus=pushed],
+.Button.besLeftTabMenuSel[userstatus=selected]
+{
+    background : #4E6C96;
+    border-radius : 0px;
+    color : #FFFFFF;
+    font : bold 13px "BESFont", "Malgun Gothic", "Arial";
+    -nexa-border : 0px none, 0px none, 3px solid #FFFFFF, 0px none;
+    -nexa-edge : none;
+    -nexa-icon : URL('theme://bes_image/main/tab_menu_on.png');
+    -nexa-icon-position : left;
+    -nexa-text-padding : 0px 0px 0px 6px;
+    -nexa-padding : 3px 0px 0px 0px;
+    cursor : pointer;
+}
+
+.Button.besLeftTabFavSel,
+.Button.besLeftTabFavSel[status=focused],
+.Button.besLeftTabFavSel[userstatus=pushed],
+.Button.besLeftTabFavSel[userstatus=selected]
+{
+    background : #4E6C96;
+    border-radius : 0px;
+    color : #FFFFFF;
+    font : bold 13px "BESFont", "Malgun Gothic", "Arial";
+    -nexa-border : 0px none, 0px none, 3px solid #FFFFFF, 0px none;
+    -nexa-edge : none;
+    -nexa-icon : URL('theme://bes_image/main/tab_fav_on.png');
+    -nexa-icon-position : left;
+    -nexa-text-padding : 0px 0px 0px 6px;
+    -nexa-padding : 3px 0px 0px 0px;
+    cursor : pointer;
+}
+
+/* 선택 탭 마우스 오버 */
+.Button.besLeftTabMenuSel[status=mouseover],
+.Button.besLeftTabMenuSel[status=mouseover][userstatus=pushed],
+.Button.besLeftTabMenuSel[status=mouseover][userstatus=selected]
+{
+    background : #5D7BA4;
+    border-radius : 0px;
+    color : #FFFFFF;
+    font : bold 13px "BESFont", "Malgun Gothic", "Arial";
+    -nexa-border : 0px none, 0px none, 3px solid #FFFFFF, 0px none;
+    -nexa-edge : none;
+    -nexa-icon : URL('theme://bes_image/main/tab_menu_on.png');
+    -nexa-icon-position : left;
+    -nexa-text-padding : 0px 0px 0px 6px;
+    -nexa-padding : 3px 0px 0px 0px;
+    cursor : pointer;
+}
+
+.Button.besLeftTabFavSel[status=mouseover],
+.Button.besLeftTabFavSel[status=mouseover][userstatus=pushed],
+.Button.besLeftTabFavSel[status=mouseover][userstatus=selected]
+{
+    background : #5D7BA4;
+    border-radius : 0px;
+    color : #FFFFFF;
+    font : bold 13px "BESFont", "Malgun Gothic", "Arial";
+    -nexa-border : 0px none, 0px none, 3px solid #FFFFFF, 0px none;
+    -nexa-edge : none;
+    -nexa-icon : URL('theme://bes_image/main/tab_fav_on.png');
+    -nexa-icon-position : left;
+    -nexa-text-padding : 0px 0px 0px 6px;
+    -nexa-padding : 3px 0px 0px 0px;
+    cursor : pointer;
+}
+
+/* ===== 3. 메뉴 트리 (아코디언) ===== */
+.Grid.besLeftMenuGrid
+{
+    background : transparent;
+    -nexa-border : 0px none;
+    cursor : pointer;
+}
+
+.Grid.besLeftMenuGrid .body
+{
+    background : transparent;
+}
+
+/* 기본 셀 */
+.Grid.besLeftMenuGrid .body .row .cell,
+.Grid.besLeftMenuGrid .body .row .cell[status=mouseover],
+.Grid.besLeftMenuGrid .body .row .cell[userstatus=selected],
+.Grid.besLeftMenuGrid .body .row .cell[status=mouseover][userstatus=selected]
+{
+    background : transparent;
+    -nexa-border : 0px none;
+    color : #4A5568;
+    font : 13px "BESFont", "Malgun Gothic", "Arial";
+    -nexa-text-align : left;
+    -nexa-padding : 0px 8px 0px 10px;
+    cursor : pointer;
+}
+
+/* 그룹 (2레벨, 닫힘) : 굵은 #2E4B78 */
+.Grid.besLeftMenuGrid .body .row .cell.menuParent,
+.Grid.besLeftMenuGrid .body .row .cell.menuParent[userstatus=selected]
+{
+    background : transparent;
+    color : #2E4B78;
+    font : bold 13px "BESFont", "Malgun Gothic", "Arial";
+    -nexa-padding : 0px 8px 0px 0px;   /* 그룹 글자 : 화살표 바로 옆 */
+}
+
+.Grid.besLeftMenuGrid .body .row .cell.menuParent[status=mouseover],
+.Grid.besLeftMenuGrid .body .row .cell.menuParent[status=mouseover][userstatus=selected]
+{
+    background : #E6ECF5;
+    color : #2E4B78;
+    font : bold 13px "BESFont", "Malgun Gothic", "Arial";
+    -nexa-padding : 0px 8px 0px 0px;
+}
+
+/* 닫힌 그룹 안에 현재 화면이 있음 : 그룹 줄 오른쪽 위 붉은 삼각형 (bg_menu_active_mark.png 155×30) */
+.Grid.besLeftMenuGrid .body .row .cell.menuParentActive,
+.Grid.besLeftMenuGrid .body .row .cell.menuParentActive[userstatus=selected]
+{
+    background : url('theme://bes_image/main/bg_menu_active_mark.png') no-repeat left top transparent;
+    color : #2E4B78;
+    font : bold 13px "BESFont", "Malgun Gothic", "Arial";
+    -nexa-padding : 0px 8px 0px 0px;
+}
+
+.Grid.besLeftMenuGrid .body .row .cell.menuParentActive[status=mouseover],
+.Grid.besLeftMenuGrid .body .row .cell.menuParentActive[status=mouseover][userstatus=selected]
+{
+    background : url('theme://bes_image/main/bg_menu_active_mark.png') no-repeat left top #E6ECF5;
+    color : #2E4B78;
+    font : bold 13px "BESFont", "Malgun Gothic", "Arial";
+    -nexa-padding : 0px 8px 0px 0px;
+}
+
+/* 열린 그룹 : 흰 바탕 (하위 메뉴와 하나로 묶임) */
+.Grid.besLeftMenuGrid .body .row .cell.menuParentOpen,
+.Grid.besLeftMenuGrid .body .row .cell.menuParentOpen[status=mouseover],
+.Grid.besLeftMenuGrid .body .row .cell.menuParentOpen[userstatus=selected],
+.Grid.besLeftMenuGrid .body .row .cell.menuParentOpen[status=mouseover][userstatus=selected]
+{
+    background : #FFFFFF;
+    color : #2E4B78;
+    font : bold 13px "BESFont", "Malgun Gothic", "Arial";
+    -nexa-padding : 0px 8px 0px 0px;
+}
+
+/* 업무 메뉴 (3레벨) : 열린 그룹 안에서만 보이므로 흰 바탕 */
+.Grid.besLeftMenuGrid .body .row .cell.menuChild,
+.Grid.besLeftMenuGrid .body .row .cell.menuChild[userstatus=selected]
+{
+    background : #FFFFFF;
+    color : #4A5568;
+    font : 13px "BESFont", "Malgun Gothic", "Arial";
+    -nexa-padding : 0px 8px 0px 4px;   /* 화살표 열(28) + 4 */
+}
+
+.Grid.besLeftMenuGrid .body .row .cell.menuChild[status=mouseover],
+.Grid.besLeftMenuGrid .body .row .cell.menuChild[status=mouseover][userstatus=selected]
+{
+    background : #E6ECF5;
+    color : #1F3F73;
+    font : 13px "BESFont", "Malgun Gothic", "Arial";
+    -nexa-padding : 0px 8px 0px 4px;
+}
+
+/* 현재 화면 (Form_Mdi 활성 탭) : 남색 보통 글자 + 오른쪽 위 붉은 삼각형 */
+.Grid.besLeftMenuGrid .body .row .cell.menuChildActive,
+.Grid.besLeftMenuGrid .body .row .cell.menuChildActive[userstatus=selected]
+{
+    background : url('theme://bes_image/main/bg_menu_active_mark.png') no-repeat left top #FFFFFF;
+    color : #3F5A80;
+    font : 13px "BESFont", "Malgun Gothic", "Arial";
+    -nexa-padding : 0px 8px 0px 4px;
+}
+
+.Grid.besLeftMenuGrid .body .row .cell.menuChildActive[status=mouseover],
+.Grid.besLeftMenuGrid .body .row .cell.menuChildActive[status=mouseover][userstatus=selected]
+{
+    background : url('theme://bes_image/main/bg_menu_active_mark.png') no-repeat left top #E6ECF5;
+    color : #3F5A80;
+    font : 13px "BESFont", "Malgun Gothic", "Arial";
+    -nexa-padding : 0px 8px 0px 4px;
+}
+
+/* 화살표 열 : 셀 배경 이미지 (24×16, 왼쪽 8px 여백 포함) */
+.Grid.besLeftMenuGrid .body .row .cell.menuParentIcon,
+.Grid.besLeftMenuGrid .body .row .cell.menuParentIcon[userstatus=selected]
+{
+    background : url('theme://bes_image/main/ico_tree_arrow_close.png') no-repeat left center transparent;
+    -nexa-padding : 0px;
+}
+
+.Grid.besLeftMenuGrid .body .row .cell.menuParentIcon[status=mouseover],
+.Grid.besLeftMenuGrid .body .row .cell.menuParentIcon[status=mouseover][userstatus=selected]
+{
+    background : url('theme://bes_image/main/ico_tree_arrow_close.png') no-repeat left center #E6ECF5;
+    -nexa-padding : 0px;
+}
+
+/* 열린 그룹 화살표 열 : 왼쪽 남색 바 4px + ⌄ (ico_tree_arrow_open_sel.png 28×30), 흰 바탕 */
+.Grid.besLeftMenuGrid .body .row .cell.menuParentIconOpen,
+.Grid.besLeftMenuGrid .body .row .cell.menuParentIconOpen[status=mouseover],
+.Grid.besLeftMenuGrid .body .row .cell.menuParentIconOpen[userstatus=selected],
+.Grid.besLeftMenuGrid .body .row .cell.menuParentIconOpen[status=mouseover][userstatus=selected]
+{
+    background : url('theme://bes_image/main/ico_tree_arrow_open_sel.png') no-repeat left top #FFFFFF;
+    -nexa-padding : 0px;
+}
+
+/* 업무 메뉴 화살표 열 (빈 칸) : 흰 바탕 */
+.Grid.besLeftMenuGrid .body .row .cell.menuChildIcon,
+.Grid.besLeftMenuGrid .body .row .cell.menuChildIcon[userstatus=selected]
+{
+    background : #FFFFFF;
+    -nexa-border : 0px none;
+    -nexa-padding : 0px;
+}
+
+.Grid.besLeftMenuGrid .body .row .cell.menuChildIcon[status=mouseover],
+.Grid.besLeftMenuGrid .body .row .cell.menuChildIcon[status=mouseover][userstatus=selected]
+{
+    background : #E6ECF5;
+    -nexa-border : 0px none;
+    -nexa-padding : 0px;
+}
+
+/* ===== 4. 즐겨찾기 (카드형) ===== */
+.Div.besLeftFavDiv
+{
+    background : #FFFFFF;
+    -nexa-border : 1px solid #E1E7F0;
+    border-radius : 6px;
+}
+
+.Grid.besLeftFavGrid
+{
+    background : transparent;
+    -nexa-border : 0px none;
+    cursor : pointer;
+}
+
+.Grid.besLeftFavGrid .body .row .cell,
+.Grid.besLeftFavGrid .body .row .cell[userstatus=selected]
+{
+    background : transparent;
+    -nexa-border : 0px none;
+    color : #24365A;
+    font : 13px "BESFont", "Malgun Gothic", "Arial";
+    -nexa-text-align : left;
+    -nexa-padding : 0px 6px 0px 6px;
+}
+
+.Grid.besLeftFavGrid .body .row .cell[status=mouseover],
+.Grid.besLeftFavGrid .body .row .cell[status=mouseover][userstatus=selected]
+{
+    background : #F1F4F9;
+    color : #1F3F73;
+}
+
+.Static.besLeftFavEmpty
+{
+    color : #8A94A6;
+    font : 12px "BESFont", "Malgun Gothic", "Arial";
+}
+
+/* ===== 5. 접힘 아이콘 바 (40px) ===== */
+.Static.besLeftRailLine
+{
+    background : #D8DFEA;
+}
+
+.Button.besLeftUnfold,
+.Button.besLeftUnfold[status=mouseover],
+.Button.besLeftUnfold[status=focused],
+.Button.besLeftUnfold[userstatus=pushed],
+.Button.besLeftUnfold[userstatus=selected]
+{
+    background : #FFFFFF;
+    -nexa-border : 1px solid #C2C4C6;
+    border-radius : 3px;
+    -nexa-edge : none;
+    -nexa-icon : URL('theme://bes_image/main/btn_left_unfold.png');
+    -nexa-padding : 0px;
+    cursor : pointer;
+}
+
+.Button.besLeftRailMenu,
+.Button.besLeftRailMenu[status=mouseover],
+.Button.besLeftRailMenu[status=focused],
+.Button.besLeftRailMenu[userstatus=pushed],
+.Button.besLeftRailMenu[userstatus=selected]
+{
+    background : transparent;
+    -nexa-border : 0px none;
+    border-radius : 3px;
+    -nexa-edge : none;
+    -nexa-icon : URL('theme://bes_image/main/tab_menu.png');
+    -nexa-padding : 0px;
+    cursor : pointer;
+}
+
+.Button.besLeftRailMenuSel,
+.Button.besLeftRailMenuSel[status=mouseover],
+.Button.besLeftRailMenuSel[status=focused],
+.Button.besLeftRailMenuSel[userstatus=pushed],
+.Button.besLeftRailMenuSel[userstatus=selected]
+{
+    background : #FFFFFF;
+    -nexa-border : 1px solid #D8DFEA;
+    border-radius : 3px;
+    -nexa-edge : none;
+    -nexa-icon : URL('theme://bes_image/main/tab_menu_sel.png');
+    -nexa-padding : 0px;
+    cursor : pointer;
+}
+
+.Button.besLeftRailFav,
+.Button.besLeftRailFav[status=mouseover],
+.Button.besLeftRailFav[status=focused],
+.Button.besLeftRailFav[userstatus=pushed],
+.Button.besLeftRailFav[userstatus=selected]
+{
+    background : transparent;
+    -nexa-border : 0px none;
+    border-radius : 3px;
+    -nexa-edge : none;
+    -nexa-icon : URL('theme://bes_image/main/tab_fav.png');
+    -nexa-padding : 0px;
+    cursor : pointer;
+}
+
+.Button.besLeftRailFavSel,
+.Button.besLeftRailFavSel[status=mouseover],
+.Button.besLeftRailFavSel[status=focused],
+.Button.besLeftRailFavSel[userstatus=pushed],
+.Button.besLeftRailFavSel[userstatus=selected]
+{
+    background : #FFFFFF;
+    -nexa-border : 1px solid #D8DFEA;
+    border-radius : 3px;
+    -nexa-edge : none;
+    -nexa-icon : URL('theme://bes_image/main/tab_fav_sel.png');
+    -nexa-padding : 0px;
+    cursor : pointer;
+}
+
+/* ===== 6. 메뉴 접기 손잡이 (btn_foldHandle) : 오른쪽 안쪽 가장자리, 업무 화면을 가리지 않음 ===== */
+.Button.besLeftHandleFold,
+.Button.besLeftHandleFold[status=focused],
+.Button.besLeftHandleFold[userstatus=pushed]
+{
+    background : #E3EAF4;
+    border-radius : 6px 0px 0px 6px;
+    -nexa-border : 1px solid #C9D5E6, 0px none, 1px solid #C9D5E6, 1px solid #C9D5E6;
+    -nexa-edge : none;
+    -nexa-icon : URL('theme://bes_image/main/btn_handle_fold.png');
+    -nexa-padding : 0px;
+    cursor : pointer;
+}
+
+.Button.besLeftHandleFold[status=mouseover]
+{
+    background : #D5E0EF;
+    border-radius : 6px 0px 0px 6px;
+    -nexa-border : 1px solid #A9BEDC, 0px none, 1px solid #A9BEDC, 1px solid #A9BEDC;
+}
+
+.Button.besLeftHandleUnfold,
+.Button.besLeftHandleUnfold[status=focused],
+.Button.besLeftHandleUnfold[userstatus=pushed]
+{
+    background : #E3EAF4;
+    border-radius : 6px 0px 0px 6px;
+    -nexa-border : 1px solid #C9D5E6, 0px none, 1px solid #C9D5E6, 1px solid #C9D5E6;
+    -nexa-edge : none;
+    -nexa-icon : URL('theme://bes_image/main/btn_handle_unfold.png');
+    -nexa-padding : 0px;
+    cursor : pointer;
+}
+
+.Button.besLeftHandleUnfold[status=mouseover]
+{
+    background : #D5E0EF;
+    border-radius : 6px 0px 0px 6px;
+    -nexa-border : 1px solid #A9BEDC, 0px none, 1px solid #A9BEDC, 1px solid #A9BEDC;
+}
+]]></CSSData>
+</XCSS>

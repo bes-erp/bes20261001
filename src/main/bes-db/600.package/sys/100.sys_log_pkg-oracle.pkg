@@ -1,0 +1,195 @@
+create or replace package bsys.sys_log_pkg
+is
+   /*
+    * =========================================================================
+    * Package Name     : sys_log_pkg
+    * Description      : 로그(sys_log) 기록 · 백업 이동 · 백업 삭제 (배치 로그 공통)
+    * Author           : Built1
+    * Created Date     : 2026-11-29
+    * -------------------------------------------------------------------------
+    * 사용 방법
+    * -------------------------------------------------------------------------
+    * 1) 배치 프로시저에서 로그 기록 (autonomous : 배치 롤백과 무관하게 기록)
+    *    l_start := systimestamp;
+    *    ... 배치 처리 ...
+    *    bsys.sys_log_pkg.write_log_p('BATCH', 'BATCH', 'SYS_LOG_BACKUP', 'backup_log_p', 'EXECUTE', l_start, 'S', null, l_cnt);
+    * 2) 로그 백업 배치 (프로파일 SYS_LOG_BACKUP_DAYS, SYS_LOG_BAK_DELETE_DAYS)
+    *    exec bsys.sys_log_pkg.backup_log_p;
+    * 3) 스케줄러 등록 : 파일 하단 "스케줄러 등록" 참고 (매일 02:10)
+    * -------------------------------------------------------------------------
+    * 권한 부여 (system)
+    * -------------------------------------------------------------------------
+    * grant create job to bsys;
+    * --grant execute on bsys.sys_log_pkg to bcom;
+    * --grant execute on bsys.sys_log_pkg to bhrm;
+    * -------------------------------------------------------------------------
+    * Update History
+    * -------------------------------------------------------------------------
+    * 작성일자         작성자      내용
+    * -------------------------------------------------------------------------
+    * 2026-11-29       Built1      최초작성
+    * =========================================================================
+    */
+
+    -- Public variable declarations
+    g_package_name                     varchar2(50) default 'sys_log_pkg';
+
+    -- ------------------------------------------------------------------------
+    -- 로그 1건 기록 (autonomous transaction)
+    -- ------------------------------------------------------------------------
+    procedure write_log_p
+        (p_log_type_cd                 in  varchar2                            -- 로그구분 : SCREEN, BATCH
+        ,p_user_id                     in  varchar2                            -- 사용자ID (자동 실행 : BATCH)
+        ,p_program_id                  in  varchar2                            -- 프로그램ID · 배치작업ID
+        ,p_method_nm                   in  varchar2                            -- 처리 메소드 · 프로시저명
+        ,p_action_cd                   in  varchar2                            -- 작업구분 : EXECUTE 등
+        ,p_start_date                  in  timestamp                           -- 시작일시
+        ,p_result_cd                   in  varchar2                            -- 결과 : S, F
+        ,p_error_msg                   in  varchar2   default null             -- 오류 메시지
+        ,p_process_cnt                 in  number     default null             -- 처리 건수
+        ,p_remark                      in  varchar2   default null             -- 비고
+        );
+
+    -- ------------------------------------------------------------------------
+    -- 로그 백업 : SYS_LOG_BACKUP_DAYS 지난 로그 → sys_log_bak 이동,
+    --             SYS_LOG_BAK_DELETE_DAYS 지난 백업 삭제 (처리 결과는 sys_log 에 BATCH 로 기록)
+    -- ------------------------------------------------------------------------
+    procedure backup_log_p;
+
+end sys_log_pkg;
+/
+create or replace package body bsys.sys_log_pkg
+is
+
+    -- ------------------------------------------------------------------------
+    -- 프로파일 숫자값 조회 (미등록 · 오류 시 기본값)
+    -- ------------------------------------------------------------------------
+    function get_profile_num_f
+        (p_profile_cd                  in  varchar2
+        ,p_default                     in  number
+        ) return number
+    is
+        l_value                        number;
+    begin
+        select to_number(trim(sp.profile_value))
+          into l_value
+          from sys_profile sp
+         where sp.profile_cd = p_profile_cd;
+
+        return nvl(l_value, p_default);
+    exception
+        when others then
+            return p_default;
+    end get_profile_num_f;
+
+    -- ------------------------------------------------------------------------
+    -- 로그 1건 기록
+    -- ------------------------------------------------------------------------
+    procedure write_log_p
+        (p_log_type_cd                 in  varchar2
+        ,p_user_id                     in  varchar2
+        ,p_program_id                  in  varchar2
+        ,p_method_nm                   in  varchar2
+        ,p_action_cd                   in  varchar2
+        ,p_start_date                  in  timestamp
+        ,p_result_cd                   in  varchar2
+        ,p_error_msg                   in  varchar2   default null
+        ,p_process_cnt                 in  number     default null
+        ,p_remark                      in  varchar2   default null
+        )
+    is
+        pragma autonomous_transaction;
+        l_end                          timestamp := systimestamp;
+        l_int                          interval day(9) to second(6) := l_end - p_start_date;
+    begin
+        insert into sys_log
+              (log_id, log_type_cd, user_id, program_id, method_nm, action_cd
+              ,start_date, end_date, elapsed_ms, result_cd, error_msg, process_cnt, remark
+              ,create_date, create_by, update_date, update_by)
+        values
+              (sys_log_s.nextval, p_log_type_cd, p_user_id, p_program_id, p_method_nm, p_action_cd
+              ,p_start_date, l_end
+              ,extract(day from l_int) * 86400000 + extract(hour from l_int) * 3600000
+              + extract(minute from l_int) * 60000 + round(extract(second from l_int) * 1000)
+              ,p_result_cd, substr(p_error_msg, 1, 4000), p_process_cnt, substr(p_remark, 1, 4000)
+              ,sysdate, nvl(p_user_id, 'SYSTEM'), sysdate, nvl(p_user_id, 'SYSTEM'));
+
+        commit;
+    exception
+        when others then
+            rollback;   -- 로그 실패는 업무(배치)에 영향 주지 않음
+    end write_log_p;
+
+    -- ------------------------------------------------------------------------
+    -- 로그 백업 이동 · 백업 삭제
+    -- ------------------------------------------------------------------------
+    procedure backup_log_p
+    is
+        l_start                        timestamp := systimestamp;
+        l_backup_days                  number    := get_profile_num_f('SYS_LOG_BACKUP_DAYS', 30);
+        l_delete_days                  number    := get_profile_num_f('SYS_LOG_BAK_DELETE_DAYS', 365);
+        l_base_date                    date      := trunc(sysdate) - l_backup_days;
+        l_move_cnt                     number    := 0;
+        l_del_cnt                      number    := 0;
+    begin
+        -- 1. 백업 주기 지난 로그 → sys_log_bak 이동
+        insert into sys_log_bak
+              (log_id, log_type_cd, user_id, program_id, method_nm, action_cd, svc_url
+              ,start_date, end_date, elapsed_ms, result_cd, error_msg
+              ,insert_cnt, update_cnt, delete_cnt, process_cnt, client_ip, client_info, remark
+              ,create_date, create_by, update_date, update_by, backup_date)
+        select log_id, log_type_cd, user_id, program_id, method_nm, action_cd, svc_url
+              ,start_date, end_date, elapsed_ms, result_cd, error_msg
+              ,insert_cnt, update_cnt, delete_cnt, process_cnt, client_ip, client_info, remark
+              ,create_date, create_by, update_date, update_by, sysdate
+          from sys_log
+         where start_date < l_base_date;
+
+        l_move_cnt := sql%rowcount;
+
+        delete from sys_log
+         where start_date < l_base_date;
+
+        -- 2. 백업 보관 기간 지난 로그 삭제
+        delete from sys_log_bak
+         where backup_date < trunc(sysdate) - l_delete_days;
+
+        l_del_cnt := sql%rowcount;
+
+        commit;
+
+        -- 3. 배치 결과 기록
+        write_log_p('BATCH', 'BATCH', 'SYS_LOG_BACKUP', 'sys_log_pkg.backup_log_p', 'EXECUTE', l_start, 'S'
+                   ,null, l_move_cnt
+                   ,'백업 이동 ' || l_move_cnt || '건 (' || l_backup_days || '일 경과), 백업 삭제 ' || l_del_cnt || '건 (' || l_delete_days || '일 경과)');
+    exception
+        when others then
+            rollback;
+            write_log_p('BATCH', 'BATCH', 'SYS_LOG_BACKUP', 'sys_log_pkg.backup_log_p', 'EXECUTE', l_start, 'F', sqlerrm);
+            raise;
+    end backup_log_p;
+
+end sys_log_pkg;
+/
+
+-- ------------------------------------------------------------------------------------------------
+-- 스케줄러 등록 (bsys, 매일 02:10) : 권한 grant create job to bsys; 필요
+-- ------------------------------------------------------------------------------------------------
+/*
+begin
+    dbms_scheduler.create_job
+        (job_name        => 'BSYS.SYS_LOG_BACKUP_JOB'
+        ,job_type        => 'PLSQL_BLOCK'
+        ,job_action      => 'begin bsys.sys_log_pkg.backup_log_p; end;'
+        ,start_date      => systimestamp
+        ,repeat_interval => 'FREQ=DAILY;BYHOUR=2;BYMINUTE=10;BYSECOND=0'
+        ,enabled         => true
+        ,comments        => '로그 백업 (sys_log → sys_log_bak, 프로파일 SYS_LOG_BACKUP_DAYS · SYS_LOG_BAK_DELETE_DAYS)');
+end;
+/
+
+-- 수동 실행 · 확인 · 삭제
+exec dbms_scheduler.run_job('BSYS.SYS_LOG_BACKUP_JOB');
+select * from user_scheduler_job_run_details where job_name = 'SYS_LOG_BACKUP_JOB' order by log_date desc;
+exec dbms_scheduler.drop_job('BSYS.SYS_LOG_BACKUP_JOB');
+*/

@@ -1,0 +1,16 @@
+# =====================================================================================
+# BES 데이터베이스 접속정보 견본 (2026.11.29)
+#  - 환경별 파일명 : database-local.properties / database-dev.properties / database-prod.properties
+#    (Tomcat 실행 옵션 -Dbes.env 값에 맞는 파일을 읽음)
+#  - 실제 파일은 Git 에서 제외 (.gitignore)
+#  - 운영 서버 권장 : war 에 넣지 않고 Tomcat 폴더 conf\bes\database.properties 에 두면 그 값을 우선 사용
+#  - 운영(prod) 은 p6spy 를 쓰지 않음 : db.driver=oracle.jdbc.OracleDriver, db.url=jdbc:oracle:thin:@...
+# =====================================================================================
+# [local · dev] SQL 로그(p6spy) 사용
+db.driver=com.p6spy.engine.spy.P6SpyDriver
+db.url=jdbc:p6spy:oracle:thin:@127.0.0.1:1521:orcl
+# [prod] 오라클 직접 연결
+#db.driver=oracle.jdbc.OracleDriver
+#db.url=jdbc:oracle:thin:@<운영 DB 호스트>:<포트>:<SID>
+db.username=<DB 사용자>
+db.password=<DB 비밀번호>

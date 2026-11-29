@@ -1,0 +1,234 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<FDL version="2.1">
+  <Form id="SYS90000P" width="420" height="220" titletext="메시지 팝업" cssclass="frm_POP_msgBox" onload="fn_init" onkeydown="SYS90000P_onkeydown">
+    <Objects/>
+    <Script type="xscript5.1"><![CDATA[/***************************************************************************************
+ * 프로젝트        : Built1 Enterprise System 구축 프로젝트
+ * 업무구분        : 시스템관리
+ * 파일명          : SYS90000P.xfdl
+ * 작성자          : Built1
+ * 작성일          : 2026-11-28
+ *
+ * 화면            : 메시지 팝업
+ * 설명            : 공통 메시지 팝업 화면
+ *                   - 메시지 유형(A 알림, C 확인, I 정보, W 경고, E 오류)별 제목·아이콘 표시
+ *                   - 옵션에 따라 [예], [아니오] 버튼 표시 (예 : 오른쪽, 아니오 : 왼쪽)
+ *                   - 반환값 : "Y"(예), "N"(아니오, 닫기, ESC)
+ *---------------------------------------------------------------------------------------
+ * [호출 매개변수] showModal 의 objArgs
+ *   pMsgNum      : 메시지번호       (예. NM-CNF-10000, 화면 표시용·로그용)
+ *   pMsgText     : 메시지 내용      (필수, 치환 완료된 문자열, <fc> 서식 태그 사용 가능)
+ *   pMsgTypeCd   : 메시지유형코드   (A, C, I, W, E / 기본값 A)
+ *   pButtonType  : 버튼 옵션        ("Y" 예, "YN" 예·아니오 / 기본값 : C 이면 YN, 그 외 Y)
+ *---------------------------------------------------------------------------------------
+ * 변경일            변경자            변경내역
+ *---------------------------------------------------------------------------------------
+ * 2026-11-28        Built1            최초작성
+ * 2026-11-28        Built1            디자인 변경 (2안-B) : 유형색 상단 라인 · 그라데이션 머리글 · 유형색 제목,
+ *                                     외곽 테두리(sta_frame) · 하단 버튼 영역 구분선(sta_foot), 아이콘 세로 중앙 정렬
+ * 2026-11-29        Built1            하단 메시지번호 : 프로파일 MSG_NUM_SHOW_USER_LIST 사용자만 표시 (기본 ADMIN, gfn_isProfileUser)
+ ***************************************************************************************/
+
+/***************************************************************************************
+ * 1. FORM 변수 선언
+ ***************************************************************************************/
+
+// 메시지 유형별 아이콘 문자 및 cssclass 접미사
+this.fv_iconText = { "A" : "!", "C" : "?", "I" : "i", "W" : "!", "E" : "×" };
+
+// 메시지 유형별 제목 (언어별)
+this.fv_titleText =
+{
+    "KO" : { "A" : "알림",    "C" : "확인",    "I" : "정보",        "W" : "경고",    "E" : "오류"  },
+    "EN" : { "A" : "Alert",   "C" : "Confirm", "I" : "Information", "W" : "Warning", "E" : "Error" },
+    "ZH" : { "A" : "提示",    "C" : "确认",    "I" : "信息",        "W" : "警告",    "E" : "错误"  },
+    "JA" : { "A" : "お知らせ", "C" : "確認",    "I" : "情報",        "W" : "警告",    "E" : "エラー" },
+    "OT" : { "A" : "Alert",   "C" : "Confirm", "I" : "Information", "W" : "Warning", "E" : "Error" }
+};
+
+// 버튼 문구 (언어별)
+this.fv_buttonText =
+{
+    "KO" : { "Y" : "예",  "N" : "아니오" },
+    "EN" : { "Y" : "Yes", "N" : "No"     },
+    "ZH" : { "Y" : "是",  "N" : "否"     },
+    "JA" : { "Y" : "はい", "N" : "いいえ" },
+    "OT" : { "Y" : "Yes", "N" : "No"     }
+};
+
+// 버튼 옵션 ("Y" : 예, "YN" : 예·아니오)
+this.fv_buttonType = "Y";
+
+/***************************************************************************************
+ * 2. FORM LOAD
+ ***************************************************************************************/
+
+/*
+ * 기능 : 화면 초기화 (매개변수 확인, 제목·아이콘·메시지·버튼 설정)
+ */
+this.fn_init = function(obj:nexacro.Form, e:nexacro.LoadEventInfo)
+{
+    // 호출 매개변수 (showModal objArgs → ChildFrame 속성)
+    var objFrame    = this.parent;
+    var sMsgNum     = this.gfn_isNull(objFrame.pMsgNum)     ? ""  : String(objFrame.pMsgNum);
+    var sMsgText    = this.gfn_isNull(objFrame.pMsgText)    ? ""  : String(objFrame.pMsgText);
+    var sMsgTypeCd  = this.gfn_isNull(objFrame.pMsgTypeCd)  ? "A" : String(objFrame.pMsgTypeCd).toUpperCase();
+    var sButtonType = this.gfn_isNull(objFrame.pButtonType) ? ""  : String(objFrame.pButtonType).toUpperCase();
+
+    // 지원하지 않는 메시지 유형은 알림(A)으로 처리
+    if (!this.fv_iconText.hasOwnProperty(sMsgTypeCd))
+    {
+        sMsgTypeCd = "A";
+    }
+
+    // 버튼 옵션 미지정 시 : 확인(C) 은 예·아니오, 그 외는 예
+    if (sButtonType != "Y" && sButtonType != "YN")
+    {
+        sButtonType = (sMsgTypeCd == "C") ? "YN" : "Y";
+    }
+    this.fv_buttonType = sButtonType;
+
+    // 현재 언어 (공통 LIB : libLang), 미지원 언어는 한국어
+    var sLang = this.gfn_getCurrentLanguage();
+    if (!this.fv_titleText.hasOwnProperty(sLang))
+    {
+        sLang = "KO";
+    }
+
+    // 제목 및 아이콘
+    this.sta_title.set_text(this.fv_titleText[sLang][sMsgTypeCd]);
+    this.sta_icon.set_text(this.fv_iconText[sMsgTypeCd]);
+    this.sta_icon.set_cssclass("sta_POP_msgIcon_" + sMsgTypeCd);
+
+    // 유형별 머리글 (상단 유형색 라인 + 연한 유형색 그라데이션) 및 제목 색상
+    this.sta_head.set_cssclass("sta_POP_msgHead_" + sMsgTypeCd);
+    this.sta_title.set_cssclass("sta_POP_msgTitle_" + sMsgTypeCd);
+
+    // 메시지 내용 (메시지가 없으면 메시지번호 표시)
+    if (this.gfn_isNull(sMsgText))
+    {
+        sMsgText = this.gfn_isNull(sMsgNum) ? "" : "[" + sMsgNum + "]";
+    }
+    this.sta_message.set_text(sMsgText);
+
+    // 메시지번호 (하단 왼쪽) : 프로파일 MSG_NUM_SHOW_USER_LIST 에 등록된 사용자만 표시
+    this.sta_msgNum.set_text(this.gfn_isProfileUser("MSG_NUM_SHOW_USER_LIST") ? sMsgNum : "");
+
+    // 버튼 문구 및 표시
+    this.btn_yes.set_text(this.fv_buttonText[sLang]["Y"]);
+    this.btn_no.set_text(this.fv_buttonText[sLang]["N"]);
+    this.fn_setButton(sButtonType);
+
+    // 기본 포커스 : 예 버튼 (Enter 로 바로 확인)
+    this.btn_yes.setFocus();
+};
+
+/***************************************************************************************
+ * 3. 공통 버튼
+ ***************************************************************************************/
+
+/*
+ * 기능 : 예 (반환값 "Y")
+ */
+this.fn_yes = function(obj:nexacro.Button, e:nexacro.ClickEventInfo)
+{
+    this.fn_close("Y");
+};
+
+/*
+ * 기능 : 아니오 (반환값 "N")
+ */
+this.fn_no = function(obj:nexacro.Button, e:nexacro.ClickEventInfo)
+{
+    this.fn_close("N");
+};
+
+/*
+ * 기능 : 닫기 (반환값 : 예·아니오 팝업은 "N", 예 팝업은 "Y")
+ */
+this.fn_closePopup = function(obj:nexacro.Button, e:nexacro.ClickEventInfo)
+{
+    this.fn_close(this.fv_buttonType == "YN" ? "N" : "Y");
+};
+
+/***************************************************************************************
+ * 4. TRANSACTION, CALLBACK
+ ***************************************************************************************/
+
+/***************************************************************************************
+ * 5. 팝업 호출 및 콜백
+ ***************************************************************************************/
+
+/***************************************************************************************
+ * 6. 기타 함수
+ ***************************************************************************************/
+
+/*
+ * 기능 : 버튼 옵션에 따라 예·아니오 버튼 표시
+ *        - "YN" : [아니오] [예]  (예 : 오른쪽, 아니오 : 왼쪽)
+ *        - "Y"  :          [예]  (아니오 숨김, 예 위치 고정)
+ */
+this.fn_setButton = function(sButtonType)
+{
+    var bShowNo = (sButtonType == "YN");
+
+    this.btn_no.set_visible(bShowNo);
+    this.btn_no.set_enable(bShowNo);
+    this.btn_yes.set_visible(true);
+    this.btn_yes.set_enable(true);
+};
+
+/*
+ * 기능 : 팝업 닫기 및 반환값 전달
+ */
+this.fn_close = function(sReturn)
+{
+    this.close(sReturn);
+};
+
+/***************************************************************************************
+ * 7. 이벤트
+ ***************************************************************************************/
+
+/*
+ * 기능 : 키보드 처리 (Enter : 예, ESC : 아니오 또는 닫기)
+ */
+this.SYS90000P_onkeydown = function(obj:nexacro.Form, e:nexacro.KeyEventInfo)
+{
+    // Enter : 포커스가 아니오 버튼이면 아니오, 그 외는 예
+    if (e.keycode == 13)
+    {
+        if (this.getFocus() == this.btn_no && this.btn_no.visible)
+        {
+            this.fn_close("N");
+        }
+        else
+        {
+            this.fn_close("Y");
+        }
+        return;
+    }
+
+    // ESC : 닫기 버튼과 동일
+    if (e.keycode == 27)
+    {
+        this.fn_closePopup();
+    }
+};
+]]></Script>
+    <Layouts>
+      <Layout height="220" width="420">
+        <Static id="sta_frame" taborder="8" left="0" top="0" right="0" bottom="0" cssclass="sta_POP_msgFrame"/>
+        <Static id="sta_head" taborder="0" left="1" top="1" right="1" height="44" cssclass="sta_POP_msgHead_A"/>
+        <Static id="sta_foot" taborder="9" left="1" top="167" right="1" bottom="1" cssclass="sta_POP_msgFoot"/>
+        <Static id="sta_icon" taborder="1" left="19" top="14" width="20" height="20" text="!" textAlign="center" verticalAlign="middle" cssclass="sta_POP_msgIcon_A"/>
+        <Static id="sta_title" taborder="2" left="47" top="12" width="300" height="24" text="알림" verticalAlign="middle" cssclass="sta_POP_msgTitle_A"/>
+        <Static id="sta_message" taborder="3" left="24" top="54" right="24" height="104" text="" textAlign="left" verticalAlign="middle" wordWrap="char" usedecorate="true" cssclass="sta_POP_msgText"/>
+        <Static id="sta_msgNum" taborder="4" left="20" top="178" width="170" height="30" text="" verticalAlign="middle" cssclass="sta_POP_msgNum"/>
+        <Button id="btn_no" taborder="6" top="178" right="104" width="80" height="30" text="아니오" cssclass="btn_POP_no" onclick="fn_no"/>
+        <Button id="btn_yes" taborder="5" top="178" right="16" width="80" height="30" text="예" cssclass="btn_POP_yes" onclick="fn_yes"/>
+        <Button id="btn_close" taborder="7" top="12" right="13" width="24" height="24" text="×" tooltiptext="닫기" cssclass="btn_POP_msgClose" onclick="fn_closePopup"/>
+      </Layout>
+    </Layouts>
+  </Form>
+</FDL>

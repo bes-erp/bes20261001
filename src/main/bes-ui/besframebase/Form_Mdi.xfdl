@@ -5,7 +5,7 @@
       <Layout width="1080" height="30" screenid="Desktop_screen">
         <Static id="sta_tabLineL" taborder="3" text="" left="0" bottom="0" width="0" height="1" cssclass="besMdiTabLine"/>
         <Static id="sta_tabLineR" taborder="4" text="" left="0" right="0" bottom="0" height="1" cssclass="besMdiTabLine"/>
-        <Button id="btn_home" taborder="0" text="⌂" left="0" top="0" width="42" height="30" cssclass="besMdiHome" cursor="pointer" onclick="btn_home_onclick"/>
+        <Button id="btn_home" taborder="0" text="⌂" left="0" top="0" width="0" height="30" visible="false" cssclass="besMdiHome" cursor="pointer" onclick="btn_home_onclick"/>
         <Button id="btn_tabNext" taborder="2" text="›" right="0" top="0" width="28" height="30" enable="false" cssclass="besMdiTabNav" onclick="btn_tabNext_onclick"/>
         <Button id="btn_tabPrev" taborder="1" text="‹" right="btn_tabNext:0" top="0" width="28" height="30" enable="false" cssclass="besMdiTabNav" onclick="btn_tabPrev_onclick"/>
       </Layout>
@@ -31,6 +31,21 @@
  * 2026-11-13        Built1            업무 탭이 MDI 넓이 초과 시 이동 버튼(‹ ›) 추가
  * 2026-11-17        Built1            업무 탭 디자인 변경 (기준선 1px, 직각 탭, 선택 탭 상단 강조선)
  * 2026-11-18        Built1            업무 탭 최대 개수 화면 기본값 제거 (sys_profile MDI_TAB_MAX_CNT 만 사용)
+ * 2026-11-28        Built1            업무 탭 글자 : 닫기(×) 버튼 영역을 뺀 나머지 폭의 가운데
+ * 2026-11-28        Built1            홈 버튼 숨김 (상단 로고 클릭으로 홈 이동), 첫 탭 위치 6
+ * 2026-11-28        Built1            업무 탭 글자 가운데 정렬 (textAlign · padding 스크립트 지정)
+ * 2026-11-28        Built1            업무 탭 시안 2 : 미선택 탭 연한 박스, 탭 아래 기준선에 붙임, 선택 탭 아래 기준선 제거
+ * 2026-11-28        Built1            메뉴바 톤업 시안 2 : 칩형 업무 탭 (높이 24, 흰 바탕 + 테두리), 하단 기준선 전체 연결
+ * 2026-11-28        Built1            프레임 구조 변경 : MenuFrame 을 VFrameSetContent 로 이동 (separatesize "42,30,*,0")
+ * 2026-11-28        Built1            업무 탭 선택 시 왼쪽 메뉴 아코디언 그룹 펼침 연동 (Form_Left.fn_selectMenu)
+ * 2026-11-28        Built1            안내 메시지 : 브라우저 alert → BES 공통 메시지 팝업(gfn_msgBoxText)
+ * 2026-11-28        Built1            업무 탭 닫기 시 변경사항 확인 (gfn_isFormChanged, NM-CNF-10050)
+ * 2026-11-29        Built1            한글 메시지 → 메시지번호 적용 (gfn_msgBox, 뒤에 // 국어 문구 주석)
+ * 2026-11-29        Built1            화면 열기 로그 : fn_writeOpenLog → log/LOG10000M/openProgram.do (sys_log, OPEN)
+ * 2026-11-29        Built1            홈 탭 추가 : 업무 탭 맨 앞 고정(btn_tab_home), 홈 화면일 때 선택 표시 (로고 · 홈 탭 클릭 시 홈)
+ * 2026-11-29        Built1            홈 탭 : 글자 → 집 아이콘(btn_MDI_home_N / _S), 너비 72 → 48
+ * 2026-11-29        Built1            홈 선택 시 홈 화면 데이터 다시 조회 (Form_Work.fn_search)
+ * 2026-11-29        Built1            탭 변경 시 왼쪽 메뉴 현재 화면 · 열린 화면 표시 갱신 (Form_Left.fn_refreshMark)
  ***************************************************************************************/
 
 
@@ -50,16 +65,19 @@ this.fv_activeMenuCd = "";
 this.fv_tabStartIndex = 0;
 
 // fv_tabLeft : 첫 번째 업무 탭 시작 위치 (홈 버튼 너비)
-this.fv_tabLeft = 42;
+this.fv_tabLeft = 6;     // 2026-11-28 : 홈 버튼 삭제 (홈 이동은 상단 로고 클릭)
 
 // fv_tabWidth : 업무 탭 1개 너비
 this.fv_tabWidth = 155;
 
+// 홈 탭 너비 (업무 탭 맨 앞 고정, 닫기 버튼 없음, 집 아이콘만 표시)
+this.fv_homeTabWidth = 48;
+
 // fv_tabTop : 업무 탭 상단 여백 (선택 탭 위로 MDI 배경이 보이도록)
 this.fv_tabTop = 4;
 
-// fv_tabHeight : 업무 탭 높이 (MDI 높이 30 - 상단 여백 4, 하단 기준선 1px 은 CSS 여백으로 제외)
-this.fv_tabHeight = 26;
+// fv_tabHeight : 업무 탭 높이 (MDI 높이 30 - 위 여백 4 - 하단 기준선 1 → 탭 아래가 기준선에 붙음)
+this.fv_tabHeight = 25;
 
 // fv_tabNavWidth : 이동 버튼 영역 너비 (btn_tabPrev 28 + btn_tabNext 28)
 this.fv_tabNavWidth = 56;
@@ -198,7 +216,7 @@ this.fn_openTab = function(sMenuCd, sMenuNm, sFormUrl)
 
     if (nMaxCnt > 0 && this.fv_tabList.length >= nMaxCnt)
     {
-        this.alert("화면은 최대 " + nMaxCnt + "개 까지 오픈 가능합니다.");
+        this.gfn_msgBox("NM-WRN-10000", [nMaxCnt]);   // 화면은 최대 {1}개 까지 오픈 가능합니다.
         return;
     }
 
@@ -207,7 +225,7 @@ this.fn_openTab = function(sMenuCd, sMenuNm, sFormUrl)
 
     if (!objFrameSet)
     {
-        this.alert("업무 FrameSet을 찾을 수 없습니다.");
+        this.gfn_msgBox("NM-ERR-10070");   // 업무 FrameSet을 찾을 수 없습니다.
         return;
     }
 
@@ -217,7 +235,7 @@ this.fn_openTab = function(sMenuCd, sMenuNm, sFormUrl)
     // 프레임 ID 중복 확인
     if (objFrameSet[sFrameId])
     {
-        this.alert("업무 프레임 ID가 중복됩니다.");
+        this.gfn_msgBox("NM-ERR-10080");   // 업무 프레임 ID가 중복됩니다.
         return;
     }
 
@@ -225,7 +243,7 @@ this.fn_openTab = function(sMenuCd, sMenuNm, sFormUrl)
     var objApp = nexacro.getApplication();
     var objContent = objApp.mainframe.VFrameSetMain.VFrameSetWork.HFrameSetWork.VFrameSetContent;
 
-    objContent.set_separatesize("30,0,*");
+    objContent.set_separatesize("42,30,0,*");
 
     // 신규 업무 ChildFrame 생성
     var objChildFrame = new nexacro.ChildFrame();
@@ -241,17 +259,52 @@ this.fn_openTab = function(sMenuCd, sMenuNm, sFormUrl)
     objChildFrame.set_showstatusbar(false);
     objChildFrame.set_formurl(sFormUrl);
 
+    // 열린 업무 탭 목록에 추가 (화면 표시 전에 등록 : 화면 onload 시점에 탭 정보 조회 가능)
+    this.fv_tabList.push({ menuCd: sMenuCd, menuNm: sMenuNm, formUrl: sFormUrl, frameId: sFrameId });
+
     // 신규 업무 화면 표시
     objChildFrame.show();
 	
 	// 업무 ChildFrame을 부모 FrameSet 영역에 최대화
 	objChildFrame.set_openstatus("maximize");
 
-    // 열린 업무 탭 목록에 추가
-    this.fv_tabList.push({ menuCd: sMenuCd, menuNm: sMenuNm, formUrl: sFormUrl, frameId: sFrameId });
-
     // 신규 업무 탭 선택
     this.fn_selectTab(sMenuCd);
+
+    // 화면 열기 로그 (sys_log, 작업구분 OPEN)
+    this.fn_writeOpenLog(sFormUrl);
+};
+
+
+/*
+ * 기능 : 화면 열기 로그 기록
+ * 설명 : 화면 파일명(com::COM12010M.xfdl → COM12010M)을 서버로 보내 sys_log 에 기록
+ *        로그 실패는 화면 동작에 영향 없음 (메시지 표시 안 함)
+ */
+this.fn_writeOpenLog = function(sFormUrl)
+{
+    var sPgmId = String(sFormUrl).replace(/^.*::/, "").replace(/^.*\//, "").replace(/\.xfdl$/i, "");
+
+    if (!this.ds_openLog)
+    {
+        var objDs = new Dataset("ds_openLog");
+        objDs.addColumn("PROGRAM_ID", "STRING", 50);
+        this.addChild("ds_openLog", objDs);
+    }
+
+    this.ds_openLog.clearData();
+    this.ds_openLog.setColumn(this.ds_openLog.addRow(), "PROGRAM_ID", sPgmId);
+
+    this.gfn_transaction("openProgram", "svcUrl::log/LOG10000M/openProgram.do", "inLog=ds_openLog", "", "", "fn_openLogCallBack");
+};
+
+
+/*
+ * 기능 : 화면 열기 로그 콜백 (결과 무시)
+ */
+this.fn_openLogCallBack = function(sSvcID, nErrCd, sErrMsg)
+{
+    if (nErrCd < 0) trace("[화면 열기 로그] 실패 : " + sErrMsg);
 };
 
 
@@ -273,13 +326,17 @@ this.fn_selectTab = function(sMenuCd)
     if (!sMenuCd)
     {
         // MDI 30px, 홈 화면 표시, 업무 FrameSet 숨김
-        objContent.set_separatesize("30,*,0");
+        objContent.set_separatesize("42,30,*,0");
 
         // 현재 활성 메뉴 코드 초기화
         this.fv_activeMenuCd = "";
 
         // 업무 탭 버튼 갱신 (현재 표시 위치 유지)
         this.fn_createTabs(false);
+
+        // 홈 화면 데이터 다시 조회 (Form_Work.fn_search)
+        var objHome = objContent.WorkFrame;
+        if (objHome && objHome.form && objHome.form.fn_search) objHome.form.fn_search("");
         return;
     }
 
@@ -293,8 +350,8 @@ this.fn_selectTab = function(sMenuCd)
 
     if (!objChildFrame) return;
 
-    // MDI 30px, 홈 화면 숨김, 업무 FrameSet 표시
-    objContent.set_separatesize("30,0,*");
+    // 상단 메뉴 42px, MDI 30px, 홈 화면 숨김, 업무 FrameSet 표시
+    objContent.set_separatesize("42,30,0,*");
 
     // 모든 업무 ChildFrame의 표시 상태 변경
 	for (var i = 0; i < objFrameSet.frames.length; i++)
@@ -360,12 +417,20 @@ this.fn_syncTopMenu = function(sMenuCd)
     if (!sTopMenuCd) return;
 
     // 상단 메뉴 프레임 조회
-    var objMenuFrame = objApp.mainframe.VFrameSetMain.VFrameSetWork.MenuFrame;
+    var objMenuFrame = objApp.mainframe.VFrameSetMain.VFrameSetWork.HFrameSetWork.VFrameSetContent.MenuFrame;
 
     if (!objMenuFrame || !objMenuFrame.form || !objMenuFrame.form.fn_selectTopMenu) return;
 
     // 상단 메뉴 선택 시 왼쪽 메뉴도 함께 갱신
     objMenuFrame.form.fn_selectTopMenu(sTopMenuCd);
+
+    // 2026-11-28 : 왼쪽 메뉴 아코디언 - 업무 메뉴가 속한 그룹만 펼치고 선택 표시
+    var objLeftFrame = objApp.mainframe.VFrameSetMain.VFrameSetWork.HFrameSetWork.LeftFrame;
+
+    if (objLeftFrame && objLeftFrame.form && objLeftFrame.form.fn_selectMenu)
+    {
+        objLeftFrame.form.fn_selectMenu(sMenuCd);
+    }
 };
 
 
@@ -396,8 +461,24 @@ this.fn_createTabs = function(bShowActive)
     var nTabCnt   = this.fv_tabList.length;
     var nTabWidth = this.fv_tabWidth;
 
-    // 업무 탭을 표시할 수 있는 영역 너비 (홈 버튼, 이동 버튼 영역 제외)
-    var nAreaWidth = this.getOffsetWidth() - this.fv_tabLeft - this.fv_tabNavWidth;
+    // 홈 탭 (맨 앞 고정, 닫기 없음) : 홈 화면일 때 선택 표시
+    var nHomeWidth = this.fv_homeTabWidth;
+    var bHomeActive = !this.fv_activeMenuCd;
+    var objHome = new nexacro.Button("btn_tab_home", this.fv_tabLeft + 2, this.fv_tabTop, nHomeWidth - 4, this.fv_tabHeight, null, null, null, null, null, null, this);
+
+    this.addChild("btn_tab_home", objHome);
+    objHome.set_text("");
+    objHome.set_icon(bHomeActive ? "url('theme://bes_icon/btn/btn_MDI_home_S.png')" : "url('theme://bes_icon/btn/btn_MDI_home_N.png')");
+    objHome.set_cssclass(bHomeActive ? "besMdiTabSelected" : "besMdiTab");
+    objHome.set_textAlign("center");
+    objHome.set_padding("0px");
+    objHome.set_cursor("pointer");
+    objHome.set_tooltiptext("홈");
+    objHome.addEventHandler("onclick", this.btn_home_onclick, this);
+    objHome.show();
+
+    // 업무 탭을 표시할 수 있는 영역 너비 (홈 탭, 이동 버튼 영역 제외)
+    var nAreaWidth = this.getOffsetWidth() - this.fv_tabLeft - nHomeWidth - this.fv_tabNavWidth;
 
     // 한 번에 표시 가능한 업무 탭 개수 (최소 1개)
     var nVisibleCnt = Math.max(1, Math.floor(nAreaWidth / nTabWidth));
@@ -437,12 +518,13 @@ this.fn_createTabs = function(bShowActive)
 
     this.fv_tabStartIndex = Math.min(Math.max(0, this.fv_tabStartIndex), nMaxStart);
 
-    // 표시 범위의 업무 탭만 생성
-    var nLeft = this.fv_tabLeft;
+    // 표시 범위의 업무 탭만 생성 (홈 탭 오른쪽부터)
+    var nLeft = this.fv_tabLeft + nHomeWidth;
     var nEnd  = Math.min(nTabCnt, this.fv_tabStartIndex + nVisibleCnt);
 
-    // 화면에 표시된 선택 탭의 왼쪽 위치 (선택 탭이 화면에 없으면 -1)
-    var nActiveLeft = -1;
+    // 화면에 표시된 선택 탭의 왼쪽 위치 · 너비 (홈 화면이면 홈 탭, 선택 탭이 화면에 없으면 -1)
+    var nActiveLeft  = bHomeActive ? this.fv_tabLeft : -1;
+    var nActiveWidth = bHomeActive ? nHomeWidth : nTabWidth;
 
     for (var j = this.fv_tabStartIndex; j < nEnd; j++)
     {
@@ -456,12 +538,15 @@ this.fn_createTabs = function(bShowActive)
 
         // 업무 탭 선택 버튼
         var sTabId = "btn_tab_" + j;
-        var objTab = new nexacro.Button(sTabId, nLeft, this.fv_tabTop, nTabWidth, this.fv_tabHeight, null, null, null, null, null, null, this);
+        // 2026-11-28 : 칩형 탭 (좌우 2px 간격)
+        var objTab = new nexacro.Button(sTabId, nLeft + 2, this.fv_tabTop, nTabWidth - 4, this.fv_tabHeight, null, null, null, null, null, null, this);
 
         this.addChild(sTabId, objTab);
 
         objTab.set_text(objInfo.menuNm);
         objTab.set_cssclass(bActive ? "besMdiTabSelected" : "besMdiTab");
+        objTab.set_textAlign("center");                 // 글자 가운데 (CSS 와 동일하게 스크립트에서도 지정)
+        objTab.set_padding("0px 28px 0px 0px");         // 오른쪽 28 : 닫기(×) 버튼 영역을 뺀 나머지 폭의 가운데
         objTab.set_cursor("pointer");
         objTab.menuCd = objInfo.menuCd;
 
@@ -470,8 +555,8 @@ this.fn_createTabs = function(bShowActive)
 
         // 업무 탭 닫기 버튼 (탭 글자와 같은 높이 : 선택 탭은 위 여백 2px, 기본 탭은 아래 여백 6px 기준)
         var sCloseId  = "btn_close_" + j;
-        var nCloseTop = bActive ? this.fv_tabTop + 4 : this.fv_tabTop + 2;
-        var objClose  = new nexacro.Button(sCloseId, nLeft + nTabWidth - 26, nCloseTop, 18, 18, null, null, null, null, null, null, this);
+        var nCloseTop = this.fv_tabTop + 4;      // 탭 높이 25 가운데
+        var objClose  = new nexacro.Button(sCloseId, nLeft + nTabWidth - 28, nCloseTop, 18, 18, null, null, null, null, null, null, this);
 
         this.addChild(sCloseId, objClose);
 
@@ -486,18 +571,16 @@ this.fn_createTabs = function(bShowActive)
         nLeft += nTabWidth;
     }
 
-    // 하단 기준선 구간 설정 (선택 탭 아래는 선 없음)
+    // 하단 기준선 : 선택 탭 아래만 비움 (선택 탭이 업무 화면과 이어지도록)
+    //   탭은 좌우 2px 간격으로 그리므로 선택 탭 실제 위치 = nActiveLeft + 2 ~ nActiveLeft + nTabWidth - 2
     if (nActiveLeft >= 0)
-	{
-		// 왼쪽 구간 : 왼쪽 끝 ~ 선택 탭 왼쪽
-		this.sta_tabLineL.set_width(nActiveLeft);
-
-		// 오른쪽 구간 : 선택 탭 오른쪽 ~ 오른쪽 끝 (right=0 고정)
-		this.sta_tabLineR.set_left(nActiveLeft + nTabWidth);
-	}
+    {
+        this.sta_tabLineL.set_width(nActiveLeft + 2);
+        this.sta_tabLineR.set_left(nActiveLeft + nActiveWidth - 2);
+    }
     else
     {
-        // 홈 화면이거나 선택 탭이 화면 밖이면 기준선 전체 표시
+        // 선택 탭이 화면 밖이면 기준선 전체 표시
         this.sta_tabLineL.set_width(0);
         this.sta_tabLineR.set_left(0);
     }
@@ -505,6 +588,14 @@ this.fn_createTabs = function(bShowActive)
     // 이동 버튼 활성 상태 (왼쪽에 가려진 탭이 있으면 ‹ 활성, 오른쪽에 가려진 탭이 있으면 › 활성)
     this.btn_tabPrev.set_enable(this.fv_tabStartIndex > 0);
     this.btn_tabNext.set_enable(this.fv_tabStartIndex + nVisibleCnt < nTabCnt);
+
+    // 왼쪽 메뉴 현재 화면 · 열린 화면 표시 갱신 (탭 열기 · 선택 · 닫기 · 홈 공통)
+    var objLeftFrame = nexacro.getApplication().mainframe.VFrameSetMain.VFrameSetWork.HFrameSetWork.LeftFrame;
+
+    if (objLeftFrame && objLeftFrame.form && objLeftFrame.form.fn_refreshMark)
+    {
+        objLeftFrame.form.fn_refreshMark();
+    }
 };
  
 
@@ -613,7 +704,7 @@ this.fn_closeAllTabs = function()
     this.fn_createTabs(false);
 
     // 기존 Form_Work 홈 화면 표시
-    objContent.set_separatesize("30,*,0");
+    objContent.set_separatesize("42,30,*,0");
 
     return true;
 };
@@ -629,6 +720,9 @@ this.fn_closeAllTabs = function()
 this.Form_Mdi_onload = function(obj, e)
 {
     this.fn_init(obj, e);
+
+    // 홈 탭 표시 (업무 탭이 없어도 홈 탭은 항상 표시)
+    this.fn_createTabs(false);
 };
 
 
@@ -641,9 +735,7 @@ this.Form_Mdi_onload = function(obj, e)
  */
 this.Form_Mdi_onsize = function(obj, e)
 {
-    // 업무 탭이 없으면 다시 그릴 필요 없음
-    if (this.fv_tabList.length == 0) return;
-
+    // 홈 탭 · 업무 탭 다시 그림
     this.fn_createTabs(true);
 };
 
@@ -668,10 +760,29 @@ this.fn_tab_onclick = function(obj, e)
 
 /*
  * 기능 : 업무 탭 닫기 버튼 클릭
+ * 설명 : 해당 탭 화면에 저장하지 않은 변경사항이 있으면 확인 메시지 표시
+ *        "변경사항이 존재합니다. 화면을 닫으시겠습니까?" (NM-CNF-10050) → [예] 닫기 / [아니오] 유지
+ *        변경사항이 없으면 바로 닫기
  */
 this.fn_close_onclick = function(obj, e)
 {
-    this.fn_closeTab(obj.menuCd);
+    var sMenuCd     = obj.menuCd;
+    var objInfo     = this.fn_getTabInfo(sMenuCd);
+    var objFrameSet = this.fn_getWorkFrameSet();
+    var objFrame    = (objInfo && objFrameSet) ? objFrameSet[objInfo.frameId] : null;
+
+    // 변경사항 있음 : 확인 후 닫기
+    if (objFrame && objFrame.form && this.gfn_isFormChanged(objFrame.form))
+    {
+        this.gfn_msgConfirm("NM-CNF-10050", "변경사항이 존재합니다. 화면을 닫으시겠습니까?", function()
+        {
+            this.fn_closeTab(sMenuCd);
+        });
+        return;
+    }
+
+    // 변경사항 없음 : 바로 닫기
+    this.fn_closeTab(sMenuCd);
 };
 
 

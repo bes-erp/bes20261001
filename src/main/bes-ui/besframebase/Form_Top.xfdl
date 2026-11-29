@@ -1,15 +1,28 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <FDL version="2.1">
   <Form id="Form_Top" width="1080" height="50" titletext="공통 상단 영역" cssclass="besTopForm" scrollbartype="none" onload="Form_Top_onload">
+    <Objects>
+      <!-- 언어 선택 목록 (fn_setLanguageList : 공통 LIB gfn_getLanguageInfo 기준) -->
+      <Dataset id="ds_lang">
+        <ColumnInfo>
+          <Column id="LANG_CD" type="STRING" size="10"/>
+          <Column id="LANG_NM" type="STRING" size="50"/>
+          <Column id="FLAG" type="STRING" size="256"/>
+          <Column id="SEL_YN" type="STRING" size="1"/>
+        </ColumnInfo>
+      </Dataset>
+    </Objects>
     <Layouts>
       <Layout width="1080" height="50" screenid="Desktop_screen">
-        <ImageViewer id="img_Brand" taborder="0" left="20" top="13" width="24" height="24" image="url('theme://bes_icon/bes_logo.png')" stretch="fit" cssclass="besTopLogo"/>
-        <Static id="sta_Brand" taborder="1" text="BES" left="img_Brand:12" top="0" width="52" height="49" padding="0px" fittocontents="width" wordWrap="none" cssclass="besTopBrand" cursor="pointer" onclick="sta_Brand_onclick"/>
-        <Static id="sta_SystemName" taborder="2" text="Built1 Enterprise System" left="sta_Brand:12" top="0" width="138" height="49" padding="0px" fittocontents="width" wordWrap="none" cssclass="besTopSystemName"/>
-        <Button id="btn_language" taborder="7" text="한국어/KR" left="sta_SystemName:12" top="10" width="140" height="30" cssclass="besTopLanguage" icon="theme://images_ifc/img_TF_kr.png" tabstop="false"/>
-        <Button id="btn_logout" taborder="6" text="로그아웃" right="20" top="0" width="60" height="49" padding="0px" fittocontents="width" wordWrap="none" cssclass="besTopActionButton" cursor="pointer" onclick="btn_logout_onclick"/>
-        <Static id="sta_Separator" taborder="5" text="|" right="btn_logout:12" top="0" width="8" height="49" padding="0px" fittocontents="width" textAlign="center" cssclass="besTopSeparator"/>
-        <Button id="btn_user" taborder="3" text="" right="sta_Separator:12" top="0" width="220" height="49" textAlign="right" wordWrap="none" cssclass="besTopUser" onclick="btn_user_onclick"/>
+        <ImageViewer id="img_Brand" taborder="0" left="8" top="11" width="28" height="28" image="url('theme://bes_image/main/top_logo_wait.png')" stretch="fit" cssclass="besTopLogo" cursor="pointer" tooltiptext="홈" onclick="sta_Brand_onclick"/>
+        <Static id="sta_Brand" taborder="1" text="BES" left="img_Brand:0" top="0" width="0" height="49" visible="false" padding="0px" wordWrap="none" cssclass="besTopBrand" cursor="pointer" onclick="sta_Brand_onclick"/>
+        <Static id="sta_SystemName" taborder="2" text="Built1 Enterprise System" left="img_Brand:10" top="0" width="150" height="49" padding="0px" verticalAlign="middle" fittocontents="width" wordWrap="none" cssclass="besTopSystemName"/>
+        <Static id="sta_env" taborder="19" text="" left="sta_SystemName:10" top="15" width="48" height="20" visible="false" textAlign="center" verticalAlign="middle" cssclass="besTopEnvDev"/>
+        <Button id="btn_language" taborder="7" text="" right="sta_divLang:12" top="12" width="96" height="26" verticalAlign="middle" cssclass="besTopLanguage" cursor="pointer" tabstop="false" onclick="btn_language_onclick"/>
+        <Static id="sta_divLang" taborder="17" text="" right="btn_user:12" top="17" width="1" height="16" cssclass="besTopDivider"/>
+        <Button id="btn_logout" taborder="6" text="로그아웃" right="20" top="12" width="72" height="26" padding="0px 12px" verticalAlign="middle" wordWrap="none" cssclass="besTopActionButton" cursor="pointer" onclick="btn_logout_onclick"/>
+        <Static id="sta_Separator" taborder="5" text="" right="btn_logout:0" top="0" width="10" height="49" padding="0px" visible="false" textAlign="center" cssclass="besTopSeparator"/>
+        <Button id="btn_user" taborder="3" text="" right="sta_Separator:0" top="0" width="220" height="49" padding="0px" textAlign="right" verticalAlign="middle" wordWrap="none" cssclass="besTopUser" onclick="btn_user_onclick"/>
         <PopupDiv id="pdv_userInfo" taborder="16" visible="false" left="803" top="50" width="257" height="254" cssclass="besUserPopup">
           <Layouts>
             <Layout width="257" height="254">
@@ -22,6 +35,38 @@
               <Static id="sta_dept" taborder="6" text="" left="20" top="160" right="20" height="20" wordWrap="none" cssclass="besUserPopupValue"/>
               <Static id="sta_loginTimeLabel" taborder="7" text="로그인 시간" left="20" top="194" right="20" height="20" cssclass="besUserPopupLabel"/>
               <Static id="sta_loginTime" taborder="8" text="" left="20" top="214" right="20" height="20" wordWrap="none" cssclass="besUserPopupValue"/>
+            </Layout>
+          </Layouts>
+        </PopupDiv>
+        <!-- 언어 선택 목록 (원형 국기 + 언어명 + 선택 표시) -->
+        <PopupDiv id="pdv_lang" taborder="18" visible="false" left="0" top="50" width="150" height="158" cssclass="besLangPopup">
+          <Layouts>
+            <Layout width="150" height="158">
+              <Grid id="grd_lang" taborder="0" left="4" top="4" right="4" bottom="4" binddataset="ds_lang" autofittype="col" selecttype="row" scrollbartype="none" cssclass="besLangGrid" oncellclick="pdv_lang_grd_lang_oncellclick">
+                <Formats>
+                  <Format id="default">
+                    <Columns>
+                      <Column size="28"/>
+                      <Column size="90"/>
+                      <Column size="24"/>
+                    </Columns>
+                    <Rows>
+                      <Row size="0" band="head"/>
+                      <Row size="30"/>
+                    </Rows>
+                    <Band id="head">
+                      <Cell/>
+                      <Cell col="1"/>
+                      <Cell col="2"/>
+                    </Band>
+                    <Band id="body">
+                      <Cell displaytype="imagecontrol" text="bind:FLAG" cssclass="expr:SEL_YN == 'Y' ? 'langFlagSel' : 'langFlag'"/>
+                      <Cell col="1" text="bind:LANG_NM" cssclass="expr:SEL_YN == 'Y' ? 'langNameSel' : 'langName'"/>
+                      <Cell col="2" displaytype="imagecontrol" text="expr:SEL_YN == 'Y' ? 'theme://bes_icon/img_TF_check.png' : ''" cssclass="expr:SEL_YN == 'Y' ? 'langCheckSel' : 'langCheck'"/>
+                    </Band>
+                  </Format>
+                </Formats>
+              </Grid>
             </Layout>
           </Layouts>
         </PopupDiv>
@@ -54,6 +99,18 @@
  * 2026-11-13        Built1            사용자정보 팝업 추가 (패스워드 변경 버튼 팝업으로 이동)
  * 2026-11-13        Built1            로그아웃 시 서버 세션 무효화(logout.do) 연동
  * 2026-11-13        Built1            사용자정보 팝업 위치를 사용자 아이콘 ~ 로그아웃 영역에 맞춤
+ * 2026-11-28        Built1            로그아웃 확인 · 안내 메시지 : 브라우저 confirm/alert → BES 공통 메시지 팝업(gfn_msgBoxText)
+ * 2026-11-29        Built1            한글 메시지 → 메시지번호 적용 (gfn_msgBox, 뒤에 // 국어 문구 주석)
+ * 2026-11-28        Built1            헤더 시안 2 : 연한 블루 그라데이션, 파비콘 로고(img_Brand, 클릭 시 홈), BES 글자 삭제
+ *                                     언어 · 로그아웃 박스형, 세로 가운데 정렬
+ * 2026-11-28        Built1            언어 버튼 기본 아이콘 경로 bes_icon/img_TF_kr.png (images_ifc 폴더명 변경)
+ * 2026-11-28        Built1            BES 좌측을 햄버거 아이콘 좌측(20px)에 맞춤, 로고 이미지 숨김
+ *                                     헤더 항목(시스템명·언어·사용자·로그아웃) BES 하단 기준 정렬
+ * 2026-11-29        Built1            언어 선택 A안 : 지구본 + 언어명 버튼 (사용자명 앞, 구분선), 클릭 시 원형 국기 목록(pdv_lang)
+ *                                     사용자명 버튼 너비를 글자 폭에 맞춤 (언어 버튼 위치 기준)
+ * 2026-11-29        Built1            언어 버튼이 사용자명과 겹치는 문제 수정 : 위치를 숫자로 직접 계산 (fn_setLanguagePos)
+ * 2026-11-29        Built1            실행 환경 표시(sta_env) : 시스템명 오른쪽 LOCAL · DEV 표시, 운영은 숨김 (fn_setServerEnv)
+ * 2026-11-29        Built1            B 로고 항상 회전 (top_logo_wait.png, fv_logoAlwaysSpin = true : 공통 LIB 처리중 전환 안 함)
  ***************************************************************************************/
 
 
@@ -66,6 +123,9 @@ this.fv_popupMinWidth = 233;
 
 // 사용자명 앞 아이콘 영역 너비 (아이콘 18 + 아이콘과 글자 간격 6)
 this.fv_userIconWidth = 24;
+
+// B 로고 항상 회전 여부 : true 이면 공통 LIB(_gfn_waitLogo)가 로고 이미지를 바꾸지 않음
+this.fv_logoAlwaysSpin = true;
 
 // 사용자명 글꼴 (xcss .Button.besTopUser 의 font 와 동일하게 유지)
 this.fv_userFont = "12px Malgun Gothic";
@@ -135,7 +195,7 @@ this.fn_logout = function()
 
     if (!objFrameSet)
     {
-        this.alert("메인 프레임을 찾을 수 없습니다.");
+        this.gfn_msgBox("NM-ERR-10050");   // 메인 프레임을 찾을 수 없습니다.
         return;
     }
 
@@ -145,14 +205,14 @@ this.fn_logout = function()
     // 업무 탭 관리 함수 존재 여부 확인
     if (!objMdiFrame || !objMdiFrame.form || !objMdiFrame.form.fn_closeAllTabs)
     {
-        this.alert("업무 탭 초기화 함수를 찾을 수 없습니다.");
+        this.gfn_msgBox("NM-ERR-10090");   // 업무 탭 초기화 함수를 찾을 수 없습니다.
         return;
     }
 
     // 로그아웃 전 열린 업무 ChildFrame 및 탭 전체 제거
     if (!objMdiFrame.form.fn_closeAllTabs())
     {
-        this.alert("업무 화면 초기화에 실패했습니다.");
+        this.gfn_msgBox("NM-ERR-10100");   // 업무 화면 초기화에 실패했습니다.
         return;
     }
 
@@ -166,6 +226,9 @@ this.fn_logout = function()
 
     // 로그인 사용자정보 초기화 (공통 LIB)
     this.gfn_clearUserInfo();
+
+    // 실행 환경 표시 숨김
+    this.fn_setServerEnv("");
 
     // 상단 사용자 표시 정보 초기화
     this.fn_setUserInfo();
@@ -272,12 +335,36 @@ this.fn_setUserInfo = function(sUserName)
 
     // 상단 환영 문구 표시
     this.btn_user.set_text(sDisplayName + "님 환영합니다");
+
+    // 사용자명 버튼 너비를 글자 폭에 맞춤
+    var nTextWidth = this.gfn_getTextWidth(this.btn_user.text, this.fv_userFont);
+
+    // (글꼴 차이 여유 6px : fv_userFont 와 xcss BESFont 폭이 다를 수 있음)
+    if (nTextWidth > 0) this.btn_user.set_width(nTextWidth + this.fv_userIconWidth + 6);
+
+    // 구분선 · 언어 버튼 위치 : 사용자명 버튼 왼쪽에 숫자로 직접 배치 (상대 위치는 너비 변경 시 갱신되지 않음)
+    this.fn_setLanguagePos();
+};
+
+/**
+ * @description     구분선(sta_divLang) · 언어 버튼(btn_language) 위치 설정
+ *                  - 오른쪽 기준 : 로그아웃(20 + 72) + 구분 영역(10) = 102 → 사용자명 버튼 오른쪽 끝
+ *                  - 사용자명 왼쪽 12px 에 구분선, 구분선 왼쪽 12px 에 언어 버튼
+ */
+this.fn_setLanguagePos = function()
+{
+    var nUserRight = 20 + this.btn_logout.getOffsetWidth() + this.sta_Separator.getOffsetWidth();
+    var nDivRight  = nUserRight + this.btn_user.getOffsetWidth() + 12;
+
+    this.sta_divLang.set_right(nDivRight);
+    this.btn_language.set_right(nDivRight + 1 + 12);
 };
 
 /**
  * @description     선택 언어 표시 함수
- *                  - 로그인에서 선택한 언어의 국기 이미지와 언어명 표시 (상단에서 변경 불가)
- * @param           {sLanguage  : String    }   언어 코드           : KO, EN, ZH
+ *                  - 버튼 : 지구본 아이콘(xcss) + 언어명 ("한국어/KR" → "한국어")
+ *                  - 언어 선택 목록(ds_lang) 선택 표시 갱신
+ * @param           {sLanguage  : String    }   언어 코드           : KO, EN, ZH, JA, OT
  * @example         this.fn_setLanguageInfo("KO");
  */
 this.fn_setLanguageInfo = function(sLanguage)
@@ -285,9 +372,60 @@ this.fn_setLanguageInfo = function(sLanguage)
     // 공통 LIB에서 언어 표시 정보 조회
     var objLanguageInfo = this.gfn_getLanguageInfo(sLanguage);
 
-    // 상단 언어 표시 영역에 적용
-    this.btn_language.set_text(objLanguageInfo.name);
-    this.btn_language.set_icon(objLanguageInfo.flag);
+    // 상단 언어 버튼 : 언어명만 표시 (국기는 목록에서 표시)
+    this.btn_language.set_text(objLanguageInfo.name.split("/")[0]);
+
+    // 언어 선택 목록 구성 및 선택 표시
+    this.fn_setLanguageList(objLanguageInfo.code);
+};
+
+/**
+ * @description     실행 환경 표시 (시스템명 오른쪽)
+ *                  - local : LOCAL (회색) / dev : DEV (주황) / prod · 값 없음 : 숨김
+ *                  - 값 : 로그인 결과 SERVER_ENV (서버 Tomcat 실행 옵션 -Dbes.env)
+ * @param           {sEnv : String}   local, dev, prod
+ */
+this.fn_setServerEnv = function(sEnv)
+{
+    var sValue = String(sEnv || "").toLowerCase();
+
+    if (sValue == "local" || sValue == "dev")
+    {
+        this.sta_env.set_text(sValue.toUpperCase());
+        this.sta_env.set_cssclass(sValue == "local" ? "besTopEnvLocal" : "besTopEnvDev");
+        this.sta_env.set_visible(true);
+        return;
+    }
+
+    this.sta_env.set_visible(false);
+};
+
+/**
+ * @description     언어 선택 목록(ds_lang) 구성
+ *                  - 언어 코드 / 언어명 / 원형 국기 : 공통 LIB(gfn_getLanguageInfo) 기준
+ *                  - 원형 국기 이미지 : 국기 이미지명 + "_r" (예 : img_TF_kr.png → img_TF_kr_r.png)
+ * @param           {sLanguage  : String    }   선택 언어 코드
+ */
+this.fn_setLanguageList = function(sLanguage)
+{
+    var arrLanguage = ["KO", "EN", "ZH", "JA", "OT"];
+
+    this.ds_lang.set_enableevent(false);
+    this.ds_lang.clearData();
+
+    for (var i = 0; i < arrLanguage.length; i++)
+    {
+        var objInfo = this.gfn_getLanguageInfo(arrLanguage[i]);
+        var nRow    = this.ds_lang.addRow();
+
+        this.ds_lang.setColumn(nRow, "LANG_CD", objInfo.code);
+        this.ds_lang.setColumn(nRow, "LANG_NM", objInfo.name.split("/")[0]);
+        this.ds_lang.setColumn(nRow, "FLAG",    objInfo.flag.replace(".png", "_r.png"));
+        this.ds_lang.setColumn(nRow, "SEL_YN",  objInfo.code == sLanguage ? "Y" : "N");
+    }
+
+    this.ds_lang.set_enableevent(true);
+    this.ds_lang.set_rowposition(-1);
 };
 
 
@@ -322,7 +460,7 @@ this.sta_Brand_onclick = function(obj, e)
 
     if (!objMdiFrame || !objMdiFrame.form || !objMdiFrame.form.fn_selectTab)
     {
-        this.alert("MdiFrame을 찾을 수 없습니다.");
+        this.gfn_msgBox("NM-ERR-10060");   // MdiFrame을 찾을 수 없습니다.
         return;
     }
 
@@ -375,6 +513,36 @@ this.btn_user_onclick = function(obj, e)
 };
 
 /**
+ * @description     언어 버튼 클릭 이벤트 : 언어 선택 목록 표시 (버튼 왼쪽 끝 기준, 상단 영역 바로 아래)
+ */
+this.btn_language_onclick = function(obj, e)
+{
+    var nHeight = this.ds_lang.rowcount * 30 + 8;
+
+    this.pdv_lang.set_height(nHeight);
+    this.pdv_lang.trackPopup(obj.getOffsetLeft(), obj.getOffsetTop() + obj.getOffsetHeight() + 6);
+};
+
+/**
+ * @description     언어 선택 목록 클릭
+ *                  - 선택 언어 저장 (공통 LIB : gfn_setLanguage → PrivateProfile, 다음 로그인 기본값)
+ *                  - 서버 세션 언어 · 화면 문구 다국어 전환은 다국어 적용 시 추가 (TODO)
+ */
+this.pdv_lang_grd_lang_oncellclick = function(obj, e)
+{
+    this.pdv_lang.closePopup();
+
+    if (e.row < 0) return;
+
+    var sLanguage = this.ds_lang.getColumn(e.row, "LANG_CD");
+
+    if (sLanguage == this.gfn_getCurrentLanguage()) return;
+
+    sLanguage = this.gfn_setLanguage(sLanguage);
+    this.fn_setLanguageInfo(sLanguage);
+};
+
+/**
  * @description     로그아웃 버튼 클릭 이벤트
  *                  - 확인 후 서버 세션 무효화 요청
  * @param           {obj    : nexacro.Button            }   이벤트 발생 컴포넌트 : btn_logout
@@ -382,8 +550,20 @@ this.btn_user_onclick = function(obj, e)
  */
 this.btn_logout_onclick = function(obj, e)
 {
-    // 로그아웃 확인
-    if (!this.confirm("로그아웃 하시겠습니까?")) return;
+    // 로그아웃 확인 : BES 공통 메시지 팝업 (확인 유형, 예/아니오)
+    // TODO : 메시지 등록 후 this.gfn_msgBox("메시지번호", null, "fn_logoutConfirmCallback") 로 변경
+    this.gfn_msgBox("NM-CNF-10010", null, "fn_logoutConfirmCallback", "YN");   // 로그아웃 하시겠습니까?
+};
+
+/**
+ * @description     로그아웃 확인 팝업 콜백
+ *                  - 예(Y) 선택 시에만 서버 세션 무효화 요청
+ * @param           {sMessageNum : String}   메시지번호 (gfn_msgBoxText 는 "")
+ * @param           {sReturn     : String}   "Y" 예, "N" 아니오
+ */
+this.fn_logoutConfirmCallback = function(sMessageNum, sReturn)
+{
+    if (sReturn != "Y") return;
 
     // 로그아웃 요청
     this.fn_requestLogout();
@@ -401,7 +581,7 @@ this.pdv_userInfo_btn_changePw_onclick = function(obj, e)
     this.pdv_userInfo.closePopup();
 
     // 개발 전 안내
-    this.alert("개발 예정");
+    this.gfn_msgBox("NM-INF-10000");   // 개발 예정입니다.
 };
 
 /**
@@ -416,7 +596,7 @@ this.pdv_userInfo_btn_changeUserInfo_onclick = function(obj, e)
     this.pdv_userInfo.closePopup();
 
     // 개발 전 안내
-    this.alert("개발 예정");
+    this.gfn_msgBox("NM-INF-10000");   // 개발 예정입니다.
 };
 ]]></Script>
   </Form>

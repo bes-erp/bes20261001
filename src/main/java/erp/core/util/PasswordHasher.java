@@ -72,7 +72,7 @@ public final class PasswordHasher {
 	                                   .generateSecret(spec)
 	                                   .getEncoded();
 	        } catch (Exception e) {
-	            throw new IllegalStateException("PBKDF2 계산 실패", e);
+	            throw new IllegalStateException(MessageFinder.getMessage("JM-ERR-10100"), e);   // 비밀번호 암호화 처리 중 오류가 발생하였습니다.
 	        } finally {
 	            spec.clearPassword();
 	        }

@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<!--
+    =====================================================================================
+    BES 공통 오류 페이지 : 50x.html (2026.11.29)
+    - nginx (bes_locations.conf error_page) · Tomcat (web.xml error-page) 공용
+    - 정적 HTML : 서버(Tomcat)가 꺼져 있어도 nginx 가 표시, 외부 파일 · 스크립트 사용 안 함 (로고는 내장 이미지)
+    - 서버 버전 · 주소 · 오류 상세 등 기술 정보는 표시하지 않음
+    =====================================================================================
+-->
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>BES - 서비스에 일시적인 문제가 발생했습니다</title>
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%}
+  body{font-family:'Malgun Gothic','맑은 고딕',sans-serif;color:#1F2937;background:#EEF2F7;
+       background-image:radial-gradient(#D5DEEA 1px,transparent 1px);background-size:22px 22px;
+       display:flex;align-items:center;justify-content:center;padding:24px}
+  .card{width:100%;max-width:520px;background:#fff;border:1px solid #DCE3EE;border-radius:12px;
+        box-shadow:0 10px 30px rgba(31,63,115,.10);padding:40px 44px;text-align:center}
+  .logo{width:56px;height:56px;border-radius:12px}
+  .code{margin-top:18px;font-size:13px;font-weight:700;letter-spacing:2px;color:#3F5A80}
+  h1{margin:8px 0 12px;font-size:22px;color:#1F3F73}
+  p{margin:0;font-size:14px;line-height:1.7;color:#5A6577;word-break:keep-all}
+  .btn{display:inline-block;margin-top:28px;padding:10px 26px;border-radius:6px;background:#1F3F73;color:#fff;
+       font-size:14px;font-weight:700;text-decoration:none}
+  .btn:hover{background:#2E4B78}
+  .foot{margin-top:24px;font-size:12px;color:#8A94A6}
+</style>
+</head>
+<body>
+  <div class="card">
+    <img class="logo" src="data:image/png;base64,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" alt="BES">
+    <div class="code">5xx</div>
+    <h1>서비스에 일시적인 문제가 발생했습니다</h1>
+    <p>서버 점검 중이거나 일시적으로 응답하지 않습니다.<br>잠시 후 다시 시도해 주세요.<br>문제가 계속되면 시스템 관리자에게 문의해 주세요.</p>
+    <a class="btn" href="/bes-ui/">처음 화면으로</a>
+    <div class="foot">Built1 Enterprise System</div>
+  </div>
+</body>
+</html>

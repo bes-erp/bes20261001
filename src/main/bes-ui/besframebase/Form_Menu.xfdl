@@ -1,12 +1,12 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <FDL version="2.1">
-  <Form id="Form_Menu" width="1080" height="46" titletext="공통 상단 메뉴" cssclass="besMenuForm" scrollbartype="none" scrolltype="none" onload="Form_Menu_onload">
+  <Form id="Form_Menu" width="1080" height="42" titletext="공통 상단 메뉴" cssclass="besMenuForm" scrollbartype="none" scrolltype="none" onload="Form_Menu_onload">
     <Layouts>
-      <Layout width="1080" height="46" screenid="Desktop_screen">
-        <Div id="div_menu" taborder="0" left="0" top="0" right="0" bottom="0" cssclass="besMenuDiv" scrollbartype="none" scrolltype="none">
+      <Layout width="1080" height="42" screenid="Desktop_screen">
+        <Div id="div_menu" taborder="0" left="0" top="0" right="0" bottom="0" cssclass="besMenuDiv" scrollbartype="none" scrolltype="none" formscrollbartype="none" formscrolltype="none">
           <Layouts>
-            <Layout width="1080" height="46">
-              <Button id="btn_toggleMenu" taborder="0" left="0" top="0" width="58" height="42" text="" cssclass="besMenuToggleClose" cursor="pointer" onclick="btn_toggleMenu_onclick"/>
+            <Layout width="1080" height="42">
+              <Button id="btn_toggleMenu" taborder="0" left="0" top="0" width="0" height="42" text="" visible="false" cssclass="besMenuToggleClose" cursor="pointer" onclick="btn_toggleMenu_onclick"/>
             </Layout>
           </Layouts>
         </Div>
@@ -28,6 +28,11 @@
  * 2026-11-05        Built1            왼쪽 메뉴 접기 및 펼치기 기능 추가
  * 2026-11-05        Built1            MDI 탭 선택 시 상단 및 왼쪽 메뉴 연동
  * 2026-11-06        Built1            전역 Dataset 및 프레임 ID 변경
+ * 2026-11-28        Built1            왼쪽 메뉴 접기/펼치기를 Form_Left.fn_toggleFold 로 위임 (40px 아이콘 바)
+ * 2026-11-28        Built1            메뉴바 톤업 시안 2 : 블루 띠 #B9CBE4, 알약형 메뉴 버튼 (높이 30)
+ * 2026-11-28        Built1            햄버거 버튼 숨김 (메뉴 접기는 좌측 메뉴 손잡이), 메뉴 시작 위치 8
+ * 2026-11-28        Built1            Form 높이 46 → 42 (프레임 높이와 동일, 스크롤 제거), 메뉴 박스 높이 26
+ * 2026-11-29        Built1            최종 조합 시안 : 스틸 네이비 띠 #3F5A80, 탭형 메뉴 (높이 42, 선택 #4E6C96 + 청록 강조선)
  ***************************************************************************************/
 
 
@@ -124,7 +129,7 @@ this.fn_createTopMenu = function()
 
     // nLeft : 첫 번째 상단 메뉴 버튼의 시작 X좌표
     // 햄버거 버튼 너비 58px 이후부터 메뉴 버튼 배치
-    var nLeft = 58;
+    var nLeft = 14;    // 2026-11-29 : 탭형 메뉴 → 왼쪽 여백 14
 
     // nWidth : 상단 메뉴 버튼 하나의 너비
     // 각 메뉴 버튼을 120px 간격으로 배치
@@ -164,6 +169,7 @@ this.fn_createTopMenu = function()
         // nWidth : 버튼 너비
         // 42 : 버튼 높이
         // objForm : 버튼을 생성할 부모 Form
+        // 2026-11-29 : 탭형 메뉴 버튼 (띠 높이 42 전체, 버튼 사이 여백 없음 : 좌측 메뉴 탭과 동일)
         var objButton = new nexacro.Button(sButtonId, nLeft, 0, nWidth, 42, null, null, null, null, null, null, objForm);
 
         // 생성한 버튼을 div_menu 내부 Form에 자식 컴포넌트로 등록
@@ -265,48 +271,19 @@ this.fn_selectTopMenu = function(sMenuCd)
 
 /*
  * 기능 : 왼쪽 메뉴 접기 및 펼치기
- * 설명 : HFrameSetWork의 왼쪽 영역 너비를 변경하여
- *        왼쪽 메뉴를 접거나 다시 펼치는 기능
+ * 설명 : 2026-11-28 좌측 메뉴 최종안 적용
+ *        접기/펼치기 처리는 Form_Left.fn_toggleFold 에서 일괄 처리
+ *        - 펼침 : HFrameSetWork "200,*"
+ *        - 접힘 : HFrameSetWork "40,*" (40px 아이콘 바)
+ *        - fv_leftMenuOpen, 햄버거 버튼 CSS 는 Form_Left.fn_applyFold 에서 동기화
  */
 this.fn_toggleLeftMenu = function()
 {
-    // objApp : Nexacro 애플리케이션 객체
-    // 메인 프레임에 접근하기 위해 사용
-    var objApp = nexacro.getApplication();
+    var objLeftFrame = nexacro.getApplication().mainframe.VFrameSetMain.VFrameSetWork.HFrameSetWork.LeftFrame;
 
-    // objHFrameSet : 왼쪽 메뉴와 업무 화면을 구분하는 HFrameSetWork
-    // separatesize 속성을 변경하여 왼쪽 메뉴 너비 조정
-    var objHFrameSet = objApp.mainframe.VFrameSetMain.VFrameSetWork.HFrameSetWork;
+    if (!objLeftFrame || !objLeftFrame.form || !objLeftFrame.form.fn_toggleFold) return;
 
-    // objButton : 왼쪽 메뉴 접기 및 펼치기 버튼
-    // div_menu 내부의 btn_toggleMenu 컴포넌트
-    var objButton = this.div_menu.form.btn_toggleMenu;
-
-    // fv_leftMenuOpen이 true이면 현재 왼쪽 메뉴가 펼쳐진 상태
-    if (this.fv_leftMenuOpen)
-    {
-        // set_separatesize : HFrameSet의 자식 프레임 너비 설정
-        // "0,*" : 왼쪽 메뉴 너비 0, 나머지 너비는 업무 화면에 할당
-        objHFrameSet.set_separatesize("0,*");
-
-        // 왼쪽 메뉴 상태를 접힘(false)으로 변경
-        this.fv_leftMenuOpen = false;
-
-        // 메뉴가 접힌 상태에서 사용할 햄버거 버튼 CSS 적용
-        objButton.set_cssclass("besMenuToggleOpen");
-    }
-    else
-    {
-        // "200,*" : 왼쪽 메뉴 너비 200px, 나머지 너비는 업무 화면
-        // 접힌 왼쪽 메뉴를 원래 너비로 복원
-        objHFrameSet.set_separatesize("200,*");
-
-        // 왼쪽 메뉴 상태를 펼침(true)으로 변경
-        this.fv_leftMenuOpen = true;
-
-        // 메뉴가 펼쳐진 상태에서 사용할 햄버거 버튼 CSS 적용
-        objButton.set_cssclass("besMenuToggleClose");
-    }
+    objLeftFrame.form.fn_toggleFold();
 };
 
 

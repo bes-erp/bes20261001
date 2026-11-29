@@ -4,10 +4,12 @@
         xmlns:p="http://www.springframework.org/schema/p"
         xmlns:context="http://www.springframework.org/schema/context"
         xmlns:mvc="http://www.springframework.org/schema/mvc"
+        xmlns:aop="http://www.springframework.org/schema/aop"
         xsi:schemaLocation="http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans-4.0.xsd
                 http://www.springframework.org/schema/context http://www.springframework.org/schema/context/spring-context-4.0.xsd
                 http://www.springframework.org/schema/mvc http://www.springframework.org/schema/mvc/spring-mvc-4.0.xsd
-                http://www.springframework.org/schema/util http://www.springframework.org/schema/util/spring-util-4.0.xsd">
+                http://www.springframework.org/schema/util http://www.springframework.org/schema/util/spring-util-4.0.xsd
+                http://www.springframework.org/schema/aop http://www.springframework.org/schema/aop/spring-aop-4.0.xsd">
                 
 	<!--
 		2026.10.01 :: 넥사크로 설정정보 조회 (네임스페이스 수정 및 넥사크로 uiadapter 설정)
@@ -34,10 +36,20 @@
         <property name="interceptors">
             <list>
                 <ref bean="localeChangeInterceptor" />
+                <!-- 2026.11.29 :: 보안 점검 S2 - 로그인 확인 (세션 없으면 Controller 미실행, 로그인 전 주소는 클래스에서 제외) -->
+                <ref bean="loginCheckInterceptor" />
             </list>
         </property>
     </bean>
     
+    <!-- 2026.11.29 :: 실행 환경별 설정 (Tomcat 실행 옵션 -Dbes.env, 없으면 prod) : 이 파일(서블릿 컨텍스트)의 ${...} 값
+         상위(context-*.xml) property-placeholder 는 이 파일에 적용되지 않으므로 별도 선언 -->
+    <context:property-placeholder location="classpath:/config/env/app-${bes.env:prod}.properties"
+                                  ignore-resource-not-found="true" ignore-unresolvable="true"/>
+
+    <!-- 2026.11.29 :: 로그인 확인 인터셉터 (erp.core.web.LoginCheckInterceptor) -->
+    <bean id="loginCheckInterceptor" class="erp.core.web.LoginCheckInterceptor" />
+
     <bean id="localeResolver" class="org.springframework.web.servlet.i18n.SessionLocaleResolver" />
     <!-- 쿠키를 이용한 Locale 이용시 <bean id="localeResolver" class="org.springframework.web.servlet.i18n.CookieLocaleResolver"/> -->
     <bean id="localeChangeInterceptor" class="org.springframework.web.servlet.i18n.LocaleChangeInterceptor">
@@ -116,7 +128,7 @@
     <bean id="exceptionResolver" class="com.nexacro.uiadapter.spring.core.resolve.NexacroMappingExceptionResolver" p:order="1">
         <property name="view" ref="nexacroView" />   
         <property name="shouldLogStackTrace" value="true" />   
-        <property name="shouldSendStackTrace" value="true" />
+        <property name="shouldSendStackTrace" value="${error.sendStackTrace:false}" />   <!-- 2026.11.29 :: 실행 환경별 (config/env/app-{env}.properties), 값이 없으면 false -->
         <!-- shouldSendStackTrace 가 false 일 경우 nexacroN으로 전송되는 에러메시지  -->
         <!-- <property name="defaultErrorMsg" value="An Error Occured. check the ErrorCode for detail of error infomation" /> -->
         <property name="defaultErrorMsg" value="fail.common.msg" />
@@ -124,4 +136,8 @@
     </bean>
 
     <mvc:view-controller path="/cmmn/validator.do" view-name="cmmn/validator"/>
+
+    <!-- 2026.11.29 :: 화면 처리 로그 (sys_log) : 모든 Controller 호출 앞뒤에서 사용자 · 프로그램 · 작업 · 결과 기록 -->
+    <aop:aspectj-autoproxy proxy-target-class="true"/>
+    <bean id="sysLogAspect" class="erp.core.log.SysLogAspect"/>
 </beans>

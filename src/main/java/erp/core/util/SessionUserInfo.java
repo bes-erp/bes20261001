@@ -22,6 +22,7 @@ import erp.sys.vo.SYS10000MVO;
 * -------------------------------------------------------------------------------------
 * 2026.11.12        	Built1             최초 생성
 * 2026.11.13        	Built1             로그인시간(getLoginTime) 조회 추가
+* 2026.11.29        	Built1             한글 메시지 → 메시지번호(JM-ERR-10000) 적용
 */
 public class SessionUserInfo {
 
@@ -76,7 +77,7 @@ public class SessionUserInfo {
     public static SYS10000MVO getLoginUserRequired() {
         SYS10000MVO user = getLoginUser();
         if (user == null) {
-            throw new IllegalStateException("로그인 세션이 존재하지 않습니다.");
+            throw new IllegalStateException(MessageFinder.getMessage("JM-ERR-10000"));   // 로그인 세션이 존재하지 않습니다.
         }
         return user;
     }

@@ -2,6 +2,100 @@
 **☆ [공통] 매일 작업한 내용을 기록하고 push 바랍니다.**
 **☆ [공통] 최근 작업한 내용이 위로 배치, 금일 이후로 작성합니다.**
 
+**☆ [2026-11-29 : dims1111] 좌측 메뉴 · 상단 언어 선택 디자인, 로그인 화면 개선, 보안 점검 조치, 실행 환경 구분(local/dev/prod), 오류 페이지 **
+ 1. 좌측 메뉴 디자인 (Form_Left · Form_Mdi · bes_LF_css)
+  - 그룹(2레벨) 화살표 › / ⌄ 굵게, 글자 굵게 #2E4B78, 행 높이 30, 점(o) 컬럼 삭제
+  - 열린 그룹 + 하위 메뉴 흰 바탕, 그룹 행 왼쪽 남색 4px 바
+  - 현재 화면(3레벨, 활성 업무 탭) : 보통 글자 #3F5A80 + 오른쪽 위 작은 붉은 삼각형, 접힌 그룹에 활성 화면 있으면 그룹에 삼각형
+  - 메뉴 · 즐겨찾기 탭 : 선택 무관 하단 흰색 3px 라인, 마우스 올리면 한 톤 밝게 (상단 대메뉴는 기존 유지)
+ 2. 상단 프레임 (Form_Top · bes_TF_css)
+  - 언어 선택 : 사용자명 앞 지구본 + 언어명 버튼, 둥근 국기 목록 팝업 (gfn_setLanguage)
+  - B 로고 항상 회전 (fv_logoAlwaysSpin = true), 개발 · 로컬 서버 표시 (LOCAL / DEV, 운영은 표시 없음)
+ 3. 로그인 화면 (SYS10000M · bes_LGN_css)
+  - 화면 확대 · 축소 대응 : 그라데이션 배경 + 물결 이미지, 좁으면 브랜드 영역 숨김
+  - 서버 처리 중 bes_spin.gif 브라우저 가운데 표시 (최소 1초, 메시지 조회 포함), environment.xml 기본 로딩 이미지 none.png
+ 4. 그리드 더블클릭 복사 알림 (libGrid.gfn_gridCopyCell)
+  - 짧은 알림 → 풍선 도움말 5초, 글자 폭 자동 너비 · 꼬리 표시 (COM12010M, TPL10000M, SYS11010M)
+ 5. 보안 · 취약점 · 속도 점검 조치 (900.보안, 취약점, 속도점검 v0.1)
+  - .gitignore : database-*.properties, 인증서 · 키 파일 제외 / 소스 주석의 IP · 계정 정보 삭제
+  - 로그인 확인 인터셉터 추가 (LoginCheckInterceptor, 세션 없으면 JM-ERR-10000), 오류 상세(스택) 운영 미표시
+  - 세션 시간 1800초, TPL selectDbInfo 관리자만 조회
+  - nginx : HTTPS 설정 준비(bes_https.conf), /export/ 차단, 보안 헤더, 서버 버전 숨김, gzip
+ 6. 실행 환경 구분 (910.실행 환경 구분 설정 v0.1)
+  - Tomcat 실행 옵션 -Dbes.env=local | dev | prod (없으면 prod) 로 DB · 로그 · 오류 상세 자동 분기 (ServerEnv.java)
+  - DB 접속정보 : config\database\database-{env}.properties (Git 제외, database-env.properties.sample 참고)
+  - 환경 설정 : config\env\app-{env}.properties, log4j2 환경별 로그 수준, 넥사크로 svcUrl 상대 주소(../bes/)
+  - 메모리 DB(hsqldb) 삭제 (pom.xml, context-datasource.xml)
+ 7. 오류 페이지
+  - 공통 오류 페이지 webapp\error\ (404.html, 50x.html, error.html) : nginx(error_page) · web.xml(error-page) 같이 사용
+  - index.jsp → /bes-ui/ 이동, 넥사크로 통신 · DB · 시간초과 오류 문구 → 공통 메시지 변환 (libDataSet._gfn_mapTranError)
+  - 라이브러리 목록 v0.2 Document Control 0.3 ~ 0.9 갱신
+
+**※ [2026-11-29] 서버(회사 PC)에서 작업할 목록**
+ 1. 실행 옵션 · DB 접속정보 (pull 후 바로 기동 안 될 수 있음)
+  - 이클립스 Tomcat VM arguments 끝에 -Dbes.env=local 추가
+  - config\database\database-local.properties 작성 (sample 복사, Git 에 올리지 않음)
+  - 기존 database.properties, database.properties.sample 삭제
+ 2. 데이터베이스
+  - 메시지 등록 : NM-ERR-10000(통신), NM-ERR-10010(DB), NM-ERR-10020(시간 초과), JM-ERR-10000(세션 없음) 확인
+ 3. nginx
+  - bes-config\nginx\ 의 nginx.conf, bes_locations.conf, bes_security_headers.conf, bes_https.conf → nginx conf 폴더 복사 후 reload
+ 4. 넥사크로 · 이클립스
+  - Studio 열린 탭 모두 닫은 후 Generate, Maven Update Project, Tomcat 재시작
+ 5. 파일 정리 (미사용)
+  - webapp\common\error.jsp, bes-ui\_resource_\_icon_\ (png 6개)
+  - COM12000MService.java · com\service\impl, sqlmap\cbo\CBO10000MMapperSQL.xml
+  - context-idgen.xml, context-properties.xml, context-validator.xml · validator 폴더
+
+**☆ [2026-11-28 : dims1111] 메인 화면 디자인 확정 적용, 메시지 팝업 · 버튼 표준화, 템플릿 공통함수 병합, 로그인 토큰 테이블 설계 **
+ 1. 메인 화면 디자인 확정 및 적용 (Form_Top · Form_Left · Form_Menu · Form_Mdi)
+  - 헤더 연한 블루 그라데이션, 메뉴바 톤업(#B9CBE4), 좌측 메뉴 아코디언 · 선택 바, 메뉴 접기 손잡이
+  - 업무 탭 미선택 #EEF2F7 · 선택 흰색, 탭 글자 중앙 정렬, 그리드 헤더 · 지브라 · 신규행 민트
+  - 글꼴 일괄 관리 : 모든 CSS 를 "BESFont" 로 통일 (_font_\bes_font.css 에서 맑은 고딕 1회 지정)
+  - 테마 이미지 폴더 images_ifc → bes_comp 정리
+ 2. 메시지 팝업(SYS90000P) 디자인 변경 및 메시지 표준화
+  - 유형색 상단 라인 · 그라데이션 머리글, 외곽 테두리, 예 버튼 #4E6A99
+  - 브라우저 alert/confirm → BES 메시지 팝업(gfn_msgBox · gfn_msgBoxText), 마침표 · 물음표 뒤 줄바꿈
+  - 소스 하드코딩 메시지 취합 및 메시지번호 부여 (NM-ALT/CNF/INF/WRN/ERR), 메시지 등록.xlsx · .sql 작성
+  - 메시지분류 코드 DM/SM → NM(화면)/JM(서버) 변경
+ 3. 업무 화면 공통 버튼 표준화 (bes_WF_css)
+  - 아이콘 + 글자 24px, 조회 · 저장 · 처리 채움, 그 외 흰 바탕 + 기능색 라인
+  - 신규 · 삭제 · 처리 · 엑셀업로드 버튼 및 아이콘 추가 (theme bes_icon\btn)
+  - 조회 영역 테두리, 목록 제목 · 건수 세로 가운데 정렬 (COM12000M, COM11020M, TPL10000M)
+ 4. 템플릿 화면(TPL10000M) 표준화 및 공통함수 병합
+  - 메시지 등록(COM12000M) 기준으로 조회 · 저장 · 콜백 · 그리드 이벤트 동작 적용, 함수 설명 주석 정리
+  - gfn_checkSaveData (체크박스 정리 + 변경 확인), gfn_gridAddRow / gfn_gridDelRow (행추가 · 삭제 + 건수)
+  - gfn_gridSearchAfter (조회 후 처리), gfn_gridCopyCell (셀 복사 + 셀 꼭지 짧은 알림)
+  - 미사용 함수 gfn_center 삭제, 라이브러리 목록 v0.2 전체 갱신
+ 5. 화면 이탈 시 변경사항 확인
+  - F5 · Ctrl+R : 변경된 업무 탭이 있으면 확인 팝업 (NM-CNF-10040), 없으면 로그인 화면
+  - 업무 탭 닫기 : 변경사항 있으면 확인 팝업 (NM-CNF-10050), 없으면 바로 닫기
+  - 브라우저 닫기 · 새로고침 버튼 : 브라우저 기본 확인 창 (gfn_isFormChanged, gfn_isWorkChanged, gfn_msgConfirm)
+ 6. 로그인 비밀번호 저장 → 토큰 방식 전환 준비
+  - bsys.sys_token 테이블 설계 (120.sys_token.pdc / -orcl.pdc, 토큰 해시 저장, 권한 · 시노님 주석)
+  - 프로파일 추가 : LOGIN_TOKEN_DAYS(7), LOGIN_TOKEN_AUTO_DEL_YN(Y)
+  - 데이터베이스 오브젝트 목록 v1.1 갱신
+ 7. 기타
+  - 브라우저 탭 · 작업표시줄 아이콘 (libUtil 자동 설정, manifest.json, 앱 설치 시 BES 아이콘)
+  - 디자인 시안 항목별 폴더 정리 (bes-doc\100.디자인 시안), 900.디자인시안 & UI개선 v0.2 작성
+
+**※ [2026-11-28] 서버(회사 PC)에서 작업할 목록**
+ 1. 데이터베이스
+  - bsys.sys_token 테이블 생성 : bes-db\300.table\sys\120.sys_token.pdc (서버용)
+  - 메시지 등록 : bes-db\300.table\sys\100.데이터 등록\메시지 등록.sql 실행 (NM-CNF-10040, 10050 포함)
+  - 프로파일 등록 : bes-db\300.table\sys\100.데이터 등록\프로파일 등록.sql 실행 (LOGIN_TOKEN_DAYS, LOGIN_TOKEN_AUTO_DEL_YN)
+  - 메시지분류 코드 변경 : bcom.com_code MESSAGE_CLASS_CD DM → NM, SM → JM (코드유형 & 코드.xlsx 반영 완료)
+ 2. 넥사크로
+  - Studio 열린 탭 모두 닫은 후 Generate (열린 탭이 저장되면 수정 파일이 이전 내용으로 덮어써짐)
+  - 확인 화면 : 메시지 팝업, 공통 버튼, 템플릿(TPL10000M), 업무 탭 닫기 · F5 변경 확인
+ 3. 파일 정리
+  - bes-doc\100.디자인 시안\로그인 폴더 삭제 (010.로그인 으로 이동 완료)
+  - 테마 images_ifc 폴더 삭제, bes_comp1 → bes_comp 이름 변경 여부 확인
+ 4. 보안
+  - 100 문서(소프트웨어 구성) 5번 슬라이드의 GitHub 비밀번호 · 토큰 삭제 및 토큰 폐기(revoke)
+ 5. 형상관리
+  - 변경 파일 확인 후 commit · push (README 포함)
+  
 **☆ [2026-11-19 : sdaeunn] Java 메시지 데이터 갱신 및 공통 리소스·스크립트 개선 **
  1. 메시지등록 화면(COM12000M) 기능 개선
   - 메시지 저장 완료 후 reloadMessage() 호출 기능 추가

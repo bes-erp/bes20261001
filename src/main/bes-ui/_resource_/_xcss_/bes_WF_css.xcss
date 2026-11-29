@@ -1,0 +1,933 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<XCSS version="1.1">
+  <Predefines/>
+  <CSSData><![CDATA[/***************************************************************************************
+ * BES XCSS - WF (Work Form)
+ * 영역        : 업무 화면
+ * 대상 화면   : com\*.xfdl, tpl\*.xfdl 등 업무 화면 (besframebase\Form_Work.xfdl 포함)
+ * 파일        : E:\BES\workspace\bes\src\main\bes-ui\_resource_\_xcss_\bes_WF_css.xcss
+ * 연결        : E:\BES\workspace\bes\src\main\bes-ui\Application_Desktop.xadl
+ * 설명        : 업무 화면 공통 폰트·버튼·그리드 (기존 Button.xcss, bes_main.xcss, theme.xcss 의 WF 사용분 통합)
+ *---------------------------------------------------------------------------------------
+ * 2026-11-28  Built1  영역코드 기준 파일 분리 (130.표준 CSS 적용 - 표준 CSS 영역 및 코드)
+ * 2026-11-28  Built1  테마 이미지 폴더명 변경 : images_ifc → bes_comp
+ * 2026-11-28  Built1  글꼴 변경 (A안) : 본문 18px 미만 Pretendard → Malgun Gothic (윈도우 화면에서 또렷하게), 큰 제목만 Pretendard
+ * 2026-11-28  Built1  신규 행 색상 민트 #E6F6F1 + 청록 강조선 #0E8C78
+ * 2026-11-28  Built1  BES GRID 추가 : 그리드 시안 1 + 편집 색상 시안 2 (cellNew / cellNewNo)
+ * 2026-11-28  Built1  그리드 셀 짧은 알림 추가 : sta_WF_cellTip
+ * 2026-11-28  Built1  버튼 색상 시안 2 적용 : 조회 · 저장 · 처리 채움, 그 외 흰 바탕 + 기능색 라인, 목록 건수 11px
+ * 2026-11-28  Built1  공통 버튼 변경 (버튼 시안 2 · A안) : 아이콘 + 글자 24px, 신규 · 삭제 · 처리 · 엑셀업로드 추가
+ * 2026-11-28  Built1  글꼴 일괄 관리 : 모든 font 를 "BESFont" 로 통일 (실제 글꼴은 _font_\bes_font.css 에서 한 번만 지정)
+ * 2026-11-29  Built1  그리드 셀 짧은 알림 → 풍선 도움말 : sta_WF_cellTip 변경, sta_WF_cellTipTailUp / Down 추가 (5초 표시)
+ * 2026-11-29  Built1  홈 화면(Form_Work) 클래스 추가 : besHome* (카드 · 제목 · 요약 숫자 · 막대 · 자주 쓰는 화면 · 상태 셀)
+ ***************************************************************************************/
+
+/* =========================================================
+   WF - 공통 폰트 (기존 bes_main.xcss)
+   ========================================================= */
+/* 일반 텍스트 및 입력 컴포넌트 */
+.Static.font_WF,
+.Button.font_WF,
+.Edit.font_WF,
+.Combo.font_WF,
+.Combo.font_WF .comboedit,
+.Combo.font_WF .combolist .listboxitem
+{
+    font : 12px/normal "BESFont", "Malgun Gothic", "Arial";
+}
+
+/* 화면 제목 */
+.Static.font_WF_title
+{
+    font : bold 15px/normal "BESFont", "Malgun Gothic", "Arial";
+}
+
+/* 목록 제목 */
+.Static.font_WF_listTitle
+{
+    font : bold 13px/normal "BESFont", "Malgun Gothic", "Arial";
+}
+
+/* Work 영역 - 목록 건수 */
+.Static.font_WF_titleCnt
+{
+    color : #8A94A6;
+    font : 11px/normal "BESFont", "Malgun Gothic", "Arial";
+}
+
+/* Work 영역 - 토스트 메시지 */
+.Static.font_WF_toast
+{
+    font : 10pt/normal "BESFont", "Malgun Gothic", "Arial";
+}
+
+/* =========================================================
+   Work 영역 - Grid 폰트
+   ========================================================= */
+
+/* Grid 헤더 */
+.Grid.font_WF_grid .head .row .cell
+{
+    font : bold 12px/normal "BESFont", "Malgun Gothic", "Arial";
+}
+
+/* Grid 데이터 및 편집 컴포넌트 */
+.Grid.font_WF_grid .body .row .cell,
+.Grid.font_WF_grid .body .row .cell .celledit,
+.Grid.font_WF_grid .body .row .cell .cellcombo,
+.Grid.font_WF_grid .body .row .cell .cellcombo .comboedit,
+.Grid.font_WF_grid .body .row .cell .cellcombo .combolist .listboxitem
+{
+    font : 12px/normal "BESFont", "Malgun Gothic", "Arial";
+}
+
+/* 그리드 셀 풍선 도움말 (gfn_gridCopyCell : 셀 아래 · 5초) : 남색 #2E4B78 바탕 + 흰 글자, 너비는 글자 폭에 맞춤 */
+.Static.sta_WF_cellTip
+{
+    background : #2E4B78;
+    color : #FFFFFF;
+    font : 12px/normal "BESFont", "Malgun Gothic", "Arial";
+    border-radius : 6px;
+    box-shadow : 0px 3px 8px RGBA(31,63,115,0.30);
+    -nexa-padding : 0px 14px;
+    -nexa-border : 0px none;
+}
+
+/* 풍선 꼬리 (셀을 가리키는 삼각형 12 × 6) : 아래 표시 = 위쪽 꼬리, 위 표시 = 아래쪽 꼬리 */
+.Static.sta_WF_cellTipTailUp
+{
+    background : url('theme://bes_image/main/tip_tail_up.png') no-repeat left top transparent;
+    -nexa-border : 0px none;
+}
+
+.Static.sta_WF_cellTipTailDown
+{
+    background : url('theme://bes_image/main/tip_tail_down.png') no-repeat left top transparent;
+    -nexa-border : 0px none;
+}
+
+/* =========================================================
+   WF - 공통 버튼 (2026-11-28 버튼 색상 시안 2 확정)
+   - 아이콘 + 글자, 높이 24px, 모서리 4px, 1px 테두리, 글자 보통 12px
+   - 조회 · 저장 · 처리 : 채움 (남색 / 청록 / 파랑), 그 외 : 흰 바탕 + 기능색 라인
+   - 너비 : 엑셀업로드 · 엑셀다운로드 100px / 그 외 68px (화면에서 지정)
+   - 아이콘 13px : theme://bes_icon/btn/btn_WF_[이름]_N.png (비활성 _D)
+   - 상태마다 -nexa-edge : none 지정 (테마 기본 버튼 이미지 차단)
+   ========================================================= */
+
+/* 조회 : 바탕 #4E6A99, 라인 #4E6A99, 글자 #FFFFFF */
+.Button.btn_WF_search,
+.Button.btn_WF_search[userstatus=selected]
+{
+    background : #4E6A99;
+    color : #FFFFFF;
+    font : 12px/normal "BESFont", "Malgun Gothic", "Arial";
+    -nexa-border : 1px solid #4E6A99;
+    border-radius : 4px;
+    -nexa-edge : none;
+    -nexa-padding : 0px 6px;
+    -nexa-text-align : center;
+    -nexa-icon : url('theme://bes_icon/btn/btn_WF_search_N.png');
+    -nexa-icon-position : left;
+    -nexa-text-padding : 0px 0px 0px 4px;
+    cursor : pointer;
+}
+
+.Button.btn_WF_search[status=mouseover],
+.Button.btn_WF_search[status=focused]
+{
+    background : #5D7BAE;
+    -nexa-border : 1px solid #5D7BAE;
+    -nexa-edge : none;
+}
+
+.Button.btn_WF_search[userstatus=pushed]
+{
+    background : #435D88;
+    -nexa-border : 1px solid #435D88;
+    -nexa-edge : none;
+}
+
+.Button.btn_WF_search[status=disabled]
+{
+    background : #F4F6F9;
+    color : #B8C0CC;
+    -nexa-border : 1px solid #DDE2E8;
+    -nexa-edge : none;
+    -nexa-icon : url('theme://bes_icon/btn/btn_WF_search_D.png');
+    cursor : default;
+}
+
+/* 저장 : 바탕 #0E8C78, 라인 #0E8C78, 글자 #FFFFFF */
+.Button.btn_WF_save,
+.Button.btn_WF_save[userstatus=selected]
+{
+    background : #0E8C78;
+    color : #FFFFFF;
+    font : 12px/normal "BESFont", "Malgun Gothic", "Arial";
+    -nexa-border : 1px solid #0E8C78;
+    border-radius : 4px;
+    -nexa-edge : none;
+    -nexa-padding : 0px 6px;
+    -nexa-text-align : center;
+    -nexa-icon : url('theme://bes_icon/btn/btn_WF_save_N.png');
+    -nexa-icon-position : left;
+    -nexa-text-padding : 0px 0px 0px 4px;
+    cursor : pointer;
+}
+
+.Button.btn_WF_save[status=mouseover],
+.Button.btn_WF_save[status=focused]
+{
+    background : #14A08A;
+    -nexa-border : 1px solid #14A08A;
+    -nexa-edge : none;
+}
+
+.Button.btn_WF_save[userstatus=pushed]
+{
+    background : #0B7666;
+    -nexa-border : 1px solid #0B7666;
+    -nexa-edge : none;
+}
+
+.Button.btn_WF_save[status=disabled]
+{
+    background : #F4F6F9;
+    color : #B8C0CC;
+    -nexa-border : 1px solid #DDE2E8;
+    -nexa-edge : none;
+    -nexa-icon : url('theme://bes_icon/btn/btn_WF_save_D.png');
+    cursor : default;
+}
+
+/* 처리 : 바탕 #2F5A9E, 라인 #2F5A9E, 글자 #FFFFFF */
+.Button.btn_WF_process,
+.Button.btn_WF_process[userstatus=selected]
+{
+    background : #2F5A9E;
+    color : #FFFFFF;
+    font : 12px/normal "BESFont", "Malgun Gothic", "Arial";
+    -nexa-border : 1px solid #2F5A9E;
+    border-radius : 4px;
+    -nexa-edge : none;
+    -nexa-padding : 0px 6px;
+    -nexa-text-align : center;
+    -nexa-icon : url('theme://bes_icon/btn/btn_WF_process_N.png');
+    -nexa-icon-position : left;
+    -nexa-text-padding : 0px 0px 0px 4px;
+    cursor : pointer;
+}
+
+.Button.btn_WF_process[status=mouseover],
+.Button.btn_WF_process[status=focused]
+{
+    background : #3D6FBF;
+    -nexa-border : 1px solid #3D6FBF;
+    -nexa-edge : none;
+}
+
+.Button.btn_WF_process[userstatus=pushed]
+{
+    background : #264B85;
+    -nexa-border : 1px solid #264B85;
+    -nexa-edge : none;
+}
+
+.Button.btn_WF_process[status=disabled]
+{
+    background : #F4F6F9;
+    color : #B8C0CC;
+    -nexa-border : 1px solid #DDE2E8;
+    -nexa-edge : none;
+    -nexa-icon : url('theme://bes_icon/btn/btn_WF_process_D.png');
+    cursor : default;
+}
+
+/* 신규 : 바탕 #FFFFFF, 라인 #8FA7CB, 글자 #2E4B78 */
+.Button.btn_WF_new,
+.Button.btn_WF_new[userstatus=selected]
+{
+    background : #FFFFFF;
+    color : #2E4B78;
+    font : 12px/normal "BESFont", "Malgun Gothic", "Arial";
+    -nexa-border : 1px solid #8FA7CB;
+    border-radius : 4px;
+    -nexa-edge : none;
+    -nexa-padding : 0px 6px;
+    -nexa-text-align : center;
+    -nexa-icon : url('theme://bes_icon/btn/btn_WF_new_N.png');
+    -nexa-icon-position : left;
+    -nexa-text-padding : 0px 0px 0px 4px;
+    cursor : pointer;
+}
+
+.Button.btn_WF_new[status=mouseover],
+.Button.btn_WF_new[status=focused]
+{
+    background : #F3F6FA;
+    -nexa-border : 1px solid #8FA7CB;
+    -nexa-edge : none;
+}
+
+.Button.btn_WF_new[userstatus=pushed]
+{
+    background : #E6ECF4;
+    -nexa-border : 1px solid #8FA7CB;
+    -nexa-edge : none;
+}
+
+.Button.btn_WF_new[status=disabled]
+{
+    background : #F4F6F9;
+    color : #B8C0CC;
+    -nexa-border : 1px solid #DDE2E8;
+    -nexa-edge : none;
+    -nexa-icon : url('theme://bes_icon/btn/btn_WF_new_D.png');
+    cursor : default;
+}
+
+/* 행추가 : 바탕 #FFFFFF, 라인 #8FA7CB, 글자 #2E4B78 */
+.Button.btn_WF_addRow,
+.Button.btn_WF_addRow[userstatus=selected]
+{
+    background : #FFFFFF;
+    color : #2E4B78;
+    font : 12px/normal "BESFont", "Malgun Gothic", "Arial";
+    -nexa-border : 1px solid #8FA7CB;
+    border-radius : 4px;
+    -nexa-edge : none;
+    -nexa-padding : 0px 6px;
+    -nexa-text-align : center;
+    -nexa-icon : url('theme://bes_icon/btn/btn_WF_addRow_N.png');
+    -nexa-icon-position : left;
+    -nexa-text-padding : 0px 0px 0px 4px;
+    cursor : pointer;
+}
+
+.Button.btn_WF_addRow[status=mouseover],
+.Button.btn_WF_addRow[status=focused]
+{
+    background : #F3F6FA;
+    -nexa-border : 1px solid #8FA7CB;
+    -nexa-edge : none;
+}
+
+.Button.btn_WF_addRow[userstatus=pushed]
+{
+    background : #E6ECF4;
+    -nexa-border : 1px solid #8FA7CB;
+    -nexa-edge : none;
+}
+
+.Button.btn_WF_addRow[status=disabled]
+{
+    background : #F4F6F9;
+    color : #B8C0CC;
+    -nexa-border : 1px solid #DDE2E8;
+    -nexa-edge : none;
+    -nexa-icon : url('theme://bes_icon/btn/btn_WF_addRow_D.png');
+    cursor : default;
+}
+
+/* 초기화 : 바탕 #FFFFFF, 라인 #C2C9D4, 글자 #5A677D */
+.Button.btn_WF_searchClear,
+.Button.btn_WF_searchClear[userstatus=selected]
+{
+    background : #FFFFFF;
+    color : #5A677D;
+    font : 12px/normal "BESFont", "Malgun Gothic", "Arial";
+    -nexa-border : 1px solid #C2C9D4;
+    border-radius : 4px;
+    -nexa-edge : none;
+    -nexa-padding : 0px 6px;
+    -nexa-text-align : center;
+    -nexa-icon : url('theme://bes_icon/btn/btn_WF_searchClear_N.png');
+    -nexa-icon-position : left;
+    -nexa-text-padding : 0px 0px 0px 4px;
+    cursor : pointer;
+}
+
+.Button.btn_WF_searchClear[status=mouseover],
+.Button.btn_WF_searchClear[status=focused]
+{
+    background : #F4F6F9;
+    -nexa-border : 1px solid #C2C9D4;
+    -nexa-edge : none;
+}
+
+.Button.btn_WF_searchClear[userstatus=pushed]
+{
+    background : #E9ECF1;
+    -nexa-border : 1px solid #C2C9D4;
+    -nexa-edge : none;
+}
+
+.Button.btn_WF_searchClear[status=disabled]
+{
+    background : #F4F6F9;
+    color : #B8C0CC;
+    -nexa-border : 1px solid #DDE2E8;
+    -nexa-edge : none;
+    -nexa-icon : url('theme://bes_icon/btn/btn_WF_searchClear_D.png');
+    cursor : default;
+}
+
+/* 삭제 : 바탕 #FFFFFF, 라인 #E3A3A3, 글자 #B23A3A */
+.Button.btn_WF_delete,
+.Button.btn_WF_delete[userstatus=selected]
+{
+    background : #FFFFFF;
+    color : #B23A3A;
+    font : 12px/normal "BESFont", "Malgun Gothic", "Arial";
+    -nexa-border : 1px solid #E3A3A3;
+    border-radius : 4px;
+    -nexa-edge : none;
+    -nexa-padding : 0px 6px;
+    -nexa-text-align : center;
+    -nexa-icon : url('theme://bes_icon/btn/btn_WF_delete_N.png');
+    -nexa-icon-position : left;
+    -nexa-text-padding : 0px 0px 0px 4px;
+    cursor : pointer;
+}
+
+.Button.btn_WF_delete[status=mouseover],
+.Button.btn_WF_delete[status=focused]
+{
+    background : #FDF3F3;
+    -nexa-border : 1px solid #E3A3A3;
+    -nexa-edge : none;
+}
+
+.Button.btn_WF_delete[userstatus=pushed]
+{
+    background : #F9E0E0;
+    -nexa-border : 1px solid #E3A3A3;
+    -nexa-edge : none;
+}
+
+.Button.btn_WF_delete[status=disabled]
+{
+    background : #F4F6F9;
+    color : #B8C0CC;
+    -nexa-border : 1px solid #DDE2E8;
+    -nexa-edge : none;
+    -nexa-icon : url('theme://bes_icon/btn/btn_WF_delete_D.png');
+    cursor : default;
+}
+
+/* 행삭제 : 바탕 #FFFFFF, 라인 #E3A3A3, 글자 #B23A3A */
+.Button.btn_WF_delRow,
+.Button.btn_WF_delRow[userstatus=selected]
+{
+    background : #FFFFFF;
+    color : #B23A3A;
+    font : 12px/normal "BESFont", "Malgun Gothic", "Arial";
+    -nexa-border : 1px solid #E3A3A3;
+    border-radius : 4px;
+    -nexa-edge : none;
+    -nexa-padding : 0px 6px;
+    -nexa-text-align : center;
+    -nexa-icon : url('theme://bes_icon/btn/btn_WF_delRow_N.png');
+    -nexa-icon-position : left;
+    -nexa-text-padding : 0px 0px 0px 4px;
+    cursor : pointer;
+}
+
+.Button.btn_WF_delRow[status=mouseover],
+.Button.btn_WF_delRow[status=focused]
+{
+    background : #FDF3F3;
+    -nexa-border : 1px solid #E3A3A3;
+    -nexa-edge : none;
+}
+
+.Button.btn_WF_delRow[userstatus=pushed]
+{
+    background : #F9E0E0;
+    -nexa-border : 1px solid #E3A3A3;
+    -nexa-edge : none;
+}
+
+.Button.btn_WF_delRow[status=disabled]
+{
+    background : #F4F6F9;
+    color : #B8C0CC;
+    -nexa-border : 1px solid #DDE2E8;
+    -nexa-edge : none;
+    -nexa-icon : url('theme://bes_icon/btn/btn_WF_delRow_D.png');
+    cursor : default;
+}
+
+/* 엑셀업로드 : 바탕 #FFFFFF, 라인 #86C29C, 글자 #1E6B3E */
+.Button.btn_WF_excelUp,
+.Button.btn_WF_excelUp[userstatus=selected]
+{
+    background : #FFFFFF;
+    color : #1E6B3E;
+    font : 12px/normal "BESFont", "Malgun Gothic", "Arial";
+    -nexa-border : 1px solid #86C29C;
+    border-radius : 4px;
+    -nexa-edge : none;
+    -nexa-padding : 0px 6px;
+    -nexa-text-align : center;
+    -nexa-icon : url('theme://bes_icon/btn/btn_WF_excelUp_N.png');
+    -nexa-icon-position : left;
+    -nexa-text-padding : 0px 0px 0px 4px;
+    cursor : pointer;
+}
+
+.Button.btn_WF_excelUp[status=mouseover],
+.Button.btn_WF_excelUp[status=focused]
+{
+    background : #EEF8F1;
+    -nexa-border : 1px solid #86C29C;
+    -nexa-edge : none;
+}
+
+.Button.btn_WF_excelUp[userstatus=pushed]
+{
+    background : #DAEFE1;
+    -nexa-border : 1px solid #86C29C;
+    -nexa-edge : none;
+}
+
+.Button.btn_WF_excelUp[status=disabled]
+{
+    background : #F4F6F9;
+    color : #B8C0CC;
+    -nexa-border : 1px solid #DDE2E8;
+    -nexa-edge : none;
+    -nexa-icon : url('theme://bes_icon/btn/btn_WF_excelUp_D.png');
+    cursor : default;
+}
+
+/* 엑셀다운로드 : 바탕 #FFFFFF, 라인 #86C29C, 글자 #1E6B3E */
+.Button.btn_WF_excelDown,
+.Button.btn_WF_excelDown[userstatus=selected]
+{
+    background : #FFFFFF;
+    color : #1E6B3E;
+    font : 12px/normal "BESFont", "Malgun Gothic", "Arial";
+    -nexa-border : 1px solid #86C29C;
+    border-radius : 4px;
+    -nexa-edge : none;
+    -nexa-padding : 0px 6px;
+    -nexa-text-align : center;
+    -nexa-icon : url('theme://bes_icon/btn/btn_WF_excelDown_N.png');
+    -nexa-icon-position : left;
+    -nexa-text-padding : 0px 0px 0px 4px;
+    cursor : pointer;
+}
+
+.Button.btn_WF_excelDown[status=mouseover],
+.Button.btn_WF_excelDown[status=focused]
+{
+    background : #EEF8F1;
+    -nexa-border : 1px solid #86C29C;
+    -nexa-edge : none;
+}
+
+.Button.btn_WF_excelDown[userstatus=pushed]
+{
+    background : #DAEFE1;
+    -nexa-border : 1px solid #86C29C;
+    -nexa-edge : none;
+}
+
+.Button.btn_WF_excelDown[status=disabled]
+{
+    background : #F4F6F9;
+    color : #B8C0CC;
+    -nexa-border : 1px solid #DDE2E8;
+    -nexa-edge : none;
+    -nexa-icon : url('theme://bes_icon/btn/btn_WF_excelDown_D.png');
+    cursor : default;
+}
+
+/* =========================================================
+   WF - 화면 제목 · 조회영역 · 즐겨찾기 (기존 theme.xcss 에서 이동)
+   ========================================================= */
+
+/* searchArea Close Button */
+.Button.btn_WF_searchClose,
+.Button.btn_WF_searchClose[status=mouseover],
+.Button.btn_WF_searchClose[status=focused],
+.Button.btn_WF_searchClose[userstatus=pushed],
+.Button.btn_WF_searchClose[userstatus=selected],
+.Button.btn_WF_searchClose[status=disabled]
+{
+    background : transparent;
+    -nexa-icon : url('theme://bes_comp/img_WF_searchClose.png');
+    -nexa-padding : 0px;
+    -nexa-edge : url('theme://bes_comp/none.png');
+}
+
+/* searchArea Open Button */
+.Button.btn_WF_searchOpen,
+.Button.btn_WF_searchOpen[status=mouseover],
+.Button.btn_WF_searchOpen[status=focused],
+.Button.btn_WF_searchOpen[status=disabled],
+.Button.btn_WF_searchOpen[userstatus=pushed],
+.Button.btn_WF_searchOpen[userstatus=selected]
+{
+    background : transparent;
+    -nexa-icon : url('theme://bes_comp/img_WF_searchOpen.png');
+    -nexa-padding : 0px;
+    -nexa-edge : url('theme://bes_comp/none.png');
+}
+
+/* 2026-10-01 :: 페이지 타이틀 추가 */
+.Button.btn_WF_pageTitle,
+.Button.btn_WF_pageTitle[status=mouseover],
+.Button.btn_WF_pageTitle[status=focused],
+.Button.btn_WF_pageTitle[status=disabled],
+.Button.btn_WF_pageTitle[userstatus=pushed],
+.Button.btn_WF_pageTitle[userstatus=selected]
+{
+    background : transparent;    
+    -nexa-icon : url('theme://bes_image/pageTitle/btn_WF_pageTitle.png');
+    -nexa-padding : 0px;
+    -nexa-edge : url('theme://bes_comp/none.png');
+}
+
+/* 2026-10-01 :: 그리드 타이틀 추가 */
+.Button.btn_WF_gridTitle,
+.Button.btn_WF_gridTitle[status=mouseover],
+.Button.btn_WF_gridTitle[status=focused],
+.Button.btn_WF_gridTitle[status=disabled],
+.Button.btn_WF_gridTitle[userstatus=pushed],
+.Button.btn_WF_gridTitle[userstatus=selected]
+{
+    background : transparent;    
+    -nexa-icon : url('theme://bes_image/gridTitle/btn_WF_gridTitle.png');
+    -nexa-padding : 0px;
+    -nexa-edge : url('theme://bes_comp/none.png');
+}
+
+/*  Common My Menu Add Button  */
+.Button.btn_WF_favorite,
+.Button.btn_WF_favorite[status=mouseover],
+.Button.btn_WF_favorite[status=focused],
+.Button.btn_WF_favorite[userstatus=selected]
+{
+    background : transparent;
+    -nexa-icon : url('theme://bes_comp/btn_WF_favorite.png');
+    -nexa-padding : 0px;
+    -nexa-edge : url('theme://bes_comp/none.png');
+}
+
+.Button.btn_WF_favorite[userstatus=pushed]
+{
+    background : transparent;
+    -nexa-border : 0px none;
+    -nexa-icon : url('theme://bes_comp/btn_WF_favorite_O.png');
+    -nexa-edge : url('theme://bes_comp/none.png');
+}
+
+.Button.btn_WF_favorite[status=disabled]
+{
+    background : transparent;
+    -nexa-border : 0px none;
+    -nexa-icon : url('theme://bes_comp/btn_WF_favorite.png');
+    -nexa-edge : url('theme://bes_comp/none.png');
+}
+
+/*  Common My Menu Delete Button  */
+.Button.btn_WF_favorite_S,
+.Button.btn_WF_favorite_S[status=disabled],
+.Button.btn_WF_favorite_S[status=mouseover],
+.Button.btn_WF_favorite_S[status=focused],
+.Button.btn_WF_favorite_S[userstatus=pushed],
+.Button.btn_WF_favorite_S[userstatus=selected]
+{
+    background : transparent;
+    -nexa-border : 0px none;
+    -nexa-icon : url('theme://bes_comp/btn_WF_favorite_O.png');
+    -nexa-padding : 0px;
+    -nexa-edge : url('theme://bes_comp/none.png');
+}
+
+.Static.sta_WF_title
+{
+    color : #000000;
+    font : normal 700 16px/normal "BESFont", "Malgun Gothic", "Arial";
+    -nexa-padding : 0px 10px 0px 0px;
+}
+
+/***************************************************************************************
+ * BES TAB WORK
+ *
+ * 화면 : Form_TabWork
+ * 설명 : 업무 화면 컨테이너 배경
+ ***************************************************************************************/
+
+.Form.besTabWorkForm
+{
+    background : #FFFFFF;
+}
+
+/***************************************************************************************
+ * BES GRID : 그리드 시안 1 (연한 헤더) + 신규 행 시안 1 (민트)
+ * 시안 : bes-image\main\BES_그리드_시안_1.png, BES_그리드_신규행_시안_1.png
+ * 적용 : 모든 Grid 공통 (좌측 메뉴 · 즐겨찾기 Grid 는 bes_LF_css 의 전용 클래스가 우선)
+ * 신규 행 : 화면 Grid 의 body 셀 cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''"
+ *           (첫 번째 No 셀은 'cellNewNo' : 왼쪽 청록 강조선)
+ ***************************************************************************************/
+.Grid
+{
+    background : #FFFFFF;
+    -nexa-border : 1px solid #D3DCE8;
+}
+
+.Grid .head
+{
+    background : #EEF2F8;
+    -nexa-border : 0px none, 0px none, 1px solid #B9CBE4, 0px none;
+}
+
+.Grid .head .row .cell
+{
+    font : bold 12px "BESFont", "Malgun Gothic", "Arial";
+    color : #1F3F73;
+    background : #EEF2F8;
+    -nexa-border : 1px solid #DCE3EC;
+    -nexa-padding : 0px 4px;
+    -nexa-text-align : center;
+}
+
+.Grid .body .row .cell
+{
+    font : 12px "BESFont", "Malgun Gothic", "Arial";
+    color : #1A2333;
+    background : #FFFFFF;
+    -nexa-background-odd : #FAFBFD;
+    -nexa-border : 1px solid #EEF1F5;
+    -nexa-padding : 0px 6px;
+}
+
+.Grid .body .row .cell[status=mouseover]
+{
+    background : #F3F6FA;
+}
+
+.Grid .body .row .cell[userstatus=selected],
+.Grid .body .row .cell[status=mouseover][userstatus=selected]
+{
+    background : #DCE6F3;
+    color : #1F3F73;
+}
+
+/* 신규(편집) 행 : 민트 #E6F6F1 */
+.Grid .body .row .cell.cellNew,
+.Grid .body .row .cell.cellNew[status=mouseover]
+{
+    background : #E6F6F1;
+}
+
+/* 신규 행 첫 칸(No) : 왼쪽 청록 강조선 3px (셀 왼쪽 테두리는 그려지지 않아 배경 이미지 사용) */
+.Grid .body .row .cell.cellNewNo,
+.Grid .body .row .cell.cellNewNo[status=mouseover],
+.Grid .body .row .cell.cellNewNo[userstatus=selected]
+{
+    background : url('theme://bes_image/main/bg_grid_new_bar.png') repeat-y left top #E6F6F1;
+}
+
+.Grid .body .row .cell.cellNew[userstatus=selected]
+{
+    background : #D3EEE5;
+}
+
+/* 셀 편집 컨트롤 (입력 · 콤보 · 날짜) : 청록 테두리 #0E8C78 */
+.GridCellControl .celledit,
+.GridCellControl .cellcombo,
+.GridCellControl .cellmaskedit,
+.GridCellControl .cellcalendar
+{
+    -nexa-border : 1px solid #0E8C78;
+    background : #FFFFFF;
+}
+
+/* 스크롤 바 : 연한 트랙 #F4F6F9 + 회청 막대 #C5CEDB (마우스 오버 #A9B6C8) */
+.Grid .vscrollbar,
+.Grid .hscrollbar
+{
+    background : #F4F6F9;
+    -nexa-border : 0px none;
+}
+
+.Grid .vscrollbar .trackbar,
+.Grid .hscrollbar .trackbar
+{
+    background : #C5CEDB;
+    border-radius : 3px;
+}
+
+.Grid .vscrollbar .trackbar[status=mouseover],
+.Grid .hscrollbar .trackbar[status=mouseover],
+.Grid .vscrollbar .trackbar[userstatus=pushed],
+.Grid .hscrollbar .trackbar[userstatus=pushed]
+{
+    background : #A9B6C8;
+    border-radius : 3px;
+}
+
+/***************************************************************************************
+ * HOME : 홈 화면 (besframebase\Form_Work.xfdl) - 2026-11-29
+ * 시안 : bes-doc\100.디자인 시안 (BES_홈화면_시안.png) · 바탕 #F7F9FD 위 흰 카드
+ ***************************************************************************************/
+/* 카드 박스 */
+.Div.besHomeCard
+{
+    background : #FFFFFF;
+    -nexa-border : 1px solid #DDE4EE;
+    border-radius : 8px;
+}
+
+/* 카드 제목 · 보조 설명 */
+.Static.besHomeTitle
+{
+    color : #1F3F73;
+    font : bold 14px/normal "BESFont", "Malgun Gothic", "Arial";
+}
+
+.Static.besHomeSub
+{
+    color : #8A94A6;
+    font : 11px/normal "BESFont", "Malgun Gothic", "Arial";
+}
+
+/* 더보기 · 이동 링크 */
+.Static.besHomeMore
+{
+    color : #4E6A99;
+    font : 11px/normal "BESFont", "Malgun Gothic", "Arial";
+    cursor : pointer;
+}
+
+.Static.besHomeMore[status=mouseover]
+{
+    color : #1F3F73;
+}
+
+/* 카드 새로고침 아이콘 버튼 */
+.Button.besHomeRefresh,
+.Button.besHomeRefresh[status=focused],
+.Button.besHomeRefresh[userstatus=pushed]
+{
+    background : #FFFFFF;
+    color : #4E6A99;
+    font : 13px/normal "BESFont", "Malgun Gothic", "Arial";
+    border-radius : 4px;
+    -nexa-border : 1px solid #D5DEEA;
+    -nexa-edge : none;
+    -nexa-padding : 0px;
+    cursor : pointer;
+}
+
+.Button.besHomeRefresh[status=mouseover]
+{
+    background : #F3F6FA;
+    color : #1F3F73;
+    -nexa-border : 1px solid #C9D5E6;
+}
+
+/* 요약 숫자 · 단위 · 증감 */
+.Static.besHomeKpi
+{
+    color : #1A2333;
+    font : bold 30px/normal "BESFont", "Malgun Gothic", "Arial";
+}
+
+.Static.besHomeUnit
+{
+    color : #5A6577;
+    font : 13px/normal "BESFont", "Malgun Gothic", "Arial";
+}
+
+/* 본문 글자 (목록 · 범례 · 증감 : usedecorate 로 색 지정) */
+.Static.besHomeText
+{
+    color : #334155;
+    font : 12px/normal "BESFont", "Malgun Gothic", "Arial";
+}
+
+.Static.besHomeSmall
+{
+    color : #8A94A6;
+    font : 11px/normal "BESFont", "Malgun Gothic", "Arial";
+}
+
+/* 화면별 사용량 막대 : 바탕 · 화면열기 · 저장 */
+.Static.besHomeBarBg
+{
+    background : #F1F4F9;
+    border-radius : 3px;
+}
+
+.Static.besHomeBarOpen
+{
+    background : #8EA6CF;
+}
+
+.Static.besHomeBarSave
+{
+    background : #4E6A99;
+}
+
+.Static.besHomeBarRow
+{
+    cursor : pointer;
+}
+
+.Static.besHomeBarRow[status=mouseover]
+{
+    background : #F6F8FC;
+}
+
+/* 목록 구분선 */
+.Static.besHomeLine
+{
+    background : #EEF1F5;
+}
+
+/* 공지 필독 표시 */
+.Static.besHomeTag
+{
+    background : #FDEFEF;
+    color : #B23A3A;
+    font : bold 10px/normal "BESFont", "Malgun Gothic", "Arial";
+    border-radius : 3px;
+}
+
+/* 자주 쓰는 화면 카드 */
+.Div.besHomeFav
+{
+    background : #F9FBFE;
+    -nexa-border : 1px solid #DDE4EE;
+    border-radius : 6px;
+    cursor : pointer;
+}
+
+.Div.besHomeFav[status=mouseover]
+{
+    background : #EEF3FA;
+    -nexa-border : 1px solid #C9D5E6;
+}
+
+.Static.besHomeFavName
+{
+    color : #1F3F73;
+    font : bold 13px/normal "BESFont", "Malgun Gothic", "Arial";
+}
+
+/* 수정요청 상태 셀 : 접수 · 처리중 · 완료 · 반려 */
+.Grid .body .row .cell.besHomeSt1 { color : #4E6A99; font : bold 11px/normal "BESFont", "Malgun Gothic", "Arial"; }
+.Grid .body .row .cell.besHomeSt2 { color : #B7791F; font : bold 11px/normal "BESFont", "Malgun Gothic", "Arial"; }
+.Grid .body .row .cell.besHomeSt3 { color : #1E7B45; font : bold 11px/normal "BESFont", "Malgun Gothic", "Arial"; }
+.Grid .body .row .cell.besHomeSt4 { color : #B23A3A; font : bold 11px/normal "BESFont", "Malgun Gothic", "Arial"; }
+
+/* 오류 메시지 셀 */
+.Grid .body .row .cell.besHomeErr { color : #B23A3A; }
+]]></CSSData>
+</XCSS>

@@ -1,0 +1,280 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<XCSS version="1.1">
+  <Predefines/>
+  <CSSData><![CDATA[/***************************************************************************************
+ * BES XCSS - LGN (Login)
+ * 영역        : 로그인 화면
+ * 대상 화면   : sys\SYS10000M.xfdl
+ * 파일        : E:\BES\workspace\bes\src\main\bes-ui\_resource_\_xcss_\bes_LGN_css.xcss
+ * 연결        : E:\BES\workspace\bes\src\main\bes-ui\Application_Desktop.xadl
+ * 설명        : 로그인 패널, 입력, 버튼, 체크박스
+ *---------------------------------------------------------------------------------------
+ * 2026-11-28  Built1  영역코드 기준 파일 분리 (130.표준 CSS 적용 - 표준 CSS 영역 및 코드)
+ * 2026-11-28  Built1  로그인 시안 A(좌우 분할형) 적용, 글꼴 Arial → Pretendard
+ * 2026-11-28  Built1  로그인 우측 시안 1 (카드형 + 도트 배경) : besLoginCard, login_dot.png
+ * 2026-11-28  Built1  비밀번호 보기 버튼 : besLoginPwShow / besLoginPwHide (login_eye.png, login_eye_off.png)
+ * 2026-11-28  Built1  글꼴 변경 (A안) : 본문 18px 미만 Pretendard → Malgun Gothic (윈도우 화면에서 또렷하게), 큰 제목만 Pretendard
+ * 2026-11-28  Built1  글꼴 일괄 관리 : 모든 font 를 "BESFont" 로 통일 (실제 글꼴은 _font_\bes_font.css 에서 한 번만 지정)
+ * 2026-11-29  Built1  화면 확대 · 축소 대응 : 브랜드 배경 고정 이미지(login_bg.png 700×1080) → 그라데이션 + 투명 물결(login_wave.png 1400×700)
+ * 2026-11-29  Built1  로그인 처리중 표시 besLoginWaitMask (카드 반투명 흰 덮개) / besLoginWait (B 회전 로고)
+ ***************************************************************************************/
+
+/***************************************************************************************
+ * BES LOGIN - 시안 A (좌우 분할형)
+ * 화면 : SYS10000M (E:\BES\workspace\bes\src\main\bes-ui\sys\SYS10000M.xfdl)
+ * 시안 : E:\BES\workspace\bes\src\main\bes-image\login\BES_로그인_시안_A.png
+ * 배경 : theme://bes_image/login/login_bg.png
+ * 로고 : theme://bes_image/login/login_logo_white.png
+ *        (E:\BES\workspace\bes\src\main\bes-ui\_resource_\_theme_\blue\bes_image\login\login_bg.png)
+ * 색상 : 메인 #1F3F73 / 메인 400 #2F5A9E / 면 #F7F9FC / 제목 #1A2333 / 본문 #4A5568 / 보조 #8A94A6 / 테두리 #C9D1DC
+ ***************************************************************************************/
+
+/* ---------------------------------------------------------------------------------------
+   화면 전체
+   --------------------------------------------------------------------------------------- */
+
+/* 로그인 화면 배경 (오른쪽 영역 색) */
+.Form.besLoginForm
+{
+    /* 2026-11-28 로그인 우측 시안 1 : 연한 블루그레이 + 도트 패턴 (login_dot.png 22×22 반복) */
+    background : url('theme://bes_image/login/login_dot.png') repeat #EEF2F7;
+}
+
+/* ---------------------------------------------------------------------------------------
+   왼쪽 브랜드 영역 (div_brand)
+   --------------------------------------------------------------------------------------- */
+
+/* 브랜드 영역 : 네이비 그라데이션 + 물결 이미지 (오른쪽 아래 기준, 넘치는 위쪽은 기본색) */
+/* 브랜드 영역 : 세로 그라데이션 (크기에 상관없이 이음새 없음) */
+.Div.besLoginBrand
+{
+    background : linear-gradient(to bottom, #1F3F73 0%, #24477F 30%, #2F5A9E 65%, #3E7BB8 100%);
+    -nexa-border : 0px none;
+}
+
+/* 로그인 처리중 : 카드 위 반투명 흰 덮개 + 가운데 B 회전 로고 */
+.Static.besLoginWaitMask
+{
+    background : RGBA(255,255,255,0.72);
+    border-radius : 12px;   /* 로그인 카드(besLoginCard)와 동일 */
+    -nexa-border : 0px none;
+}
+
+.ImageViewer.besLoginWait
+{
+    background : transparent;
+    -nexa-border : 0px none;
+    -nexa-padding : 0px;
+}
+
+/* 브랜드 하단 물결 · 원 장식 (투명 PNG 1400×700, 오른쪽 아래 기준) */
+.Static.besLoginBrandWave
+{
+    background : url('theme://bes_image/login/login_wave.png') no-repeat right bottom transparent;
+    -nexa-border : 0px none;
+}
+
+/* 회사 로고 (왼쪽 상단, 흰색 + 빨강 투명 PNG 112 × 44, 2배 해상도 224 × 88)
+   이미지 : theme://bes_image/login/login_logo_white.png */
+.ImageViewer.besLoginBrandLogo
+{
+    background : transparent;
+    -nexa-border : 0px none;
+    -nexa-padding : 0px;
+}
+
+/* 시스템명 (BES) */
+.Static.besLoginBrandTitle
+{
+    color : #FFFFFF;
+    font : normal 700 64px/normal "BESFont", "Malgun Gothic", "Arial";
+}
+
+/* 시스템 영문명 (Built1 Enterprise System) */
+.Static.besLoginBrandSub
+{
+    color : #FFFFFF;
+    font : normal 400 20px/normal "BESFont", "Malgun Gothic", "Arial";
+}
+
+/* 안내 문구 (2줄) */
+.Static.besLoginBrandDesc
+{
+    color : #C9D6EA;
+    font : 14px/1.8 "BESFont", "Malgun Gothic", "Arial";
+}
+
+/* ---------------------------------------------------------------------------------------
+   오른쪽 로그인 영역 (div_login)
+   --------------------------------------------------------------------------------------- */
+
+/* 로그인 영역 : 배경 · 테두리 없음 (화면 배경 사용) */
+/* 로그인 카드 (시안 1) : 흰 카드 + 테두리 + 그림자, 화면 크기와 무관하게 크기 고정 */
+.Static.besLoginCard
+{
+    background : #FFFFFF;
+    -nexa-border : 1px solid #DCE3EC;
+    border-radius : 12px;
+    box-shadow : 0px 12px 32px RGBA(31,63,115,0.12);
+}
+
+.Div.besLoginPanel
+{
+    background : transparent;
+    -nexa-border : 0px none;
+}
+
+/* 로그인 제목 (로그인) */
+.Static.besLoginHeading
+{
+    color : #1A2333;
+    font : normal 700 26px/normal "BESFont", "Malgun Gothic", "Arial";
+}
+
+/* 로그인 안내 문구 */
+.Static.besLoginSubtitle
+{
+    color : #8A94A6;
+    font : 14px/normal "BESFont", "Malgun Gothic", "Arial";
+}
+
+/* 아이디, 비밀번호 라벨 */
+.Static.besLoginLabel
+{
+    color : #4A5568;
+    font : bold 13px/normal "BESFont", "Malgun Gothic", "Arial";
+}
+
+/* 언어 선택 */
+.Combo.besLoginCombo
+{
+    background : #FFFFFF;
+    -nexa-border : 1px solid #C9D1DC;
+    border-radius : 6px;
+}
+
+.Combo.besLoginCombo .comboedit,
+.Combo.besLoginCombo .combolist .listboxitem
+{
+    color : #4A5568;
+    font : 13px/normal "BESFont", "Malgun Gothic", "Arial";
+}
+
+.Combo.besLoginCombo[status=focused]
+{
+    -nexa-border : 1px solid #2F5A9E;
+}
+
+/* 로그인 입력창 */
+.Edit.besLoginEdit
+{
+    background : #FFFFFF;
+    color : #1A2333;
+    -nexa-border : 1px solid #C9D1DC;
+    border-radius : 6px;
+    -nexa-padding : 0px 14px;
+    font : 14px/normal "BESFont", "Malgun Gothic", "Arial";
+}
+
+/* 로그인 입력창 - 안내 문구 */
+.Edit.besLoginEdit[userstatus=nulltext]
+{
+    color : #9AA4B5;
+}
+
+/* 로그인 입력창 - 포커스 */
+.Edit.besLoginEdit[status=focused]
+{
+    -nexa-border : 1px solid #2F5A9E;
+}
+
+/* 비밀번호 보기 버튼 (눈 아이콘) : 비밀번호 입력창 오른쪽 안쪽 */
+.Button.besLoginPwShow,
+.Button.besLoginPwShow[status=mouseover],
+.Button.besLoginPwShow[status=focused],
+.Button.besLoginPwShow[userstatus=pushed]
+{
+    background : transparent;
+    -nexa-icon : URL('theme://bes_image/login/login_eye.png');
+    -nexa-padding : 0px;
+    -nexa-border : 0px none;
+    -nexa-edge : none;
+    cursor : pointer;
+}
+
+/* 비밀번호 숨기기 버튼 (눈 감은 아이콘) : 비밀번호가 보이는 상태 */
+.Button.besLoginPwHide,
+.Button.besLoginPwHide[status=mouseover],
+.Button.besLoginPwHide[status=focused],
+.Button.besLoginPwHide[userstatus=pushed]
+{
+    background : transparent;
+    -nexa-icon : URL('theme://bes_image/login/login_eye_off.png');
+    -nexa-padding : 0px;
+    -nexa-border : 0px none;
+    -nexa-edge : none;
+    cursor : pointer;
+}
+
+/* 로그인 체크박스 */
+.CheckBox.besLoginCheckbox
+{
+    color : #4A5568;
+    font : 13px/normal "BESFont", "Malgun Gothic", "Arial";
+}
+
+/* 로그인 버튼 - 기본 (입력창 아래 전체 폭) */
+.Button.besLoginButton,
+.Button.besLoginButton[userstatus=selected]
+{
+    background : #1F3F73;
+    color : #FFFFFF;
+    -nexa-border : 0px none;
+    -nexa-edge : none;
+    border-radius : 6px;
+    font : bold 15px/normal "BESFont", "Malgun Gothic", "Arial";
+    cursor : pointer;
+}
+
+/* 로그인 버튼 - 마우스 오버, 포커스 */
+.Button.besLoginButton[status=mouseover],
+.Button.besLoginButton[status=focused]
+{
+    background : #2F5A9E;
+    color : #FFFFFF;
+    -nexa-border : 0px none;
+    -nexa-edge : none;
+}
+
+/* 로그인 버튼 - 클릭 */
+.Button.besLoginButton[userstatus=pushed]
+{
+    background : #182F57;
+    color : #FFFFFF;
+    -nexa-border : 0px none;
+    -nexa-edge : none;
+}
+
+/* 로그인 버튼 - 비활성 (로그인 처리 중) */
+.Button.besLoginButton[status=disabled]
+{
+    background : #C9D1DC;
+    color : #FFFFFF;
+    cursor : default;
+}
+
+/* 로그인 하단 문구 */
+.Static.besLoginCopyright
+{
+    color : #8A94A6;
+    font : 12px/normal "BESFont", "Malgun Gothic", "Arial";
+}
+
+/* 회사 소개 문구 (저작권 문구 아래) */
+.Static.besLoginCompany
+{
+    color : #9AA4B5;
+    font : 11px/1.7 "BESFont", "Malgun Gothic", "Arial";
+}
+]]></CSSData>
+</XCSS>

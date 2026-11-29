@@ -64,17 +64,24 @@
 		<auth-method>BASIC</auth-method>
 	</login-config>
     
+	<!-- 2026.11.29 :: BES 공통 오류 페이지 (정적 HTML, nginx 와 같은 파일 : webapp/error/)
+	     이전 : 전자정부 샘플 /common/error.jsp
+	     - 기술 정보(서버 버전 · 오류 상세)는 표시하지 않음
+	     - 코드 없는 error-page : 위에 지정하지 않은 모든 오류 (400 · 403 · 405 등) -->
 	<error-page>
 		<exception-type>java.lang.Throwable</exception-type>
-		<location>/common/error.jsp</location>
+		<location>/error/50x.html</location>
 	</error-page>
 	<error-page>
 		<error-code>404</error-code>
-		<location>/common/error.jsp</location>
+		<location>/error/404.html</location>
 	</error-page>
 	<error-page>
 		<error-code>500</error-code>
-		<location>/common/error.jsp</location>
+		<location>/error/50x.html</location>
+	</error-page>
+	<error-page>
+		<location>/error/error.html</location>
 	</error-page>
     
     <!-- 세션 쿠키 경로를 사이트 전체(/)로 지정 (nginx 프록시 경로 /bes 와 Tomcat 경로 /built1 불일치 해결) -->

@@ -8,10 +8,16 @@
  ● this._gfn_함수명             	: 라이브러리 내부 함수에 대한 설명
  ===============================================================================
  ● this.gfn_isNull                  : null 체크 함수
- ● this.gfn_center                 	: 대상 컴포넌트를 기준 영역의 중앙에 배치 
  ● this.gfn_essential           	: 필수항목 * 붉은색 표시 함수(Div, Tab, Grid 등)
  ● this.gfn_getTextWidth            : 문자열이 화면에 표시될 때의 가로 폭(px) 계산 함수
  ● this.gfn_getProfile              : 프로파일 코드로 시스템 프로파일 값을 조회하는 함수
+ ● this.gfn_isProfileUser          : 로그인 사용자가 프로파일 사용자 목록(쉼표 구분, * 전체)에 포함되는지 확인
+ ● this.gfn_showProgramId          : 화면 제목 옆에 프로그램ID 표시 (프로파일 PGM_ID_SHOW_USER_LIST 사용자만)
+ ● this.gfn_isFormChanged           : 화면(폼)에 저장하지 않은 변경사항이 있는지 확인 (체크박스만 변경 · 조회조건 제외)
+ ● this.gfn_isWorkChanged           : 열려 있는 업무 탭 전체 중 변경사항이 있는 화면이 있는지 확인
+ ● this.gfn_msgConfirm              : 확인(예 · 아니오) 메시지 표시 후 [예] 선택 시 함수 실행 (메시지 미등록 시 기본 문구)
+ ● _gfn_setBrowserIcon (자동 실행)  : 브라우저 탭 · 작업표시줄 아이콘(favicon, manifest) 및 제목 설정
+ ● _gfn_setLeaveGuard  (자동 실행)  : 새로고침(F5 · Ctrl+R) · 창 닫기 시 변경사항 확인
 */
 
 /**
@@ -30,31 +36,6 @@ pForm.gfn_isNull = function(objValue)
     if (String(objValue).trim() == "" || String(objValue).length == 0) bReturnValue = true;	
 
     return bReturnValue;
-};
-
-/**
- * @description     대상 컴포넌트를 기준 영역의 중앙에 배치
- * @param           {objTarget : Object} 중앙 정렬 대상 컴포넌트
- * @param           {objParent : Object} 중앙 정렬 기준 영역
- * @param           {nOffsetX : Number} 가로 위치 보정값
- * @param           {nOffsetY : Number} 세로 위치 보정값
- */
-pForm.gfn_center = function(objTarget, objParent, nOffsetX, nOffsetY)
-{
-    if (!objTarget || !objParent) return;
-
-    nOffsetX = this.gfn_isNull(nOffsetX) ? 0 : Number(nOffsetX);
-    nOffsetY = this.gfn_isNull(nOffsetY) ? 0 : Number(nOffsetY);
-
-    var nParentWidth  = objParent.getOffsetWidth();
-    var nParentHeight = objParent.getOffsetHeight();
-    var nTargetWidth  = objTarget.getOffsetWidth();
-    var nTargetHeight = objTarget.getOffsetHeight();
-
-    var nLeft = Math.max(0, Math.floor((nParentWidth - nTargetWidth) / 2) + nOffsetX);
-    var nTop  = Math.max(0, Math.floor((nParentHeight - nTargetHeight) / 2) + nOffsetY);
-
-    objTarget.move(nLeft, nTop, nTargetWidth, nTargetHeight);
 };
 
 /**
@@ -206,3 +187,329 @@ pForm.gfn_getProfile = function(sProfileCd, sDefaultValue)
 
     return String(sValue);
 };
+
+
+/**
+ * @description     로그인 사용자가 프로파일 사용자 목록에 포함되는지 확인
+ *                  - 프로파일 값 : 사용자ID 쉼표(,) 구분, * : 전체 사용자, 빈 값 : 없음
+ *                  - 로그인 전(사용자정보 · 프로파일 없음)은 false
+ * @param           {sProfileCd : String}   프로파일 코드 : MSG_NUM_SHOW_USER_LIST, PGM_ID_SHOW_USER_LIST
+ * @return          {Boolean} 포함 여부
+ * @example         if (this.gfn_isProfileUser("MSG_NUM_SHOW_USER_LIST")) { ... }
+ * @since           2026-11-29
+ */
+pForm.gfn_isProfileUser = function(sProfileCd)
+{
+    var sUserId = String(this.gfn_getUserInfo("USER_ID")).trim().toUpperCase();
+    var sList   = this.gfn_getProfile(sProfileCd, "");
+
+    if (this.gfn_isNull(sUserId) || this.gfn_isNull(sList)) return false;
+
+    var arrUser = String(sList).toUpperCase().split(",");
+
+    for (var i = 0; i < arrUser.length; i++)
+    {
+        var sAllow = arrUser[i].trim();
+        if (sAllow == "*" || sAllow == sUserId) return true;
+    }
+    return false;
+};
+
+
+/**
+ * @description     화면 제목(div_com.sta_title) 옆에 프로그램ID 표시
+ *                  - 프로파일 PGM_ID_SHOW_USER_LIST 에 포함된 사용자만 표시 (기본 ADMIN)
+ *                  - 프로그램ID : 화면 파일명 (formurl "com::COM12010M.xfdl" → COM12010M), 없으면 Form id
+ *                  - 화면 fn_init 에서 1회 호출
+ * @param           {objForm : nexacro.Form}   업무 화면 : this
+ * @return          없음
+ * @example         this.gfn_showProgramId(this);
+ * @since           2026-11-29
+ */
+pForm.gfn_showProgramId = function(objForm)
+{
+    if (!objForm || !objForm.div_com || !objForm.div_com.form) return;
+
+    var objDivForm = objForm.div_com.form;
+    if (!objDivForm.sta_title || objDivForm.sta_pgmId) return;
+
+    if (!this.gfn_isProfileUser("PGM_ID_SHOW_USER_LIST")) return;
+
+    // 프로그램ID : 화면 파일명 우선, 없으면 Form id
+    var sPgmId = objForm.name;
+    var objFrame = objForm.getOwnerFrame();
+
+    if (objFrame && !this.gfn_isNull(objFrame.formurl))
+    {
+        sPgmId = String(objFrame.formurl).replace(/^.*::/, "").replace(/^.*\//, "").replace(/\.xfdl$/i, "");
+    }
+
+    // 제목 오른쪽에 회색 작은 글씨로 표시
+    var objSta = new Static();
+    objSta.init("sta_pgmId", "sta_title:8", objDivForm.sta_title.top, 120, objDivForm.sta_title.height);
+    objDivForm.addChild("sta_pgmId", objSta);
+
+    objSta.set_text(sPgmId);
+    objSta.set_cssclass("font_WF_titleCnt");
+    objSta.set_verticalAlign("middle");
+    objSta.set_fittocontents("width");
+    objSta.show();
+};
+
+
+/**
+ * @description     브라우저 탭 · 작업표시줄 아이콘 및 제목 설정 (라이브러리 로드 시 1회 자동 실행)
+ *                  - Generate 시 index.html 이 새로 만들어져 favicon 링크가 빠지므로 스크립트로 추가
+ *                  - favicon.ico, manifest.json, bes_icon_*.png 는 index.html 과 같은 폴더(webapp\bes-ui)에 위치
+ *                  - 작업표시줄에 BES 아이콘 표시 : Chrome · Edge 에서 "앱으로 설치" 또는 "바로가기 만들기(창으로 열기)" 후 실행
+ *                    (일반 브라우저 창은 Windows 가 브라우저 아이콘을 표시)
+ * @since           2026-11-28
+ */
+(function _gfn_setBrowserIcon()
+{
+    if (typeof document == "undefined" || !document.head) return;
+
+    var objHead = document.head;
+
+    // link 태그 추가 (같은 rel 이 있으면 교체)
+    function fn_setLink(sRel, sHref, sType, sSizes)
+    {
+        var arrOld = objHead.querySelectorAll("link[rel='" + sRel + "']");
+        for (var i = 0; i < arrOld.length; i++)
+        {
+            objHead.removeChild(arrOld[i]);
+        }
+
+        var objLink = document.createElement("link");
+        objLink.rel  = sRel;
+        objLink.href = sHref;
+        if (sType)  objLink.type  = sType;
+        if (sSizes) objLink.setAttribute("sizes", sSizes);
+        objHead.appendChild(objLink);
+    }
+
+    // 상대 경로 : index.html 기준 (컨텍스트 경로 /bes 등과 무관)
+    fn_setLink("icon",             "./favicon.ico",        "image/x-icon");
+    fn_setLink("apple-touch-icon", "./bes_icon_180.png",   "image/png", "180x180");
+    fn_setLink("manifest",         "./manifest.json");
+
+    // 테마 색상 (설치 앱 창 제목 표시줄)
+    if (!objHead.querySelector("meta[name='theme-color']"))
+    {
+        var objMeta = document.createElement("meta");
+        objMeta.name    = "theme-color";
+        objMeta.content = "#1F3F73";
+        objHead.appendChild(objMeta);
+    }
+
+    // 브라우저 탭 · 작업표시줄 제목
+    if (!document.title)
+    {
+        document.title = "Built1 Enterprise System";
+    }
+})();
+
+
+/**
+ * @description     화면(폼)에 저장하지 않은 변경사항이 있는지 확인
+ *                  - 그리드 · 바인드 항목에 연결된 Dataset 만 확인 (조회조건 ds_search*, 콤보 코드 Dataset 제외)
+ *                  - 신규 · 삭제 행이 있거나, 체크박스(CHK) 외 컬럼 값이 바뀐 수정 행이 있으면 변경
+ * @param           {objForm : nexacro.Form} 대상 화면 (업무 탭 ChildFrame 의 form)
+ * @return          {Boolean}                true : 변경사항 있음
+ * @example         if (this.gfn_isFormChanged(objChildFrame.form)) { ... }
+ * @since           2026-11-28
+ */
+pForm.gfn_isFormChanged = function(objForm)
+{
+    if (!objForm) return false;
+
+    var objDsMap = {};
+    _gfn_collectBindDs(objForm, objDsMap);
+
+    for (var sId in objDsMap)
+    {
+        if (_gfn_isDsChanged(objDsMap[sId])) return true;
+    }
+    return false;
+};
+
+/**
+ * @description     열려 있는 업무 탭 전체 중 변경사항이 있는 화면이 있는지 확인
+ *                  - 현재 보고 있는 탭이 아니어도 확인 (예 : 3번째 탭을 보는 중 2번째 탭 변경)
+ * @return          {Boolean} true : 변경된 화면 있음
+ * @example         if (this.gfn_isWorkChanged()) { ... }
+ * @since           2026-11-28
+ */
+pForm.gfn_isWorkChanged = function()
+{
+    var objFrameSet = _gfn_getWorkFrameSet();
+    if (!objFrameSet || !objFrameSet.frames) return false;
+
+    for (var i = 0; i < objFrameSet.frames.length; i++)
+    {
+        var objFrame = objFrameSet.frames[i];
+        if (objFrame && objFrame.form && pForm.gfn_isFormChanged(objFrame.form)) return true;
+    }
+    return false;
+};
+
+/**
+ * @description     확인(예 · 아니오) 메시지 표시 후 [예] 선택 시 함수 실행
+ *                  - 메시지번호가 공통 메시지(gds_message)에 없으면 기본 문구로 표시
+ * @param           {sMessageNum  : String}   메시지번호        : "NM-CNF-10050"
+ * @param           {sDefaultText : String}   미등록 시 기본 문구
+ * @param           {fnYes        : Function} [예] 선택 시 실행할 함수 (this : 호출한 화면)
+ * @example         this.gfn_msgConfirm("NM-CNF-10050", "변경사항이 존재합니다. 화면을 닫으시겠습니까?", function() { ... });
+ * @since           2026-11-28
+ */
+pForm.gfn_msgConfirm = function(sMessageNum, sDefaultText, fnYes)
+{
+    var fnCallback = function(sMsgNum, sReturn)
+    {
+        if (sReturn == "Y" && typeof fnYes == "function") fnYes.call(this);
+    };
+
+    var objMsgDs = nexacro.getApplication().gds_message;
+
+    if (objMsgDs && objMsgDs.findRow("MESSAGE_NUM", sMessageNum) >= 0)
+    {
+        this.gfn_msgBox(sMessageNum, null, fnCallback, "YN");
+    }
+    else
+    {
+        this.gfn_msgBoxText("C", sDefaultText, fnCallback, "YN");
+    }
+};
+
+/* ---------- 변경 확인 내부 함수 ---------- */
+
+// 업무 FrameSet (로그인 후 업무 탭 ChildFrame 들의 부모)
+function _gfn_getWorkFrameSet()
+{
+    try
+    {
+        return nexacro.getApplication().mainframe.VFrameSetMain.VFrameSetWork.HFrameSetWork.VFrameSetContent.FrameSetWork;
+    }
+    catch (e)
+    {
+        return null;
+    }
+}
+
+// 그리드 · 바인드 항목에 연결된 Dataset 수집 (Div · Tab 안쪽 포함)
+function _gfn_collectBindDs(objForm, objDsMap)
+{
+    var arrComp = objForm.components;
+
+    for (var i = 0; arrComp && i < arrComp.length; i++)
+    {
+        var objComp = arrComp[i];
+
+        if (objComp instanceof nexacro.Grid)
+        {
+            var objDs = objComp.getBindDataset();
+            if (objDs) _gfn_addDs(objDs, objDsMap);
+        }
+        else if (objComp instanceof nexacro.Div && objComp.form)
+        {
+            _gfn_collectBindDs(objComp.form, objDsMap);
+        }
+        else if (objComp instanceof nexacro.Tab)
+        {
+            for (var j = 0; j < objComp.tabpages.length; j++)
+            {
+                _gfn_collectBindDs(objComp.tabpages[j].form, objDsMap);
+            }
+        }
+    }
+
+    // 바인드 항목 (입력 폼)
+    var arrBind = objForm.binds;
+    for (var k = 0; arrBind && k < arrBind.length; k++)
+    {
+        var sDsId = arrBind[k].datasetid;
+        var objBindDs = sDsId ? objForm.objects[sDsId] : null;
+        if (objBindDs) _gfn_addDs(objBindDs, objDsMap);
+    }
+}
+
+// 조회조건 Dataset 제외 후 추가
+function _gfn_addDs(objDs, objDsMap)
+{
+    var sId = objDs.name || objDs.id || "";
+    if (sId.indexOf("ds_search") == 0) return;
+    objDsMap[sId] = objDs;
+}
+
+// Dataset 변경 여부 (체크박스 CHK 만 바뀐 행 제외, 원본 Dataset 상태는 바꾸지 않음)
+function _gfn_isDsChanged(objDs)
+{
+    if (objDs.getDeletedRowCount && objDs.getDeletedRowCount() > 0) return true;
+
+    for (var i = 0; i < objDs.rowcount; i++)
+    {
+        var nType = objDs.getRowType(i);
+
+        if (nType == Dataset.ROWTYPE_INSERT) return true;
+        if (nType != Dataset.ROWTYPE_UPDATE) continue;
+
+        for (var j = 0; j < objDs.getColCount(); j++)
+        {
+            var sCol = objDs.getColID(j);
+            if (sCol == "CHK") continue;
+            if (objDs.getColumn(i, sCol) !== objDs.getOrgColumn(i, sCol)) return true;
+        }
+    }
+    return false;
+}
+
+/**
+ * @description     새로고침 · 창 닫기 시 변경사항 확인 (라이브러리 로드 시 1회 자동 실행)
+ *                  1) F5 · Ctrl+R · Ctrl+F5 : 변경된 업무 화면이 있으면 BES 메시지 팝업으로 확인
+ *                     "화면을 종료하시겠습니까? 변경사항을 확인하시기 바랍니다." (NM-CNF-10040)
+ *                     [예] → 새로고침 (로그인 화면으로 이동), [아니오] → 계속 작업
+ *                  2) 브라우저 새로고침 버튼 · 창(탭) 닫기 · 주소 이동 : 브라우저 기본 확인 창
+ *                     (문구는 브라우저가 정하며 바꿀 수 없음)
+ *                  - 변경사항이 없으면 확인 없이 그대로 진행
+ * @since           2026-11-28
+ */
+(function _gfn_setLeaveGuard()
+{
+    if (typeof window == "undefined" || window._besLeaveGuard) return;
+    window._besLeaveGuard = true;
+    window._besLeaveSkip  = false;
+
+    // 1) 새로고침 키
+    window.addEventListener("keydown", function(e)
+    {
+        var bReload = (e.key == "F5" || e.keyCode == 116)
+                   || ((e.ctrlKey || e.metaKey) && (e.key == "r" || e.key == "R"));
+        if (!bReload) return;
+        if (!pForm.gfn_isWorkChanged()) return;            // 변경 없음 : 그대로 새로고침
+
+        e.preventDefault();
+        e.stopPropagation();
+
+        var objTop = null;
+        try { objTop = nexacro.getApplication().mainframe.VFrameSetMain.VFrameSetWork.TopFrame.form; } catch (ex) {}
+        if (!objTop) return;
+
+        objTop.gfn_msgConfirm("NM-CNF-10040", "화면을 종료하시겠습니까? 변경사항을 확인하시기 바랍니다.", function()
+        {
+            window._besLeaveSkip = true;
+            window.location.reload();
+        });
+    }, true);
+
+    // 2) 브라우저 버튼 · 창 닫기
+    window.addEventListener("beforeunload", function(e)
+    {
+        if (window._besLeaveSkip) return;
+        if (!pForm.gfn_isWorkChanged()) return;
+
+        e.preventDefault();
+        e.returnValue = "";
+        return "";
+    });
+})();
+

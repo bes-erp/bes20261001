@@ -1,0 +1,415 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<XCSS version="1.1">
+  <Predefines/>
+  <CSSData><![CDATA[/***************************************************************************************
+ * BES XCSS - TF (Top Frame)
+ * 영역        : 상단 프레임
+ * 대상 화면   : besframebase\Form_Top.xfdl, besframebase\Form_Menu.xfdl
+ * 파일        : E:\BES\workspace\bes\src\main\bes-ui\_resource_\_xcss_\bes_TF_css.xcss
+ * 연결        : E:\BES\workspace\bes\src\main\bes-ui\Application_Desktop.xadl
+ * 설명        : 로고, 시스템명, 언어, 사용자 정보·팝업, 상단 메뉴, 좌측 메뉴 접기/펼치기
+ *---------------------------------------------------------------------------------------
+ * 2026-11-28  Built1  영역코드 기준 파일 분리 (130.표준 CSS 적용 - 표준 CSS 영역 및 코드)
+ * 2026-11-28  Built1  헤더 시안 2 : 그라데이션 배경, 파비콘 로고, 언어 · 로그아웃 박스형
+ * 2026-11-28  Built1  선택 메뉴 라운드 4px, 왼쪽 경계선 Form_Left 로 이동
+ * 2026-11-28  Built1  상단 메뉴 톤업 시안 2 : 블루 띠 #B9CBE4, 알약형 메뉴, 네이비 햄버거 (btn_menu_toggle.png)
+ * 2026-11-28  Built1  글꼴 변경 (A안) : 본문 18px 미만 Pretendard → Malgun Gothic (윈도우 화면에서 또렷하게), 큰 제목만 Pretendard
+ * 2026-11-28  Built1  글꼴 일괄 관리 : 모든 font 를 "BESFont" 로 통일 (실제 글꼴은 _font_\bes_font.css 에서 한 번만 지정)
+ * 2026-11-29  Built1  최종 조합 시안 : 상단 메뉴 스틸 네이비 띠 #3F5A80, 탭형 메뉴 (선택 #4E6C96 + 청록 #6CC0B6)
+ * 2026-11-29  Built1  실행 환경 표시 besTopEnvLocal(회색) · besTopEnvDev(주황)
+ * 2026-11-29  Built1  언어 선택 A안 : 지구본 + 언어명 버튼 besTopLanguage, 구분선 besTopDivider, 목록 besLangPopup / besLangGrid
+ ***************************************************************************************/
+
+/***************************************************************************************
+ * BES TOP
+ * 화면 : Form_Top
+ * 설명 : 상단 로고, 시스템명, 사용자 정보 및 공통 버튼 스타일
+ ***************************************************************************************/
+
+/* 상단 프레임 : 연한 블루 그라데이션 (아래 블루 띠 #B9CBE4 로 이어지는 단계), 하단 경계 #C9D7EA */
+.Form.besTopForm
+{
+    background : linear-gradient(to bottom, #F6F9FD 0%, #E9F0F8 100%);
+    -nexa-border : 0px none, 0px none, 1px solid #C9D7EA, 0px none;
+}
+
+/* 로고 (파비콘 이미지, 클릭 시 홈) */
+.ImageViewer.besTopLogo
+{
+    -nexa-border : 0px none;
+    -nexa-padding : 0px;
+    background : transparent;
+    cursor : pointer;
+}
+
+/* BES 브랜드명 (2026-11-28 화면에서 숨김, 클래스 유지) */
+.Static.besTopBrand
+{
+    color : #1F3F73;
+    font : bold 22px "BESFont", "Malgun Gothic", "Arial";
+}
+
+/* 시스템명 */
+.Static.besTopSystemName
+{
+    color : #2E4B78;
+    font : bold 13px "BESFont", "Malgun Gothic", "Arial";
+}
+
+/* 실행 환경 표시 (Form_Top.sta_env : 시스템명 오른쪽, 운영은 숨김) - 2026-11-29 */
+.Static.besTopEnvLocal
+{
+    background : #E7EBF0;
+    color : #5A6577;
+    font : bold 11px "BESFont", "Malgun Gothic", "Arial";
+    border-radius : 4px;
+    -nexa-border : 1px solid #C9D1DC;
+}
+
+.Static.besTopEnvDev
+{
+    background : #FFF1E0;
+    color : #C2620A;
+    font : bold 11px "BESFont", "Malgun Gothic", "Arial";
+    border-radius : 4px;
+    -nexa-border : 1px solid #F4C38A;
+}
+
+/* 로그인 사용자 정보 */
+.Static.besTopUserName
+{
+    color : #2E4B78;
+    font : 12px "BESFont", "Malgun Gothic", "Arial";
+}
+
+/* 로그아웃 버튼 : 흰 박스 + 테두리 #C9D7EA, 라운드 4 */
+.Button.besTopActionButton,
+.Button.besTopActionButton[status=focused],
+.Button.besTopActionButton[userstatus=pushed],
+.Button.besTopActionButton[userstatus=selected]
+{
+    background : #FFFFFF;
+    color : #1F3F73;
+    font : bold 12px "BESFont", "Malgun Gothic", "Arial";
+    border-radius : 4px;
+    -nexa-border : 1px solid #C9D7EA;
+    -nexa-edge : none;
+    cursor : pointer;
+}
+
+.Button.besTopActionButton[status=mouseover]
+{
+    background : #EEF3FA;
+    color : #1F3F73;
+    border-radius : 4px;
+    -nexa-border : 1px solid #A9BEDC;
+    -nexa-edge : none;
+}
+
+/* 사용자 정보와 버튼 사이 구분선 (2026-11-28 숨김) */
+.Static.besTopSeparator
+{
+    color : #C9D1DC;
+    font : 12px "BESFont", "Malgun Gothic", "Arial";
+}
+
+/* 언어 선택 버튼 (A안) : 연한 남색 바탕, 지구본 아이콘 + 언어명 + 오른쪽 ▾ (2026-11-29) */
+.Button.besTopLanguage,
+.Button.besTopLanguage[status=focused],
+.Button.besTopLanguage[userstatus=pushed],
+.Button.besTopLanguage[userstatus=selected]
+{
+    background : url('theme://bes_icon/img_TF_caret.png') no-repeat right center #E1E9F4;
+    color : #1F3F73;
+    font : bold 12px "BESFont", "Malgun Gothic", "Arial";
+    border-radius : 5px;
+    cursor : pointer;
+    -nexa-icon : url('theme://bes_icon/img_TF_globe.png');
+    -nexa-icon-position : left;
+    -nexa-text-padding : 0px 0px 0px 6px;
+    -nexa-text-align : left;
+    -nexa-padding : 0px 9px 0px 9px;
+    -nexa-border : 0px none;
+    -nexa-edge : none;
+}
+
+.Button.besTopLanguage[status=mouseover]
+{
+    background : url('theme://bes_icon/img_TF_caret.png') no-repeat right center #D5E0EF;
+    border-radius : 5px;
+}
+
+/* 언어 버튼과 사용자명 사이 구분선 */
+.Static.besTopDivider
+{
+    background : #CBD5E3;
+    -nexa-border : 0px none;
+}
+
+/* 언어 선택 목록 (pdv_lang) */
+.PopupDiv.besLangPopup
+{
+    background : #FFFFFF;
+    -nexa-border : 1px solid #DCE3EE;
+    border-radius : 6px;
+    box-shadow : 0px 6px 16px RGBA(31,63,115,0.14);
+}
+
+.Grid.besLangGrid
+{
+    background : transparent;
+    -nexa-border : 0px none;
+    cursor : pointer;
+}
+
+.Grid.besLangGrid .body
+{
+    background : transparent;
+}
+
+.Grid.besLangGrid .body .row .cell,
+.Grid.besLangGrid .body .row .cell[userstatus=selected]
+{
+    background : transparent;
+    -nexa-border : 0px none;
+    color : #334155;
+    font : 12px "BESFont", "Malgun Gothic", "Arial";
+    -nexa-text-align : left;
+    -nexa-padding : 0px;
+    cursor : pointer;
+}
+
+.Grid.besLangGrid .body .row .cell[status=mouseover],
+.Grid.besLangGrid .body .row .cell[status=mouseover][userstatus=selected]
+{
+    background : #F1F4F9;
+}
+
+/* 원형 국기 열 / 언어명 / 선택 표시 */
+.Grid.besLangGrid .body .row .cell.langFlag,
+.Grid.besLangGrid .body .row .cell.langFlagSel
+{
+    -nexa-padding : 0px 0px 0px 8px;
+}
+
+.Grid.besLangGrid .body .row .cell.langName
+{
+    -nexa-padding : 0px 0px 0px 4px;
+}
+
+.Grid.besLangGrid .body .row .cell.langFlagSel,
+.Grid.besLangGrid .body .row .cell.langNameSel,
+.Grid.besLangGrid .body .row .cell.langCheckSel
+{
+    background : #EEF3FA;
+}
+
+.Grid.besLangGrid .body .row .cell.langNameSel
+{
+    color : #1F3F73;
+    font : bold 12px "BESFont", "Malgun Gothic", "Arial";
+    -nexa-padding : 0px 0px 0px 4px;
+}
+
+.Grid.besLangGrid .body .row .cell.langCheck,
+.Grid.besLangGrid .body .row .cell.langCheckSel
+{
+    -nexa-text-align : center;
+}
+
+
+/* 로그인 사용자명 (클릭 시 사용자정보 팝업) : 로그아웃 버튼과 동일한 메인 500 #2F5A9E, 상태 변화 없음 */
+.Button.besTopUser,
+.Button.besTopUser[status=mouseover],
+.Button.besTopUser[status=focused],
+.Button.besTopUser[userstatus=pushed],
+.Button.besTopUser[userstatus=selected]
+{
+    background : transparent;
+    color : #2E4B78;
+    font : 12px "BESFont", "Malgun Gothic", "Arial";
+    cursor : pointer;
+    -nexa-icon : url('theme://bes_icon/img_TF_user.png');
+    -nexa-icon-position : left;
+    -nexa-text-padding : 0px 0px 0px 6px;
+    -nexa-text-decoration : none;
+    -nexa-padding : 0px;
+    -nexa-border : 0px none;
+    -nexa-edge : none;
+}
+
+/***************************************************************************************
+ * BES USER POPUP
+ * 화면 : Form_Top (pdv_userInfo)
+ * 설명 : 사용자정보 팝업 스타일 (BES 컬러 팔레트 기준)
+ ***************************************************************************************/
+
+/* 팝업 : 배경 #FFFFFF, 구분선 #E3E8EF */
+.PopupDiv.besUserPopup
+{
+    background : #FFFFFF;
+    -nexa-border : 1px solid #E3E8EF;
+    border-radius : 8px;
+    box-shadow : 0px 4px 12px RGBA(31,63,115,0.15);
+}
+
+/* 사진 : 면 #F4F7FA (사진이 없으면 기본 아이콘) */
+.ImageViewer.besUserPhoto
+{
+    background : url('theme://bes_icon/img_pop_user.png') no-repeat center center #F4F7FA;
+    border-radius : 30px;
+    -nexa-border : 0px none;
+    -nexa-padding : 0px;
+}
+
+/* 아이디 : 보조 글자 #8A94A6 */
+.Static.besUserPopupSub
+{
+    color : #8A94A6;
+    font : 12px "BESFont", "Malgun Gothic", "Arial";
+}
+
+/* 이름 : 제목 #1A2333 */
+.Static.besUserPopupName
+{
+    color : #1A2333;
+    font : bold 15px "BESFont", "Malgun Gothic", "Arial";
+}
+
+/* 항목명(소속, 로그인 시간) : 보조 글자 #8A94A6 */
+.Static.besUserPopupLabel
+{
+    color : #8A94A6;
+    font : 12px "BESFont", "Malgun Gothic", "Arial";
+}
+
+/* 항목값 : 본문 #4A5568 */
+.Static.besUserPopupValue
+{
+    color : #4A5568;
+    font : 13px "BESFont", "Malgun Gothic", "Arial";
+}
+
+/* 비밀번호 변경 / 사용자정보 수정 버튼 - 기본 : 테두리 비활성 #C9D1DC */
+.Button.besUserPopupButton,
+.Button.besUserPopupButton[userstatus=selected]
+{
+    background : #FFFFFF;
+    color : #4A5568;
+    font : 12px "BESFont", "Malgun Gothic", "Arial";
+    -nexa-border : 1px solid #C9D1DC;
+    border-radius : 4px;
+    -nexa-edge : none;
+    -nexa-padding : 0px;
+    cursor : pointer;
+}
+
+/* 비밀번호 변경 / 사용자정보 수정 버튼 - 마우스 오버, 포커스 : 메인 50 #EEF2F9 */
+.Button.besUserPopupButton[status=mouseover],
+.Button.besUserPopupButton[status=focused]
+{
+    background : #EEF2F9;
+    color : #1F3F73;
+    -nexa-border : 1px solid #ADC1E2;
+    -nexa-edge : none;
+}
+
+/* 비밀번호 변경 / 사용자정보 수정 버튼 - 클릭 : 메인 100 #D6E0F0 */
+.Button.besUserPopupButton[userstatus=pushed]
+{
+    background : #D6E0F0;
+    color : #1F3F73;
+    -nexa-border : 1px solid #7F9DCF;
+    -nexa-edge : none;
+}
+
+/***************************************************************************************
+ * BES TOP MENU
+ *
+ * 화면 : Form_Menu
+ * 설명 : DB 기반 최상위 메뉴 및 왼쪽 메뉴 접기/펼치기 버튼 스타일
+ ***************************************************************************************/
+
+/* 상단 메뉴 배경 : 블루 띠 #B9CBE4 (좌측 메뉴 탭 줄과 한 줄), 아래 · 왼쪽 경계 #A9BEDC */
+.Form.besMenuForm
+{
+    background : #3F5A80;
+    -nexa-border : 0px none;   /* 왼쪽 경계선은 Form_Left 에서 그림 */
+}
+
+.Div.besMenuDiv
+{
+    background : transparent;
+    -nexa-border : 0px none;
+}
+
+/* 상단 메뉴 기본 : 네이비 띠 위 #C6D2E3 글자 (탭형, 높이 42) - 2026-11-29 최종 조합 시안 */
+.Button.besMenuButton,
+.Button.besMenuButton[status=focused],
+.Button.besMenuButton[userstatus=pushed],
+.Button.besMenuButton[userstatus=selected]
+{
+    background : transparent;
+    color : #C6D2E3;
+    font : bold 13px "BESFont", "Malgun Gothic", "Arial";
+    border-radius : 0px;
+    cursor : pointer;
+    -nexa-text-align : center;
+    -nexa-vertical-align : middle;
+    -nexa-padding : 0px;
+    -nexa-border : 0px none;
+    -nexa-edge : none;
+}
+
+/* 상단 메뉴 마우스 오버 */
+.Button.besMenuButton[status=mouseover],
+.Button.besMenuButton[status=mouseover][userstatus=pushed]
+{
+    background : #48668F;
+    color : #FFFFFF;
+    border-radius : 0px;
+    -nexa-border : 0px none;
+    -nexa-edge : none;
+}
+
+/* 선택한 상단 메뉴 : 한 톤 밝은 #4E6C96 + 아래 3px 청록 #6CC0B6 (좌측 메뉴 선택 탭과 동일) */
+.Button.besMenuButtonSelected,
+.Button.besMenuButtonSelected[status=focused],
+.Button.besMenuButtonSelected[userstatus=pushed],
+.Button.besMenuButtonSelected[userstatus=selected],
+.Button.besMenuButtonSelected[status=mouseover],
+.Button.besMenuButtonSelected[status=mouseover][userstatus=pushed]
+{
+    background : #4E6C96;
+    color : #FFFFFF;
+    font : bold 13px "BESFont", "Malgun Gothic", "Arial";
+    border-radius : 0px;
+    cursor : pointer;
+    -nexa-text-align : center;
+    -nexa-vertical-align : middle;
+    -nexa-padding : 3px 0px 0px 0px;
+    -nexa-border : 0px none, 0px none, 3px solid #6CC0B6, 0px none;
+    -nexa-edge : none;
+}
+
+/* 왼쪽 메뉴 접기 / 펼치기 (햄버거) : 네이비 아이콘 #2E4B78 */
+.Button.besMenuToggleClose,
+.Button.besMenuToggleClose[status=mouseover],
+.Button.besMenuToggleClose[status=focused],
+.Button.besMenuToggleClose[userstatus=pushed],
+.Button.besMenuToggleClose[userstatus=selected],
+.Button.besMenuToggleOpen,
+.Button.besMenuToggleOpen[status=mouseover],
+.Button.besMenuToggleOpen[status=focused],
+.Button.besMenuToggleOpen[userstatus=pushed],
+.Button.besMenuToggleOpen[userstatus=selected]
+{
+    background : transparent;
+    -nexa-icon : URL('theme://bes_image/main/btn_menu_toggle.png');
+    -nexa-padding : 0px;
+    cursor : pointer;
+    -nexa-border : 0px none;
+    -nexa-edge : none;
+}
+]]></CSSData>
+</XCSS>

@@ -1,215 +1,954 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <FDL version="2.1">
-  <Form id="Form_Work" width="1080" height="670" titletext="공통 업무 영역" onload="fn_init">
+  <Form id="Form_Work" width="1080" height="670" titletext="홈" background="#FFFFFF" onload="fn_init" onsize="fn_onsize">
     <Layouts>
       <Layout width="1080" height="670" screenid="Desktop_screen">
-        <!-- 상단 조회 영역 -->
-        <!-- 코드유형 그리드: 왼쪽 영역, 화면 높이에 비례 -->
-        <!-- 코드 그리드: 코드유형 그리드 오른쪽 10px -->
-        <!-- 배치작업 버튼: 상단 Grid 아래에 상대 위치로 배치 -->
-        <!-- 배치작업 입력정보: 상단 Grid 아래 20px에서 시작 -->
-        <!-- 반복유형 및 반복간격 -->
-        <!-- 배치작업 Grid: 버튼 영역 아래에서 화면 하단까지 확장 -->
+        <Div id="div_kpiLogin" taborder="0" left="18" top="26" width="300" height="114" cssclass="besHomeCard" formscrolltype="none" formscrollbartype="none" text="">
+          <Layouts>
+            <Layout>
+              <Static id="sta_title" taborder="0" text="접속자" left="16" top="12" width="120" height="22" cssclass="besHomeTitle" fittocontents="width" verticalAlign="middle"/>
+              <Static id="sta_sub" taborder="1" text="오늘 로그인 사용자" left="sta_title:8" top="12" width="200" height="22" cssclass="besHomeSub" fittocontents="width" verticalAlign="middle"/>
+              <Button id="btn_refresh" taborder="2" text="⟳" top="12" right="14" width="22" height="22" cssclass="besHomeRefresh" tooltiptext="새로고침" onclick="fn_refresh_onclick"/>
+              <Static id="sta_value" taborder="4" text="0" left="16" top="40" width="40" height="40" cssclass="besHomeKpi" fittocontents="width" verticalAlign="bottom"/>
+              <Static id="sta_unit" taborder="5" text="명" left="sta_value:4" top="56" width="20" height="20" cssclass="besHomeUnit" fittocontents="width" verticalAlign="middle"/>
+              <Static id="sta_delta" taborder="6" text="" left="16" top="84" right="16" height="18" cssclass="besHomeSmall" usedecorate="true" verticalAlign="middle"/>
+            </Layout>
+          </Layouts>
+        </Div>
+        <Div id="div_kpiSave" taborder="1" left="18" top="26" width="300" height="114" cssclass="besHomeCard" formscrolltype="none" formscrollbartype="none" text="">
+          <Layouts>
+            <Layout>
+              <Static id="sta_title" taborder="0" text="처리 건수" left="16" top="12" width="120" height="22" cssclass="besHomeTitle" fittocontents="width" verticalAlign="middle"/>
+              <Static id="sta_sub" taborder="1" text="저장 · 삭제" left="sta_title:8" top="12" width="200" height="22" cssclass="besHomeSub" fittocontents="width" verticalAlign="middle"/>
+              <Button id="btn_refresh" taborder="2" text="⟳" top="12" right="14" width="22" height="22" cssclass="besHomeRefresh" tooltiptext="새로고침" onclick="fn_refresh_onclick"/>
+              <Static id="sta_value" taborder="4" text="0" left="16" top="40" width="40" height="40" cssclass="besHomeKpi" fittocontents="width" verticalAlign="bottom"/>
+              <Static id="sta_unit" taborder="5" text="건" left="sta_value:4" top="56" width="20" height="20" cssclass="besHomeUnit" fittocontents="width" verticalAlign="middle"/>
+              <Static id="sta_delta" taborder="6" text="" left="16" top="84" right="16" height="18" cssclass="besHomeSmall" usedecorate="true" verticalAlign="middle"/>
+            </Layout>
+          </Layouts>
+        </Div>
+        <Div id="div_kpiError" taborder="2" left="18" top="26" width="300" height="114" cssclass="besHomeCard" formscrolltype="none" formscrollbartype="none" text="">
+          <Layouts>
+            <Layout>
+              <Static id="sta_title" taborder="0" text="오류" left="16" top="12" width="120" height="22" cssclass="besHomeTitle" fittocontents="width" verticalAlign="middle"/>
+              <Static id="sta_sub" taborder="1" text="결과 실패" left="sta_title:8" top="12" width="200" height="22" cssclass="besHomeSub" fittocontents="width" verticalAlign="middle"/>
+              <Button id="btn_refresh" taborder="2" text="⟳" top="12" right="14" width="22" height="22" cssclass="besHomeRefresh" tooltiptext="새로고침" onclick="fn_refresh_onclick"/>
+              <Static id="sta_value" taborder="4" text="0" left="16" top="40" width="40" height="40" cssclass="besHomeKpi" fittocontents="width" verticalAlign="bottom"/>
+              <Static id="sta_unit" taborder="5" text="건" left="sta_value:4" top="56" width="20" height="20" cssclass="besHomeUnit" fittocontents="width" verticalAlign="middle"/>
+              <Static id="sta_delta" onclick="fn_kpiError_onclick" taborder="6" text="" left="16" top="84" right="16" height="18" cssclass="besHomeSmall" usedecorate="true" verticalAlign="middle"/>
+            </Layout>
+          </Layouts>
+        </Div>
+        <Div id="div_kpiRequest" taborder="3" left="18" top="26" width="300" height="114" cssclass="besHomeCard" formscrolltype="none" formscrollbartype="none" text="">
+          <Layouts>
+            <Layout>
+              <Static id="sta_title" taborder="0" text="수정요청" left="16" top="12" width="120" height="22" cssclass="besHomeTitle" fittocontents="width" verticalAlign="middle"/>
+              <Static id="sta_sub" taborder="1" text="미처리 (접수 · 처리중)" left="sta_title:8" top="12" width="200" height="22" cssclass="besHomeSub" fittocontents="width" verticalAlign="middle"/>
+              <Button id="btn_refresh" taborder="2" text="⟳" top="12" right="14" width="22" height="22" cssclass="besHomeRefresh" tooltiptext="새로고침" onclick="fn_refresh_onclick"/>
+              <Static id="sta_value" taborder="4" text="0" left="16" top="40" width="40" height="40" cssclass="besHomeKpi" fittocontents="width" verticalAlign="bottom"/>
+              <Static id="sta_unit" taborder="5" text="건" left="sta_value:4" top="56" width="20" height="20" cssclass="besHomeUnit" fittocontents="width" verticalAlign="middle"/>
+              <Static id="sta_delta" taborder="6" text="" left="16" top="84" right="16" height="18" cssclass="besHomeSmall" usedecorate="true" verticalAlign="middle"/>
+            </Layout>
+          </Layouts>
+        </Div>
+        <Div id="div_daily" taborder="4" left="18" top="26" width="300" height="114" cssclass="besHomeCard" formscrolltype="none" formscrollbartype="none" text="">
+          <Layouts>
+            <Layout>
+              <Static id="sta_title" taborder="0" text="일자별 사용 추이" left="16" top="12" width="120" height="22" cssclass="besHomeTitle" fittocontents="width" verticalAlign="middle"/>
+              <Static id="sta_sub" taborder="1" text="최근 7일" left="sta_title:8" top="12" width="200" height="22" cssclass="besHomeSub" fittocontents="width" verticalAlign="middle"/>
+              <Button id="btn_refresh" taborder="2" text="⟳" top="12" right="14" width="22" height="22" cssclass="besHomeRefresh" tooltiptext="새로고침" onclick="fn_refresh_onclick"/>
+              <Static id="sta_legend" taborder="4" text="" left="0" right="0" bottom="10" height="18" cssclass="besHomeSmall" usedecorate="true" textAlign="center" verticalAlign="middle"/>
+            </Layout>
+          </Layouts>
+        </Div>
+        <Div id="div_top" taborder="5" left="18" top="26" width="300" height="114" cssclass="besHomeCard" formscrolltype="none" formscrollbartype="none" text="">
+          <Layouts>
+            <Layout>
+              <Static id="sta_title" taborder="0" text="화면별 사용량 TOP 10" left="16" top="12" width="120" height="22" cssclass="besHomeTitle" fittocontents="width" verticalAlign="middle"/>
+              <Static id="sta_sub" taborder="1" text="최근 7일 · 막대 클릭 시 화면 열기" left="sta_title:8" top="12" width="200" height="22" cssclass="besHomeSub" fittocontents="width" verticalAlign="middle"/>
+              <Button id="btn_refresh" taborder="2" text="⟳" top="12" right="14" width="22" height="22" cssclass="besHomeRefresh" tooltiptext="새로고침" onclick="fn_refresh_onclick"/>
+              <Static id="sta_legend" taborder="4" text="" left="0" right="0" bottom="10" height="18" cssclass="besHomeSmall" usedecorate="true" textAlign="center" verticalAlign="middle"/>
+              <Static id="sta_empty" taborder="5" text="최근 사용 기록이 없습니다." left="0" right="0" top="120" height="24" cssclass="besHomeSmall" textAlign="center" visible="false"/>
+            </Layout>
+          </Layouts>
+        </Div>
+        <Div id="div_request" taborder="6" left="18" top="26" width="300" height="114" cssclass="besHomeCard" formscrolltype="none" formscrollbartype="none" text="">
+          <Layouts>
+            <Layout>
+              <Static id="sta_title" taborder="0" text="화면 수정요청 현황" left="16" top="12" width="120" height="22" cssclass="besHomeTitle" fittocontents="width" verticalAlign="middle"/>
+              <Static id="sta_sub" taborder="1" text="관리자 : 전체 · 사용자 : 내 요청" left="sta_title:8" top="12" width="200" height="22" cssclass="besHomeSub" fittocontents="width" verticalAlign="middle"/>
+              <Button id="btn_refresh" taborder="2" text="⟳" top="12" right="14" width="22" height="22" cssclass="besHomeRefresh" tooltiptext="새로고침" onclick="fn_refresh_onclick"/>
+              <Static id="sta_more" taborder="3" text="더보기 ›" top="12" right="btn_refresh:10" width="80" height="22" cssclass="besHomeMore" textAlign="right" verticalAlign="middle" fittocontents="width" onclick="fn_more_onclick"/>
+              <Grid id="grd_request" taborder="4" left="16" top="44" right="16" bottom="14" binddataset="ds_request" autofittype="col" selecttype="row" cssclass="font_WF_grid" nodatatext="기록이 없습니다.">
+                <Formats>
+                  <Format id="default">
+                    <Columns>
+                <Column size="60"/>
+                <Column size="170"/>
+                <Column size="70"/>
+                <Column size="190"/>
+                <Column size="70"/>
+                    </Columns>
+                    <Rows>
+                      <Row size="28" band="head"/>
+                      <Row size="28"/>
+                    </Rows>
+                    <Band id="head">
+                <Cell col="0" text="요청일"/>
+                <Cell col="1" text="화면"/>
+                <Cell col="2" text="요청자"/>
+                <Cell col="3" text="제목"/>
+                <Cell col="4" text="상태"/>
+                    </Band>
+                    <Band id="body">
+                <Cell col="0" text="bind:REQ_DATE" textAlign="center"/>
+                <Cell col="1" text="bind:PROGRAM_NM" textAlign="center"/>
+                <Cell col="2" text="bind:REQ_USER" textAlign="center"/>
+                <Cell col="3" text="bind:TITLE" textAlign="left" tooltiptext="bind:TITLE"/>
+                <Cell col="4" text="bind:STATUS_NM" textAlign="center" cssclass="expr:STATUS_CD=='1'?'besHomeSt1':(STATUS_CD=='2'?'besHomeSt2':(STATUS_CD=='3'?'besHomeSt3':'besHomeSt4'))"/>
+                    </Band>
+                  </Format>
+                </Formats>
+              </Grid>
+            </Layout>
+          </Layouts>
+        </Div>
+        <Div id="div_error" taborder="7" left="18" top="26" width="300" height="114" cssclass="besHomeCard" formscrolltype="none" formscrollbartype="none" text="">
+          <Layouts>
+            <Layout>
+              <Static id="sta_title" taborder="0" text="최근 오류" left="16" top="12" width="120" height="22" cssclass="besHomeTitle" fittocontents="width" verticalAlign="middle"/>
+              <Static id="sta_sub" taborder="1" text="관리자만 표시 · 최근 10건" left="sta_title:8" top="12" width="200" height="22" cssclass="besHomeSub" fittocontents="width" verticalAlign="middle"/>
+              <Button id="btn_refresh" taborder="2" text="⟳" top="12" right="14" width="22" height="22" cssclass="besHomeRefresh" tooltiptext="새로고침" onclick="fn_refresh_onclick"/>
+              <Static id="sta_more" taborder="3" text="로그정보조회 ›" top="12" right="btn_refresh:10" width="80" height="22" cssclass="besHomeMore" textAlign="right" verticalAlign="middle" fittocontents="width" onclick="fn_more_onclick"/>
+              <Grid id="grd_error" taborder="4" left="16" top="44" right="16" bottom="14" binddataset="ds_error" autofittype="col" selecttype="row" cssclass="font_WF_grid" nodatatext="기록이 없습니다.">
+                <Formats>
+                  <Format id="default">
+                    <Columns>
+                <Column size="90"/>
+                <Column size="70"/>
+                <Column size="90"/>
+                <Column size="120"/>
+                <Column size="220"/>
+                    </Columns>
+                    <Rows>
+                      <Row size="28" band="head"/>
+                      <Row size="28"/>
+                    </Rows>
+                    <Band id="head">
+                <Cell col="0" text="일시"/>
+                <Cell col="1" text="사용자"/>
+                <Cell col="2" text="화면"/>
+                <Cell col="3" text="처리"/>
+                <Cell col="4" text="오류 메시지"/>
+                    </Band>
+                    <Band id="body">
+                <Cell col="0" text="bind:LOG_DATE" textAlign="center"/>
+                <Cell col="1" text="bind:USER_ID" textAlign="center"/>
+                <Cell col="2" text="bind:PROGRAM_ID" textAlign="center"/>
+                <Cell col="3" text="bind:METHOD_NM" textAlign="center"/>
+                <Cell col="4" text="bind:ERROR_MSG" textAlign="left" cssclass="besHomeErr" tooltiptext="bind:ERROR_MSG"/>
+                    </Band>
+                  </Format>
+                </Formats>
+              </Grid>
+              <Static id="sta_noAuth" taborder="5" text="관리자만 볼 수 있습니다." left="0" right="0" top="100" height="24" cssclass="besHomeSmall" textAlign="center" visible="false"/>
+            </Layout>
+          </Layouts>
+        </Div>
+        <Div id="div_notice" taborder="8" left="18" top="26" width="300" height="114" cssclass="besHomeCard" formscrolltype="none" formscrollbartype="none" text="">
+          <Layouts>
+            <Layout>
+              <Static id="sta_title" taborder="0" text="공지사항" left="16" top="12" width="120" height="22" cssclass="besHomeTitle" fittocontents="width" verticalAlign="middle"/>
+              <Static id="sta_sub" taborder="1" text="" left="sta_title:8" top="12" width="200" height="22" cssclass="besHomeSub" fittocontents="width" verticalAlign="middle"/>
+              <Button id="btn_refresh" taborder="2" text="⟳" top="12" right="14" width="22" height="22" cssclass="besHomeRefresh" tooltiptext="새로고침" onclick="fn_refresh_onclick"/>
+              <Static id="sta_more" taborder="3" text="더보기 ›" top="12" right="btn_refresh:10" width="80" height="22" cssclass="besHomeMore" textAlign="right" verticalAlign="middle" fittocontents="width" onclick="fn_more_onclick"/>
+            </Layout>
+          </Layouts>
+        </Div>
+        <Div id="div_fav" taborder="9" left="18" top="26" width="300" height="114" cssclass="besHomeCard" formscrolltype="none" formscrollbartype="none" text="">
+          <Layouts>
+            <Layout>
+              <Static id="sta_title" taborder="0" text="내가 자주 쓰는 화면" left="16" top="12" width="120" height="22" cssclass="besHomeTitle" fittocontents="width" verticalAlign="middle"/>
+              <Static id="sta_sub" taborder="1" text="최근 7일 화면열기 기준 · 클릭 시 화면 열기" left="sta_title:8" top="12" width="200" height="22" cssclass="besHomeSub" fittocontents="width" verticalAlign="middle"/>
+              <Button id="btn_refresh" taborder="2" text="⟳" top="12" right="14" width="22" height="22" cssclass="besHomeRefresh" tooltiptext="새로고침" onclick="fn_refresh_onclick"/>
+              <Static id="sta_empty" taborder="4" text="최근 사용한 화면이 없습니다." left="0" right="0" top="70" height="24" cssclass="besHomeSmall" textAlign="center" visible="false"/>
+            </Layout>
+          </Layouts>
+        </Div>
+        <Static id="sta_bottomSpace" taborder="20" left="18" top="900" width="10" height="24" text=""/>
       </Layout>
     </Layouts>
-    <!-- 기존 Dataset 전체 유지 -->
-    <Objects/>
-    <!-- 기존 데이터 바인딩 유지 -->
+    <Objects>
+      <Dataset id="ds_home">
+        <ColumnInfo>
+          <Column id="SECTION" type="STRING" size="10"/>
+        </ColumnInfo>
+      </Dataset>
+      <Dataset id="ds_kpi">
+        <ColumnInfo>
+          <Column id="LOGIN_CNT" type="INT" size="10"/>
+          <Column id="LOGIN_CNT_Y" type="INT" size="10"/>
+          <Column id="SAVE_CNT" type="INT" size="10"/>
+          <Column id="SAVE_CNT_Y" type="INT" size="10"/>
+          <Column id="ERROR_CNT" type="INT" size="10"/>
+          <Column id="ERROR_CNT_Y" type="INT" size="10"/>
+        </ColumnInfo>
+      </Dataset>
+      <Dataset id="ds_daily">
+        <ColumnInfo>
+          <Column id="LOG_DATE" type="STRING" size="10"/>
+          <Column id="LOGIN_CNT" type="INT" size="10"/>
+          <Column id="OPEN_CNT" type="INT" size="10"/>
+          <Column id="SAVE_CNT" type="INT" size="10"/>
+          <Column id="ERROR_CNT" type="INT" size="10"/>
+        </ColumnInfo>
+      </Dataset>
+      <Dataset id="ds_top">
+        <ColumnInfo>
+          <Column id="PROGRAM_ID" type="STRING" size="50"/>
+          <Column id="OPEN_CNT" type="INT" size="10"/>
+          <Column id="SAVE_CNT" type="INT" size="10"/>
+        </ColumnInfo>
+      </Dataset>
+      <Dataset id="ds_error">
+        <ColumnInfo>
+          <Column id="LOG_DATE" type="STRING" size="20"/>
+          <Column id="USER_ID" type="STRING" size="50"/>
+          <Column id="PROGRAM_ID" type="STRING" size="50"/>
+          <Column id="METHOD_NM" type="STRING" size="200"/>
+          <Column id="ERROR_MSG" type="STRING" size="300"/>
+        </ColumnInfo>
+      </Dataset>
+      <Dataset id="ds_my">
+        <ColumnInfo>
+          <Column id="PROGRAM_ID" type="STRING" size="50"/>
+          <Column id="OPEN_CNT" type="INT" size="10"/>
+        </ColumnInfo>
+      </Dataset>
+      <Dataset id="ds_request">
+        <ColumnInfo>
+          <Column id="REQ_DATE" type="STRING" size="10"/>
+          <Column id="PROGRAM_NM" type="STRING" size="100"/>
+          <Column id="REQ_USER" type="STRING" size="50"/>
+          <Column id="TITLE" type="STRING" size="200"/>
+          <Column id="STATUS_CD" type="STRING" size="1"/>
+          <Column id="STATUS_NM" type="STRING" size="20"/>
+        </ColumnInfo>
+        <Rows>
+          <Row>
+            <Col id="REQ_DATE">11-29</Col>
+            <Col id="PROGRAM_NM">COM12010M 메시지등록</Col>
+            <Col id="REQ_USER">홍길동</Col>
+            <Col id="TITLE">메시지 유형 필터 추가</Col>
+            <Col id="STATUS_CD">1</Col>
+            <Col id="STATUS_NM">접수</Col>
+          </Row>
+          <Row>
+            <Col id="REQ_DATE">11-28</Col>
+            <Col id="PROGRAM_NM">SYS11010M 프로파일등록</Col>
+            <Col id="REQ_USER">김영희</Col>
+            <Col id="TITLE">프로파일값 길이 확대</Col>
+            <Col id="STATUS_CD">2</Col>
+            <Col id="STATUS_NM">처리중</Col>
+          </Row>
+          <Row>
+            <Col id="REQ_DATE">11-27</Col>
+            <Col id="PROGRAM_NM">COM11020M 메뉴등록</Col>
+            <Col id="REQ_USER">이철수</Col>
+            <Col id="TITLE">메뉴 순서 드래그 변경</Col>
+            <Col id="STATUS_CD">2</Col>
+            <Col id="STATUS_NM">처리중</Col>
+          </Row>
+          <Row>
+            <Col id="REQ_DATE">11-26</Col>
+            <Col id="PROGRAM_NM">TPL10000M 템플릿-조회</Col>
+            <Col id="REQ_USER">ADMIN</Col>
+            <Col id="TITLE">엑셀 다운로드 연결</Col>
+            <Col id="STATUS_CD">3</Col>
+            <Col id="STATUS_NM">완료</Col>
+          </Row>
+          <Row>
+            <Col id="REQ_DATE">11-25</Col>
+            <Col id="PROGRAM_NM">COM10000M 코드등록</Col>
+            <Col id="REQ_USER">박민수</Col>
+            <Col id="TITLE">코드 일괄 등록 기능</Col>
+            <Col id="STATUS_CD">4</Col>
+            <Col id="STATUS_NM">반려</Col>
+          </Row>
+        </Rows>
+      </Dataset>
+      <Dataset id="ds_notice">
+        <ColumnInfo>
+          <Column id="MUST_YN" type="STRING" size="1"/>
+          <Column id="TITLE" type="STRING" size="200"/>
+          <Column id="NOTICE_DATE" type="STRING" size="10"/>
+        </ColumnInfo>
+        <Rows>
+          <Row>
+            <Col id="MUST_YN">Y</Col>
+            <Col id="TITLE">12월 정기 점검 안내 (12/06 22:00 ~ 24:00)</Col>
+            <Col id="NOTICE_DATE">11-29</Col>
+          </Row>
+          <Row>
+            <Col id="MUST_YN">N</Col>
+            <Col id="TITLE">BES 2차 오픈 일정 공유</Col>
+            <Col id="NOTICE_DATE">11-27</Col>
+          </Row>
+          <Row>
+            <Col id="MUST_YN">N</Col>
+            <Col id="TITLE">메시지 등록 화면 프로그램ID 변경 (COM12010M)</Col>
+            <Col id="NOTICE_DATE">11-29</Col>
+          </Row>
+          <Row>
+            <Col id="MUST_YN">N</Col>
+            <Col id="TITLE">비밀번호 정책 변경 안내</Col>
+            <Col id="NOTICE_DATE">11-20</Col>
+          </Row>
+        </Rows>
+      </Dataset>
+    </Objects>
     <Script type="xscript5.1"><![CDATA[/***************************************************************************************
  * 프로젝트        : Built1 Enterprise System 구축 프로젝트
- * 업무구분        : 시스템관리
+ * 업무구분        : 공통 프레임
  * 파일명          : Form_Work.xfdl
  * 작성자          : Built1
  * 작성일          : 2026-11-01
  *
- * 화면            : 공통 업무 영역
- * 설명            : 업무영역 메인 화면으로 데이터 집계하여 그래프 형태로 UI 제공
+ * 화면            : 홈
+ * 설명            : 로그인 후 기본 화면 (상단 로고 · 홈 탭 클릭 시 표시)
+ *                   요약 카드, 일자별 사용 추이, 화면별 사용량 TOP 10, 화면 수정요청, 최근 오류, 공지사항, 자주 쓰는 화면
+ *                   - 실제 데이터 : sys_log (home/HOM10000M/selectHomeData.do)
+ *                   - 예시 데이터 : 화면 수정요청 · 공지사항 · 수정요청 카드 (테이블 생성 전, ds_request · ds_notice)
  *---------------------------------------------------------------------------------------
  * 변경일            변경자            변경내역
  *---------------------------------------------------------------------------------------
  * 2026-11-01        Built1            최초작성
+ * 2026-11-29        Built1            홈 화면 정리 : 회사 소개 문구 2줄, 바탕색 #F7F9FD
+ * 2026-11-29        Built1            홈 대시보드 (BES_홈화면_시안) : 카드 7종 · 영역별 새로고침 · 그래프(Graphics) · 화면 열기
+ * 2026-11-29        Built1            홈 바탕색 #F7F9FD → 흰색(#FFFFFF)
+ * 2026-11-29        Built1            스크롤 없이 화면 높이에 맞춤 : 배치 표준(여백 16 · 간격 12 · 요약 104 · 줄 비율 40:31:29 · 최소 높이), 막대 · 공지 · 자주 쓰는 화면 높이 자동
  ***************************************************************************************/
 
 
 /***************************************************************************************
  * 1. 폼 변수
- * : 폼에서 사용할 공통 변수를 선언
- **************************************************************************************/
+ ***************************************************************************************/
+
+// 서버 URL (홈 집계 조회)
+this.fv_svcUrl  = "svcUrl::home/HOM10000M/selectHomeData.do";
+
+// 카드 배치 표준 (스크롤 없이 화면 높이에 맞춤)
+//  - 위 · 아래 · 좌우 여백 16, 카드 간격 12, 요약 카드 높이 104 고정
+//  - 나머지 높이를 3줄(그래프 · 표 · 공지/자주 쓰는 화면)에 비율 40 : 31 : 29 로 나눔
+//  - 각 줄 최소 높이 200 / 150 / 120 (화면이 이보다 작으면 그때만 스크롤)
+this.fv_margin   = 16;
+this.fv_top      = 16;
+this.fv_gap      = 12;
+this.fv_minW     = 1040;
+this.fv_kpiH     = 104;
+this.fv_rowRatio = [0.40, 0.31, 0.29];
+this.fv_rowMin   = [200, 150, 120];
+
+// 일자별 사용 추이 계열 (컬럼, 이름, 색)
+this.fv_series  = [
+    { col : "LOGIN_CNT", nm : "로그인",   color : "#4E6A99" },
+    { col : "OPEN_CNT",  nm : "화면열기", color : "#5BB8AE" },
+    { col : "SAVE_CNT",  nm : "저장",     color : "#8EA6CF" },
+    { col : "ERROR_CNT", nm : "오류",     color : "#D64545" }
+];
+
+// 새로고침 버튼이 있는 카드 → 조회 영역 (빈 값 : 화면에서 다시 그리기만)
+this.fv_section = {
+    div_kpiLogin : "KPI", div_kpiSave : "KPI", div_kpiError : "KPI", div_kpiRequest : "",
+    div_daily : "DAILY", div_top : "TOP", div_request : "", div_error : "ERROR", div_notice : "", div_fav : "MY"
+};
+
+// 조회 일수 (프로파일 HOME_DAYS)
+this.fv_days    = 7;
 
 
 /***************************************************************************************
  * 2. 폼 오픈
- * : 화면을 로딩시 기본적으로 처리할 기능 또는 초기값 할당
- **************************************************************************************/
-this.fn_init = function (obj:Form, e:nexacro.LoadEventInfo)
+ ***************************************************************************************/
+/**
+ * @description  홈 화면 초기화 : 배치, 범례, 예시 데이터 표시 후 로그인 상태면 조회
+ * @event        Form : onload
+ */
+this.fn_init = function(obj:Form, e:nexacro.LoadEventInfo)
 {
-	// 메시지 로드
-    //this.gfn_loadMessage();
-	
-	// 현재일자 로드
-    //this.gfn_loadCurrentDate();
+    this.fn_setDays();
+    this.fn_layout();
+    this.fn_drawLegend();
+    this.fn_drawRequest();
+    this.fn_drawNotice();
+
+    if (this.gfn_isLogin()) this.fn_search("");
+};
+
+/**
+ * @description  화면 크기 변경 : 카드 배치 · 그래프 다시 그리기
+ * @event        Form : onsize
+ */
+this.fn_onsize = function(obj, e)
+{
+    this.fn_layout();
+    this.fn_drawDaily();
+    this.fn_drawTop();
+    this.fn_drawNotice();
+    this.fn_drawFav();
 };
 
 
 /***************************************************************************************
- * 3. 공통 버튼
- * : 조회, 조회초기화, 저장, 신규, 삭제, 도움말, 출력 
- **************************************************************************************/
-/*
- * 기능 : 조회
- * : 조회조건 항목별 값을 기준으로 데이터를 조회하는 기능
+ * 3. 조회 (Form_Mdi 홈 선택 · 로그인 후 호출)
+ ***************************************************************************************/
+/**
+ * @description  홈 데이터 조회
+ * @param        {sSection : String} 영역 (KPI, DAILY, TOP, ERROR, MY, 빈 값 = 전체)
  */
-this.fn_search = function(obj:nexacro.Button,e:nexacro.ClickEventInfo)
+this.fn_search = function(sSection)
 {
+    if (!this.gfn_isLogin()) return;
 
+    sSection = this.gfn_isNull(sSection) ? "" : sSection;
+
+    this.fn_setDays();
+
+    this.ds_home.clearData();
+    this.ds_home.setColumn(this.ds_home.addRow(), "SECTION", sSection);
+
+    var arrOut = [];
+    if (sSection == "" || sSection == "KPI")   arrOut.push("ds_kpi=outSelectKpi");
+    if (sSection == "" || sSection == "DAILY") arrOut.push("ds_daily=outSelectDailyList");
+    if (sSection == "" || sSection == "TOP")   arrOut.push("ds_top=outSelectProgramTopList");
+    if (sSection == "" || sSection == "ERROR") arrOut.push("ds_error=outSelectErrorList");
+    if (sSection == "" || sSection == "MY")    arrOut.push("ds_my=outSelectMyProgramList");
+
+    // 관리자가 아니면 오류 목록은 서버에서 보내지 않음
+    if (sSection == "" || sSection == "ERROR") this.ds_error.clearData();
+
+    this.gfn_transaction("home_" + (sSection || "ALL"), this.fv_svcUrl, "inHome=ds_home", arrOut.join(" "), "", "fn_callBack");
 };
 
-
-/*
- * 기능 : 조회초기화
- * : 조회 조건의 항목별 값을 초기화하는 기능
+/**
+ * @description  조회 콜백 : 영역별 그리기 (오류 시 메시지 없이 기존 표시 유지)
  */
-this.fn_searchClear = function(obj:nexacro.Button,e:nexacro.ClickEventInfo)
+this.fn_callBack = function(sSvcID, nErrCd, sErrMsg)
 {
-    // 조회조건 기본값 설정
-    this.div_search.form.cbo_message_class_cd.set_index(0);
-    this.div_search.form.cbo_message_type_cd.set_index(0);
-    this.div_search.form.edt_message_text_ko.set_value("");
-};
+    if (nErrCd < 0)
+    {
+        trace("[홈] 조회 오류 : " + sErrMsg);
+        return;
+    }
 
+    var sSection = sSvcID.replace("home_", "");
+    var bAll     = (sSection == "ALL");
 
-/*
- * 기능 : 저장
- * : 신규, 수정, 삭제된 데이터를 저장하는 기능
- */
-this.fn_save = function(obj:nexacro.Button,e:nexacro.ClickEventInfo)
-{
-
-};
-
-
-/*
- * 기능 : 신규
- * : 폼 입력화면에서 데이터를 신규로 등록하는 기능
- */
-this.fn_new = function(obj:nexacro.Button,e:nexacro.ClickEventInfo)
-{
-
-};
-
-
-/*
- * 기능 : 삭제
- * : 폼 입력화면에서 데이터를 삭제하는 기능
- */
-this.fn_delelete = function(obj:nexacro.Button,e:nexacro.ClickEventInfo)
-{
-
-};
-
-
-/*
- * 기능 : 도움말
- * : 화면에 대한 상세기능 및 절차를 설명하는 기능
- */
-this.fn_help = function(obj:nexacro.Button,e:nexacro.ClickEventInfo)
-{
-
-};
-
-
-/*
- * 기능 : 출력
- * : 보고서를 출력하는 기능
- */
-this.fn_print = function(obj:nexacro.Button,e:nexacro.ClickEventInfo)
-{
-
+    if (bAll || sSection == "KPI")   this.fn_drawKpi();
+    if (bAll || sSection == "DAILY") this.fn_drawDaily();
+    if (bAll || sSection == "TOP")   this.fn_drawTop();
+    if (bAll || sSection == "ERROR") this.fn_drawError();
+    if (bAll || sSection == "MY")    this.fn_drawFav();
 };
 
 
 /***************************************************************************************
- * 4. 추가 공통 버튼
- * - 행추가, 행삭제, 엑셀다운로드, 엑셀업로드
- **************************************************************************************/
-/*
- * 기능 : 행추가
- * : 그리드에 첫 행을 추가하는 기능
+ * 4. 카드 배치
+ ***************************************************************************************/
+/**
+ * @description  카드 배치 : 좌우 여백 18, 간격 14, 요약 4칸 · 나머지 2칸 (좌우 대칭)
  */
-this.fn_add_row = function(obj:nexacro.Button,e:nexacro.ClickEventInfo)
+this.fn_layout = function()
 {
-	this.gfn_addRow(this.grd_message, "MESSAGE_CLASS_CD");   // 메시지(한글) 포커스
-};
+    var nM   = this.fv_margin, nG = this.fv_gap;
+    var nW   = Math.max(this.getOffsetWidth(), this.fv_minW) - nM * 2;
 
+    // 줄 높이 : 화면 높이 - 위아래 여백 - 요약 카드 - 간격 4개 를 비율로 나눔 (최소 높이 보장)
+    var nRest = this.getOffsetHeight() - this.fv_top - nM - this.fv_kpiH - nG * 3;
+    var arrH  = [];
+    for (var k = 0; k < 3; k++) arrH.push(Math.max(this.fv_rowMin[k], Math.floor(nRest * this.fv_rowRatio[k])));
+    var oH = { kpi : this.fv_kpiH, chart : arrH[0], table : arrH[1], bottom : arrH[2] };
+    var nKw  = Math.floor((nW - nG * 3) / 4);
+    var nHw  = Math.floor((nW - nG) / 2);
+    var nY   = this.fv_top;
 
-/*
- * 기능 : 행삭제
- * : 그리드에서 선택된 행을 삭제하는 기능
- */
-this.fn_del_row = function(obj:nexacro.Button,e:nexacro.ClickEventInfo)
-{
+    var arrKpi = [this.div_kpiLogin, this.div_kpiSave, this.div_kpiError, this.div_kpiRequest];
+    for (var i = 0; i < arrKpi.length; i++)
+    {
+        var nW4 = (i == 3) ? (nW - (nKw + nG) * 3) : nKw;
+        arrKpi[i].move(nM + (nKw + nG) * i, nY, nW4, oH.kpi);
+    }
+    nY += oH.kpi + nG;
 
-};
+    this.div_daily.move(nM, nY, nHw, oH.chart);
+    this.div_top.move(nM + nHw + nG, nY, nW - nHw - nG, oH.chart);
+    nY += oH.chart + nG;
 
+    this.div_request.move(nM, nY, nHw, oH.table);
+    this.div_error.move(nM + nHw + nG, nY, nW - nHw - nG, oH.table);
+    nY += oH.table + nG;
 
-/*
- * 기능 : 엑셀다운로드
- * : 그리드에 조회된 데이터를 엑셀로 다운로드하는 기능
- */
-this.fn_excel_down = function(obj:nexacro.Button,e:nexacro.ClickEventInfo)
-{
+    this.div_notice.move(nM, nY, nHw, oH.bottom);
+    this.div_fav.move(nM + nHw + nG, nY, nW - nHw - nG, oH.bottom);
+    nY += oH.bottom;
 
-};
-
-
-/*
- * 기능 : 엑셀업로드
- * : 엑셀로 작성된 데이터를 그리드에 업로드하는 기능
- */
-this.fn_excel_up = function(obj:nexacro.Button,e:nexacro.ClickEventInfo)
-{
-
+    // 아래 여백 (최소 높이로 스크롤될 때만 의미 있음)
+    this.sta_bottomSpace.move(nM, nY, 10, nM);
 };
 
 
 /***************************************************************************************
- * 5. 콜백
- * : 데이터 조회, 저장, 삭제 등 트랜잭션 처리에 따른 결과를 관리하는 기능
- **************************************************************************************/
-this.fn_callBack = function (sSvcID, nErrCd, sErrMsg)
+ * 5. 카드 그리기
+ ***************************************************************************************/
+/**
+ * @description  요약 카드 : 오늘 값 + 어제 대비 증감 (오류는 감소가 좋음)
+ */
+this.fn_drawKpi = function()
 {
-	if(nErrCd < 0) 
-	{
-		alert(sErrMsg);
-		return;
-	}
+    var ds = this.ds_kpi;
+    var fnGet = function(sCol) { return ds.rowcount > 0 ? (parseInt(ds.getColumn(0, sCol), 10) || 0) : 0; };
 
-	switch(sSvcID) 
-	{	
-		// 코드조회 : 수정바랍니다.
-		case "selectCodeList":
-			break;
-	}
+    this.fn_setKpi(this.div_kpiLogin, fnGet("LOGIN_CNT"), fnGet("LOGIN_CNT_Y"), "명", false);
+    this.fn_setKpi(this.div_kpiSave,  fnGet("SAVE_CNT"),  fnGet("SAVE_CNT_Y"),  "건", false);
+    this.fn_setKpi(this.div_kpiError, fnGet("ERROR_CNT"), fnGet("ERROR_CNT_Y"), "건", true, " · 목록 보기 ›");
+};
+
+// 요약 카드 1개 값 · 증감 표시
+this.fn_setKpi = function(objDiv, nToday, nYesterday, sUnit, bLowGood, sTail)
+{
+    var objF  = objDiv.form;
+    var nDiff = nToday - nYesterday;
+    var sMark = nDiff > 0 ? "▲ " : (nDiff < 0 ? "▼ " : "- ");
+    var bGood = bLowGood ? (nDiff <= 0) : (nDiff >= 0);
+    var sClr  = nDiff == 0 ? "#8A94A6" : (bGood ? "#1E7B45" : "#B23A3A");
+
+    objF.sta_value.set_text(this.fn_comma(nToday));
+    objF.sta_delta.set_text("<fc v='" + sClr + "'><b v='true'>" + sMark + Math.abs(nDiff) + "</b></fc> 어제 "
+                            + this.fn_comma(nYesterday) + sUnit + (sTail || ""));
+};
+
+/**
+ * @description  범례 (그래프 아래 가운데)
+ */
+this.fn_drawLegend = function()
+{
+    var arr = [];
+    for (var i = 0; i < this.fv_series.length; i++)
+    {
+        arr.push("<fc v='" + this.fv_series[i].color + "'><b v='true'>━</b></fc> " + this.fv_series[i].nm);
+    }
+    this.div_daily.form.sta_legend.set_text(arr.join("     "));
+    this.div_top.form.sta_legend.set_text("<fc v='#8EA6CF'><b v='true'>━</b></fc> 화면열기     <fc v='#4E6A99'><b v='true'>━</b></fc> 저장");
+};
+
+/**
+ * @description  일자별 사용 추이 : 꺾은선 그래프 (넥사크로 Graphics)
+ */
+this.fn_drawDaily = function()
+{
+    var objF = this.div_daily.form;
+    var objG = objF.grp_daily;
+
+    if (!objG)
+    {
+        objG = new nexacro.Graphics("grp_daily", 16, 44, null, null, 16, 34, null, null, null, null, objF);
+        objF.addChild("grp_daily", objG);
+        objG.show();
+    }
+    objG.clear();
+
+    var ds  = this.ds_daily;
+    var nW  = objG.getOffsetWidth(), nH = objG.getOffsetHeight();
+    var nL  = 34, nR = 10, nT = 8, nB = 22;
+    var nCnt = ds.rowcount;
+
+    if (nW <= 0 || nH <= 0) return;
+
+    // 최대값 → 눈금 (4칸, 보기 좋은 단위)
+    var nMax = 0;
+    for (var r = 0; r < nCnt; r++)
+        for (var s = 0; s < this.fv_series.length; s++)
+            nMax = Math.max(nMax, parseInt(ds.getColumn(r, this.fv_series[s].col), 10) || 0);
+    var nStep = this.fn_niceStep(nMax / 4);
+    var nTop  = nStep * 4;
+
+    var nId = 0, self = this;
+    var fnAdd = function(o) { objG.addChild("g" + (nId++), o); };
+    var fnX = function(i) { return nCnt <= 1 ? (nL + (nW - nL - nR) / 2) : nL + i * (nW - nL - nR) / (nCnt - 1); };
+    var fnY = function(v) { return nT + (nH - nT - nB) * (1 - v / nTop); };
+
+    // 가로 눈금선 · 세로축 값
+    for (var k = 0; k <= 4; k++)
+    {
+        var y = Math.round(fnY(nStep * k)) + 0.5;
+        var objLine = new nexacro.GraphicsLine();
+        objLine.set_x1(nL); objLine.set_y1(y); objLine.set_x2(nW - nR); objLine.set_y2(y);
+        objLine.set_strokepen("1px solid #E6EBF2");
+        fnAdd(objLine);
+
+        var objTxt = new nexacro.GraphicsText(nL - 6, y, String(nStep * k));
+        objTxt.set_font("10px \"Malgun Gothic\"");
+        objTxt.set_color("#8A94A6");
+        objTxt.set_textAlign("right");
+        objTxt.set_verticalAlign("middle");
+        fnAdd(objTxt);
+    }
+
+    // 가로축 날짜
+    for (var i = 0; i < nCnt; i++)
+    {
+        var objDay = new nexacro.GraphicsText(fnX(i), nH - nB + 14, ds.getColumn(i, "LOG_DATE"));
+        objDay.set_font("10px \"Malgun Gothic\"");
+        objDay.set_color("#8A94A6");
+        objDay.set_textAlign("center");
+        objDay.set_verticalAlign("middle");
+        fnAdd(objDay);
+    }
+
+    // 계열별 꺾은선 + 점
+    for (var s = 0; s < this.fv_series.length; s++)
+    {
+        var oS = this.fv_series[s];
+        var objPath = new nexacro.GraphicsPath();
+        for (var i = 0; i < nCnt; i++)
+        {
+            var v = parseInt(ds.getColumn(i, oS.col), 10) || 0;
+            if (i == 0) objPath.moveTo(fnX(i), fnY(v)); else objPath.lineTo(fnX(i), fnY(v));
+        }
+        objPath.set_strokepen("2px solid " + oS.color);
+        fnAdd(objPath);
+
+        for (var i = 0; i < nCnt; i++)
+        {
+            var v = parseInt(ds.getColumn(i, oS.col), 10) || 0;
+            var objDot = new nexacro.GraphicsEllipse(fnX(i), fnY(v), 7, 7);
+            objDot.set_fillstyle("#FFFFFF");
+            objDot.set_strokepen("2px solid " + oS.color);
+            fnAdd(objDot);
+        }
+    }
+
+    objG.redraw();
+};
+
+/**
+ * @description  화면별 사용량 TOP 10 : 가로 막대 (화면열기 + 저장), 행 클릭 시 화면 열기
+ */
+this.fn_drawTop = function()
+{
+    var objF = this.div_top.form;
+    this.fn_removeDyn(objF, "dyn_");
+
+    var ds   = this.ds_top;
+    var nCnt = Math.min(ds.rowcount, 10);
+    objF.sta_empty.set_visible(nCnt == 0);
+    if (nCnt == 0) return;
+
+    var nW     = this.div_top.getOffsetWidth();
+    var nLabel = 200, nValW = 40, nPad = 16;
+    var nRowH  = Math.max(16, Math.min(22, Math.floor((this.div_top.getOffsetHeight() - 46 - 34) / 10)));
+    var nTrack = Math.max(40, nW - nPad * 2 - nLabel - nValW - 6);
+    var nMax   = 1;
+    for (var r = 0; r < nCnt; r++)
+        nMax = Math.max(nMax, (parseInt(ds.getColumn(r, "OPEN_CNT"), 10) || 0) + (parseInt(ds.getColumn(r, "SAVE_CNT"), 10) || 0));
+
+    for (var r = 0; r < nCnt; r++)
+    {
+        var sPgm  = ds.getColumn(r, "PROGRAM_ID");
+        var nOpen = parseInt(ds.getColumn(r, "OPEN_CNT"), 10) || 0;
+        var nSave = parseInt(ds.getColumn(r, "SAVE_CNT"), 10) || 0;
+        var nTop  = 46 + r * nRowH;
+
+        // 행 (클릭 영역)
+        var objRow = this.fn_addStatic(objF, "dyn_row" + r, nPad - 4, nTop - 1, nW - nPad * 2 + 8, nRowH, "", "besHomeBarRow");
+        objRow.pgmId = sPgm;
+        objRow.addEventHandler("onclick", this.fn_program_onclick, this);
+
+        var objLbl = this.fn_addStatic(objF, "dyn_lbl" + r, nPad, nTop, nLabel, nRowH - 2,
+                        "<fc v='#4E6A99'><b v='true'>" + (r + 1) + "</b></fc>   " + this.fn_getProgramNm(sPgm) + "  <fc v='#8A94A6'><fs v='10'>" + sPgm + "</fs></fc>", "besHomeText");
+        objLbl.set_usedecorate(true);
+        objLbl.pgmId = sPgm;
+        objLbl.addEventHandler("onclick", this.fn_program_onclick, this);
+
+        var nX = nPad + nLabel;
+        var nBarT = nTop + Math.floor((nRowH - 2 - 10) / 2);
+        this.fn_addStatic(objF, "dyn_bg" + r, nX, nBarT, nTrack, 10, "", "besHomeBarBg");
+        var nOw = Math.round(nTrack * nOpen / nMax), nSw = Math.round(nTrack * nSave / nMax);
+        if (nOw > 0) this.fn_addStatic(objF, "dyn_o" + r, nX, nBarT, nOw, 10, "", "besHomeBarOpen");
+        if (nSw > 0) this.fn_addStatic(objF, "dyn_s" + r, nX + nOw, nBarT, nSw, 10, "", "besHomeBarSave");
+
+        var objVal = this.fn_addStatic(objF, "dyn_v" + r, nW - nPad - nValW, nTop, nValW, nRowH - 2, this.fn_comma(nOpen + nSave), "besHomeSmall");
+        objVal.set_textAlign("right");
+    }
+};
+
+/**
+ * @description  최근 오류 : 관리자만 (프로파일 HOME_ADMIN_USER_LIST)
+ */
+this.fn_drawError = function()
+{
+    var bAdmin = this.gfn_isProfileUser("HOME_ADMIN_USER_LIST");
+    var objF = this.div_error.form;
+
+    objF.grd_error.set_visible(bAdmin);
+    objF.sta_more.set_visible(bAdmin);
+    objF.sta_noAuth.set_visible(!bAdmin);
+};
+
+/**
+ * @description  화면 수정요청 현황 (예시 데이터 : 수정요청 테이블 생성 전) + 요약 카드 수정요청
+ */
+this.fn_drawRequest = function()
+{
+    var ds = this.ds_request, nOpen = 0;
+    for (var r = 0; r < ds.rowcount; r++)
+    {
+        var sCd = ds.getColumn(r, "STATUS_CD");
+        if (sCd == "1" || sCd == "2") nOpen++;
+    }
+
+    var objF = this.div_kpiRequest.form;
+    objF.sta_value.set_text(String(nOpen));
+    objF.sta_delta.set_text("<fc v='#B7791F'><b v='true'>▲ 1</b></fc> 전체 " + ds.rowcount + "건 (예시)");
+};
+
+/**
+ * @description  공지사항 목록 (예시 데이터 : 공지 테이블 생성 전)
+ */
+this.fn_drawNotice = function()
+{
+    var objF = this.div_notice.form;
+    this.fn_removeDyn(objF, "dyn_");
+
+    var ds    = this.ds_notice;
+    var nRowH = Math.max(22, Math.min(30, Math.floor((this.div_notice.getOffsetHeight() - 50) / 4)));
+    var nShow = Math.min(ds.rowcount, Math.max(1, Math.floor((this.div_notice.getOffsetHeight() - 50) / nRowH)));
+    for (var r = 0; r < nShow; r++)
+    {
+        var nTop  = 44 + r * nRowH;
+        var nLeft = 16;
+
+        if (ds.getColumn(r, "MUST_YN") == "Y")
+        {
+            var objTag = this.fn_addStatic(objF, "dyn_tag" + r, 16, nTop + Math.floor((nRowH - 2 - 17) / 2), 30, 17, "필독", "besHomeTag");
+            objTag.set_textAlign("center");
+            nLeft = 52;
+        }
+
+        var objTit = new nexacro.Static("dyn_tit" + r, nLeft, nTop, null, nRowH - 2, 70, null, null, null, null, null, objF);
+        objF.addChild("dyn_tit" + r, objTit);
+        objTit.set_text(ds.getColumn(r, "TITLE"));
+        objTit.set_cssclass("besHomeText");
+        objTit.set_verticalAlign("middle");
+        objTit.show();
+
+        var objDt = new nexacro.Static("dyn_dt" + r, null, nTop, 50, nRowH - 2, 16, null, null, null, null, null, objF);
+        objF.addChild("dyn_dt" + r, objDt);
+        objDt.set_text(ds.getColumn(r, "NOTICE_DATE"));
+        objDt.set_cssclass("besHomeSmall");
+        objDt.set_textAlign("right");
+        objDt.set_verticalAlign("middle");
+        objDt.show();
+
+        var objLn = new nexacro.Static("dyn_ln" + r, 16, nTop + nRowH - 1, null, 1, 16, null, null, null, null, null, objF);
+        objF.addChild("dyn_ln" + r, objLn);
+        objLn.set_cssclass("besHomeLine");
+        objLn.show();
+    }
+};
+
+/**
+ * @description  내가 자주 쓰는 화면 : 5칸 카드, 클릭 시 화면 열기
+ */
+this.fn_drawFav = function()
+{
+    var objF = this.div_fav.form;
+    this.fn_removeDyn(objF, "dyn_");
+
+    var ds   = this.ds_my;
+    var nCnt = Math.min(ds.rowcount, 5);
+    objF.sta_empty.set_visible(nCnt == 0);
+    if (nCnt == 0) return;
+
+    var nW  = this.div_fav.getOffsetWidth();
+    var nG  = 10, nPad = 16;
+    var nCw = Math.floor((nW - nPad * 2 - nG * 4) / 5);
+    var nCh = Math.max(60, Math.min(80, this.div_fav.getOffsetHeight() - 46 - 14));
+
+    for (var r = 0; r < nCnt; r++)
+    {
+        var sPgm = ds.getColumn(r, "PROGRAM_ID");
+        var nX   = nPad + r * (nCw + nG);
+
+        var objCard = new nexacro.Div("dyn_fav" + r, nX, 46, nCw, nCh, null, null, null, null, null, null, objF);
+        objF.addChild("dyn_fav" + r, objCard);
+        objCard.set_cssclass("besHomeFav");
+        objCard.set_formscrolltype("none");
+        objCard.pgmId = sPgm;
+        objCard.addEventHandler("onclick", this.fn_program_onclick, this);
+        objCard.show();
+
+        var arrTxt = [[this.fn_getProgramNm(sPgm), "besHomeFavName", 10, 20],
+                      [sPgm, "besHomeSmall", 31, 16],
+                      ["최근 " + this.fv_days + "일 " + this.fn_comma(ds.getColumn(r, "OPEN_CNT")) + "회", "besHomeMore", nCh - 26, 18]];
+        for (var t = 0; t < arrTxt.length; t++)
+        {
+            var objT = new nexacro.Static("sta_t" + t, 10, arrTxt[t][2], null, arrTxt[t][3], 8, null, null, null, null, null, objCard.form);
+            objCard.form.addChild("sta_t" + t, objT);
+            objT.set_text(arrTxt[t][0]);
+            objT.set_cssclass(arrTxt[t][1]);
+            objT.set_verticalAlign("middle");
+            objT.pgmId = sPgm;
+            objT.addEventHandler("onclick", this.fn_program_onclick, this);
+            objT.show();
+        }
+    }
 };
 
 
 /***************************************************************************************
- * 6. 팝업 호출 및 콜백
- * : 팝업화면 오픈 및 리턴된 결과를 콜백 처리하는 기능
- **************************************************************************************/
+ * 6. 이벤트
+ ***************************************************************************************/
+/**
+ * @description  카드 새로고침 : 카드에 해당하는 영역만 다시 조회 (예시 데이터 카드는 다시 그리기)
+ */
+this.fn_refresh_onclick = function(obj, e)
+{
+    var objDiv   = obj.parent.parent;
+    var sSection = this.fv_section[objDiv.name];
+
+    if (this.gfn_isNull(sSection))
+    {
+        if (objDiv.name == "div_notice") this.fn_drawNotice();
+        else                             this.fn_drawRequest();
+        return;
+    }
+    this.fn_search(sSection);
+};
+
+/**
+ * @description  더보기 · 이동 : 최근 오류 → 로그정보조회(SYS12010M), 그 외 개발 예정
+ */
+this.fn_more_onclick = function(obj, e)
+{
+    var objDiv = obj.parent.parent;
+
+    if (objDiv.name == "div_error")
+    {
+        if (!this.fn_openProgram("SYS12010M")) this.gfn_msgBox("NM-INF-10000");   // 개발 예정입니다.
+        return;
+    }
+    this.gfn_msgBox("NM-INF-10000");   // 개발 예정입니다.
+};
+
+/**
+ * @description  요약 카드 오류 → 최근 오류 카드로 스크롤
+ */
+this.fn_kpiError_onclick = function(obj, e)
+{
+    var nY = Math.max(0, this.div_error.getOffsetTop() - this.fv_top);
+    if (this.scrollTo) this.scrollTo(0, nY);
+    else if (this.setVScrollPos) this.setVScrollPos(nY);
+};
+
+/**
+ * @description  화면 열기 (화면별 사용량 행 · 자주 쓰는 화면 카드)
+ */
+this.fn_program_onclick = function(obj, e)
+{
+    if (obj.pgmId) this.fn_openProgram(obj.pgmId);
+};
 
 
 /***************************************************************************************
  * 7. 기타 함수
- * : 화면에 특화된 함수를 사용하기 위한 기능
- **************************************************************************************/
+ ***************************************************************************************/
+// 조회 일수 (프로파일 HOME_DAYS) → 보조 설명 "최근 n일"
+this.fn_setDays = function()
+{
+    this.fv_days = parseInt(this.gfn_getProfile("HOME_DAYS", "7"), 10) || 7;
 
+    var sDays = "최근 " + this.fv_days + "일";
+    this.div_daily.form.sta_sub.set_text(sDays);
+    this.div_top.form.sta_sub.set_text(sDays + " · 막대 클릭 시 화면 열기");
+    this.div_fav.form.sta_sub.set_text(sDays + " 화면열기 기준 · 클릭 시 화면 열기");
+};
 
-/***************************************************************************************
- * 8. 이벤트
- * : 화면에서 각 컴포런트별 이벤트를 작성하는 기능
- **************************************************************************************/
+// 프로그램ID → 메뉴명 (gds_menu, 없으면 프로그램ID)
+this.fn_getProgramNm = function(sPgmId)
+{
+    var nRow = this.fn_findMenuRow(sPgmId);
+    return nRow < 0 ? sPgmId : nexacro.getApplication().gds_menu.getColumn(nRow, "CHILD_MENU_NM");
+};
 
+// 프로그램ID 로 메뉴 행 찾기 (화면 경로 "업무::프로그램ID.xfdl")
+this.fn_findMenuRow = function(sPgmId)
+{
+    var dsMenu = nexacro.getApplication().gds_menu;
+    if (!dsMenu || this.gfn_isNull(sPgmId)) return -1;
+
+    for (var r = 0; r < dsMenu.rowcount; r++)
+    {
+        var sUrl = String(dsMenu.getColumn(r, "CHILD_PAGE_ULR") || "");
+        if (sUrl.replace(/^.*::/, "").replace(/\.xfdl$/i, "") == sPgmId) return r;
+    }
+    return -1;
+};
+
+// 프로그램ID 로 업무 탭 열기 (메뉴에 없으면 false)
+this.fn_openProgram = function(sPgmId)
+{
+    var nRow = this.fn_findMenuRow(sPgmId);
+    if (nRow < 0) return false;
+
+    var dsMenu  = nexacro.getApplication().gds_menu;
+    var objMdi  = nexacro.getApplication().mainframe.VFrameSetMain.VFrameSetWork.HFrameSetWork.VFrameSetContent.MdiFrame;
+    if (!objMdi || !objMdi.form || !objMdi.form.fn_openTab) return false;
+
+    objMdi.form.fn_openTab(dsMenu.getColumn(nRow, "CHILD_MENU_CD"), dsMenu.getColumn(nRow, "CHILD_MENU_NM"), dsMenu.getColumn(nRow, "CHILD_PAGE_ULR"));
+    return true;
+};
+
+// Static 동적 생성
+this.fn_addStatic = function(objF, sId, nL, nT, nW, nH, sText, sCss)
+{
+    var obj = new nexacro.Static(sId, nL, nT, nW, nH, null, null, null, null, null, null, objF);
+    objF.addChild(sId, obj);
+    obj.set_text(sText);
+    obj.set_cssclass(sCss);
+    obj.set_verticalAlign("middle");
+    obj.show();
+    return obj;
+};
+
+// 동적 생성 컴포넌트 삭제 (이름 접두어 기준)
+this.fn_removeDyn = function(objF, sPrefix)
+{
+    for (var i = objF.components.length - 1; i >= 0; i--)
+    {
+        var obj = objF.components[i];
+        if (obj.name.indexOf(sPrefix) == 0)
+        {
+            objF.removeChild(obj.name);
+            obj.destroy();
+        }
+    }
+};
+
+// 그래프 눈금 단위 (1, 2, 5 × 10ⁿ)
+this.fn_niceStep = function(nRaw)
+{
+    if (nRaw <= 0) return 1;
+    var nPow = Math.pow(10, Math.floor(Math.log(nRaw) / Math.LN10));
+    var nF   = nRaw / nPow;
+    return (nF <= 1 ? 1 : (nF <= 2 ? 2 : (nF <= 5 ? 5 : 10))) * nPow;
+};
+
+// 천 단위 쉼표
+this.fn_comma = function(nVal)
+{
+    return String(parseInt(nVal, 10) || 0).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+};
 ]]></Script>
   </Form>
 </FDL>

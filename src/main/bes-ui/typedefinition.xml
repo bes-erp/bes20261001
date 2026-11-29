@@ -6,6 +6,7 @@
     <Module url="Grid.json"/>
     <Module url="ListView.json"/>
     <Module url="DeviceAPI.json"/>
+    <Module url="Graphics.json"/>
     <Module url="besLib.json"/>
   </Modules>
   <Components>
@@ -35,6 +36,7 @@
     <Component type="JavaScript" id="DataObject" classname="nexacro.DataObject" prefixid="dto_"/>
     <Component type="JavaScript" id="CheckBoxSet" classname="nexacro.CheckBoxSet" prefixid="chs_"/>
     <Component type="JavaScript" id="MultiCombo" classname="nexacro.MultiCombo" prefixid="mcbo_"/>
+    <Component type="JavaScript" id="Graphics" classname="nexacro.Graphics" prefixid="grp_"/>
   </Components>
   <Services>
     <Service prefixid="theme" type="resource" url="./_resource_/_theme_/" version="0" cachelevel="session" include_subdir="true"/>
@@ -44,13 +46,11 @@
     <Service prefixid="font" type="resource" url="./_resource_/_font_/" version="0" cachelevel="session" include_subdir="false"/>
     <Service prefixid="extlib" type="resource" url="./_extlib_/" version="0" cachelevel="session" include_subdir="true"/>
     <Service prefixid="besframebase" type="form" url="./besframebase/" version="0" cachelevel="session" include_subdir="false" communicationversion="0"/>
-    <Service prefixid="svcUrl" type="JSP" version="0" cachelevel="none" include_subdir="false" communicationversion="0" url="http://localhost:8011/bes/"/>
+    <Service prefixid="svcUrl" type="JSP" version="0" cachelevel="none" include_subdir="false" communicationversion="0" url="../bes/"/>
     <Service prefixid="besLib" type="js" url="./nexacrolib/component/besLib/" version="0" cachelevel="session" include_subdir="true" communicationversion="0"/>
     <Service prefixid="com" type="form" url="./com/" version="0" cachelevel="session" include_subdir="false" communicationversion="0"/>
     <Service prefixid="sys" type="form" url="./sys/" version="0" cachelevel="session" include_subdir="false" communicationversion="0"/>
     <Service prefixid="tpl" type="form" url="./tpl/" version="0" cachelevel="session" include_subdir="false" communicationversion="0"/>
-    <Service prefixid="temp" type="form" url="./temp/" version="0" cachelevel="session" include_subdir="false" communicationversion="0"/>
-    <Service prefixid="sample" type="form" url="./sample/" version="0" cachelevel="session" include_subdir="false" communicationversion="0"/>
   </Services>
   <Protocols/>
   <DeviceAdaptors/>

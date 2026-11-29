@@ -1,0 +1,282 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<XCSS version="1.1">
+  <Predefines/>
+  <CSSData><![CDATA[/***************************************************************************************
+ * BES XCSS - POP (Popup)
+ * 영역        : 팝업 화면
+ * 대상 화면   : sys\SYS90000P.xfdl (메시지 팝업) 및 공통 팝업
+ * 파일        : E:\BES\workspace\bes\src\main\bes-ui\_resource_\_xcss_\bes_POP_css.xcss
+ * 연결        : E:\BES\workspace\bes\src\main\bes-ui\Application_Desktop.xadl
+ * 설명        : 팝업 화면 배경, 머리글, 유형 아이콘, 예·아니오·닫기 버튼
+ *---------------------------------------------------------------------------------------
+ * 2026-11-28  Built1  영역코드 기준 파일 분리 (130.표준 CSS 적용 - 표준 CSS 영역 및 코드)
+ * 2026-11-28  Built1  글꼴 변경 (A안) : 본문 18px 미만 Pretendard → Malgun Gothic (윈도우 화면에서 또렷하게), 큰 제목만 Pretendard
+ * 2026-11-28  Built1  글꼴 일괄 관리 : 모든 font 를 "BESFont" 로 통일 (실제 글꼴은 _font_\bes_font.css 에서 한 번만 지정)
+ * 2026-11-28  Built1  메시지 팝업 디자인 변경 (2안-B) : 유형색 상단 라인 · 그라데이션 머리글 · 유형색 제목, 외곽 테두리, 하단 버튼 영역 구분선
+ *                      유형색 톤업 (메인 화면 대비 한 단계 밝게), 예 버튼 #4E6A99 (메뉴 선택바 색)
+ *                      선택자 중복 경고 제거 : 제목·아이콘 공통 규칙을 유형별 규칙에 통합
+ *                      클릭 상태는 [userstatus=pushed] 만 사용 ([status=pushed] 는 넥사크로 미지원)
+ *                      버튼 상태(오버·포커스·클릭) 마다 -nexa-edge : none 지정 (테마 기본 버튼 이미지가 덮어써 글자가 안 보이던 문제)
+ ***************************************************************************************/
+
+/* 팝업 화면 : 배경 #FFFFFF, 테두리 #B9CBE4 */
+.Form.frm_POP_msgBox
+{
+    background : #FFFFFF;
+    -nexa-border : 1px solid #B9CBE4;
+}
+
+/* 외곽 테두리 (팝업 경계) : #B9CBE4 */
+.Static.sta_POP_msgFrame
+{
+    background : #FFFFFF;
+    -nexa-border : 1px solid #B9CBE4;
+}
+
+/* 하단 버튼 영역 : 상단 구분선 #E3E8EF */
+.Static.sta_POP_msgFoot
+{
+    background : #FFFFFF;
+    -nexa-border : 1px solid #E3E8EF, 0px none, 0px none, 0px none;
+}
+
+/* 메시지 내용 */
+.Static.sta_POP_msgText
+{
+    color : #1A2333;
+    font : 13px/1.5 "BESFont", "Malgun Gothic", "Arial";
+}
+
+/* 메시지번호 (하단 왼쪽) */
+.Static.sta_POP_msgNum
+{
+    color : #8A94A6;
+    font : 11px/normal "BESFont", "Malgun Gothic", "Arial";
+}
+
+/* =========================================================
+   메시지 유형별 머리글 · 제목 · 아이콘
+   - 머리글 : 상단 3px 유형색 라인 + 연한 유형색 → 흰색 그라데이션, 하단 구분선
+   - 제목   : 유형색 (진하게)
+   - 아이콘 : 유형색 원형 (메인 화면보다 한 단계 밝은 톤)
+   ========================================================= */
+
+
+/* A 알림 : 라인 · 아이콘 #3D6FBF, 면 #EEF3FB, 제목 #2A5598 */
+.Static.sta_POP_msgHead,
+.Static.sta_POP_msgHead_A
+{
+    background : linear-gradient(to right, #EEF3FB 0%, #FFFFFF 75%);
+    -nexa-border : 3px solid #3D6FBF, 0px none, 1px solid #EEF3FB, 0px none;
+}
+
+.Static.sta_POP_msgTitle,
+.Static.sta_POP_msgTitle_A
+{
+    color : #2A5598;
+    font : bold 14px/normal "BESFont", "Malgun Gothic", "Arial";
+}
+
+.Static.sta_POP_msgIcon_A
+{
+    background : #3D6FBF;
+    color : #FFFFFF;
+    font : bold 13px/normal "BESFont", "Malgun Gothic", "Arial";
+    border-radius : 10px;
+}
+
+/* C 확인 : 라인 · 아이콘 #17A08A, 면 #E9F7F4, 제목 #0E7F6C */
+.Static.sta_POP_msgHead_C
+{
+    background : linear-gradient(to right, #E9F7F4 0%, #FFFFFF 75%);
+    -nexa-border : 3px solid #17A08A, 0px none, 1px solid #E9F7F4, 0px none;
+}
+
+.Static.sta_POP_msgTitle_C
+{
+    color : #0E7F6C;
+    font : bold 14px/normal "BESFont", "Malgun Gothic", "Arial";
+}
+
+.Static.sta_POP_msgIcon_C
+{
+    background : #17A08A;
+    color : #FFFFFF;
+    font : bold 13px/normal "BESFont", "Malgun Gothic", "Arial";
+    border-radius : 10px;
+}
+
+/* I 정보 : 라인 · 아이콘 #7F8DA3, 면 #F0F2F6, 제목 #5A677D */
+.Static.sta_POP_msgHead_I
+{
+    background : linear-gradient(to right, #F0F2F6 0%, #FFFFFF 75%);
+    -nexa-border : 3px solid #7F8DA3, 0px none, 1px solid #F0F2F6, 0px none;
+}
+
+.Static.sta_POP_msgTitle_I
+{
+    color : #5A677D;
+    font : bold 14px/normal "BESFont", "Malgun Gothic", "Arial";
+}
+
+.Static.sta_POP_msgIcon_I
+{
+    background : #7F8DA3;
+    color : #FFFFFF;
+    font : bold 13px/normal "BESFont", "Malgun Gothic", "Arial";
+    border-radius : 10px;
+}
+
+/* W 경고 : 라인 · 아이콘 #F0A020, 면 #FEF5E6, 제목 #B9740A */
+.Static.sta_POP_msgHead_W
+{
+    background : linear-gradient(to right, #FEF5E6 0%, #FFFFFF 75%);
+    -nexa-border : 3px solid #F0A020, 0px none, 1px solid #FEF5E6, 0px none;
+}
+
+.Static.sta_POP_msgTitle_W
+{
+    color : #B9740A;
+    font : bold 14px/normal "BESFont", "Malgun Gothic", "Arial";
+}
+
+.Static.sta_POP_msgIcon_W
+{
+    background : #F0A020;
+    color : #FFFFFF;
+    font : bold 13px/normal "BESFont", "Malgun Gothic", "Arial";
+    border-radius : 10px;
+}
+
+/* E 오류 : 라인 · 아이콘 #E25B5B, 면 #FDEFEF, 제목 #C23D3D */
+.Static.sta_POP_msgHead_E
+{
+    background : linear-gradient(to right, #FDEFEF 0%, #FFFFFF 75%);
+    -nexa-border : 3px solid #E25B5B, 0px none, 1px solid #FDEFEF, 0px none;
+}
+
+.Static.sta_POP_msgTitle_E
+{
+    color : #C23D3D;
+    font : bold 14px/normal "BESFont", "Malgun Gothic", "Arial";
+}
+
+.Static.sta_POP_msgIcon_E
+{
+    background : #E25B5B;
+    color : #FFFFFF;
+    font : bold 13px/normal "BESFont", "Malgun Gothic", "Arial";
+    border-radius : 10px;
+}
+
+/* =========================================================
+   버튼 (상태마다 -nexa-edge : none → 테마 기본 버튼 이미지 차단)
+   ========================================================= */
+
+/* 예 - 기본 : #4E6A99 (메뉴 선택바 색) */
+.Button.btn_POP_yes,
+.Button.btn_POP_yes[userstatus=selected]
+{
+    background : #4E6A99;
+    color : #FFFFFF;
+    font : bold 13px/normal "BESFont", "Malgun Gothic", "Arial";
+    -nexa-border : 1px solid #4E6A99;
+    border-radius : 4px;
+    -nexa-edge : none;
+    cursor : pointer;
+}
+
+/* 예 - 마우스 오버, 포커스 : #5D7BAE */
+.Button.btn_POP_yes[status=mouseover],
+.Button.btn_POP_yes[status=focused]
+{
+    background : #5D7BAE;
+    color : #FFFFFF;
+    -nexa-border : 1px solid #5D7BAE;
+    -nexa-edge : none;
+}
+
+/* 예 - 클릭 : #435D88 */
+.Button.btn_POP_yes[userstatus=pushed]
+{
+    background : #435D88;
+    color : #FFFFFF;
+    -nexa-border : 1px solid #435D88;
+    -nexa-edge : none;
+}
+
+/* 예 - 비활성 */
+.Button.btn_POP_yes[status=disabled]
+{
+    background : #C9D1DC;
+    color : #FFFFFF;
+    -nexa-border : 1px solid #C9D1DC;
+    -nexa-edge : none;
+    cursor : default;
+}
+
+/* 아니오 - 기본 : 흰 바탕, 테두리 #C9D1DC */
+.Button.btn_POP_no,
+.Button.btn_POP_no[userstatus=selected]
+{
+    background : #FFFFFF;
+    color : #2E4B78;
+    font : bold 13px/normal "BESFont", "Malgun Gothic", "Arial";
+    -nexa-border : 1px solid #C9D1DC;
+    border-radius : 4px;
+    -nexa-edge : none;
+    cursor : pointer;
+}
+
+/* 아니오 - 마우스 오버, 포커스 */
+.Button.btn_POP_no[status=mouseover],
+.Button.btn_POP_no[status=focused]
+{
+    background : #F3F6FA;
+    color : #2E4B78;
+    -nexa-border : 1px solid #8FA7CB;
+    -nexa-edge : none;
+}
+
+/* 아니오 - 클릭 */
+.Button.btn_POP_no[userstatus=pushed]
+{
+    background : #E6ECF4;
+    color : #2E4B78;
+    -nexa-border : 1px solid #8FA7CB;
+    -nexa-edge : none;
+}
+
+/* 아니오 - 비활성 */
+.Button.btn_POP_no[status=disabled]
+{
+    background : #F4F7FA;
+    color : #C9D1DC;
+    -nexa-border : 1px solid #E3E8EF;
+    -nexa-edge : none;
+    cursor : default;
+}
+
+/* 닫기(×) */
+.Button.btn_POP_msgClose,
+.Button.btn_POP_msgClose[userstatus=selected]
+{
+    background : transparent;
+    color : #8A94A6;
+    font : normal 400 18px/normal "BESFont", "Malgun Gothic", "Arial";
+    -nexa-border : 0px none;
+    -nexa-edge : none;
+    cursor : pointer;
+}
+
+.Button.btn_POP_msgClose[status=mouseover],
+.Button.btn_POP_msgClose[status=focused],
+.Button.btn_POP_msgClose[userstatus=pushed]
+{
+    background : #EEF2F9;
+    color : #1F3F73;
+    border-radius : 4px;
+    -nexa-edge : none;
+}
+]]></CSSData>
+</XCSS>

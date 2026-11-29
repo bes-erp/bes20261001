@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+                     "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!--
+    홈 화면(HOM10000M) 집계 SQL : bsys.sys_log
+    - 조회 일수 : 프로파일 HOME_DAYS (미등록 · 오류 시 7)
+    - 로그인 · 로그인 결과는 SYS10000M, 화면 열기 로그는 LOG10000M 로 기록되므로 화면 사용량에서 제외
+    2026.11.29  Built1  최초 생성
+-->
+<mapper namespace="HOM10000M">
+
+    <!-- 조회 일수 (프로파일 HOME_DAYS) -->
+    <sql id="homeDays">
+        (select nvl(max(to_number(regexp_substr(sp.profile_value, '[0-9]+'))), 7)
+           from sys_profile sp
+          where sp.profile_cd = 'HOME_DAYS')
+    </sql>
+
+    <!-- 요약 : 오늘 · 어제 접속자 수, 처리 건수(신규 + 수정 + 삭제), 오류 건수 -->
+    <select id="selectKpi" parameterType="map" resultType="map">
+        select /* HOM10000M.selectKpi */
+               count(distinct case when sl.start_date &gt;= trunc(sysdate)
+                                    and sl.action_cd = 'LOGIN' and sl.result_cd = 'S' then sl.user_id end)          as "LOGIN_CNT"
+              ,count(distinct case when sl.start_date &lt;  trunc(sysdate)
+                                    and sl.action_cd = 'LOGIN' and sl.result_cd = 'S' then sl.user_id end)          as "LOGIN_CNT_Y"
+              ,nvl(sum(case when sl.start_date &gt;= trunc(sysdate) and sl.result_cd = 'S'
+                            then nvl(sl.insert_cnt, 0) + nvl(sl.update_cnt, 0) + nvl(sl.delete_cnt, 0) end), 0)  as "SAVE_CNT"
+              ,nvl(sum(case when sl.start_date &lt;  trunc(sysdate) and sl.result_cd = 'S'
+                            then nvl(sl.insert_cnt, 0) + nvl(sl.update_cnt, 0) + nvl(sl.delete_cnt, 0) end), 0)  as "SAVE_CNT_Y"
+              ,count(case when sl.start_date &gt;= trunc(sysdate) and sl.result_cd = 'F' then 1 end)              as "ERROR_CNT"
+              ,count(case when sl.start_date &lt;  trunc(sysdate) and sl.result_cd = 'F' then 1 end)              as "ERROR_CNT_Y"
+          from sys_log sl
+         where sl.start_date &gt;= trunc(sysdate) - 1
+    </select>
+
+    <!-- 일자별 사용 추이 : 로그인 · 화면열기 · 저장 · 오류 (기록 없는 날도 0 으로 표시) -->
+    <select id="selectDailyList" parameterType="map" resultType="map">
+        select /* HOM10000M.selectDailyList */
+               to_char(d.log_day, 'MM-DD')                                                              as "LOG_DATE"
+              ,count(case when sl.action_cd = 'LOGIN' and sl.result_cd = 'S' then 1 end)                 as "LOGIN_CNT"
+              ,count(case when sl.action_cd = 'OPEN' then 1 end)                                       as "OPEN_CNT"
+              ,count(case when sl.action_cd in ('SAVE', 'DELETE') and sl.result_cd = 'S' then 1 end)   as "SAVE_CNT"
+              ,count(case when sl.result_cd = 'F' then 1 end)                                          as "ERROR_CNT"
+          from (select trunc(sysdate) - (level - 1) as log_day
+                  from dual
+               connect by level &lt;= <include refid="homeDays"/>) d
+          left join sys_log sl
+            on sl.start_date &gt;= d.log_day
+           and sl.start_date &lt;  d.log_day + 1
+         group by d.log_day
+         order by d.log_day
+    </select>
+
+    <!-- 화면별 사용량 TOP 10 : 화면열기 + 저장 건수 -->
+    <select id="selectProgramTopList" parameterType="map" resultType="map">
+        select /* HOM10000M.selectProgramTopList */
+               t.program_id as "PROGRAM_ID"
+              ,t.open_cnt   as "OPEN_CNT"
+              ,t.save_cnt   as "SAVE_CNT"
+          from (select sl.program_id
+                      ,count(case when sl.action_cd = 'OPEN' then 1 end)                                     as open_cnt
+                      ,count(case when sl.action_cd in ('SAVE', 'DELETE') and sl.result_cd = 'S' then 1 end) as save_cnt
+                  from sys_log sl
+                 where sl.log_type_cd = 'SCREEN'
+                   and sl.start_date &gt;= trunc(sysdate) - (<include refid="homeDays"/> - 1)
+                   and sl.program_id not in ('SYS10000M', 'LOG10000M', 'HOM10000M')
+                 group by sl.program_id
+                having count(case when sl.action_cd in ('OPEN', 'SAVE', 'DELETE') then 1 end) &gt; 0
+                 order by count(case when sl.action_cd in ('OPEN', 'SAVE', 'DELETE') then 1 end) desc, sl.program_id) t
+         where rownum &lt;= 10
+    </select>
+
+    <!-- 최근 오류 10건 (관리자만 조회) -->
+    <select id="selectErrorList" parameterType="map" resultType="map">
+        select /* HOM10000M.selectErrorList */
+               t.log_date   as "LOG_DATE"
+              ,t.user_id    as "USER_ID"
+              ,t.program_id as "PROGRAM_ID"
+              ,t.method_nm  as "METHOD_NM"
+              ,t.error_msg  as "ERROR_MSG"
+          from (select to_char(sl.start_date, 'MM-DD HH24:MI') as log_date
+                      ,sl.user_id
+                      ,sl.program_id
+                      ,sl.method_nm
+                      ,substr(sl.error_msg, 1, 300)            as error_msg
+                  from sys_log sl
+                 where sl.result_cd = 'F'
+                 order by sl.start_date desc) t
+         where rownum &lt;= 10
+    </select>
+
+    <!-- 내가 자주 쓰는 화면 5개 : 최근 화면열기 기준 -->
+    <select id="selectMyProgramList" parameterType="map" resultType="map">
+        select /* HOM10000M.selectMyProgramList */
+               t.program_id as "PROGRAM_ID"
+              ,t.open_cnt   as "OPEN_CNT"
+          from (select sl.program_id
+                      ,count(*) as open_cnt
+                  from sys_log sl
+                 where sl.user_id   = #{USER_ID}
+                   and sl.action_cd = 'OPEN'
+                   and sl.start_date &gt;= trunc(sysdate) - (<include refid="homeDays"/> - 1)
+                 group by sl.program_id
+                 order by count(*) desc, sl.program_id) t
+         where rownum &lt;= 5
+    </select>
+
+    <!-- 프로파일 값 조회 (HOME_ADMIN_USER_LIST) -->
+    <select id="selectProfileValue" parameterType="string" resultType="string">
+        select /* HOM10000M.selectProfileValue */
+               sp.profile_value
+          from sys_profile sp
+         where sp.profile_cd = #{PROFILE_CD}
+    </select>
+
+</mapper>

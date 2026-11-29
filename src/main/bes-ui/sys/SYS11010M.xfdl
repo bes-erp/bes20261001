@@ -1,0 +1,388 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<FDL version="2.1">
+  <Form id="SYS11010M" width="1007" height="720" titletext="프로파일등록" onload="fn_init">
+    <Layouts>
+      <Layout height="720" mobileorientation="landscape" width="1007">
+        <Static id="sta_margin_left" taborder="0" text="10" left="0" top="0" width="10" height="720" background="aqua" textAlign="center" visible="false"/>
+        <Static id="sta_margin_top" taborder="1" text="10" left="0" top="0" width="1007" height="10" background="aqua" textAlign="center" visible="false"/>
+        <Static id="sta_margin_right" taborder="2" text="10" left="997" top="0" width="10" height="720" background="aqua" textAlign="center" visible="false"/>
+        <Static id="sta_margin_bottom" taborder="3" text="10" left="0" top="710" width="1007" height="10" background="aqua" textAlign="center" visible="false"/>
+        <Div id="div_com" taborder="4" text="28" left="10" top="sta_margin_top:0" height="28" right="10">
+          <Layouts>
+            <Layout>
+              <Static id="sta_title" taborder="0" text="프로파일 등록" left="35" top="2" width="229" height="24" cssclass="font_WF_title" fittocontents="width"/>
+              <Button id="btn_pageTitle" taborder="1" left="0" top="2" width="24" height="24" onclick="nfn_searchOpen_onclick" cssclass="btn_WF_pageTitle"/>
+              <Button id="btn_save" taborder="2" top="2" height="24" right="4" width="68" onclick="fn_save" tooltiptext="저장" cssclass="btn_WF_save" text="저장"/>
+            </Layout>
+          </Layouts>
+        </Div>
+        <Div id="div_search" taborder="5" left="10" top="div_com:5" height="46" background="#EEF2F9" right="10" formscrolltype="none" formscrollbartype="none" text="" border="1px solid #D5DEEA">
+          <Layouts>
+            <Layout>
+              <Static id="sta_marginTop" taborder="8" text="11" background="aqua" textAlign="center" visible="false" height="11" left="0" top="0" right="0"/>
+              <Static id="sta_marginBottom" taborder="9" text="11" background="aqua" textAlign="center" visible="false" left="0" right="0" height="11" top="35"/>
+              <Static id="sta_margin_left" taborder="4" text="10" left="0" top="0" width="10" background="aqua" textAlign="center" visible="false" bottom="0"/>
+              <Static id="sta_profile_cd" text="프로파일ID" left="sta_margin_left:0" top="11" width="100" height="24" verticalAlign="middle" taborder="0" textAlign="right" cssclass="font_WF"/>
+              <Edit id="edt_profile_cd" left="sta_profile_cd:5" top="sta_marginTop:0" width="200" taborder="1" maxlength="30" cssclass="font_WF" bottom="sta_marginBottom:0" inputmode="upper"/>
+              <Static id="sta_margin_left00" taborder="5" text="10" left="edt_profile_cd:10" top="0" width="10" background="aqua" textAlign="center" visible="false" bottom="0"/>
+              <Static id="sta_profile_name" text="프로파일명" left="sta_margin_left00:0" top="11" width="100" height="24" verticalAlign="middle" taborder="2" textAlign="right" cssclass="font_WF"/>
+              <Edit id="edt_profile_name" left="sta_profile_name:5" top="sta_marginTop:0" width="200" taborder="3" maxlength="50" cssclass="font_WF" bottom="sta_marginBottom:0"/>
+              <Button text="초기화" id="btn_searchClear" taborder="7" top="11" height="24" tooltiptext="초기화" width="68" onclick="fn_searchClear" cssclass="btn_WF_searchClear" right="4"/>
+              <Button text="조회" id="btn_search" taborder="6" top="11" width="68" height="24" tooltiptext="조회" onclick="fn_search" right="btn_searchClear:2" cssclass="btn_WF_search"/>
+            </Layout>
+          </Layouts>
+        </Div>
+        <Div id="div_title" taborder="6" text="30" left="10" top="div_search:5" height="32" right="10">
+          <Layouts>
+            <Layout>
+              <Button id="btn_gridTitle" taborder="1" left="0" top="4" width="24" height="24" cssclass="btn_WF_gridTitle"/>
+              <Static id="sta_gridTitle" taborder="0" text="프로파일 목록" left="btn_gridTitle:5" top="4" width="68" height="24" cssclass="font_WF_listTitle" fittocontents="width" verticalAlign="middle"/>
+              <Button text="행삭제" id="btn_delRow" taborder="3" top="4" width="68" height="24" tooltiptext="행삭제" right="4" onclick="fn_del_row" cssclass="btn_WF_delRow"/>
+              <Button id="btn_addRow" taborder="2" top="4" width="68" height="24" tooltiptext="행추가" right="btn_delRow:2" onclick="fn_add_row" cssclass="btn_WF_addRow" text="행추가"/>
+              <Button text="엑셀다운로드" id="btn_excel_down" taborder="4" top="4" width="100" height="24" tooltiptext="엑셀다운로드" right="btn_addRow:2" onclick="fn_excel_down" cssclass="btn_WF_excelDown"/>
+              <Static id="sta_titleCnt" taborder="5" text="| 1,000건" left="sta_gridTitle:4" top="4" width="70" height="24" cssclass="font_WF_titleCnt" fittocontents="width" verticalAlign="middle"/>
+            </Layout>
+          </Layouts>
+        </Div>
+        <Grid id="grd_profile" left="10" top="div_title:0" right="10" bottom="10" taborder="7" binddataset="ds_profile" selecttype="row" autoenter="select" autofittype="none" onheadclick="fn_grd_onheadclick" cssclass="font_WF_grid" oncelldblclick="fn_grd_oncelldblclick">
+          <Formats>
+            <Format id="default">
+              <Columns>
+                <Column size="44"/>
+                <Column size="42"/>
+                <Column size="200"/>
+                <Column size="180"/>
+                <Column size="150"/>
+                <Column size="420"/>
+                <Column size="140"/>
+                <Column size="90"/>
+              </Columns>
+              <Rows>
+                <Row size="28" band="head"/>
+                <Row size="28"/>
+              </Rows>
+              <Band id="head">
+                <Cell text="No"/>
+                <Cell col="1" text="0" edittype="checkbox" displaytype="checkboxcontrol" checkboxtruevalue="Y" checkboxfalsevalue="N"/>
+                <Cell col="2" text="*프로파일ID"/>
+                <Cell col="3" text="*프로파일명"/>
+                <Cell col="4" text="*프로파일값"/>
+                <Cell col="5" text="비고"/>
+                <Cell col="6" text="수정일시"/>
+                <Cell col="7" text="수정자"/>
+              </Band>
+              <Band id="body">
+                <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNewNo' : ''" text="expr:currow+1" edittype="none" textAlign="center"/>
+                <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="1" text="bind:CHK" displaytype="checkboxcontrol" edittype="checkbox" textAlign="center" checkboxtruevalue="Y" checkboxfalsevalue="N"/>
+                <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="2" text="bind:PROFILE_CD" edittype="expr:dataset.getRowType(currow)==2?'text':'none'" textAlign="left"/>
+                <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="3" text="bind:PROFILE_NAME" edittype="text" textAlign="left"/>
+                <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="4" text="bind:PROFILE_VALUE" edittype="text" textAlign="left"/>
+                <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="5" text="bind:REMARK" edittype="text" textAlign="left"/>
+                <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="6" text="bind:UPDATE_DATE" edittype="none" textAlign="center"/>
+                <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="7" text="bind:UPDATE_BY" edittype="none" textAlign="center"/>
+              </Band>
+            </Format>
+          </Formats>
+        </Grid>
+      </Layout>
+    </Layouts>
+    <Script type="xscript5.1"><![CDATA[/***************************************************************************************
+ * 프로젝트        : Built1 Enterprise System 구축 프로젝트
+ * 업무구분        : 시스템관리
+ * 파일명          : SYS11010M.xfdl
+ * 작성자          : Built1
+ * 작성일          : 2026-11-29
+ *
+ * 화면            : 프로파일등록
+ * 설명            : 시스템 프로파일(sys_profile) 조회 및 등록 · 수정 · 삭제
+ *                   (변경한 프로파일은 다음 로그인부터 화면에 적용, 서버는 조회 시점 값 사용)
+ *---------------------------------------------------------------------------------------
+ * 변경일            변경자            변경내역
+ *---------------------------------------------------------------------------------------
+ * 2026-11-29        Built1            최초작성 (표준 템플릿 TPL10000M 기준, 서버 sys/SYS11010M : 공통 서비스 패턴 A)
+ * 2026-11-29        Built1            그리드 컬럼 넓이 맞추기 : gfn_gridFitCol (No · 체크박스 고정, 나머지 컬럼 비율로 늘어남)
+ * 2026-11-29        Built1            셀 복사 알림 : 풍선 도움말(5초) - 공통 gfn_gridCopyCell 변경
+ ***************************************************************************************/
+
+
+/***************************************************************************************
+ * 1. 폼 변수
+ *    폼 전체에서 사용할 변수 선언 (예 : this.fv_변수명)
+ ***************************************************************************************/
+
+// 서버 URL 접두어 : [업무구분ID]/[프로그램ID]/ (SYS11010MController)
+this.fv_svcUrl = "svcUrl::sys/SYS11010M/";
+
+
+/***************************************************************************************
+ * 2. 폼 오픈
+ *    화면을 열 때 공통코드 조회, 조회조건 초기화, 필수 항목 표시 등 초기 처리
+ ***************************************************************************************/
+/**
+ * @description  화면 초기화
+ *               - 화면 제목 옆 프로그램ID 표시, 목록 건수 0건 표시, 필수 항목 * 붉은색 표시
+ * @event        Form : onload
+ * @param        {obj     : nexacro.Form} 현재 화면
+ * @param        {e       : nexacro.LoadEventInfo} 로드 이벤트 정보
+ * @see          gfn_showProgramId, gfn_setRowCount, gfn_gridFitCol, gfn_essential
+ */
+this.fn_init = function(obj:Form, e:nexacro.LoadEventInfo)
+{
+    // 화면 제목 옆 프로그램ID 표시 (프로파일 PGM_ID_SHOW_USER_LIST 사용자만)
+    this.gfn_showProgramId(this);
+
+    // 목록 건수 초기화
+    this.gfn_setRowCount(this.ds_profile, this.div_title.form.sta_titleCnt);
+
+    // 그리드 컬럼을 화면 폭에 맞춤 (No · 체크박스 넓이 고정)
+    this.gfn_gridFitCol(this.grd_profile);
+
+    // 필수항목 * 붉은색 표기
+    this.gfn_essential(this);
+};
+
+
+/***************************************************************************************
+ * 3. 공통 버튼
+ *    조회, 조회초기화, 저장
+ ***************************************************************************************/
+/**
+ * @description  조회
+ *               - 조회조건(프로파일ID 앞부분 일치, 프로파일명 포함)으로 서버 조회
+ *               - 결과는 ds_profile 로 받고 fn_callBack("selectProfileList") 에서 후처리
+ * @event        div_search.btn_search : onclick
+ * @param        {obj     : nexacro.Button} 클릭한 버튼
+ * @param        {e       : nexacro.ClickEventInfo} 클릭 이벤트 정보
+ * @see          gfn_transaction
+ */
+this.fn_search = function(obj:nexacro.Button, e:nexacro.ClickEventInfo)
+{
+    // 조회조건 Dataset 초기화
+    this.ds_search.clearData();
+
+    var nRow = this.ds_search.addRow();
+
+    // 조회조건 설정
+    this.ds_search.setColumn(nRow, "PROFILE_CD"  , this.div_search.form.edt_profile_cd.value);
+    this.ds_search.setColumn(nRow, "PROFILE_NAME", this.div_search.form.edt_profile_name.value);
+
+    // Transaction 설정
+    var sSvcID        = "selectProfileList";
+    var sSvcURL       = this.fv_svcUrl + "selectProfileList.do";
+    var sInDatasets   = "inSearch=ds_search";
+    var sOutDatasets  = "ds_profile=outSelectProfileList";
+    var sArgument     = ""; // 사용자 ID 는 서버 세션에서 조회
+    var sCallbackFunc = "fn_callBack";
+
+    // 프로파일 목록 조회
+    this.gfn_transaction(sSvcID, sSvcURL, sInDatasets, sOutDatasets, sArgument, sCallbackFunc);
+};
+
+
+/**
+ * @description  조회초기화
+ *               - 조회조건 Div 의 입력값 초기화
+ * @event        div_search.btn_searchClear : onclick
+ * @param        {obj     : nexacro.Button} 클릭한 버튼
+ * @param        {e       : nexacro.ClickEventInfo} 클릭 이벤트 정보
+ * @see          gfn_searchClear
+ */
+this.fn_searchClear = function(obj, e)
+{
+    this.gfn_searchClear(this.div_search);
+};
+
+
+/**
+ * @description  저장
+ *               - 저장할 변경 데이터 확인 (체크박스만 변경된 행 제외, 없으면 NM-ALT-10020 안내)
+ *               - 필수 항목 검증 후 신규 · 수정 · 삭제 행 저장 (ds_profile:U)
+ *               - 저장 완료 후 fn_callBack("saveProfile") 에서 재조회
+ * @event        div_com.btn_save : onclick
+ * @param        {obj     : nexacro.Button} 클릭한 버튼
+ * @param        {e       : nexacro.ClickEventInfo} 클릭 이벤트 정보
+ * @see          gfn_checkSaveData, fn_validate, gfn_transaction
+ */
+this.fn_save = function(obj:nexacro.Button, e:nexacro.ClickEventInfo)
+{
+    // 저장할 변경 데이터 확인 (체크박스만 변경된 행 제외, 없으면 안내 메시지)
+    if (!this.gfn_checkSaveData(this.ds_profile)) return;
+
+    // 필수 항목 검증
+    if (!this.fn_validate()) return;
+
+    var sSvcID        = "saveProfile";
+    var sSvcURL       = this.fv_svcUrl + "saveProfile.do";
+    var sInDatasets   = "inProfile=ds_profile:U";
+    var sOutDatasets  = "";
+    var sArgument     = ""; // 사용자 ID 는 서버 세션에서 조회
+    var sCallbackFunc = "fn_callBack";
+
+    this.gfn_transaction(sSvcID, sSvcURL, sInDatasets, sOutDatasets, sArgument, sCallbackFunc);
+};
+
+
+/***************************************************************************************
+ * 4. 추가 공통 버튼
+ *    행추가, 행삭제, 엑셀다운로드
+ ***************************************************************************************/
+/**
+ * @description  행추가
+ *               - 그리드 첫 행 추가 후 편집 가능한 첫 번째 셀(프로파일ID)로 이동, 목록 건수 갱신
+ * @event        div_title.btn_addRow : onclick
+ * @param        {obj     : nexacro.Button} 클릭한 버튼
+ * @param        {e       : nexacro.ClickEventInfo} 클릭 이벤트 정보
+ * @see          gfn_gridAddRow
+ */
+this.fn_add_row = function(obj, e)
+{
+    this.gfn_gridAddRow(this.grd_profile, this.div_title.form.sta_titleCnt);
+};
+
+
+/**
+ * @description  행삭제
+ *               - 그리드에서 체크된 행 삭제 (저장 시 서버 반영), 목록 건수 갱신
+ * @event        div_title.btn_delRow : onclick
+ * @param        {obj     : nexacro.Button} 클릭한 버튼
+ * @param        {e       : nexacro.ClickEventInfo} 클릭 이벤트 정보
+ * @see          gfn_gridDelRow
+ */
+this.fn_del_row = function(obj, e)
+{
+    this.gfn_gridDelRow(this.grd_profile, this.div_title.form.sta_titleCnt);
+};
+
+
+/**
+ * @description  엑셀다운로드
+ * @event        div_title.btn_excel_down : onclick
+ * @param        {obj     : nexacro.Button} 클릭한 버튼
+ * @param        {e       : nexacro.ClickEventInfo} 클릭 이벤트 정보
+ */
+this.fn_excel_down = function(obj:nexacro.Button, e:nexacro.ClickEventInfo)
+{
+    // 엑셀다운로드 기능 추후 구현
+    this.gfn_msgBox("NM-INF-10010");   // 엑셀다운로드 기능 연결 후 테스트할 예정입니다.
+};
+
+
+/***************************************************************************************
+ * 5. 콜백
+ *    조회 · 저장 등 서버 처리 결과를 서비스 ID(sSvcID) 별로 후처리
+ ***************************************************************************************/
+/**
+ * @description  트랜잭션 콜백
+ *               - 오류 : 서버 오류 메시지 표시
+ *               - selectProfileList : 헤더 체크박스 초기화 + 건수 갱신 + 결과 없음 안내 (NM-ALT-10030)
+ *               - saveProfile : 저장 완료 안내 후 재조회
+ * @event        gfn_transaction 완료
+ * @param        {sSvcID  : String} 서비스 ID
+ * @param        {nErrCd  : Number} 오류 코드 (0 이상 정상, 음수 오류)
+ * @param        {sErrMsg : String} 오류 메시지
+ * @see          gfn_gridSearchAfter
+ */
+this.fn_callBack = function(sSvcID, nErrCd, sErrMsg)
+{
+    if (nErrCd < 0)
+    {
+        this.gfn_msgBox("NM-ERR-10030", [sErrMsg]);   // 처리 중 오류가 발생했습니다. {1}
+        return;
+    }
+
+    switch (sSvcID)
+    {
+        // 프로파일 목록 조회
+        case "selectProfileList":
+
+            // 헤더 체크박스 초기화 + 목록 건수 갱신 + 조회 결과 없음 안내
+            this.gfn_gridSearchAfter(this.grd_profile, this.div_title.form.sta_titleCnt);
+            break;
+
+        // 프로파일 저장
+        case "saveProfile":
+            this.gfn_msgBox("NM-ALT-10000");   // 정상적으로 저장 되었습니다.
+            this.fn_search();
+            break;
+    }
+};
+
+
+/***************************************************************************************
+ * 6. 팝업 호출 및 콜백
+ ***************************************************************************************/
+
+
+/***************************************************************************************
+ * 7. 기타 함수
+ *    화면 전용 처리 함수 (검증, 계산, 값 변환 등)
+ ***************************************************************************************/
+/**
+ * @description  필수 항목 검증
+ *               - 신규 · 수정된 행의 필수 컬럼(프로파일ID, 프로파일명, 프로파일값) 입력 여부 확인
+ *               - 누락 시 NM-ALT-10010 ({1} 항목은 필수입니다.) 안내 후 해당 셀로 이동
+ * @return       {Boolean} true : 통과, false : 누락 있음
+ * @see          gfn_gridCheckRequired
+ */
+this.fn_validate = function()
+{
+    var arrRequired = ["PROFILE_CD", "PROFILE_NAME", "PROFILE_VALUE"];
+
+    return this.gfn_gridCheckRequired(this.grd_profile, arrRequired);
+};
+
+
+/***************************************************************************************
+ * 8. 이벤트
+ *    화면 컴포넌트별 이벤트 처리
+ ***************************************************************************************/
+/**
+ * @description  그리드 헤더 체크박스 클릭 : 전체 선택 / 해제
+ * @event        grd_profile : onheadclick
+ * @param        {obj     : nexacro.Grid} 이벤트가 발생한 그리드
+ * @param        {e       : nexacro.GridClickEventInfo} 그리드 이벤트 정보
+ * @see          gfn_gridCheckAll
+ */
+this.fn_grd_onheadclick = function(obj, e)
+{
+    this.gfn_gridCheckAll(obj, e);
+};
+
+
+/**
+ * @description  그리드 셀 더블클릭 : 프로파일ID 복사 (셀 아래 풍선 도움말 5초)
+ * @event        grd_profile : oncelldblclick
+ * @param        {obj     : nexacro.Grid} 이벤트가 발생한 그리드
+ * @param        {e       : nexacro.GridClickEventInfo} 그리드 이벤트 정보
+ * @see          gfn_gridCopyCell
+ */
+this.fn_grd_oncelldblclick = function(obj, e)
+{
+    this.gfn_gridCopyCell(obj, e, "PROFILE_CD");
+};
+
+]]></Script>
+    <Objects>
+      <Dataset id="ds_search">
+        <ColumnInfo>
+          <Column id="PROFILE_CD" type="STRING" size="30"/>
+          <Column id="PROFILE_NAME" type="STRING" size="50"/>
+        </ColumnInfo>
+        <Rows>
+          <Row/>
+        </Rows>
+      </Dataset>
+      <Dataset id="ds_profile">
+        <ColumnInfo>
+          <Column id="CHK" type="STRING" size="1"/>
+          <Column id="PROFILE_CD" type="STRING" size="30"/>
+          <Column id="PROFILE_NAME" type="STRING" size="50"/>
+          <Column id="PROFILE_VALUE" type="STRING" size="1000"/>
+          <Column id="REMARK" type="STRING" size="4000"/>
+          <Column id="UPDATE_DATE" type="STRING" size="20"/>
+          <Column id="UPDATE_BY" type="STRING" size="50"/>
+        </ColumnInfo>
+      </Dataset>
+    </Objects>
+  </Form>
+</FDL>

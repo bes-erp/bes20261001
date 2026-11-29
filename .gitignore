@@ -121,3 +121,17 @@ desktop.ini
 *.swp
 *.swo
 *~
+
+
+# ========================================
+# 접속정보 · 비밀정보 (2026.11.29)
+#  - 견본 : src/main/resources/config/database/database-env.properties.sample
+#  - 2026.11.29 : 실행 환경별 파일(database-local · dev · prod.properties) 추가
+# ========================================
+src/main/resources/config/database/database.properties
+src/main/resources/config/database/database-*.properties
+!src/main/resources/config/database/*.sample
+*.key
+*.pem
+*.p12
+*.jks

@@ -1,0 +1,99 @@
+﻿-- ------------------------------------------------------------------------------------------------
+conn system/manager@bes;
+-- ------------------------------------------------------------------------------------------------
+-- ------------------------------------------------------------------------------------------------
+-- 테이블 생성
+-- ------------------------------------------------------------------------------------------------
+-- 테이블 삭제
+drop table bsys.sys_log_bak cascade constraints;
+
+-- 테이블 생성
+create table bsys.sys_log_bak
+(
+     log_id                  number         not null
+    ,log_type_cd             varchar2(10)   not null
+    ,user_id                 varchar2(50)
+    ,program_id              varchar2(50)
+    ,method_nm               varchar2(200)
+    ,action_cd               varchar2(20)
+    ,svc_url                 varchar2(500)
+    ,start_date              timestamp
+    ,end_date                timestamp
+    ,elapsed_ms              number
+    ,result_cd               varchar2(1)
+    ,error_msg               varchar2(4000)
+    ,insert_cnt              number
+    ,update_cnt              number
+    ,delete_cnt              number
+    ,process_cnt             number
+    ,client_ip               varchar2(50)
+    ,client_info             varchar2(500)
+    ,remark                  varchar2(4000)
+    ,backup_date             date           default sysdate
+    ,create_date             date           default sysdate
+    ,create_by               varchar2(50)   default 'ADMIN'
+    ,update_date             date           default sysdate
+    ,update_by               varchar2(50)   default 'ADMIN'
+) tablespace bes_data;
+
+-- 테이블 설명
+comment on table  bsys.sys_log_bak                      is '[시스템관리] 로그 백업 (화면 · 배치, 프로파일 SYS_LOG_BACKUP_DAYS 지난 로그 이동, SYS_LOG_BAK_DELETE_DAYS 지나면 삭제)';
+comment on column bsys.sys_log_bak.log_id                 is '로그ID (시퀀스 bsys.sys_log_s)';
+comment on column bsys.sys_log_bak.log_type_cd            is '로그구분 (SCREEN : 화면, BATCH : 배치)';
+comment on column bsys.sys_log_bak.user_id                is '사용자ID (화면 : 세션 사용자, 배치 자동 실행 : BATCH)';
+comment on column bsys.sys_log_bak.program_id             is '프로그램ID (화면 : COM12010M, 배치 : 배치작업ID)';
+comment on column bsys.sys_log_bak.method_nm              is '처리 메소드명 (화면 : saveMessage, 배치 : 배치작업명 · 프로시저명)';
+comment on column bsys.sys_log_bak.action_cd              is '작업구분 (SELECT, SAVE, DELETE, EXCEL, PRINT, OPEN, LOGIN, LOGOUT, EXECUTE)';
+comment on column bsys.sys_log_bak.svc_url                is '서비스 URL (화면 : com/COM12010M/saveMessage.do)';
+comment on column bsys.sys_log_bak.start_date             is '시작일시';
+comment on column bsys.sys_log_bak.end_date               is '종료일시';
+comment on column bsys.sys_log_bak.elapsed_ms             is '소요시간 (ms)';
+comment on column bsys.sys_log_bak.result_cd              is '결과 (S : 성공, F : 실패)';
+comment on column bsys.sys_log_bak.error_msg              is '오류 메시지';
+comment on column bsys.sys_log_bak.insert_cnt             is '신규 건수';
+comment on column bsys.sys_log_bak.update_cnt             is '수정 건수';
+comment on column bsys.sys_log_bak.delete_cnt             is '삭제 건수';
+comment on column bsys.sys_log_bak.process_cnt            is '처리 건수 (배치 처리 건수 · 조회 건수)';
+comment on column bsys.sys_log_bak.client_ip              is '접속 IP';
+comment on column bsys.sys_log_bak.client_info            is '브라우저 정보 (User-Agent)';
+comment on column bsys.sys_log_bak.remark                 is '비고';
+comment on column bsys.sys_log_bak.backup_date            is '백업일시 (sys_log → sys_log_bak 이동일시)';
+
+comment on column bsys.sys_log_bak.create_date            is '생성일시';
+comment on column bsys.sys_log_bak.create_by              is '생성자';
+comment on column bsys.sys_log_bak.update_date            is '수정일시';
+comment on column bsys.sys_log_bak.update_by              is '수정자';
+
+
+-- primary 인덱스
+alter table bsys.sys_log_bak add constraint sys_log_bak_pk primary key (log_id) using index tablespace bes_index;
+
+-- normal 인덱스
+create index bsys.sys_log_bak_ix01 on bsys.sys_log_bak (start_date) tablespace bes_index;
+create index bsys.sys_log_bak_ix02 on bsys.sys_log_bak (user_id, start_date) tablespace bes_index;
+create index bsys.sys_log_bak_ix03 on bsys.sys_log_bak (program_id, start_date) tablespace bes_index;
+create index bsys.sys_log_bak_ix04 on bsys.sys_log_bak (backup_date) tablespace bes_index;
+
+
+-- 권한부여
+--grant all on bsys.sys_log_bak to bcom;
+--grant all on bsys.sys_log_bak to bhrm;
+
+-- 시노님 생성
+--create or replace synonym bcom.sys_log_bak for bsys.sys_log_bak;
+--create or replace synonym bhrm.sys_log_bak for bsys.sys_log_bak;
+
+
+-- ----------------------------------------------------------------------------
+conn bsys/bsys@bes;
+-- ----------------------------------------------------------------------------
+-- 데이터 조회
+select sl.*
+  from sys_log_bak sl
+ where 1=1
+ order by sl.log_id desc
+;
+
+-- 백업 보관 기간(SYS_LOG_BAK_DELETE_DAYS) 지난 로그 삭제
+--delete from sys_log_bak where backup_date < sysdate - (select to_number(profile_value) from sys_profile where profile_cd = 'SYS_LOG_BAK_DELETE_DAYS');
+--commit;

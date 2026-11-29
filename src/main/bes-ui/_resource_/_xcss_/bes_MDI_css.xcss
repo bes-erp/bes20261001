@@ -1,0 +1,145 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<XCSS version="1.1">
+  <Predefines/>
+  <CSSData><![CDATA[/***************************************************************************************
+ * BES XCSS - MDI (MDI Frame)
+ * 영역        : 화면 탭 프레임
+ * 대상 화면   : besframebase\Form_Mdi.xfdl
+ * 파일        : E:\BES\workspace\bes\src\main\bes-ui\_resource_\_xcss_\bes_MDI_css.xcss
+ * 연결        : E:\BES\workspace\bes\src\main\bes-ui\Application_Desktop.xadl
+ * 설명        : 열린 업무 탭, 탭 이동·닫기, 홈 버튼
+ *---------------------------------------------------------------------------------------
+ * 2026-11-28  Built1  영역코드 기준 파일 분리 (130.표준 CSS 적용 - 표준 CSS 영역 및 코드)
+ * 2026-11-28  Built1  업무 탭 글자 : 닫기(×) 영역을 뺀 나머지 폭의 가운데
+ * 2026-11-28  Built1  업무 탭 글자 가운데 정렬
+ * 2026-11-28  Built1  업무 탭 시안 2 : 미선택 연한 박스, 탭 아래 기준선에 붙임, 선택 탭 아래 테두리 제거
+ * 2026-11-28  Built1  업무 탭 라운드 4px
+ * 2026-11-28  Built1  메뉴바 톤업 시안 2 : 칩형 업무 탭, 바탕 흰색, 기준선 #E8EDF3
+ * 2026-11-28  Built1  글꼴 변경 (A안) : 본문 18px 미만 Pretendard → Malgun Gothic (윈도우 화면에서 또렷하게), 큰 제목만 Pretendard
+ * 2026-11-28  Built1  글꼴 일괄 관리 : 모든 font 를 "BESFont" 로 통일 (실제 글꼴은 _font_\bes_font.css 에서 한 번만 지정)
+ ***************************************************************************************/
+
+/***************************************************************************************
+ * BES MDI TAB
+ *
+ * 화면 : Form_Mdi
+ * 설명 : 업무 탭 - 연회색 바탕에 선택 탭만 흰 배경 + 상단 강조선으로 표시
+ ***************************************************************************************/
+/* 업무 탭 영역 배경 */
+.Form.besMdiForm
+{
+    background : #FFFFFF;
+}
+
+/* 업무 탭 하단 기준선 : 보조 청록 500 #0E8C78 (1px, 기준선은 이 컴포넌트 하나만 그림) */
+.Static.besMdiTabLine
+{
+    background : #CFD8E5; /* 2026-11-28 선택 탭 테두리와 같은 색 (선택 탭 아래는 비움) */
+}
+
+
+/* 홈 버튼 : 배경 투명 (하단 기준선이 비쳐 보이도록) */
+.Button.besMdiHome,
+.Button.besMdiHome[status=mouseover],
+.Button.besMdiHome[status=focused],
+.Button.besMdiHome[userstatus=pushed]
+{
+    background : transparent;
+    color : #4A5568;
+    font : 18px "BESFont", "Malgun Gothic", "Arial";
+    -nexa-padding : 0px 0px 4px 0px;
+    -nexa-border : 0px none;
+    -nexa-edge : none;
+}
+
+/* 업무 탭 기본 (시안 2) : 연한 회청 박스 #EEF2F7, 위쪽만 라운드 4, 아래는 기준선에 붙음 */
+.Button.besMdiTab,
+.Button.besMdiTab[status=focused],
+.Button.besMdiTab[userstatus=pushed]
+{
+    background : #EEF2F7;
+    color : #4A5568;
+    font : 12px "BESFont", "Malgun Gothic", "Arial";
+    border-radius : 4px 4px 0px 0px;
+    -nexa-border : 1px solid #EEF2F7, 1px solid #EEF2F7, 0px none, 1px solid #EEF2F7;
+    -nexa-edge : none;
+    -nexa-text-align : center;
+    -nexa-padding : 0px 28px 0px 0px;   /* 오른쪽 28 : 닫기(×) 버튼 영역을 뺀 나머지 폭의 가운데 */
+}
+
+.Button.besMdiTab[status=mouseover]
+{
+    background : #E2E8F1;
+    color : #1F3F73;
+    border-radius : 4px 4px 0px 0px;
+    -nexa-border : 1px solid #E2E8F1, 1px solid #E2E8F1, 0px none, 1px solid #E2E8F1;
+}
+
+/* 선택한 업무 탭 : 흰 바탕 + 위 · 좌 · 우 테두리 #CFD8E5, 아래 테두리 없음 (업무 화면과 이어짐) */
+.Button.besMdiTabSelected,
+.Button.besMdiTabSelected[status=focused],
+.Button.besMdiTabSelected[userstatus=pushed],
+.Button.besMdiTabSelected[status=mouseover]
+{
+    background : #FFFFFF;
+    color : #1F3F73;
+    font : bold 12px "BESFont", "Malgun Gothic", "Arial";
+    border-radius : 4px 4px 0px 0px;
+    -nexa-border : 1px solid #CFD8E5, 1px solid #CFD8E5, 0px none, 1px solid #CFD8E5;
+    -nexa-edge : none;
+    -nexa-text-align : center;
+    -nexa-padding : 0px 28px 0px 0px;   /* 오른쪽 28 : 닫기(×) 버튼 영역을 뺀 나머지 폭의 가운데 */
+}
+
+/* 업무 탭 닫기 버튼 : × 이미지 (보조글자 #8A94A6) */
+.Button.besMdiTabClose,
+.Button.besMdiTabClose[status=mouseover],
+.Button.besMdiTabClose[status=focused],
+.Button.besMdiTabClose[userstatus=pushed]
+{
+    background : transparent;
+    -nexa-icon : url("theme://bes_icon/btn_tab_close.png");
+    -nexa-padding : 0px;
+    -nexa-border : 0px none;
+    -nexa-edge : none;
+}
+
+/* 선택한 업무 탭 닫기 버튼 : × 이미지 (메인 네이비 #1F3F73) */
+.Button.besMdiTabCloseSelected,
+.Button.besMdiTabCloseSelected[status=mouseover],
+.Button.besMdiTabCloseSelected[status=focused],
+.Button.besMdiTabCloseSelected[userstatus=pushed]
+{
+    background : transparent;
+    -nexa-icon : url("theme://bes_icon/btn_tab_close_sel.png");
+    -nexa-padding : 0px;
+    -nexa-border : 0px none;
+    -nexa-edge : none;
+}
+
+/* 업무 탭 이동 버튼 (‹ ›) : 배경 투명, 테두리 없음 (하단 기준선이 끊기지 않도록) */
+.Button.besMdiTabNav,
+.Button.besMdiTabNav[status=mouseover],
+.Button.besMdiTabNav[status=focused],
+.Button.besMdiTabNav[userstatus=pushed]
+{
+    background : transparent;
+    color : #4A5568;
+    font : bold 20px "BESFont", "Malgun Gothic", "Arial";
+    cursor : pointer;
+    -nexa-padding : 0px 0px 3px 0px;
+    -nexa-border : 0px none;
+    -nexa-edge : none;
+}
+
+/* 업무 탭 이동 버튼 - 비활성 (맨 앞 / 맨 끝) : 비활성 #C9D1DC */
+.Button.besMdiTabNav[status=disabled]
+{
+    background : transparent;
+    color : #C9D1DC;
+    cursor : default;
+    -nexa-border : 0px none;
+    -nexa-edge : none;
+}
+]]></CSSData>
+</XCSS>

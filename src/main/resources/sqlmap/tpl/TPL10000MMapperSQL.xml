@@ -1,0 +1,210 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+                     "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!--
+    표준 템플릿(TPL10000M) SQL : 메시지 등록(sys_message) 기준
+    - namespace = 프로그램ID, SQL ID = "TPL10000M.SQL명" (Mapper 인터페이스 없음)
+    - 패턴 A 저장(saveList)  : insertMessage / updateMessage / deleteMessage
+    - 패턴 B 저장(mergeList) : mergeMessage / deleteMessage
+    - 패턴 C (ServiceImpl)   : selectDupMessageCount, 프로시저 · 함수 호출 예제
+    - #{USER_ID} : 공통 저장 시 세션 사용자 ID 자동 설정 (화면에서 보내지 않음)
+    2026.11.29  Built1  최초 생성
+    2026.11.29  Built1  selectProfileValue 추가 (selectDbInfo 관리자 확인)
+-->
+<mapper namespace="TPL10000M">
+
+    <!-- ************************************************************
+         [패턴 A] 메시지 데이터 조회
+    ************************************************************* -->
+    <select id="selectMessageList" resultType="map">
+        select /* TPL10000M.selectMessageList */
+               'N'                          as "CHK"
+              ,substr(sm.message_num, 1, 2) as "MESSAGE_CLASS_CD"
+              ,sm.message_type_cd           as "MESSAGE_TYPE_CD"
+              ,sm.message_num               as "MESSAGE_NUM"
+              ,sm.message_text_ko           as "MESSAGE_TEXT_KO"
+              ,sm.message_text_en           as "MESSAGE_TEXT_EN"
+              ,sm.message_text_zh           as "MESSAGE_TEXT_ZH"
+              ,sm.message_text_ja           as "MESSAGE_TEXT_JA"
+              ,sm.message_text_ot           as "MESSAGE_TEXT_OT"
+              ,sm.remark                    as "REMARK"
+          from sys_message sm
+         where 1=1
+
+        <!-- 메시지분류 -->
+        <if test='MESSAGE_CLASS_CD != null and MESSAGE_CLASS_CD != "" and MESSAGE_CLASS_CD != "ALL"'>
+            and substr(sm.message_num, 1, 2) = #{MESSAGE_CLASS_CD}
+        </if>
+
+        <!-- 메시지유형 -->
+        <if test='MESSAGE_TYPE_CD != null and MESSAGE_TYPE_CD != "" and MESSAGE_TYPE_CD != "ALL"'>
+            and sm.message_type_cd = #{MESSAGE_TYPE_CD}
+        </if>
+
+        <!-- 메시지(한글) -->
+        <if test='MESSAGE_TEXT_KO != null and MESSAGE_TEXT_KO != ""'>
+            and sm.message_text_ko like #{MESSAGE_TEXT_KO} || '%'
+        </if>
+
+        order by sm.message_num
+
+    </select>
+
+    <!-- =========================================================
+         [패턴 A] 메시지 데이터 등록: 분류 + 유형별 MAX 번호 + 1
+    ========================================================= -->
+    <insert id="insertMessage" parameterType="map">
+        insert /* TPL10000M.insertMessage */ into sys_message (
+             message_num
+            ,message_type_cd
+            ,message_text_ko
+            ,message_text_en
+            ,message_text_zh
+            ,message_text_ja
+            ,message_text_ot
+            ,remark
+            ,create_date
+            ,create_by
+        )
+        select p.prefix || to_char(nvl((select max(to_number(substr(sm.message_num,length(p.prefix) + 1)))
+                                         from sys_message sm
+                                        where regexp_like(sm.message_num,'^' || p.prefix || '[0-9]+$')),9999) + 1)
+              ,#{MESSAGE_TYPE_CD}
+              ,#{MESSAGE_TEXT_KO}
+              ,#{MESSAGE_TEXT_EN,jdbcType=VARCHAR}
+              ,#{MESSAGE_TEXT_ZH,jdbcType=VARCHAR}
+              ,#{MESSAGE_TEXT_JA,jdbcType=VARCHAR}
+              ,#{MESSAGE_TEXT_OT,jdbcType=VARCHAR}
+              ,#{REMARK,jdbcType=VARCHAR}
+              ,sysdate
+              ,#{USER_ID}
+          from ( select #{MESSAGE_CLASS_CD} || '-' ||
+                        case #{MESSAGE_TYPE_CD}
+                            when 'A' then 'ALT'
+                            when 'C' then 'CNF'
+                            when 'I' then 'INF'
+                            when 'E' then 'ERR'
+                            when 'W' then 'WRN'
+                        end || '-' as prefix
+                   from dual
+                  where #{MESSAGE_CLASS_CD} in ('NM','JM')
+                    and #{MESSAGE_TYPE_CD} in ('A','C','I','E','W') ) p
+
+    </insert>
+
+    <!-- =========================================================
+         [패턴 A] 메시지 데이터 수정
+    ========================================================= -->
+    <update id="updateMessage" parameterType="map">
+        update /* TPL10000M.updateMessage */ sys_message
+           set message_text_ko = #{MESSAGE_TEXT_KO}
+              ,message_text_en = #{MESSAGE_TEXT_EN,jdbcType=VARCHAR}
+              ,message_text_zh = #{MESSAGE_TEXT_ZH,jdbcType=VARCHAR}
+              ,message_text_ja = #{MESSAGE_TEXT_JA,jdbcType=VARCHAR}
+              ,message_text_ot = #{MESSAGE_TEXT_OT,jdbcType=VARCHAR}
+              ,remark          = #{REMARK,jdbcType=VARCHAR}
+              ,update_date     = sysdate
+              ,update_by       = #{USER_ID}
+         where message_num     = #{MESSAGE_NUM}
+
+    </update>
+
+    <!-- =========================================================
+         [패턴 A · B] 메시지 데이터 삭제
+    ========================================================= -->
+    <delete id="deleteMessage" parameterType="map">
+        delete /* TPL10000M.deleteMessage */ from sys_message
+         where message_num = #{MESSAGE_NUM}
+
+    </delete>
+
+    <!-- =========================================================
+         [패턴 B] 메시지 MERGE 저장 : 있으면 수정, 없으면 분류 + 유형별 MAX 번호 + 1 로 등록
+         (신규 행도 이 SQL 로 처리하므로 <update> 로 작성)
+    ========================================================= -->
+    <update id="mergeMessage" parameterType="map">
+        merge /* TPL10000M.mergeMessage */ into sys_message sm
+        using (
+               select #{MESSAGE_NUM,jdbcType=VARCHAR} as message_num
+                     ,p.prefix || to_char(nvl((select max(to_number(substr(s.message_num, length(p.prefix) + 1)))
+                                                 from sys_message s
+                                                where regexp_like(s.message_num, '^' || p.prefix || '[0-9]+$')), 9999) + 1) as new_num
+                 from ( select #{MESSAGE_CLASS_CD,jdbcType=VARCHAR} || '-' ||
+                               case #{MESSAGE_TYPE_CD,jdbcType=VARCHAR}
+                                   when 'A' then 'ALT'
+                                   when 'C' then 'CNF'
+                                   when 'I' then 'INF'
+                                   when 'E' then 'ERR'
+                                   when 'W' then 'WRN'
+                               end || '-' as prefix
+                          from dual ) p
+              ) src
+           on (sm.message_num = src.message_num)
+         when matched then update set
+               sm.message_text_ko = #{MESSAGE_TEXT_KO}
+              ,sm.message_text_en = #{MESSAGE_TEXT_EN,jdbcType=VARCHAR}
+              ,sm.message_text_zh = #{MESSAGE_TEXT_ZH,jdbcType=VARCHAR}
+              ,sm.message_text_ja = #{MESSAGE_TEXT_JA,jdbcType=VARCHAR}
+              ,sm.message_text_ot = #{MESSAGE_TEXT_OT,jdbcType=VARCHAR}
+              ,sm.remark          = #{REMARK,jdbcType=VARCHAR}
+              ,sm.update_date     = sysdate
+              ,sm.update_by       = #{USER_ID}
+         when not matched then insert
+              (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+         values
+              (src.new_num, #{MESSAGE_TYPE_CD}, #{MESSAGE_TEXT_KO}
+              ,#{MESSAGE_TEXT_EN,jdbcType=VARCHAR}, #{MESSAGE_TEXT_ZH,jdbcType=VARCHAR}, #{MESSAGE_TEXT_JA,jdbcType=VARCHAR}, #{MESSAGE_TEXT_OT,jdbcType=VARCHAR}
+              ,#{REMARK,jdbcType=VARCHAR}, sysdate, #{USER_ID}, sysdate, #{USER_ID})
+    </update>
+
+    <!-- =========================================================
+         [패턴 C] 중복 메시지 건수 : 같은 분류 · 유형 · 메시지(국어), 자기 자신 제외
+    ========================================================= -->
+    <select id="selectDupMessageCount" parameterType="map" resultType="int">
+        select /* TPL10000M.selectDupMessageCount */
+               count(*)
+          from sys_message sm
+         where substr(sm.message_num, 1, 2) = #{MESSAGE_CLASS_CD,jdbcType=VARCHAR}
+           and sm.message_type_cd         = #{MESSAGE_TYPE_CD,jdbcType=VARCHAR}
+           and sm.message_text_ko         = #{MESSAGE_TEXT_KO,jdbcType=VARCHAR}
+           and sm.message_num            != nvl(#{MESSAGE_NUM,jdbcType=VARCHAR}, '#')
+    </select>
+
+    <!-- =========================================================
+         [패턴 C] 패키지 프로시저 호출 예제 : OUT 파라미터 2개 (Map 으로 넘겨 값 받기)
+         - statementType="CALLABLE", OUT 에는 jdbcType 필수
+    ========================================================= -->
+    <update id="callDbVersion" statementType="CALLABLE" parameterType="map">
+        { call dbms_utility.db_version(
+              #{DB_VERSION,       mode=OUT, jdbcType=VARCHAR}
+            , #{DB_COMPATIBILITY, mode=OUT, jdbcType=VARCHAR}
+        ) }
+    </update>
+
+    <!-- =========================================================
+         [패턴 C] 패키지 함수 호출 예제 1 : select 방식 (권장, 반환값 바로 받음)
+    ========================================================= -->
+    <select id="selectDbTime" resultType="long">
+        select /* TPL10000M.selectDbTime */
+               dbms_utility.get_time from dual
+    </select>
+
+    <!-- =========================================================
+         [패턴 C] 패키지 함수 호출 예제 2 : CALLABLE 방식 (반환값을 OUT 으로 받음)
+    ========================================================= -->
+    <update id="callDbTime" statementType="CALLABLE" parameterType="map">
+        { #{DB_TIME, mode=OUT, jdbcType=NUMERIC} = call dbms_utility.get_time }
+    </update>
+
+    <!-- ************************************************************
+         프로파일 값 조회 (selectDbInfo 관리자 확인 : HOME_ADMIN_USER_LIST)
+    ************************************************************* -->
+    <select id="selectProfileValue" parameterType="string" resultType="string">
+        select /* TPL10000M.selectProfileValue */
+               sp.profile_value
+          from sys_profile sp
+         where sp.profile_cd = #{PROFILE_CD}
+    </select>
+
+</mapper>

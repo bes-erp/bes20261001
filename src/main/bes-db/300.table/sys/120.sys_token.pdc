@@ -1,0 +1,70 @@
+﻿-- ------------------------------------------------------------------------------------------------
+conn system/manager@bes;
+-- ------------------------------------------------------------------------------------------------
+
+-- 테이블 삭제
+drop table bsys.sys_token cascade constraints;
+
+-- 테이블 생성
+create table bsys.sys_token
+(
+     user_id                 varchar2(50)   not null
+    ,token_hash              varchar2(128)  not null
+    ,expire_date             date           not null
+    ,last_use_date           date
+    ,client_ip               varchar2(50)
+    ,client_info             varchar2(500)
+    ,remark                  varchar2(4000)
+    ,create_date             date           default sysdate
+    ,create_by               varchar2(50)   default 'ADMIN'
+    ,update_date             date           default sysdate
+    ,update_by               varchar2(50)   default 'ADMIN'
+) tablespace bes_data;
+
+-- 테이블 설명
+comment on table  bsys.sys_token                        is '[공통관리] 로그인 유지 토큰';
+comment on column bsys.sys_token.user_id                is '사용자ID';
+comment on column bsys.sys_token.token_hash             is '토큰 해시값 (SHA-256, 원본 토큰은 저장하지 않음)';
+comment on column bsys.sys_token.expire_date            is '만료일시';
+comment on column bsys.sys_token.last_use_date          is '최종사용일시';
+comment on column bsys.sys_token.client_ip              is '발급 IP';
+comment on column bsys.sys_token.client_info            is '발급 브라우저 정보 (User-Agent)';
+comment on column bsys.sys_token.remark                 is '비고';
+
+comment on column bsys.sys_token.create_date            is '생성일시';
+comment on column bsys.sys_token.create_by              is '생성자';
+comment on column bsys.sys_token.update_date            is '수정일시';
+comment on column bsys.sys_token.update_by              is '수정자';
+
+
+-- primary 인덱스
+alter table bsys.sys_token add constraint sys_token_pk primary key (user_id) using index tablespace bes_index;
+
+-- unique 인덱스
+create unique index bsys.sys_token_uk01 on bsys.sys_token (token_hash) tablespace bes_index;
+
+-- normal 인덱스
+create index bsys.sys_token_ix01 on bsys.sys_token (expire_date) tablespace bes_index;
+
+
+-- 권한부여
+--grant all on bsys.sys_token to bcom;
+--grant all on bsys.sys_token to bhrm;
+
+-- 시노님 생성
+--create or replace synonym bcom.sys_token for bsys.sys_token;
+--create or replace synonym bhrm.sys_token for bsys.sys_token;
+
+
+-- ----------------------------------------------------------------------------
+conn bsys/bsys@bes;
+-- ----------------------------------------------------------------------------
+-- 데이터 조회
+select st.*
+  from sys_token st
+ where 1=1
+;
+
+-- 만료 토큰 정리
+--delete from sys_token where expire_date < sysdate;
+--commit;

@@ -1,5 +1,15 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE xml>
+<!--
+    =====================================================================================
+    BES 로그 설정 (log4j2)
+    2026.10.01  Built1  패키지 디버깅(egovframework → erp), 로그인 비밀번호 파라미터 로그 차단, p6spy 출력
+    2026.11.29  Built1  실행 환경별 로그 수준 (Tomcat 실행 옵션 -Dbes.env=local | dev | prod)
+                        - local · dev : erp · egovframe DEBUG (개발 확인용)
+                        - prod 또는 값 없음 : erp · egovframe INFO (사용자 데이터가 로그에 남지 않도록)
+                        - Select / SystemPropertyArbiter : log4j2 2.15 이상 (현재 2.23.1)
+    =====================================================================================
+-->
 <Configuration>
     <Appenders>
         <Console name="console" target="SYSTEM_OUT">
@@ -10,26 +20,47 @@
         <Logger name="java.sql" level="INFO" additivity="false">
             <AppenderRef ref="console" />
         </Logger>
-        
-        <!-- 2026.10.01 :: 패키지 디버깅 처리(egovframework → erp) -->
-        <Logger name="erp" level="DEBUG" additivity="false">
+
+        <!-- 실행 환경별 업무 · 전자정부 로그 수준 -->
+        <Select>
+            <SystemPropertyArbiter propertyName="bes.env" propertyValue="local">
+                <Logger name="erp" level="DEBUG" additivity="false">
+                    <AppenderRef ref="console" />
+                </Logger>
+                <Logger name="org.egovframe" level="DEBUG" additivity="false">
+                    <AppenderRef ref="console" />
+                </Logger>
+            </SystemPropertyArbiter>
+            <SystemPropertyArbiter propertyName="bes.env" propertyValue="dev">
+                <Logger name="erp" level="DEBUG" additivity="false">
+                    <AppenderRef ref="console" />
+                </Logger>
+                <Logger name="org.egovframe" level="DEBUG" additivity="false">
+                    <AppenderRef ref="console" />
+                </Logger>
+            </SystemPropertyArbiter>
+            <DefaultArbiter>
+                <Logger name="erp" level="INFO" additivity="false">
+                    <AppenderRef ref="console" />
+                </Logger>
+                <Logger name="org.egovframe" level="INFO" additivity="false">
+                    <AppenderRef ref="console" />
+                </Logger>
+            </DefaultArbiter>
+        </Select>
+
+        <!-- 2026.10.01 :: 로그인 비밀번호 프로시저는 파라미터 로그 차단 -->
+        <Logger name="erp.sys.service.impl.SYS10000MMapper.loginPassword" level="INFO" additivity="false">
+            <AppenderRef ref="console"/>
+        </Logger>
+
+        <!-- 2026.10.01 :: 콘솔에 파싱된 쿼리 문장 들여쓰기/줄간격 매개변수 병합 처리
+             (운영(prod) 은 database-prod.properties 에서 p6spy 를 쓰지 않으므로 출력 없음) -->
+        <Logger name="p6spy" level="INFO" additivity="false">
             <AppenderRef ref="console" />
         </Logger>
 
-	    <!-- 2026.10.01 :: 로그인 비밀번호 프로시저는 파라미터 로그 차단 -->
-	    <Logger name="erp.sys.service.impl.SYS10000MMapper.loginPassword" level="INFO" additivity="false">
-	        <AppenderRef ref="console"/>
-	    </Logger>
-                
-        <!-- 2026.10.01 :: 콘솔에 파싱된 쿼리 문장 들여쓰기/줄간격 매개변수 병합 처리-->
-	        <Logger name="p6spy" level="INFO" additivity="false">
-	        <AppenderRef ref="console" />
-	    </Logger>        
-        
-        <Logger name="org.egovframe" level="DEBUG" additivity="false">
-            <AppenderRef ref="console" />
-        </Logger>
-          <!-- log SQL with timing information, post execution -->
+        <!-- log SQL with timing information, post execution -->
         <Logger name="jdbc.sqltiming" level="INFO" additivity="false">
             <AppenderRef ref="console" />
         </Logger>

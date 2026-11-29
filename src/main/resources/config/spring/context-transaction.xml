@@ -1,11 +1,14 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <beans xmlns="http://www.springframework.org/schema/beans"
     xmlns:context="http://www.springframework.org/schema/context"
+    xmlns:tx="http://www.springframework.org/schema/tx"
       xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
     xsi:schemaLocation="http://www.springframework.org/schema/beans
                 http://www.springframework.org/schema/beans/spring-beans-4.0.xsd
                   http://www.springframework.org/schema/context
-                  http://www.springframework.org/schema/context/spring-context.xsd">
+                  http://www.springframework.org/schema/context/spring-context.xsd
+                  http://www.springframework.org/schema/tx
+                  http://www.springframework.org/schema/tx/spring-tx.xsd">
 
 	<!-- 2026.10.01 :: 데이터베이스 프로퍼티로 설정 변경을 위하여 네임스페이스 추가 -->
 	
@@ -21,7 +24,15 @@
 	-->
 	
 	<!-- 2026.10.01 :: 데이터베이스 프로퍼티로 설정으로 변경 -->
-  	<context:property-placeholder location="classpath:/config/database/database.properties"/>	
+  	<!-- 2026.11.29 :: 실행 환경별 설정 (Tomcat 실행 옵션 -Dbes.env=local | dev | prod, 없으면 prod)
+  	     1) classpath:/config/database/database-{env}.properties : DB 접속정보 (Git 제외)
+  	     2) classpath:/config/env/app-{env}.properties           : 환경별 설정 (Git 관리)
+  	     3) file:{Tomcat}/conf/bes/database.properties           : 운영 서버 권장 위치 (있으면 1번보다 우선)
+  	     - 없는 파일은 건너뜀 (ignore-resource-not-found), 필요한 값이 없으면 기동 시 오류로 알려줌
+  	-->
+  	<context:property-placeholder
+  	    location="classpath:/config/database/database-${bes.env:prod}.properties,classpath:/config/env/app-${bes.env:prod}.properties,file:${catalina.base:.}/conf/bes/database.properties"
+  	    ignore-resource-not-found="true"/>
 
 
 	<!-- 2026.10.01 :: 하기 정보 모두 비활성화 처리 	
@@ -41,5 +52,13 @@
 	</aop:config> 
 	-->	
 	
+
+	<!-- 2026.11.28 :: 트랜잭션 관리자 · @Transactional 활성화
+	     (공통 다건 저장 CommonService.saveList / saveAll : 한 행이라도 실패하면 전체 되돌림)
+	-->
+	<bean id="txManager" class="org.springframework.jdbc.datasource.DataSourceTransactionManager">
+		<property name="dataSource" ref="dataSource"/>
+	</bean>
+	<tx:annotation-driven transaction-manager="txManager"/>
 
 </beans>

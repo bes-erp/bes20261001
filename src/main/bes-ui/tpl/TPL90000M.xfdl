@@ -578,17 +578,17 @@ this.btn_gds_message_onclick = function(obj:nexacro.Button,e:nexacro.ClickEventI
 
 this.btn_gfn_message_onclick = function(obj:nexacro.Button,e:nexacro.ClickEventInfo)
 {
-	this.gfn_getMessage("NM-ALT-10000");
+	this.gfn_getMessage("NM-ALT-10000");   // 정상적으로 저장 되었습니다.
 };
 
 this.btn_gfn_message2_onclick = function(obj:nexacro.Button,e:nexacro.ClickEventInfo)
 {
-	this.gfn_getMessage("NM-ALT-10010",["변수"]);
+	this.gfn_getMessage("NM-ALT-10010",["변수"]);   // {1} 항목은 필수입니다.
 };
 
 this.btn_gfn_message3_onclick = function(obj:nexacro.Button,e:nexacro.ClickEventInfo)
 {
-	this.gfn_getMessage("NM-CNF-10000");
+	this.gfn_getMessage("NM-CNF-10000");   // 선택된 데이터를 삭제하시겠습니까?
 };
 
 this.gfn_getDate1_onclick = function(obj:nexacro.Button,e:nexacro.ClickEventInfo)

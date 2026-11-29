@@ -1,6 +1,1238 @@
-﻿select sm.*
+﻿-- 데이터 조회
+select sm.*
       ,sm.rowid
   from sys_message sm
  where 1=1
  order by sm.message_num
 ;
+
+
+-- ------------------------------------------------------------------------------------------------
+-- 데이터 등록 (메시지 등록.xlsx 기준, 반복 실행 가능)
+--   메시지번호 : {분류}-{유형}-{순번}
+--     분류 : NM 화면(Nexacro) 메시지, JM 서버(Java) 메시지
+--     유형 : ALT 알림(A), CNF 확인(C), INF 정보(I), WRN 경고(W), ERR 오류(E)
+--     순번 : 10000 부터 10 단위 증가 (JM-ALT-10041 은 화면 자동 채번으로 생성되어 사용 중인 번호)
+--   번호를 고정해서 등록 (화면 등록 시 자동 채번 번호와 다를 수 있으므로 이 스크립트 기준)
+--   소스에서 메시지번호 사용 시 뒤에 // 국어 문구 주석 (예: "NM-ALT-10050"   // 공통 사용자정보(gds_user)가 생성되지 않았습니다.)
+--   기존 메시지 : 미등록 시에만 등록 (기존 데이터 유지)
+--   신규 메시지 : 미등록 시 등록, 등록되어 있으면 수정
+--   마침표(.) 뒤 공백은 메시지 팝업에서 줄바꿈 처리됨
+-- ------------------------------------------------------------------------------------------------
+
+-- [기존] 화면 메시지
+-- NM-CNF-10000 : 선택된 데이터를 삭제하시겠습니까?
+merge into sys_message sm
+using (select 'NM-CNF-10000' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('NM-CNF-10000', 'C', '선택된 데이터를 삭제하시겠습니까?', 'Would you like to delete the selected data?', '중', '일', '기', '시스템 등록 데이터', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- NM-ALT-10000 : 정상적으로 저장 되었습니다.
+merge into sys_message sm
+using (select 'NM-ALT-10000' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('NM-ALT-10000', 'A', '정상적으로 저장 되었습니다.', 'It was saved normally.', '중', '일', '기', '시스템 등록 데이터', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- NM-ALT-10010 : {1} 항목은 필수입니다.
+merge into sys_message sm
+using (select 'NM-ALT-10010' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('NM-ALT-10010', 'A', '{1} 항목은 필수입니다.', 'Item {1} is required.', '중', '일', '기', '시스템 등록 데이터', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- NM-ALT-10020 : 변경된 데이터가 존재하지 않습니다.
+merge into sys_message sm
+using (select 'NM-ALT-10020' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('NM-ALT-10020', 'A', '변경된 데이터가 존재하지 않습니다.', 'There is no changed data.', '중', '일', '기', '시스템 등록 데이터', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- NM-ALT-10030 : 조회 조건에 일치하는 데이터가 존재하지 않습니다.
+merge into sys_message sm
+using (select 'NM-ALT-10030' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('NM-ALT-10030', 'A', '조회 조건에 일치하는 데이터가 존재하지 않습니다.', 'No data matching the search criteria exists.', '중', '일', '기', '시스템 등록 데이터', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- NM-ALT-10040 : 공통 메시지정보(gds_message)가 생성되지 않았습니다.
+merge into sys_message sm
+using (select 'NM-ALT-10040' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('NM-ALT-10040', 'A', '공통 메시지정보(gds_message)가 생성되지 않았습니다.', 'Common message information (gds_message) was not generated.', '중', '일', '기', '시스템 등록 데이터', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- NM-ALT-10050 : 공통 사용자정보(gds_user)가 생성되지 않았습니다.
+merge into sys_message sm
+using (select 'NM-ALT-10050' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('NM-ALT-10050', 'A', '공통 사용자정보(gds_user)가 생성되지 않았습니다.', 'Common user information (gds_user) was not created.', '중', '일', '기', '시스템 등록 데이터', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- [신규] 화면 메시지
+-- NM-CNF-10010 : 로그아웃 하시겠습니까?
+merge into sys_message sm
+using (select 'NM-CNF-10010' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'C'
+      ,sm.message_text_ko = '로그아웃 하시겠습니까?'
+      ,sm.message_text_en = 'Would you like to log out?'
+      ,sm.message_text_zh = '确定要退出登录吗？'
+      ,sm.message_text_ja = 'ログアウトしますか？'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: Form_Top'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('NM-CNF-10010', 'C', '로그아웃 하시겠습니까?', 'Would you like to log out?', '确定要退出登录吗？', 'ログアウトしますか？', '기', '시스템 등록 데이터 / 사용: Form_Top', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- NM-CNF-10020 : 저장하지 않은 변경사항이 있습니다. 다시 조회하시겠습니까?
+merge into sys_message sm
+using (select 'NM-CNF-10020' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'C'
+      ,sm.message_text_ko = '저장하지 않은 변경사항이 있습니다. 다시 조회하시겠습니까?'
+      ,sm.message_text_en = 'There are unsaved changes. Would you like to search again?'
+      ,sm.message_text_zh = '有未保存的更改。确定要重新查询吗？'
+      ,sm.message_text_ja = '保存されていない変更があります。再検索しますか？'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: COM11020M'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('NM-CNF-10020', 'C', '저장하지 않은 변경사항이 있습니다. 다시 조회하시겠습니까?', 'There are unsaved changes. Would you like to search again?', '有未保存的更改。确定要重新查询吗？', '保存されていない変更があります。再検索しますか？', '기', '시스템 등록 데이터 / 사용: COM11020M', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- NM-CNF-10030 : 변경된 데이터를 저장하시겠습니까?
+merge into sys_message sm
+using (select 'NM-CNF-10030' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'C'
+      ,sm.message_text_ko = '변경된 데이터를 저장하시겠습니까?'
+      ,sm.message_text_en = 'Would you like to save the changed data?'
+      ,sm.message_text_zh = '确定要保存已更改的数据吗？'
+      ,sm.message_text_ja = '変更されたデータを保存しますか？'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: COM11020M (변경된 메뉴정보를 저장하시겠습니까? → 공통화)'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('NM-CNF-10030', 'C', '변경된 데이터를 저장하시겠습니까?', 'Would you like to save the changed data?', '确定要保存已更改的数据吗？', '変更されたデータを保存しますか？', '기', '시스템 등록 데이터 / 사용: COM11020M (변경된 메뉴정보를 저장하시겠습니까? → 공통화)', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- NM-CNF-10040 : 화면을 종료하시겠습니까? 변경사항을 확인하시기 바랍니다.
+merge into sys_message sm
+using (select 'NM-CNF-10040' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'C'
+      ,sm.message_text_ko = '화면을 종료하시겠습니까? 변경사항을 확인하시기 바랍니다.'
+      ,sm.message_text_en = 'Do you want to exit the screen? Please check your changes.'
+      ,sm.message_text_zh = '确定要退出画面吗？请确认更改内容。'
+      ,sm.message_text_ja = '画面を終了しますか？変更内容を確認してください。'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: libUtil (F5 · 새로고침 시 변경사항 존재)'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('NM-CNF-10040', 'C', '화면을 종료하시겠습니까? 변경사항을 확인하시기 바랍니다.', 'Do you want to exit the screen? Please check your changes.', '确定要退出画面吗？请确认更改内容。', '画面を終了しますか？変更内容を確認してください。', '기', '시스템 등록 데이터 / 사용: libUtil (F5 · 새로고침 시 변경사항 존재)', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- NM-CNF-10050 : 변경사항이 존재합니다. 화면을 닫으시겠습니까?
+merge into sys_message sm
+using (select 'NM-CNF-10050' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'C'
+      ,sm.message_text_ko = '변경사항이 존재합니다. 화면을 닫으시겠습니까?'
+      ,sm.message_text_en = 'There are unsaved changes. Do you want to close the screen?'
+      ,sm.message_text_zh = '存在未保存的更改。确定要关闭画面吗？'
+      ,sm.message_text_ja = '変更内容があります。画面を閉じますか？'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: Form_Mdi (업무 탭 닫기 시 변경사항 존재)'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('NM-CNF-10050', 'C', '변경사항이 존재합니다. 화면을 닫으시겠습니까?', 'There are unsaved changes. Do you want to close the screen?', '存在未保存的更改。确定要关闭画面吗？', '変更内容があります。画面を閉じますか？', '기', '시스템 등록 데이터 / 사용: Form_Mdi (업무 탭 닫기 시 변경사항 존재)', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- NM-ALT-10060 : 삭제할 데이터를 선택하세요.
+merge into sys_message sm
+using (select 'NM-ALT-10060' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'A'
+      ,sm.message_text_ko = '삭제할 데이터를 선택하세요.'
+      ,sm.message_text_en = 'Please select the data to delete.'
+      ,sm.message_text_zh = '请选择要删除的数据。'
+      ,sm.message_text_ja = '削除するデータを選択してください。'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: COM11020M (삭제할 메뉴를 선택하세요. → 공통화)'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('NM-ALT-10060', 'A', '삭제할 데이터를 선택하세요.', 'Please select the data to delete.', '请选择要删除的数据。', '削除するデータを選択してください。', '기', '시스템 등록 데이터 / 사용: COM11020M (삭제할 메뉴를 선택하세요. → 공통화)', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- NM-ALT-10070 : {1}행의 {2} 항목은 필수입니다.
+merge into sys_message sm
+using (select 'NM-ALT-10070' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'A'
+      ,sm.message_text_ko = '{1}행의 {2} 항목은 필수입니다.'
+      ,sm.message_text_en = 'Item {2} in row {1} is required.'
+      ,sm.message_text_zh = '第{1}行的{2}项为必填项。'
+      ,sm.message_text_ja = '{1}行目の{2}は必須項目です。'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: COM11020M (상위 메뉴 코드, 메뉴 코드, 메뉴명)'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('NM-ALT-10070', 'A', '{1}행의 {2} 항목은 필수입니다.', 'Item {2} in row {1} is required.', '第{1}行的{2}项为必填项。', '{1}行目の{2}は必須項目です。', '기', '시스템 등록 데이터 / 사용: COM11020M (상위 메뉴 코드, 메뉴 코드, 메뉴명)', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- NM-ALT-10080 : {1}행의 입력 길이가 DB 컬럼 크기를 초과했습니다.
+merge into sys_message sm
+using (select 'NM-ALT-10080' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'A'
+      ,sm.message_text_ko = '{1}행의 입력 길이가 DB 컬럼 크기를 초과했습니다.'
+      ,sm.message_text_en = 'The input length in row {1} exceeds the DB column size.'
+      ,sm.message_text_zh = '第{1}行的输入长度超过了数据库列的大小。'
+      ,sm.message_text_ja = '{1}行目の入力長がDBカラムのサイズを超えています。'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: COM11020M'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('NM-ALT-10080', 'A', '{1}행의 입력 길이가 DB 컬럼 크기를 초과했습니다.', 'The input length in row {1} exceeds the DB column size.', '第{1}行的输入长度超过了数据库列的大小。', '{1}行目の入力長がDBカラムのサイズを超えています。', '기', '시스템 등록 데이터 / 사용: COM11020M', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- NM-ALT-10090 : {1}행의 {2} 항목은 0 이상의 정수여야 합니다.
+merge into sys_message sm
+using (select 'NM-ALT-10090' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'A'
+      ,sm.message_text_ko = '{1}행의 {2} 항목은 0 이상의 정수여야 합니다.'
+      ,sm.message_text_en = 'Item {2} in row {1} must be an integer of 0 or greater.'
+      ,sm.message_text_zh = '第{1}行的{2}项必须是大于等于0的整数。'
+      ,sm.message_text_ja = '{1}行目の{2}は0以上の整数である必要があります。'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: COM11020M (메뉴 레벨과 표시 순서)'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('NM-ALT-10090', 'A', '{1}행의 {2} 항목은 0 이상의 정수여야 합니다.', 'Item {2} in row {1} must be an integer of 0 or greater.', '第{1}行的{2}项必须是大于等于0的整数。', '{1}行目の{2}は0以上の整数である必要があります。', '기', '시스템 등록 데이터 / 사용: COM11020M (메뉴 레벨과 표시 순서)', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- NM-ALT-10100 : {1}행의 {2} 항목을 확인하세요.
+merge into sys_message sm
+using (select 'NM-ALT-10100' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'A'
+      ,sm.message_text_ko = '{1}행의 {2} 항목을 확인하세요.'
+      ,sm.message_text_en = 'Please check item {2} in row {1}.'
+      ,sm.message_text_zh = '请确认第{1}行的{2}项。'
+      ,sm.message_text_ja = '{1}行目の{2}を確認してください。'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: COM11020M (사용 여부)'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('NM-ALT-10100', 'A', '{1}행의 {2} 항목을 확인하세요.', 'Please check item {2} in row {1}.', '请确认第{1}行的{2}项。', '{1}行目の{2}を確認してください。', '기', '시스템 등록 데이터 / 사용: COM11020M (사용 여부)', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- NM-ALT-10110 : {1}행의 메뉴 코드는 자기 자신을 상위 메뉴로 지정할 수 없습니다.
+merge into sys_message sm
+using (select 'NM-ALT-10110' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'A'
+      ,sm.message_text_ko = '{1}행의 메뉴 코드는 자기 자신을 상위 메뉴로 지정할 수 없습니다.'
+      ,sm.message_text_en = 'The menu code in row {1} cannot be set as its own parent menu.'
+      ,sm.message_text_zh = '第{1}行的菜单代码不能将自身指定为上级菜单。'
+      ,sm.message_text_ja = '{1}行目のメニューコードは自身を上位メニューに指定できません。'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: COM11020M'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('NM-ALT-10110', 'A', '{1}행의 메뉴 코드는 자기 자신을 상위 메뉴로 지정할 수 없습니다.', 'The menu code in row {1} cannot be set as its own parent menu.', '第{1}行的菜单代码不能将自身指定为上级菜单。', '{1}行目のメニューコードは自身を上位メニューに指定できません。', '기', '시스템 등록 데이터 / 사용: COM11020M', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- NM-ALT-10120 : 중복된 {1}입니다. {2}
+merge into sys_message sm
+using (select 'NM-ALT-10120' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'A'
+      ,sm.message_text_ko = '중복된 {1}입니다. {2}'
+      ,sm.message_text_en = 'Duplicate {1}. {2}'
+      ,sm.message_text_zh = '{1}重复。{2}'
+      ,sm.message_text_ja = '{1}が重複しています。{2}'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: COM11020M (메뉴 코드, 코드값)'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('NM-ALT-10120', 'A', '중복된 {1}입니다. {2}', 'Duplicate {1}. {2}', '{1}重复。{2}', '{1}が重複しています。{2}', '기', '시스템 등록 데이터 / 사용: COM11020M (메뉴 코드, 코드값)', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- NM-ALT-10130 : {1} 항목은 필수입니다. [예시] {2}
+merge into sys_message sm
+using (select 'NM-ALT-10130' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'A'
+      ,sm.message_text_ko = '{1} 항목은 필수입니다. [예시] {2}'
+      ,sm.message_text_en = 'Item {1} is required. [Example] {2}'
+      ,sm.message_text_zh = '{1}项为必填项。[示例] {2}'
+      ,sm.message_text_ja = '{1}は必須項目です。[例] {2}'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: TPL90000M (배치작업명·스크립트·시작일자·반복주기·설명)'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('NM-ALT-10130', 'A', '{1} 항목은 필수입니다. [예시] {2}', 'Item {1} is required. [Example] {2}', '{1}项为必填项。[示例] {2}', '{1}は必須項目です。[例] {2}', '기', '시스템 등록 데이터 / 사용: TPL90000M (배치작업명·스크립트·시작일자·반복주기·설명)', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- NM-ALT-10140 : 배치작업 생성 요청은 응답되었으나 처리 결과 데이터가 없습니다.
+merge into sys_message sm
+using (select 'NM-ALT-10140' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'A'
+      ,sm.message_text_ko = '배치작업 생성 요청은 응답되었으나 처리 결과 데이터가 없습니다.'
+      ,sm.message_text_en = 'The batch job creation request was answered, but there is no result data.'
+      ,sm.message_text_zh = '批处理作业创建请求已响应，但没有处理结果数据。'
+      ,sm.message_text_ja = 'バッチジョブ作成要求は応答されましたが、処理結果データがありません。'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: TPL90000M'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('NM-ALT-10140', 'A', '배치작업 생성 요청은 응답되었으나 처리 결과 데이터가 없습니다.', 'The batch job creation request was answered, but there is no result data.', '批处理作业创建请求已响应，但没有处理结果数据。', 'バッチジョブ作成要求は応答されましたが、処理結果データがありません。', '기', '시스템 등록 데이터 / 사용: TPL90000M', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- NM-INF-10000 : 개발 예정입니다.
+merge into sys_message sm
+using (select 'NM-INF-10000' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'I'
+      ,sm.message_text_ko = '개발 예정입니다.'
+      ,sm.message_text_en = 'This feature is under development.'
+      ,sm.message_text_zh = '该功能正在开发中。'
+      ,sm.message_text_ja = '開発予定です。'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: Form_Top (즐겨찾기·설정 등 미구현 기능)'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('NM-INF-10000', 'I', '개발 예정입니다.', 'This feature is under development.', '该功能正在开发中。', '開発予定です。', '기', '시스템 등록 데이터 / 사용: Form_Top (즐겨찾기·설정 등 미구현 기능)', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- NM-INF-10010 : 엑셀다운로드 기능 연결 후 테스트할 예정입니다.
+merge into sys_message sm
+using (select 'NM-INF-10010' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'I'
+      ,sm.message_text_ko = '엑셀다운로드 기능 연결 후 테스트할 예정입니다.'
+      ,sm.message_text_en = 'Excel download will be tested after the feature is connected.'
+      ,sm.message_text_zh = 'Excel下载功能连接后将进行测试。'
+      ,sm.message_text_ja = 'Excelダウンロード機能の接続後にテストする予定です。'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: COM12010M, COM11020M'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('NM-INF-10010', 'I', '엑셀다운로드 기능 연결 후 테스트할 예정입니다.', 'Excel download will be tested after the feature is connected.', 'Excel下载功能连接后将进行测试。', 'Excelダウンロード機能の接続後にテストする予定です。', '기', '시스템 등록 데이터 / 사용: COM12010M, COM11020M', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- NM-WRN-10000 : 화면은 최대 {1}개 까지 오픈 가능합니다.
+merge into sys_message sm
+using (select 'NM-WRN-10000' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'W'
+      ,sm.message_text_ko = '화면은 최대 {1}개 까지 오픈 가능합니다.'
+      ,sm.message_text_en = 'Up to {1} screens can be opened.'
+      ,sm.message_text_zh = '最多可打开{1}个画面。'
+      ,sm.message_text_ja = '画面は最大{1}個まで開くことができます。'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: Form_Mdi (프로파일 MDI_TAB_MAX_CNT)'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('NM-WRN-10000', 'W', '화면은 최대 {1}개 까지 오픈 가능합니다.', 'Up to {1} screens can be opened.', '最多可打开{1}个画面。', '画面は最大{1}個まで開くことができます。', '기', '시스템 등록 데이터 / 사용: Form_Mdi (프로파일 MDI_TAB_MAX_CNT)', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- NM-WRN-10010 : 로그인 결과가 없습니다.
+merge into sys_message sm
+using (select 'NM-WRN-10010' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'W'
+      ,sm.message_text_ko = '로그인 결과가 없습니다.'
+      ,sm.message_text_en = 'There is no login result.'
+      ,sm.message_text_zh = '没有登录结果。'
+      ,sm.message_text_ja = 'ログイン結果がありません。'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: SYS10000M'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('NM-WRN-10010', 'W', '로그인 결과가 없습니다.', 'There is no login result.', '没有登录结果。', 'ログイン結果がありません。', '기', '시스템 등록 데이터 / 사용: SYS10000M', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- NM-WRN-10020 : 로그인에 실패했습니다.
+merge into sys_message sm
+using (select 'NM-WRN-10020' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'W'
+      ,sm.message_text_ko = '로그인에 실패했습니다.'
+      ,sm.message_text_en = 'Login failed.'
+      ,sm.message_text_zh = '登录失败。'
+      ,sm.message_text_ja = 'ログインに失敗しました。'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: SYS10000M'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('NM-WRN-10020', 'W', '로그인에 실패했습니다.', 'Login failed.', '登录失败。', 'ログインに失敗しました。', '기', '시스템 등록 데이터 / 사용: SYS10000M', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- NM-WRN-10030 : 사용 가능한 메뉴정보가 없습니다.
+merge into sys_message sm
+using (select 'NM-WRN-10030' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'W'
+      ,sm.message_text_ko = '사용 가능한 메뉴정보가 없습니다.'
+      ,sm.message_text_en = 'There is no available menu information.'
+      ,sm.message_text_zh = '没有可用的菜单信息。'
+      ,sm.message_text_ja = '利用可能なメニュー情報がありません。'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: SYS10000M'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('NM-WRN-10030', 'W', '사용 가능한 메뉴정보가 없습니다.', 'There is no available menu information.', '没有可用的菜单信息。', '利用可能なメニュー情報がありません。', '기', '시스템 등록 데이터 / 사용: SYS10000M', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- NM-ERR-10000 : 서버에 연결할 수 없습니다. 웹 서버 상태를 확인 바랍니다.
+merge into sys_message sm
+using (select 'NM-ERR-10000' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'E'
+      ,sm.message_text_ko = '서버에 연결할 수 없습니다. 웹 서버 상태를 확인 바랍니다.'
+      ,sm.message_text_en = 'Unable to connect to the server. Please check the web server status.'
+      ,sm.message_text_zh = '无法连接到服务器。请检查Web服务器状态。'
+      ,sm.message_text_ja = 'サーバーに接続できません。Webサーバーの状態を確認してください。'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: SYS10000M (서버 미실행 · 통신 실패)'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('NM-ERR-10000', 'E', '서버에 연결할 수 없습니다. 웹 서버 상태를 확인 바랍니다.', 'Unable to connect to the server. Please check the web server status.', '无法连接到服务器。请检查Web服务器状态。', 'サーバーに接続できません。Webサーバーの状態を確認してください。', '기', '시스템 등록 데이터 / 사용: SYS10000M (서버 미실행 · 통신 실패)', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- NM-ERR-10010 : 데이터베이스에 연결할 수 없습니다. DB 서버 상태를 확인 바랍니다.
+merge into sys_message sm
+using (select 'NM-ERR-10010' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'E'
+      ,sm.message_text_ko = '데이터베이스에 연결할 수 없습니다. DB 서버 상태를 확인 바랍니다.'
+      ,sm.message_text_en = 'Unable to connect to the database. Please check the DB server status.'
+      ,sm.message_text_zh = '无法连接到数据库。请检查DB服务器状态。'
+      ,sm.message_text_ja = 'データベースに接続できません。DBサーバーの状態を確認してください。'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: SYS10000M (DB 접속 오류)'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('NM-ERR-10010', 'E', '데이터베이스에 연결할 수 없습니다. DB 서버 상태를 확인 바랍니다.', 'Unable to connect to the database. Please check the DB server status.', '无法连接到数据库。请检查DB服务器状态。', 'データベースに接続できません。DBサーバーの状態を確認してください。', '기', '시스템 등록 데이터 / 사용: SYS10000M (DB 접속 오류)', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- NM-ERR-10020 : 서버 응답 시간이 초과되었습니다. 잠시 후 다시 시도해주세요.
+merge into sys_message sm
+using (select 'NM-ERR-10020' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'E'
+      ,sm.message_text_ko = '서버 응답 시간이 초과되었습니다. 잠시 후 다시 시도해주세요.'
+      ,sm.message_text_en = 'The server response timed out. Please try again later.'
+      ,sm.message_text_zh = '服务器响应超时。请稍后重试。'
+      ,sm.message_text_ja = 'サーバーの応答がタイムアウトしました。しばらくしてから再試行してください。'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: SYS10000M (응답 시간 초과)'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('NM-ERR-10020', 'E', '서버 응답 시간이 초과되었습니다. 잠시 후 다시 시도해주세요.', 'The server response timed out. Please try again later.', '服务器响应超时。请稍后重试。', 'サーバーの応答がタイムアウトしました。しばらくしてから再試行してください。', '기', '시스템 등록 데이터 / 사용: SYS10000M (응답 시간 초과)', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- NM-ERR-10030 : 처리 중 오류가 발생했습니다. {1}
+merge into sys_message sm
+using (select 'NM-ERR-10030' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'E'
+      ,sm.message_text_ko = '처리 중 오류가 발생했습니다. {1}'
+      ,sm.message_text_en = 'An error occurred during processing. {1}'
+      ,sm.message_text_zh = '处理过程中发生错误。{1}'
+      ,sm.message_text_ja = '処理中にエラーが発生しました。{1}'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: COM11020M, COM12010M, TPL10000M ({1} 서버 오류 메시지)'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('NM-ERR-10030', 'E', '처리 중 오류가 발생했습니다. {1}', 'An error occurred during processing. {1}', '处理过程中发生错误。{1}', '処理中にエラーが発生しました。{1}', '기', '시스템 등록 데이터 / 사용: COM11020M, COM12010M, TPL10000M ({1} 서버 오류 메시지)', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- NM-ERR-10040 : 전역 Dataset(gds_user_info, gds_profile, gds_menu)을 찾을 수 없습니다.
+merge into sys_message sm
+using (select 'NM-ERR-10040' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'E'
+      ,sm.message_text_ko = '전역 Dataset(gds_user_info, gds_profile, gds_menu)을 찾을 수 없습니다.'
+      ,sm.message_text_en = 'Global datasets (gds_user_info, gds_profile, gds_menu) cannot be found.'
+      ,sm.message_text_zh = '找不到全局Dataset(gds_user_info, gds_profile, gds_menu)。'
+      ,sm.message_text_ja = 'グローバルDataset(gds_user_info, gds_profile, gds_menu)が見つかりません。'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: SYS10000M'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('NM-ERR-10040', 'E', '전역 Dataset(gds_user_info, gds_profile, gds_menu)을 찾을 수 없습니다.', 'Global datasets (gds_user_info, gds_profile, gds_menu) cannot be found.', '找不到全局Dataset(gds_user_info, gds_profile, gds_menu)。', 'グローバルDataset(gds_user_info, gds_profile, gds_menu)が見つかりません。', '기', '시스템 등록 데이터 / 사용: SYS10000M', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- NM-ERR-10050 : 메인 프레임을 찾을 수 없습니다.
+merge into sys_message sm
+using (select 'NM-ERR-10050' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'E'
+      ,sm.message_text_ko = '메인 프레임을 찾을 수 없습니다.'
+      ,sm.message_text_en = 'The main frame cannot be found.'
+      ,sm.message_text_zh = '找不到主框架。'
+      ,sm.message_text_ja = 'メインフレームが見つかりません。'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: SYS10000M, Form_Top'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('NM-ERR-10050', 'E', '메인 프레임을 찾을 수 없습니다.', 'The main frame cannot be found.', '找不到主框架。', 'メインフレームが見つかりません。', '기', '시스템 등록 데이터 / 사용: SYS10000M, Form_Top', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- NM-ERR-10060 : MdiFrame을 찾을 수 없습니다.
+merge into sys_message sm
+using (select 'NM-ERR-10060' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'E'
+      ,sm.message_text_ko = 'MdiFrame을 찾을 수 없습니다.'
+      ,sm.message_text_en = 'MdiFrame cannot be found.'
+      ,sm.message_text_zh = '找不到MdiFrame。'
+      ,sm.message_text_ja = 'MdiFrameが見つかりません。'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: Form_Top, Form_Left'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('NM-ERR-10060', 'E', 'MdiFrame을 찾을 수 없습니다.', 'MdiFrame cannot be found.', '找不到MdiFrame。', 'MdiFrameが見つかりません。', '기', '시스템 등록 데이터 / 사용: Form_Top, Form_Left', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- NM-ERR-10070 : 업무 FrameSet을 찾을 수 없습니다.
+merge into sys_message sm
+using (select 'NM-ERR-10070' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'E'
+      ,sm.message_text_ko = '업무 FrameSet을 찾을 수 없습니다.'
+      ,sm.message_text_en = 'The work FrameSet cannot be found.'
+      ,sm.message_text_zh = '找不到业务FrameSet。'
+      ,sm.message_text_ja = '業務FrameSetが見つかりません。'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: Form_Mdi'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('NM-ERR-10070', 'E', '업무 FrameSet을 찾을 수 없습니다.', 'The work FrameSet cannot be found.', '找不到业务FrameSet。', '業務FrameSetが見つかりません。', '기', '시스템 등록 데이터 / 사용: Form_Mdi', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- NM-ERR-10080 : 업무 프레임 ID가 중복됩니다.
+merge into sys_message sm
+using (select 'NM-ERR-10080' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'E'
+      ,sm.message_text_ko = '업무 프레임 ID가 중복됩니다.'
+      ,sm.message_text_en = 'The work frame ID is duplicated.'
+      ,sm.message_text_zh = '业务框架ID重复。'
+      ,sm.message_text_ja = '業務フレームIDが重複しています。'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: Form_Mdi'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('NM-ERR-10080', 'E', '업무 프레임 ID가 중복됩니다.', 'The work frame ID is duplicated.', '业务框架ID重复。', '業務フレームIDが重複しています。', '기', '시스템 등록 데이터 / 사용: Form_Mdi', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- NM-ERR-10090 : 업무 탭 초기화 함수를 찾을 수 없습니다.
+merge into sys_message sm
+using (select 'NM-ERR-10090' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'E'
+      ,sm.message_text_ko = '업무 탭 초기화 함수를 찾을 수 없습니다.'
+      ,sm.message_text_en = 'The work tab initialization function cannot be found.'
+      ,sm.message_text_zh = '找不到业务标签初始化函数。'
+      ,sm.message_text_ja = '業務タブ初期化関数が見つかりません。'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: Form_Top'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('NM-ERR-10090', 'E', '업무 탭 초기화 함수를 찾을 수 없습니다.', 'The work tab initialization function cannot be found.', '找不到业务标签初始化函数。', '業務タブ初期化関数が見つかりません。', '기', '시스템 등록 데이터 / 사용: Form_Top', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- NM-ERR-10100 : 업무 화면 초기화에 실패했습니다.
+merge into sys_message sm
+using (select 'NM-ERR-10100' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'E'
+      ,sm.message_text_ko = '업무 화면 초기화에 실패했습니다.'
+      ,sm.message_text_en = 'Failed to initialize the work screen.'
+      ,sm.message_text_zh = '业务画面初始化失败。'
+      ,sm.message_text_ja = '業務画面の初期化に失敗しました。'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: Form_Top'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('NM-ERR-10100', 'E', '업무 화면 초기화에 실패했습니다.', 'Failed to initialize the work screen.', '业务画面初始化失败。', '業務画面の初期化に失敗しました。', '기', '시스템 등록 데이터 / 사용: Form_Top', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- [기존] 서버 메시지
+-- JM-ALT-10000 : 데이터맵 저장시 키 값이 존재하지 않습니다.
+merge into sys_message sm
+using (select 'JM-ALT-10000' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('JM-ALT-10000', 'A', '데이터맵 저장시 키 값이 존재하지 않습니다.', 'The key value does not exist when saving the data map.', '중', '일', '기', '시스템 등록 데이터', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- JM-ALT-10010 : 변수명은 필수입니다.
+merge into sys_message sm
+using (select 'JM-ALT-10010' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('JM-ALT-10010', 'A', '변수명은 필수입니다.', 'Variable names are required.', '중', '일', '기', '시스템 등록 데이터', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- JM-ALT-10040 : Oracle TIMESTAMP 변환 중 오류가 발생하였습니다.
+merge into sys_message sm
+using (select 'JM-ALT-10040' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('JM-ALT-10040', 'A', 'Oracle TIMESTAMP 변환 중 오류가 발생하였습니다.', 'An error occurred during Oracle TIMESTAMP conversion.', '중', '일', '기', '시스템 등록 데이터', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- JM-ALT-10041 : 사용자정보가 등록되지 않았습니다. 관리자에게 문의해 주세요.
+merge into sys_message sm
+using (select 'JM-ALT-10041' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('JM-ALT-10041', 'A', '사용자정보가 등록되지 않았습니다. 관리자에게 문의해 주세요.', 'User information is not registered. Please contact the administrator.', '未登记用户信息。请联系管理员。', 'ユーザー情報が登録されていません。管理者にお問い合わせください。', '기', '시스템 등록 데이터 / 사용: SYS10000MController (사용자정보 없음)', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+
+-- [신규] 서버 메시지 (Java 하드코딩 문구 → 메시지번호, 소스에 // 국어 문구 주석)
+-- JM-ALT-10050 : 사용자ID 또는 비밀번호가 올바르지 않습니다.
+merge into sys_message sm
+using (select 'JM-ALT-10050' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'A'
+      ,sm.message_text_ko = '사용자ID 또는 비밀번호가 올바르지 않습니다.'
+      ,sm.message_text_en = 'The user ID or password is incorrect.'
+      ,sm.message_text_zh = '用户名或密码不正确。'
+      ,sm.message_text_ja = 'ユーザーIDまたはパスワードが正しくありません。'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: SYS10000MController, SYS10000MServiceimpl (로그인 실패 공통)'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('JM-ALT-10050', 'A', '사용자ID 또는 비밀번호가 올바르지 않습니다.', 'The user ID or password is incorrect.', '用户名或密码不正确。', 'ユーザーIDまたはパスワードが正しくありません。', '기', '시스템 등록 데이터 / 사용: SYS10000MController, SYS10000MServiceimpl (로그인 실패 공통)', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- JM-ALT-10060 : 저장된 로그인 정보가 만료되었습니다. 비밀번호를 입력해 주세요.
+merge into sys_message sm
+using (select 'JM-ALT-10060' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'A'
+      ,sm.message_text_ko = '저장된 로그인 정보가 만료되었습니다. 비밀번호를 입력해 주세요.'
+      ,sm.message_text_en = 'The saved login information has expired. Please enter your password.'
+      ,sm.message_text_zh = '已保存的登录信息已过期。请输入密码。'
+      ,sm.message_text_ja = '保存されたログイン情報の有効期限が切れました。パスワードを入力してください。'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: SYS10000MServiceimpl (로그인 유지 토큰 만료 · 불일치 · 허용 안 됨)'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('JM-ALT-10060', 'A', '저장된 로그인 정보가 만료되었습니다. 비밀번호를 입력해 주세요.', 'The saved login information has expired. Please enter your password.', '已保存的登录信息已过期。请输入密码。', '保存されたログイン情報の有効期限が切れました。パスワードを入力してください。', '기', '시스템 등록 데이터 / 사용: SYS10000MServiceimpl (로그인 유지 토큰 만료 · 불일치 · 허용 안 됨)', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- JM-ALT-10070 : 종료된 사용자 계정입니다.
+merge into sys_message sm
+using (select 'JM-ALT-10070' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'A'
+      ,sm.message_text_ko = '종료된 사용자 계정입니다.'
+      ,sm.message_text_en = 'This user account has been terminated.'
+      ,sm.message_text_zh = '该用户账户已停用。'
+      ,sm.message_text_ja = '終了したユーザーアカウントです。'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: SYS10000MServiceimpl (USER_YN = N)'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('JM-ALT-10070', 'A', '종료된 사용자 계정입니다.', 'This user account has been terminated.', '该用户账户已停用。', '終了したユーザーアカウントです。', '기', '시스템 등록 데이터 / 사용: SYS10000MServiceimpl (USER_YN = N)', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- JM-ALT-10080 : 사용자 계정이 잠겼습니다. 관리자에게 문의해 주세요.
+merge into sys_message sm
+using (select 'JM-ALT-10080' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'A'
+      ,sm.message_text_ko = '사용자 계정이 잠겼습니다. 관리자에게 문의해 주세요.'
+      ,sm.message_text_en = 'The user account is locked. Please contact the administrator.'
+      ,sm.message_text_zh = '用户账户已被锁定。请联系管理员。'
+      ,sm.message_text_ja = 'ユーザーアカウントがロックされています。管理者にお問い合わせください。'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: SYS10000MServiceimpl (LOCK_YN = Y)'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('JM-ALT-10080', 'A', '사용자 계정이 잠겼습니다. 관리자에게 문의해 주세요.', 'The user account is locked. Please contact the administrator.', '用户账户已被锁定。请联系管理员。', 'ユーザーアカウントがロックされています。管理者にお問い合わせください。', '기', '시스템 등록 데이터 / 사용: SYS10000MServiceimpl (LOCK_YN = Y)', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- JM-ALT-10090 : 세션이 만료되었습니다. 다시 로그인해 주세요.
+merge into sys_message sm
+using (select 'JM-ALT-10090' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'A'
+      ,sm.message_text_ko = '세션이 만료되었습니다. 다시 로그인해 주세요.'
+      ,sm.message_text_en = 'Your session has expired. Please log in again.'
+      ,sm.message_text_zh = '会话已过期。请重新登录。'
+      ,sm.message_text_ja = 'セッションの有効期限が切れました。再度ログインしてください。'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: SYS10000MController.getSessionUser'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('JM-ALT-10090', 'A', '세션이 만료되었습니다. 다시 로그인해 주세요.', 'Your session has expired. Please log in again.', '会话已过期。请重新登录。', 'セッションの有効期限が切れました。再度ログインしてください。', '기', '시스템 등록 데이터 / 사용: SYS10000MController.getSessionUser', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- JM-ALT-10100 : 동일한 메시지가 이미 등록되어 있습니다. {1}
+merge into sys_message sm
+using (select 'JM-ALT-10100' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'A'
+      ,sm.message_text_ko = '동일한 메시지가 이미 등록되어 있습니다. {1}'
+      ,sm.message_text_en = 'The same message is already registered. {1}'
+      ,sm.message_text_zh = '已登记相同的消息。{1}'
+      ,sm.message_text_ja = '同じメッセージが既に登録されています。{1}'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: TPL10000MServiceimpl (템플릿 패턴 C 업무 검증, {1} 메시지)'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('JM-ALT-10100', 'A', '동일한 메시지가 이미 등록되어 있습니다. {1}', 'The same message is already registered. {1}', '已登记相同的消息。{1}', '同じメッセージが既に登録されています。{1}', '기', '시스템 등록 데이터 / 사용: TPL10000MServiceimpl (템플릿 패턴 C 업무 검증, {1} 메시지)', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- JM-ERR-10000 : 로그인 세션이 존재하지 않습니다. 다시 로그인해 주세요.
+merge into sys_message sm
+using (select 'JM-ERR-10000' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'E'
+      ,sm.message_text_ko = '로그인 세션이 존재하지 않습니다. 다시 로그인해 주세요.'
+      ,sm.message_text_en = 'The login session does not exist. Please log in again.'
+      ,sm.message_text_zh = '登录会话不存在。请重新登录。'
+      ,sm.message_text_ja = 'ログインセッションが存在しません。再度ログインしてください。'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: SessionUserInfo.getLoginUserRequired, CommonServiceimpl (저장 시 세션 확인)'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('JM-ERR-10000', 'E', '로그인 세션이 존재하지 않습니다. 다시 로그인해 주세요.', 'The login session does not exist. Please log in again.', '登录会话不存在。请重新登录。', 'ログインセッションが存在しません。再度ログインしてください。', '기', '시스템 등록 데이터 / 사용: SessionUserInfo.getLoginUserRequired, CommonServiceimpl (저장 시 세션 확인)', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- JM-ERR-10010 : 이미 등록된 데이터입니다.
+merge into sys_message sm
+using (select 'JM-ERR-10010' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'E'
+      ,sm.message_text_ko = '이미 등록된 데이터입니다.'
+      ,sm.message_text_en = 'This data is already registered.'
+      ,sm.message_text_zh = '该数据已登记。'
+      ,sm.message_text_ja = '既に登録されているデータです。'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: DbException (ORA-00001)'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('JM-ERR-10010', 'E', '이미 등록된 데이터입니다.', 'This data is already registered.', '该数据已登记。', '既に登録されているデータです。', '기', '시스템 등록 데이터 / 사용: DbException (ORA-00001)', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- JM-ERR-10020 : 테이블과 불일치하는 컬럼이 존재합니다.
+merge into sys_message sm
+using (select 'JM-ERR-10020' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'E'
+      ,sm.message_text_ko = '테이블과 불일치하는 컬럼이 존재합니다.'
+      ,sm.message_text_en = 'There is a column that does not match the table.'
+      ,sm.message_text_zh = '存在与表不一致的列。'
+      ,sm.message_text_ja = 'テーブルと一致しないカラムが存在します。'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: DbException (ORA-00904)'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('JM-ERR-10020', 'E', '테이블과 불일치하는 컬럼이 존재합니다.', 'There is a column that does not match the table.', '存在与表不一致的列。', 'テーブルと一致しないカラムが存在します。', '기', '시스템 등록 데이터 / 사용: DbException (ORA-00904)', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- JM-ERR-10030 : FROM 절이 존재하지 않습니다.
+merge into sys_message sm
+using (select 'JM-ERR-10030' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'E'
+      ,sm.message_text_ko = 'FROM 절이 존재하지 않습니다.'
+      ,sm.message_text_en = 'The FROM clause does not exist.'
+      ,sm.message_text_zh = '不存在FROM子句。'
+      ,sm.message_text_ja = 'FROM句が存在しません。'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: DbException (ORA-00923)'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('JM-ERR-10030', 'E', 'FROM 절이 존재하지 않습니다.', 'The FROM clause does not exist.', '不存在FROM子句。', 'FROM句が存在しません。', '기', '시스템 등록 데이터 / 사용: DbException (ORA-00923)', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- JM-ERR-10040 : SQL 명령어가 정상적으로 처리되지 않습니다.
+merge into sys_message sm
+using (select 'JM-ERR-10040' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'E'
+      ,sm.message_text_ko = 'SQL 명령어가 정상적으로 처리되지 않습니다.'
+      ,sm.message_text_en = 'The SQL command was not processed properly.'
+      ,sm.message_text_zh = 'SQL命令未正常处理。'
+      ,sm.message_text_ja = 'SQLコマンドが正常に処理されません。'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: DbException (ORA-00933)'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('JM-ERR-10040', 'E', 'SQL 명령어가 정상적으로 처리되지 않습니다.', 'The SQL command was not processed properly.', 'SQL命令未正常处理。', 'SQLコマンドが正常に処理されません。', '기', '시스템 등록 데이터 / 사용: DbException (ORA-00933)', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- JM-ERR-10050 : 테이블 또는 뷰가 존재하지 않습니다.
+merge into sys_message sm
+using (select 'JM-ERR-10050' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'E'
+      ,sm.message_text_ko = '테이블 또는 뷰가 존재하지 않습니다.'
+      ,sm.message_text_en = 'The table or view does not exist.'
+      ,sm.message_text_zh = '表或视图不存在。'
+      ,sm.message_text_ja = 'テーブルまたはビューが存在しません。'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: DbException (ORA-00942)'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('JM-ERR-10050', 'E', '테이블 또는 뷰가 존재하지 않습니다.', 'The table or view does not exist.', '表或视图不存在。', 'テーブルまたはビューが存在しません。', '기', '시스템 등록 데이터 / 사용: DbException (ORA-00942)', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- JM-ERR-10060 : 필수 항목을 입력하시기 바랍니다.
+merge into sys_message sm
+using (select 'JM-ERR-10060' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'E'
+      ,sm.message_text_ko = '필수 항목을 입력하시기 바랍니다.'
+      ,sm.message_text_en = 'Please enter the required items.'
+      ,sm.message_text_zh = '请输入必填项。'
+      ,sm.message_text_ja = '必須項目を入力してください。'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: DbException (ORA-01400, ORA-01407)'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('JM-ERR-10060', 'E', '필수 항목을 입력하시기 바랍니다.', 'Please enter the required items.', '请输入必填项。', '必須項目を入力してください。', '기', '시스템 등록 데이터 / 사용: DbException (ORA-01400, ORA-01407)', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- JM-ERR-10070 : 참조 데이터가 존재하여 삭제할 수 없습니다.
+merge into sys_message sm
+using (select 'JM-ERR-10070' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'E'
+      ,sm.message_text_ko = '참조 데이터가 존재하여 삭제할 수 없습니다.'
+      ,sm.message_text_en = 'Cannot delete because referenced data exists.'
+      ,sm.message_text_zh = '存在引用数据，无法删除。'
+      ,sm.message_text_ja = '参照データが存在するため削除できません。'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: DbException (ORA-02292)'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('JM-ERR-10070', 'E', '참조 데이터가 존재하여 삭제할 수 없습니다.', 'Cannot delete because referenced data exists.', '存在引用数据，无法删除。', '参照データが存在するため削除できません。', '기', '시스템 등록 데이터 / 사용: DbException (ORA-02292)', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- JM-ERR-10080 : 입력 가능한 길이를 초과하였습니다.
+merge into sys_message sm
+using (select 'JM-ERR-10080' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'E'
+      ,sm.message_text_ko = '입력 가능한 길이를 초과하였습니다.'
+      ,sm.message_text_en = 'The input length has been exceeded.'
+      ,sm.message_text_zh = '超出了可输入的长度。'
+      ,sm.message_text_ja = '入力可能な長さを超えました。'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: DbException (ORA-12899)'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('JM-ERR-10080', 'E', '입력 가능한 길이를 초과하였습니다.', 'The input length has been exceeded.', '超出了可输入的长度。', '入力可能な長さを超えました。', '기', '시스템 등록 데이터 / 사용: DbException (ORA-12899)', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- JM-ERR-10090 : 시스템 오류가 발생하였습니다. 관리자에게 문의하시기 바랍니다.
+merge into sys_message sm
+using (select 'JM-ERR-10090' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'E'
+      ,sm.message_text_ko = '시스템 오류가 발생하였습니다. 관리자에게 문의하시기 바랍니다.'
+      ,sm.message_text_en = 'A system error has occurred. Please contact the administrator.'
+      ,sm.message_text_zh = '发生系统错误。请联系管理员。'
+      ,sm.message_text_ja = 'システムエラーが発生しました。管理者にお問い合わせください。'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: DbException (그 외 DB 오류)'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('JM-ERR-10090', 'E', '시스템 오류가 발생하였습니다. 관리자에게 문의하시기 바랍니다.', 'A system error has occurred. Please contact the administrator.', '发生系统错误。请联系管理员。', 'システムエラーが発生しました。管理者にお問い合わせください。', '기', '시스템 등록 데이터 / 사용: DbException (그 외 DB 오류)', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- JM-ERR-10100 : 비밀번호 암호화 처리 중 오류가 발생하였습니다.
+merge into sys_message sm
+using (select 'JM-ERR-10100' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'E'
+      ,sm.message_text_ko = '비밀번호 암호화 처리 중 오류가 발생하였습니다.'
+      ,sm.message_text_en = 'An error occurred while encrypting the password.'
+      ,sm.message_text_zh = '密码加密处理时发生错误。'
+      ,sm.message_text_ja = 'パスワードの暗号化処理中にエラーが発生しました。'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: PasswordHasher'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('JM-ERR-10100', 'E', '비밀번호 암호화 처리 중 오류가 발생하였습니다.', 'An error occurred while encrypting the password.', '密码加密处理时发生错误。', 'パスワードの暗号化処理中にエラーが発生しました。', '기', '시스템 등록 데이터 / 사용: PasswordHasher', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- JM-ERR-10110 : 데이터 행 상태를 확인할 수 없습니다.
+merge into sys_message sm
+using (select 'JM-ERR-10110' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'E'
+      ,sm.message_text_ko = '데이터 행 상태를 확인할 수 없습니다.'
+      ,sm.message_text_en = 'The data row status cannot be determined.'
+      ,sm.message_text_zh = '无法确认数据行状态。'
+      ,sm.message_text_ja = 'データ行の状態を確認できません。'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: CommonServiceimpl (저장 행 상태 DataSetRowType 없음)'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('JM-ERR-10110', 'E', '데이터 행 상태를 확인할 수 없습니다.', 'The data row status cannot be determined.', '无法确认数据行状态。', 'データ行の状態を確認できません。', '기', '시스템 등록 데이터 / 사용: CommonServiceimpl (저장 행 상태 DataSetRowType 없음)', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- JM-ERR-10120 : 메뉴정보 Dataset이 없습니다.
+merge into sys_message sm
+using (select 'JM-ERR-10120' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'E'
+      ,sm.message_text_ko = '메뉴정보 Dataset이 없습니다.'
+      ,sm.message_text_en = 'The menu information dataset does not exist.'
+      ,sm.message_text_zh = '菜单信息数据集不存在。'
+      ,sm.message_text_ja = 'メニュー情報のデータセットがありません。'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: COM11020MServiceimpl'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('JM-ERR-10120', 'E', '메뉴정보 Dataset이 없습니다.', 'The menu information dataset does not exist.', '菜单信息数据集不存在。', 'メニュー情報のデータセットがありません。', '기', '시스템 등록 데이터 / 사용: COM11020MServiceimpl', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- JM-ERR-10130 : 삭제할 메뉴 ID가 없습니다.
+merge into sys_message sm
+using (select 'JM-ERR-10130' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'E'
+      ,sm.message_text_ko = '삭제할 메뉴 ID가 없습니다.'
+      ,sm.message_text_en = 'There is no menu ID to delete.'
+      ,sm.message_text_zh = '没有要删除的菜单ID。'
+      ,sm.message_text_ja = '削除するメニューIDがありません。'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: COM11020MServiceimpl'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('JM-ERR-10130', 'E', '삭제할 메뉴 ID가 없습니다.', 'There is no menu ID to delete.', '没有要删除的菜单ID。', '削除するメニューIDがありません。', '기', '시스템 등록 데이터 / 사용: COM11020MServiceimpl', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- JM-ERR-10140 : 메뉴 삭제 대상이 없거나 중복되었습니다.
+merge into sys_message sm
+using (select 'JM-ERR-10140' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'E'
+      ,sm.message_text_ko = '메뉴 삭제 대상이 없거나 중복되었습니다.'
+      ,sm.message_text_en = 'The menu to delete does not exist or is duplicated.'
+      ,sm.message_text_zh = '要删除的菜单不存在或重复。'
+      ,sm.message_text_ja = '削除対象のメニューが存在しないか重複しています。'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: COM11020MServiceimpl'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('JM-ERR-10140', 'E', '메뉴 삭제 대상이 없거나 중복되었습니다.', 'The menu to delete does not exist or is duplicated.', '要删除的菜单不存在或重复。', '削除対象のメニューが存在しないか重複しています。', '기', '시스템 등록 데이터 / 사용: COM11020MServiceimpl', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- JM-ERR-10150 : 수정할 메뉴 ID가 없습니다.
+merge into sys_message sm
+using (select 'JM-ERR-10150' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'E'
+      ,sm.message_text_ko = '수정할 메뉴 ID가 없습니다.'
+      ,sm.message_text_en = 'There is no menu ID to update.'
+      ,sm.message_text_zh = '没有要修改的菜单ID。'
+      ,sm.message_text_ja = '修正するメニューIDがありません。'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: COM11020MServiceimpl'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('JM-ERR-10150', 'E', '수정할 메뉴 ID가 없습니다.', 'There is no menu ID to update.', '没有要修改的菜单ID。', '修正するメニューIDがありません。', '기', '시스템 등록 데이터 / 사용: COM11020MServiceimpl', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- JM-ERR-10160 : 메뉴 저장 처리 건수가 올바르지 않습니다.
+merge into sys_message sm
+using (select 'JM-ERR-10160' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'E'
+      ,sm.message_text_ko = '메뉴 저장 처리 건수가 올바르지 않습니다.'
+      ,sm.message_text_en = 'The number of saved menu records is incorrect.'
+      ,sm.message_text_zh = '菜单保存处理件数不正确。'
+      ,sm.message_text_ja = 'メニュー保存の処理件数が正しくありません。'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: COM11020MServiceimpl'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('JM-ERR-10160', 'E', '메뉴 저장 처리 건수가 올바르지 않습니다.', 'The number of saved menu records is incorrect.', '菜单保存处理件数不正确。', 'メニュー保存の処理件数が正しくありません。', '기', '시스템 등록 데이터 / 사용: COM11020MServiceimpl', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- JM-ERR-10170 : 메뉴 필수값이 누락되었습니다. {1}
+merge into sys_message sm
+using (select 'JM-ERR-10170' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'E'
+      ,sm.message_text_ko = '메뉴 필수값이 누락되었습니다. {1}'
+      ,sm.message_text_en = 'A required menu value is missing. {1}'
+      ,sm.message_text_zh = '缺少菜单必填值。{1}'
+      ,sm.message_text_ja = 'メニューの必須値が不足しています。{1}'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: COM11020MServiceimpl ({1} 컬럼명)'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('JM-ERR-10170', 'E', '메뉴 필수값이 누락되었습니다. {1}', 'A required menu value is missing. {1}', '缺少菜单必填值。{1}', 'メニューの必須値が不足しています。{1}', '기', '시스템 등록 데이터 / 사용: COM11020MServiceimpl ({1} 컬럼명)', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+commit;

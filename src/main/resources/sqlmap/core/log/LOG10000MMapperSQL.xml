@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+                     "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!--
+    로그(LOG10000M) SQL : bsys.sys_log 기록
+    2026.11.29  Built1  최초 생성
+-->
+<mapper namespace="LOG10000M">
+
+    <!-- 로그 1건 저장 (SysLogAspect → LOG10000MService.insertLog) -->
+    <insert id="insertLog" parameterType="map">
+        insert /* LOG10000M.insertLog */ into sys_log (
+             log_id
+            ,log_type_cd
+            ,user_id
+            ,program_id
+            ,method_nm
+            ,action_cd
+            ,svc_url
+            ,start_date
+            ,end_date
+            ,elapsed_ms
+            ,result_cd
+            ,error_msg
+            ,insert_cnt
+            ,update_cnt
+            ,delete_cnt
+            ,process_cnt
+            ,client_ip
+            ,client_info
+            ,create_date
+            ,create_by
+            ,update_date
+            ,update_by
+        ) values (
+             sys_log_s.nextval
+            ,#{LOG_TYPE_CD}
+            ,#{USER_ID,     jdbcType=VARCHAR}
+            ,#{PROGRAM_ID,  jdbcType=VARCHAR}
+            ,#{METHOD_NM,   jdbcType=VARCHAR}
+            ,#{ACTION_CD,   jdbcType=VARCHAR}
+            ,#{SVC_URL,     jdbcType=VARCHAR}
+            ,#{START_DATE,  jdbcType=TIMESTAMP}
+            ,#{END_DATE,    jdbcType=TIMESTAMP}
+            ,#{ELAPSED_MS,  jdbcType=NUMERIC}
+            ,#{RESULT_CD,   jdbcType=VARCHAR}
+            ,#{ERROR_MSG,   jdbcType=VARCHAR}
+            ,#{INSERT_CNT,  jdbcType=NUMERIC}
+            ,#{UPDATE_CNT,  jdbcType=NUMERIC}
+            ,#{DELETE_CNT,  jdbcType=NUMERIC}
+            ,#{PROCESS_CNT, jdbcType=NUMERIC}
+            ,#{CLIENT_IP,   jdbcType=VARCHAR}
+            ,#{CLIENT_INFO, jdbcType=VARCHAR}
+            ,sysdate
+            ,nvl(#{USER_ID, jdbcType=VARCHAR}, 'SYSTEM')
+            ,sysdate
+            ,nvl(#{USER_ID, jdbcType=VARCHAR}, 'SYSTEM')
+        )
+    </insert>
+
+    <!-- 프로파일 값 조회 (SYS_LOG_SELECT_YN) -->
+    <select id="selectProfileValue" parameterType="string" resultType="string">
+        select /* LOG10000M.selectProfileValue */
+               sp.profile_value
+          from sys_profile sp
+         where sp.profile_cd = #{PROFILE_CD}
+    </select>
+
+</mapper>

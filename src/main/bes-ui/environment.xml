@@ -1,8 +1,8 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <ENV version="2.1">
-  <Environment themeid="theme::blue" datatyperule="2.0" userfontid="font::Pretendard.xfont">
+  <Environment themeid="theme::blue" datatyperule="2.0" userfontid="font::bes_font.xfont" httptimeout="30" httpretry="1" icon="url('/bes-ui/favicon.ico')">
     <ScreenDefinition>
-      <Screen id="Desktop_screen" type="desktop" loadingimage="url('theme://bes_icon/bes_spin.gif')" icon="url('/bes-ui/favicon.ico')"/>
+      <Screen id="Desktop_screen" type="desktop" loadingimage="url('theme://bes_comp/none.png')" icon="url('/bes-ui/favicon.ico')"/>
     </ScreenDefinition>
     <Variables/>
     <Cookies/>

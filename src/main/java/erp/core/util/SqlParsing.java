@@ -29,6 +29,8 @@ import com.p6spy.engine.spy.appender.MessageFormattingStrategy;
  *                                         ({ call } / begin ~ end; / 앞쪽 주석 / ? = call 지원,
  *                                          출력은 바로 실행 가능한 begin ~ end; 블록으로 통일,
  *                                          해석할 수 없는 블록은 원문 유지)
+ * 2026.11.29           Built1             insert ~ values : 컬럼 · 값 한 줄씩 + 값 옆 컬럼명 주석,
+ *                                         문장 앞 주석(쿼리ID) 첫 줄 분리 (insert / update / delete)
  * =====================================================================================
  */
 public class SqlParsing implements MessageFormattingStrategy {
@@ -46,6 +48,13 @@ public class SqlParsing implements MessageFormattingStrategy {
     private static final String SUBQUERY_KEY_SUFFIX = "__";
 
     /** PL/SQL 블록 끝의 end; (뒤에 / 가 붙은 경우 포함) */
+    // 문장 앞 블록 주석 (MyBatis 쿼리ID : /* LOG10000M.insertLog */ insert ...)
+    private static final Pattern LEADING_COMMENT = Pattern.compile("(?s)^((?:/\\*.*?\\*/\\s*)+)");
+
+    // insert into 테이블 ( 컬럼 ) values ( 값 )
+    private static final Pattern INSERT_HEAD   = Pattern.compile("(?is)^insert\\s+(/\\*.*?\\*/\\s*)?into\\s+([^\\s(]+)\\s*\\(");
+    private static final Pattern VALUES_HEAD   = Pattern.compile("(?is)^values\\s*\\(");
+
     private static final Pattern PLSQL_END = Pattern.compile("(?is)^(.*)\\bend\\b\\s*;?\\s*/?\\s*$");
 
     /**
@@ -138,7 +147,23 @@ public class SqlParsing implements MessageFormattingStrategy {
             return text;
         }
 
+        // 문장 앞 블록 주석(쿼리ID)은 첫 줄로 분리하고 본문만 포맷팅
+        Matcher lead = LEADING_COMMENT.matcher(text);
+        if (lead.find()) {
+            String comment = lead.group(1).trim();
+            String body    = text.substring(lead.end()).trim();
+            return body.isEmpty() ? comment : comment + "\n" + formatStatement(body);
+        }
+
         String lower = text.toLowerCase(Locale.ROOT);
+
+        // insert ... values : 컬럼 · 값을 한 줄씩, 값 옆에 컬럼명 주석
+        if (lower.startsWith("insert ")) {
+            String insert = formatInsertValues(text);
+            if (insert != null) {
+                return insert;
+            }
+        }
 
         // WITH절: CTE 정의부와 본문 select를 분리
         if (lower.startsWith("with ")) {
@@ -174,6 +199,55 @@ public class SqlParsing implements MessageFormattingStrategy {
         }
 
         return text.replaceAll("(?i)where\\s+1\\s*=\\s*1", "where 1=1").trim();
+    }
+
+    /**
+     * insert into 테이블 (컬럼, ...) values (값, ...) 를 한 줄씩 정렬한다.
+     * 컬럼 수와 값 수가 같으면 값 오른쪽에 컬럼명을 주석으로 붙인다. 형식이 다르면 null.
+     */
+    private String formatInsertValues(String text) {
+        Matcher head = INSERT_HEAD.matcher(text);
+        if (!head.find()) return null;
+
+        int colOpen  = head.end() - 1;
+        int colClose = findCloseParen(text, colOpen);
+        if (colClose < 0) return null;
+
+        String rest = text.substring(colClose + 1).trim();
+        Matcher values = VALUES_HEAD.matcher(rest);
+        if (!values.find()) return null;
+
+        int valOpen  = values.end() - 1;
+        int valClose = findCloseParen(rest, valOpen);
+        if (valClose < 0 || !rest.substring(valClose + 1).trim().replaceAll(";$", "").isEmpty()) return null;
+
+        List<String> cols = splitParameters(text.substring(colOpen + 1, colClose));
+        List<String> vals = splitParameters(rest.substring(valOpen + 1, valClose));
+        boolean bPair = cols.size() == vals.size();
+
+        int width = 0;
+        for (String v : vals) {
+            if (v.length() <= 40) width = Math.max(width, v.length());
+        }
+
+        // insert /* 쿼리ID */ 는 첫 줄, 테이블은 다음 줄
+        String comment = head.group(1) == null ? "" : head.group(1).trim();
+        StringBuilder out = comment.isEmpty()
+                ? new StringBuilder("insert into ").append(head.group(2)).append("\n")
+                : new StringBuilder("insert ").append(comment).append("\n  into ").append(head.group(2)).append("\n");
+        for (int i = 0; i < cols.size(); i++) {
+            out.append(i == 0 ? "     ( " : "     , ").append(cols.get(i)).append("\n");
+        }
+        out.append("     )\nvalues\n");
+        for (int i = 0; i < vals.size(); i++) {
+            String v = vals.get(i);
+            out.append(i == 0 ? "     ( " : "     , ").append(v);
+            if (bPair) {
+                out.append(spaces(Math.max(1, width - v.length() + 1))).append("/* ").append(cols.get(i)).append(" */");
+            }
+            out.append("\n");
+        }
+        return out.append("     )").toString();
     }
 
     // =================================================================================

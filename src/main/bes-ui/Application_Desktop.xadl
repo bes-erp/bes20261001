@@ -10,20 +10,21 @@
             <!-- 로그인 화면 -->
             <ChildFrame id="LoginFrame" showtitlebar="false" showstatusbar="false" formurl="sys::SYS10000M.xfdl" dragmovetype="none"/>
             <!-- 로그인 후 메인 업무 영역 -->
-            <VFrameSet id="VFrameSetWork" separatesize="50,42,*" border="0px none">
+            <!-- 2026-11-28 : 좌측 메뉴를 상단 메뉴 높이까지 올림 (상단 50 / 좌측 메뉴 + 오른쪽 영역) -->
+            <VFrameSet id="VFrameSetWork" separatesize="50,*" border="0px none">
               <Frames>
                 <!-- 시스템 로고 및 사용자 정보 -->
                 <ChildFrame id="TopFrame" showtitlebar="false" showstatusbar="false" border="0px none" formurl="besframebase::Form_Top.xfdl" dragmovetype="none"/>
-                <!-- 상단 대분류 메뉴 -->
-                <ChildFrame id="MenuFrame" showtitlebar="false" showstatusbar="false" border="0px none" formurl="besframebase::Form_Menu.xfdl" dragmovetype="none"/>
-                <!-- 좌측 메뉴 및 업무 영역 -->
+                <!-- 좌측 메뉴 및 업무 영역 (좌측 펼침 200 / 접힘 40) -->
                 <HFrameSet id="HFrameSetWork" separatesize="200,*" border="0px none">
                   <Frames>
-                    <!-- 2·3레벨 좌측 메뉴 -->
+                    <!-- 메뉴 / 즐겨찾기 탭 + 2·3레벨 좌측 메뉴 -->
                     <ChildFrame id="LeftFrame" showtitlebar="false" showstatusbar="false" border="0px none" formurl="besframebase::Form_Left.xfdl" dragmovetype="none"/>
-                    <!-- IFC의 VFrameSet0에 대응 -->
-                    <VFrameSet id="VFrameSetContent" separatesize="30,*,0" border="0px none">
+                    <!-- 오른쪽 영역 : 상단 메뉴 42 / 업무 탭 30 / 홈 / 업무 FrameSet -->
+                    <VFrameSet id="VFrameSetContent" separatesize="42,30,*,0" border="0px none">
                       <Frames>
+                        <!-- 상단 대분류 메뉴 (좌측 메뉴 오른쪽에 위치) -->
+                        <ChildFrame id="MenuFrame" showtitlebar="false" showstatusbar="false" border="0px none" formurl="besframebase::Form_Menu.xfdl" dragmovetype="none"/>
                         <!-- 업무 탭 영역 -->
                         <ChildFrame id="MdiFrame" showtitlebar="false" showstatusbar="false" border="0px none" formurl="besframebase::Form_Mdi.xfdl" dragmovetype="none"/>
                         <!-- 기존 기본 홈 화면 -->
@@ -40,7 +41,18 @@
         </VFrameSet>
       </MainFrame>
     </Layout>
-    <Style url="xcssrc::Button.xcss"/>
-    <Style url="xcssrc::bes_main.xcss"/>
+    <!-- =========================================================================
+         BES XCSS : 영역코드 기준 (130.표준 CSS 적용 - 표준 CSS 영역 및 코드)
+         파일 위치 : E:\BES\workspace\bes\src\main\bes-ui\_resource_\_xcss_\bes_[영역코드]_css.xcss
+         2026-11-28 : Button.xcss, bes_main.xcss, bes_login.xcss, bes_frame.xcss, bes_popup.xcss 통합·분리
+         ========================================================================= -->
+    <Style url="xcssrc::bes_TF_css.xcss"/>    <!-- TF   : 상단 프레임 -->
+    <Style url="xcssrc::bes_MDI_css.xcss"/>   <!-- MDI  : 화면 탭 프레임 -->
+    <Style url="xcssrc::bes_LF_css.xcss"/>    <!-- LF   : 좌측 프레임 -->
+    <Style url="xcssrc::bes_WF_css.xcss"/>    <!-- WF   : 업무 화면 -->
+    <Style url="xcssrc::bes_BF_css.xcss"/>    <!-- BF   : 하단 프레임 (예약) -->
+    <Style url="xcssrc::bes_POP_css.xcss"/>   <!-- POP  : 팝업 화면 -->
+    <Style url="xcssrc::bes_LGN_css.xcss"/>   <!-- LGN  : 로그인 화면 -->
+    <Style url="xcssrc::bes_MAIN_css.xcss"/>  <!-- MAIN : 메인 화면 (예약) -->
   </Application>
 </ADL>

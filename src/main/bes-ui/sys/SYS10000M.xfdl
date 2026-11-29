@@ -1,18 +1,32 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <FDL version="2.1">
-  <Form id="SYS10000M" width="1280" height="720" titletext="로그인" background="#f0f0f0" onload="SYS10000M_onload" onsize="SYS10000M_onsize">
+  <Form id="SYS10000M" width="1280" height="720" titletext="로그인" cssclass="besLoginForm" onload="SYS10000M_onload" onsize="SYS10000M_onsize">
     <Objects>
       <Dataset id="ds_login">
         <ColumnInfo>
           <Column id="USER_ID" type="STRING" size="256"/>
           <Column id="PASSWORD" type="STRING" size="256"/>
           <Column id="LANG_CD" type="STRING" size="256"/>
+          <Column id="LOGIN_TOKEN" type="STRING" size="256"/>
+          <Column id="SAVE_TOKEN_YN" type="STRING" size="1"/>
         </ColumnInfo>
       </Dataset>
       <Dataset id="ds_login_result">
         <ColumnInfo>
           <Column id="RESULT_CD" type="STRING" size="256"/>
           <Column id="RESULT_DESCR" type="STRING" size="256"/>
+          <Column id="LOGIN_TOKEN" type="STRING" size="256"/>
+          <Column id="SERVER_ENV" type="STRING" size="10"/>
+        </ColumnInfo>
+      </Dataset>
+      <Dataset id="ds_token_check">
+        <ColumnInfo>
+          <Column id="USER_ID" type="STRING" size="256"/>
+        </ColumnInfo>
+      </Dataset>
+      <Dataset id="ds_token_user">
+        <ColumnInfo>
+          <Column id="TOKEN_USER_YN" type="STRING" size="1"/>
         </ColumnInfo>
       </Dataset>
       <Dataset id="ds_lang">
@@ -120,6 +134,26 @@
  * 2026-11-16        Built1            Dataset 명칭 변경 (ds_login_result, ds_user_info, ds_frame_menu)
  * 2026-11-16        Built1            로그인 중복 요청 방지, 언어 설정·Dataset 초기화 중복 정리
  * 2026-11-17        Built1            비밀번호 저장 체크박스 ADMIN 전용 표시, gv_lang·gv_userid 잔여 참조 정리
+ * 2026-11-28        Built1            로그인 시안 A(좌우 분할형) 적용 : div_brand 추가(왼쪽 상단 built1 로고), 입력 라벨 추가, bes_LGN_css.xcss
+ * 2026-11-28        Built1            로그인 우측 시안 1 (카드형) : sta_loginCard 추가, fn_centerLogin 카드 기준 배치
+ * 2026-11-28        Built1            비밀번호 보기(눈 아이콘) 버튼 btn_pwView 추가 : fn_setPasswordView
+ * 2026-11-28        Built1            서버 미실행 · DB 접속 오류 팝업 (fn_showServerError, fn_onMessageLoadError), alert → gfn_msgBoxText
+ * 2026-11-28        Built1            비밀번호 보기 : 누르고 있는 동안만 표시 (onlbuttondown / onlbuttonup / onmouseleave)
+ * 2026-11-28        Built1            비밀번호 저장 → 로그인 유지 토큰 방식 변경 (브라우저에 비밀번호 저장 안 함, 기존 저장 비밀번호 삭제)
+ *                                     입력 Dataset 서버명 dsLogin → inLogin
+ * 2026-11-28        Built1            아이디 입력 : 영문 대문자 + 숫자만 허용 (특수문자, 공백, 한글 제거)
+ * 2026-11-29        Built1            로그인 유지 허용 사용자 : ADMIN 고정 → 서버 확인 (프로파일 LOGIN_TOKEN_USER_LIST, checkTokenUser.do)
+ * 2026-11-29        Built1            한글 메시지 → 메시지번호 적용 (메시지 로드 전 · 서버 장애 대비 기본 문구는 유지)
+ * 2026-11-29        Built1            로그인 후 홈 화면 데이터 조회 (Form_Work.fn_search)
+ * 2026-11-29        Built1            화면 확대 · 축소 대응 : 브랜드 배경 고정 이미지 → 그라데이션 + 투명 물결(sta_brandWave),
+ *                                     브랜드 너비 최대 700 제한 해제(43.75%), 좁은 화면은 브랜드 축소 · 숨김 후 카드 가운데
+ * 2026-11-29        Built1            로그인 처리중 표시 : 넥사크로 기본 로딩 이미지 대신 B 회전 로고(img_wait)를 카드 가운데 표시
+ *                                     처리중 이미지는 기존 로딩 이미지 bes_icon/spin/bes_spin.gif 사용 (72×72)
+ *                                     로그인 화면의 모든 Transaction(로그인 · 로그인 유지 확인)에 표시, 최소 1초 표시 (fn_showWait)
+ *                                     처리중 이미지 위치 : 카드 가운데 → 화면(브라우저) 가로 · 세로 가운데
+ *                                     화면 시작 시 공통 메시지 조회(gfn_loadMessage)에도 처리중 표시 (_gfn_messageCallback 감싸기)
+ * 2026-11-29        Built1            실행 환경 표시 : 로그인 결과 SERVER_ENV(local · dev · prod) → Application.gv_serverEnv, 상단 환경 표시(Form_Top.fn_setServerEnv)
+ *                                     (sta_waitMask 반투명 덮개, fn_centerLogin 에서 위치 계산, fn_setLoginRunning 에서 표시/숨김)
  ***************************************************************************************/
 
 // include "besLib::libLang.xjs";
@@ -138,8 +172,20 @@ this.fv_userIdKey   = "BES_DEV_USER_ID";
 // 비밀번호 저장 여부를 관리하는 PrivateProfile 키
 this.fv_savePwKey   = "BES_DEV_SAVE_PW";
 
-// 저장된 비밀번호를 관리하는 PrivateProfile 키
+// (사용 중지) 예전에 저장한 비밀번호 키 : 화면 로딩 시 삭제
 this.fv_passwordKey = "BES_DEV_PASSWORD";
+
+// 로그인 유지 토큰을 관리하는 PrivateProfile 키 (비밀번호 대신 저장)
+this.fv_tokenKey    = "BES_LOGIN_TOKEN";
+
+// 로그인 유지 토큰을 발급받은 아이디 (아이디 저장 여부와 무관하게 토큰과 함께 관리)
+this.fv_tokenUserKey = "BES_LOGIN_TOKEN_USER";
+
+// 저장된 토큰으로 로그인하는 상태 (비밀번호 칸이 비어 있으면 토큰 사용)
+this.fv_useToken    = false;
+
+// 토큰 사용 시 비밀번호 칸 안내 문구 (언어별)
+this.fv_tokenHint   = { "KO" : "저장된 로그인 정보 사용", "EN" : "Using saved login", "ZH" : "使用已保存的登录信息", "JA" : "保存されたログイン情報を使用" };
 
 // 현재 로그인 화면에 적용된 언어 코드
 this.fv_language = "KO";
@@ -147,8 +193,9 @@ this.fv_language = "KO";
 // 로그인 Transaction 진행 여부 (Enter·버튼 연타로 인한 중복 요청 방지)
 this.fv_isLoginRunning = false;
 
-// 비밀번호 저장 체크박스를 표시할 관리자 아이디
-this.fv_adminUserId = "ADMIN";
+// 로그인 유지 허용 확인 결과 (마지막으로 서버에 확인한 아이디 · 허용 여부)
+this.fv_tokenUserId = null;
+this.fv_tokenUserYn = "N";
 
 /***************************************************************************************
  * 2. FORM LOAD
@@ -170,7 +217,19 @@ this.fn_init = function(obj, e)
 
     // 로그인 화면에서 사용할 공통 메시지 조회
     // 조회 완료 시 LIB_MESSAGE에서 Application.gds_message에 복사
+    this.fn_showWait(1);   // 처리중 표시 (_gfn_messageCallback 에서 해제)
     this.gfn_loadMessage(this);
+};
+
+/**
+ * @description 공통 메시지 조회 콜백 (공통 LIB _gfn_messageCallback 을 이 화면에서만 감싸서 사용)
+ *              - 처리중 표시 해제 후 공통 LIB 콜백 호출 (오류 시 fn_onMessageLoadError)
+ */
+this._gfn_messageCallback = function(sSvcID, nErrCd, sErrMsg)
+{
+    if (sSvcID == "selectMessageList") this.fn_showWait(-1);
+
+    nexacro.Form.prototype._gfn_messageCallback.call(this, sSvcID, nErrCd, sErrMsg);
 };
 
 
@@ -193,7 +252,7 @@ this.fn_login = function()
     var objLogin = this.div_login.form;
 
     // 사용자가 입력한 로그인 아이디
-    var sUserId   = objLogin.edt_userId.value;
+    var sUserId   = this.fn_cleanUserId(objLogin.edt_userId.value);
 
     // 사용자가 입력한 로그인 비밀번호
     var sPassword = objLogin.edt_password.value;
@@ -205,18 +264,20 @@ this.fn_login = function()
     if (this.gfn_isNull(sUserId))
     {
         // 아이디 미입력 안내 메시지 출력
-        this.gfn_getMessage("NM-ALT-10010", ["사용자ID"]);
+        this.gfn_getMessage("NM-ALT-10010", ["사용자ID"]);   // {1} 항목은 필수입니다.
 
         // 아이디 입력창으로 포커스 이동
         objLogin.edt_userId.setFocus();
         return;
     }
 
-    // 비밀번호 입력 여부 확인
-    if (this.gfn_isNull(sPassword))
+    // 비밀번호 입력 여부 확인 (저장된 토큰으로 로그인하는 경우 제외)
+    var bTokenLogin = this.gfn_isNull(sPassword) && this.fn_isTokenUsable(sUserId);
+
+    if (this.gfn_isNull(sPassword) && !bTokenLogin)
     {
         // 비밀번호 미입력 안내 메시지 출력
-        this.gfn_getMessage("NM-ALT-10010", ["비밀번호"]);
+        this.gfn_getMessage("NM-ALT-10010", ["비밀번호"]);   // {1} 항목은 필수입니다.
 
         // 비밀번호 입력창으로 포커스 이동
         objLogin.edt_password.setFocus();
@@ -227,7 +288,7 @@ this.fn_login = function()
     if (this.gfn_isNull(sLangCd))
     {
         // 언어코드 미입력 안내 메시지 출력
-        this.gfn_getMessage("NM-ALT-10010", ["언어코드"]);
+        this.gfn_getMessage("NM-ALT-10010", ["언어코드"]);   // {1} 항목은 필수입니다.
 
         // 언어코드 입력창으로 포커스 이동
         objLogin.cbo_lang.setFocus();
@@ -243,8 +304,13 @@ this.fn_login = function()
     // 서버에 전달할 사용자 아이디 설정
     this.ds_login.setColumn(nRow, "USER_ID", sUserId);
 
-    // 서버에 전달할 비밀번호 설정
-    this.ds_login.setColumn(nRow, "PASSWORD", sPassword);
+    // 서버에 전달할 비밀번호 또는 저장된 토큰 설정
+    this.ds_login.setColumn(nRow, "PASSWORD"   , bTokenLogin ? "" : sPassword);
+    this.ds_login.setColumn(nRow, "LOGIN_TOKEN", bTokenLogin ? nexacro.getPrivateProfile(this.fv_tokenKey) : "");
+
+    // 로그인 유지 선택 여부 (Y : 서버에서 새 토큰 발급, N : 토큰 삭제)
+    var bSaveToken = objLogin.chk_savePw.visible && objLogin.chk_savePw.value == 1;
+    this.ds_login.setColumn(nRow, "SAVE_TOKEN_YN", bSaveToken ? "Y" : "N");
 
     // 서버에 전달할 언어코드 설정
     this.ds_login.setColumn(nRow, "LANG_CD", sLangCd);
@@ -253,7 +319,7 @@ this.fn_login = function()
     //   - "=" 왼쪽 : 화면 Dataset 명, 오른쪽 : 서버(Controller) Dataset 명
     var sSvcID        = "login";                                 // 서비스 ID
     var sSvcURL       = "svcUrl::sys/SYS10000M/login.do";        // 로그인 Controller URL
-    var sInDatasets   = "dsLogin=ds_login";                      // 서버 입력 Dataset
+    var sInDatasets   = "inLogin=ds_login";                      // 서버 입력 Dataset
     var sOutDatasets  = "ds_login_result=outLogin "              // 로그인 결과
                       + "ds_user_info=outSelectUserInfo "        // 사용자정보
                       + "ds_profile=outSelectProfileList "       // 시스템 프로파일
@@ -265,6 +331,7 @@ this.fn_login = function()
     this.fn_setLoginRunning(true);
 
     // 공통 LIB의 Transaction 함수를 이용하여 로그인 인증 요청
+    this.fn_showWait(1);   // 처리중 표시 (콜백에서 해제)
     this.gfn_transaction(sSvcID, sSvcURL, sInDatasets, sOutDatasets, sArgument, sCallbackFunc);
 };
 
@@ -282,6 +349,16 @@ this.fn_login = function()
  */
 this.fn_callBack = function(sSvcID, nErrCd, sErrMsg)
 {
+    // 처리중 표시 해제 (최소 표시 시간 후)
+    this.fn_showWait(-1);
+
+    // 로그인 유지 허용 확인 : 오류여도 메시지 없이 처리
+    if (sSvcID == "checkTokenUser")
+    {
+        this.fn_afterCheckTokenUser(nErrCd);
+        return;
+    }
+
     // 로그인 Transaction 공통 처리 (성공/실패 공통)
     if (sSvcID == "login")
     {
@@ -301,8 +378,8 @@ this.fn_callBack = function(sSvcID, nErrCd, sErrMsg)
             this.fn_clearPassword();
         }
 
-        // 서버에서 반환한 오류 메시지 출력
-        this.alert(sErrMsg);
+        // 서버 미실행 · DB 접속 오류 · 기타 오류를 구분하여 BES 메시지 팝업으로 표시
+        this.fn_showServerError(nErrCd, sErrMsg);
         return;
     }
 
@@ -316,7 +393,7 @@ this.fn_callBack = function(sSvcID, nErrCd, sErrMsg)
             if (this.ds_login_result.getRowCount() == 0)
             {
                 this.fn_clearPassword();
-                this.fn_showLoginMessage("NO_LOGIN_RESULT", "로그인 결과가 없습니다.");
+                this.fn_showLoginMessage("NM-WRN-10010", "로그인 결과가 없습니다.");   // 로그인 결과가 없습니다.
                 return;
             }
 
@@ -330,14 +407,21 @@ this.fn_callBack = function(sSvcID, nErrCd, sErrMsg)
                 // 비밀번호 입력값 제거
                 this.fn_clearPassword();
 
+                // 저장된 토큰으로 실패한 경우 : 토큰 삭제 후 비밀번호 입력 상태로 전환
+                if (this.fv_useToken)
+                {
+                    this.fn_setLoginProfile(this.fv_savePwKey, this.fv_tokenKey, false);
+                    this.fn_setTokenMode(false);
+                }
+
                 // 서버에서 반환한 인증 실패 메시지 출력
                 if (this.gfn_isNull(sResultMsg))
                 {
-                    this.fn_showLoginMessage("LOGIN_FAILED", "로그인에 실패했습니다.");
+                    this.fn_showLoginMessage("NM-WRN-10020", "로그인에 실패했습니다.");   // 로그인에 실패했습니다.
                 }
                 else
                 {
-                    this.alert(sResultMsg);
+                    this.gfn_msgBoxText("W", sResultMsg);
                 }
 
                 // 메시지 확인 후 비밀번호 입력창으로 포커스 이동
@@ -379,16 +463,19 @@ this.fn_loginSuccess = function()
     // 메뉴 조회 결과가 없는 경우 처리
     if (this.ds_frame_menu.getRowCount() == 0)
     {
-        this.fn_showLoginMessage("NO_MENU", "사용 가능한 메뉴정보가 없습니다.");
+        this.fn_showLoginMessage("NM-WRN-10030", "사용 가능한 메뉴정보가 없습니다.");   // 사용 가능한 메뉴정보가 없습니다.
         return;
     }
 
     // Application에 전역 Dataset이 정의되어 있는지 확인
     if (!objApp.gds_user_info || !objApp.gds_profile || !objApp.gds_menu)
     {
-        this.alert("전역 Dataset(gds_user_info, gds_profile, gds_menu)을 찾을 수 없습니다.");
+        this.fn_showLoginMessage("NM-ERR-10040", "전역 Dataset(gds_user_info, gds_profile, gds_menu)을 찾을 수 없습니다.", "E");   // 전역 Dataset(gds_user_info, gds_profile, gds_menu)을 찾을 수 없습니다.
         return;
     }
+
+    // 실행 환경 (서버 Tomcat 실행 옵션 -Dbes.env : local · dev · prod)
+    objApp.gv_serverEnv = this.ds_login_result.getColumn(0, "SERVER_ENV") || "prod";
 
     // 로그인 응답 데이터를 전역 Dataset에 복제
     objApp.gds_user_info.copyData(this.ds_user_info);    // 사용자정보
@@ -401,7 +488,7 @@ this.fn_loginSuccess = function()
     // 메인 업무 프레임 객체 조회
     var objWorkFrame = objApp.mainframe.VFrameSetMain.VFrameSetWork;
     var objTopFrame  = objWorkFrame.TopFrame;                   // 상단 사용자 정보 프레임
-    var objMenuFrame = objWorkFrame.MenuFrame;                  // 상단 대분류 메뉴 프레임
+    var objMenuFrame = objWorkFrame.HFrameSetWork.VFrameSetContent.MenuFrame;   // 상단 대분류 메뉴 프레임 (2026-11-28 위치 변경)
     var objLeftFrame = objWorkFrame.HFrameSetWork.LeftFrame;    // 왼쪽 하위 메뉴 프레임
 
     // 로그인 사용자 정보 및 언어 갱신
@@ -409,6 +496,9 @@ this.fn_loginSuccess = function()
     {
         objTopFrame.form.fn_setUserInfo();
         objTopFrame.form.fn_setLanguageInfo(this.gfn_getCurrentLanguage());
+
+        // 실행 환경 표시 (LOCAL · DEV, 운영은 표시 안 함)
+        if (objTopFrame.form.fn_setServerEnv) objTopFrame.form.fn_setServerEnv(objApp.gv_serverEnv);
     }
 
     // DB 메뉴정보를 이용하여 상단 대분류 메뉴 생성
@@ -442,7 +532,7 @@ this.fn_loadLoginInfo = function()
     // 아이디 저장을 선택한 경우 이전 아이디 복원
     if (sSaveId == "1")
     {
-        objLogin.edt_userId.set_value(nexacro.getPrivateProfile(this.fv_userIdKey));
+        objLogin.edt_userId.set_value(this.fn_cleanUserId(nexacro.getPrivateProfile(this.fv_userIdKey)));
     }
     else
     {
@@ -452,21 +542,15 @@ this.fn_loadLoginInfo = function()
 	// 복원된 아이디 기준으로 비밀번호 저장 체크박스 표시 여부 설정
     this.fn_setSavePwVisible(objLogin.edt_userId.value);
 
-    // 이전에 저장한 비밀번호 저장 여부
-    var sSavePw = nexacro.getPrivateProfile(this.fv_savePwKey);
+    // 예전에 저장한 비밀번호 삭제 (보안 : 브라우저에 비밀번호를 저장하지 않음)
+    nexacro.removePrivateProfile(this.fv_passwordKey);
 
-    // ADMIN이고 비밀번호 저장을 선택한 경우 비밀번호 복원
-    // TODO 운영 반영 전 검토 : 클라이언트 평문 저장은 보안정책 위배
-    if (objLogin.chk_savePw.visible && sSavePw == "1")
-    {
-        objLogin.chk_savePw.set_value(1);
-        objLogin.edt_password.set_value(nexacro.getPrivateProfile(this.fv_passwordKey));
-    }
-    else
-    {
-        objLogin.edt_password.set_value(null);
-        this.fn_setLoginProfile(this.fv_savePwKey, this.fv_passwordKey, false);
-    }
+    // 로그인 유지(저장된 토큰) 여부 : 서버에서 허용 사용자 확인 후 결정 (fn_afterCheckTokenUser)
+    objLogin.chk_savePw.set_value(0);
+    objLogin.edt_password.set_value(null);
+    this.fn_setTokenMode(false);
+
+    this.fn_checkTokenUser(objLogin.edt_userId.value);
 };
 
 
@@ -482,9 +566,65 @@ this.fn_saveLoginInfo = function()
     // 아이디 저장
     this.fn_setLoginProfile(this.fv_saveIdKey, this.fv_userIdKey, objLogin.chk_saveId.value == 1, objLogin.edt_userId.value);
 
-    // 비밀번호 저장 (ADMIN 전용)
-    // TODO 운영 반영 전 검토 : 클라이언트 평문 저장은 보안정책 위배
-    this.fn_setLoginProfile(this.fv_savePwKey, this.fv_passwordKey, objLogin.chk_savePw.visible && objLogin.chk_savePw.value == 1, objLogin.edt_password.value);
+    // 로그인 유지 (ADMIN 전용) : 서버가 발급한 토큰만 저장 (비밀번호는 저장하지 않음)
+    var sNewToken = this.ds_login_result.getColumn(0, "LOGIN_TOKEN");
+    var bSave     = objLogin.chk_savePw.visible && objLogin.chk_savePw.value == 1 && !this.gfn_isNull(sNewToken);
+
+    this.fn_setLoginProfile(this.fv_savePwKey, this.fv_tokenKey, bSave, sNewToken);
+
+    if (bSave) nexacro.setPrivateProfile(this.fv_tokenUserKey, String(objLogin.edt_userId.value).trim().toUpperCase());
+    else       nexacro.removePrivateProfile(this.fv_tokenUserKey);
+};
+
+/**
+ * @description 아이디 정리 : 영문 대문자 + 숫자만 남김 (특수문자, 공백, 한글 제거)
+ * @param       {sUserId : String} 입력한 아이디
+ * @return      {String} 정리된 아이디 (값이 없으면 "")
+ */
+this.fn_cleanUserId = function(sUserId)
+{
+    if (this.gfn_isNull(sUserId)) return "";
+
+    return String(sUserId).replace(/[^A-Za-z0-9]/g, "").toUpperCase();
+};
+
+/**
+ * @description 로그인 유지(저장된 토큰) 사용 상태 설정
+ *              - 사용 : 비밀번호 칸을 비우고 "저장된 로그인 정보 사용" 안내 표시 → 로그인 시 토큰으로 인증
+ *              - 해제 : 언어별 "비밀번호" 안내로 복원
+ * @param       {bUse : Boolean} 토큰 사용 여부
+ */
+this.fn_setTokenMode = function(bUse)
+{
+    var objLogin = this.div_login.form;
+    var sLang    = this.gfn_isNull(this.fv_language) ? "KO" : this.fv_language;
+
+    this.fv_useToken = !!bUse;
+
+    if (this.fv_useToken)
+    {
+        objLogin.edt_password.set_displaynulltext(this.fv_tokenHint[sLang] || this.fv_tokenHint["KO"]);
+    }
+    else
+    {
+        objLogin.edt_password.set_displaynulltext(objLogin.sta_pwLabel.text || "비밀번호");
+    }
+};
+
+/**
+ * @description 저장된 토큰으로 로그인할 수 있는지 확인 (토큰 사용 상태 + 저장된 아이디와 같은 아이디)
+ * @param       {sUserId : String} 입력한 아이디
+ * @return      {Boolean}
+ */
+this.fn_isTokenUsable = function(sUserId)
+{
+    if (!this.fv_useToken) return false;
+    if (this.gfn_isNull(nexacro.getPrivateProfile(this.fv_tokenKey))) return false;
+
+    var sSavedId = nexacro.getPrivateProfile(this.fv_tokenUserKey);
+    var sInputId = this.gfn_isNull(sUserId) ? "" : String(sUserId).trim().toUpperCase();
+
+    return !this.gfn_isNull(sSavedId) && String(sSavedId).trim().toUpperCase() == sInputId;
 };
 
 /**
@@ -496,7 +636,7 @@ this.fn_saveLoginInfo = function()
  * @param       {sValue    : String}  저장할 값 (bSave가 false면 무시)
  * @return      없음
  * @example     this.fn_setLoginProfile(this.fv_saveIdKey, this.fv_userIdKey, objLogin.chk_saveId.value == 1, objLogin.edt_userId.value);
- *              this.fn_setLoginProfile(this.fv_savePwKey, this.fv_passwordKey, false);
+ *              this.fn_setLoginProfile(this.fv_savePwKey, this.fv_tokenKey, false);
  */
 this.fn_setLoginProfile = function(sFlagKey, sValueKey, bSave, sValue)
 {
@@ -514,32 +654,113 @@ this.fn_setLoginProfile = function(sFlagKey, sValueKey, bSave, sValue)
 };
 
 /**
- * @description 입력한 아이디가 관리자(ADMIN)인 경우에만 비밀번호 저장 체크박스 표시
- *              관리자가 아니면 체크박스를 숨기고 체크 상태도 해제
- *              (대소문자, 앞뒤 공백 무시하고 비교)
+ * @description 입력한 아이디 기준 로그인 유지 체크박스 표시 (서버 호출 없음)
+ *              마지막으로 확인한 아이디와 같으면 그 결과 적용, 다르면 숨김 (아이디 입력 완료 시 fn_checkTokenUser 로 확인)
  * @param       {sUserId : String} 입력한 사용자 아이디
- * @return      없음
  * @example     this.fn_setSavePwVisible(this.div_login.form.edt_userId.value);
- *              this.fn_setSavePwVisible(e.posttext);
  */
 this.fn_setSavePwVisible = function(sUserId)
 {
-    // 로그인 입력 컴포넌트가 포함된 Div Form
+    var bSame = !this.gfn_isNull(this.fv_tokenUserId) && this.fn_cleanUserId(sUserId) == this.fv_tokenUserId;
+
+    this.fn_showSavePw(bSame && this.fv_tokenUserYn == "Y");
+};
+
+/**
+ * @description 로그인 유지 허용 사용자 확인 (서버 : 프로파일 LOGIN_TOKEN_USER_LIST)
+ *              이미 확인한 아이디면 서버 호출 없이 결과 적용
+ * @param       {sUserId : String} 입력한 사용자 아이디
+ */
+this.fn_checkTokenUser = function(sUserId)
+{
+    var sCheckId = this.fn_cleanUserId(sUserId);
+
+    // 아이디 없음 : 숨김
+    if (this.gfn_isNull(sCheckId))
+    {
+        this.fn_showSavePw(false);
+        return;
+    }
+
+    // 이미 확인한 아이디 : 결과 재사용
+    if (sCheckId == this.fv_tokenUserId)
+    {
+        this.fn_setSavePwVisible(sCheckId);
+        return;
+    }
+
+    this.fv_tokenUserId = sCheckId;
+    this.fv_tokenUserYn = "N";
+
+    this.ds_token_check.clearData();
+    this.ds_token_check.setColumn(this.ds_token_check.addRow(), "USER_ID", sCheckId);
+
+    var sSvcID        = "checkTokenUser";
+    var sSvcURL       = "svcUrl::sys/SYS10000M/checkTokenUser.do";
+    var sInDatasets   = "inLogin=ds_token_check";
+    var sOutDatasets  = "ds_token_user=outCheckTokenUser";
+    var sArgument     = "";
+    var sCallbackFunc = "fn_callBack";
+
+    this.fn_showWait(1);   // 처리중 표시 (콜백에서 해제)
+    this.gfn_transaction(sSvcID, sSvcURL, sInDatasets, sOutDatasets, sArgument, sCallbackFunc);
+};
+
+/**
+ * @description 로그인 유지 허용 확인 결과 처리 (오류 시 메시지 없이 숨김)
+ *              허용 : 저장된 토큰이 이 아이디 것이면 토큰 사용 상태, 허용 안 됨 : 이 아이디의 저장된 토큰 삭제
+ * @param       {nErrCd : Number} 오류코드
+ */
+this.fn_afterCheckTokenUser = function(nErrCd)
+{
+    var objLogin = this.div_login.form;
+    var bAllow   = nErrCd >= 0 && this.ds_token_user.getColumn(0, "TOKEN_USER_YN") == "Y";
+
+    this.fv_tokenUserYn = bAllow ? "Y" : "N";
+
+    // 확인 중 아이디가 바뀐 경우 : 결과만 보관
+    if (this.fn_cleanUserId(objLogin.edt_userId.value) != this.fv_tokenUserId) return;
+
+    this.fn_showSavePw(bAllow);
+
+    // 저장된 토큰을 발급받은 아이디인지 확인
+    var bOwner = this.fn_cleanUserId(nexacro.getPrivateProfile(this.fv_tokenUserKey)) == this.fv_tokenUserId;
+
+    // 허용 안 됨 (정상 응답) + 토큰 발급 아이디 : 저장된 토큰 삭제
+    if (!bAllow)
+    {
+        if (nErrCd >= 0 && bOwner)
+        {
+            this.fn_setLoginProfile(this.fv_savePwKey, this.fv_tokenKey, false);
+            nexacro.removePrivateProfile(this.fv_tokenUserKey);
+        }
+        return;
+    }
+
+    // 허용 + 저장 선택 + 저장된 토큰 존재 + 토큰 발급 아이디 + 비밀번호 미입력 → 토큰 사용 상태
+    var bToken = bOwner
+              && nexacro.getPrivateProfile(this.fv_savePwKey) == "1"
+              && !this.gfn_isNull(nexacro.getPrivateProfile(this.fv_tokenKey))
+              && this.gfn_isNull(objLogin.edt_password.value);
+
+    objLogin.chk_savePw.set_value(bToken ? 1 : 0);
+    this.fn_setTokenMode(bToken);
+};
+
+/**
+ * @description 로그인 유지 체크박스 표시 / 숨김 (숨기면 체크 해제 · 토큰 사용 해제)
+ * @param       {bShow : Boolean} 표시 여부
+ */
+this.fn_showSavePw = function(bShow)
+{
     var objLogin = this.div_login.form;
 
-    // 비교용 아이디 (null이면 빈 문자열, 공백 제거 후 대문자 변환)
-    var sCheckId = this.gfn_isNull(sUserId) ? "" : String(sUserId).trim().toUpperCase();
+    objLogin.chk_savePw.set_visible(!!bShow);
 
-    // 관리자 아이디 여부
-    var bAdmin = (sCheckId == this.fv_adminUserId);
-	//trace("## [fn_setSavePwVisible] sUserId=[" + sUserId + "], sCheckId=[" + sCheckId + "], bAdmin=" + bAdmin);
-	// 관리자일 때만 비밀번호 저장 체크박스 표시
-    objLogin.chk_savePw.set_visible(bAdmin);
-
-    // 관리자가 아니면 체크 상태 해제 (숨겨진 채로 체크가 남지 않도록)
-    if (!bAdmin)
+    if (!bShow)
     {
         objLogin.chk_savePw.set_value(0);
+        this.fn_setTokenMode(false);
     }
 };
 
@@ -659,6 +880,51 @@ this.fn_setLanguage = function(sLanguage)
             objLogin.chk_savePw.set_text("비밀번호 저장");
             break;
     }
+
+    // 2026-11-28 : 시안 A - 입력 라벨 및 브랜드 문구 언어 적용
+    this.fn_setLoginLabel(sLanguage);
+};
+
+
+/**
+ * @description 시안 A 추가 문구(아이디·비밀번호 라벨, 브랜드 안내 문구) 언어별 설정
+ * @param       {sLanguage : String} 언어 코드 (KO, EN, ZH, JA, OT)
+ */
+this.fn_setLoginLabel = function(sLanguage)
+{
+    var objLogin = this.div_login.form;
+    var objBrand = this.div_brand.form;
+
+    switch (sLanguage)
+    {
+        case "EN":
+        case "OT":
+            objLogin.sta_idLabel.set_text("User ID");
+            objLogin.sta_pwLabel.set_text("Password");
+            objBrand.sta_brandDesc.set_text("All your work, simpler.\nWelcome to the integrated business system.");
+            break;
+
+        case "ZH":
+            objLogin.sta_idLabel.set_text("用户名");
+            objLogin.sta_pwLabel.set_text("密码");
+            objBrand.sta_brandDesc.set_text("业务合一，更加轻松。\n欢迎使用综合业务系统。");
+            break;
+
+        case "JA":
+            objLogin.sta_idLabel.set_text("ユーザーID");
+            objLogin.sta_pwLabel.set_text("パスワード");
+            objBrand.sta_brandDesc.set_text("業務をひとつに、もっと軽やかに。\n統合業務システムへようこそ。");
+            break;
+
+        default:
+            objLogin.sta_idLabel.set_text("아이디");
+            objLogin.sta_pwLabel.set_text("비밀번호");
+            objBrand.sta_brandDesc.set_text("업무를 하나로, 더 가볍게.\n통합 업무 시스템에 오신 것을 환영합니다.");
+            break;
+    }
+
+    // 저장된 토큰 사용 중이면 비밀번호 칸 안내 문구 다시 적용
+    this.fn_setTokenMode(this.fv_useToken);
 };
 
 
@@ -666,8 +932,9 @@ this.fn_setLanguage = function(sLanguage)
  * @description DB 공통 메시지 조회 결과를 이용하여 메시지 출력
  * @param       {sMessageNum     : String} 공통 메시지 번호
  * @param       {sDefaultMessage : String} 메시지 미등록 시 기본 안내문
+ * @param       {sMsgTypeCd      : String} 기본 안내문 메시지유형 (생략 시 W)
  */
-this.fn_showLoginMessage = function(sMessageNum, sDefaultMessage)
+this.fn_showLoginMessage = function(sMessageNum, sDefaultMessage, sMsgTypeCd)
 {
     // Application 전역 객체
     var objApp = nexacro.getApplication();
@@ -683,10 +950,70 @@ this.fn_showLoginMessage = function(sMessageNum, sDefaultMessage)
         return;
     }
 
-    // 공통 메시지 DB에 등록되지 않은 경우 기본 문구 출력
-    this.alert(sDefaultMessage);
+    // 공통 메시지 DB에 등록되지 않은 경우 기본 문구 출력 (BES 메시지 팝업)
+    this.gfn_msgBoxText(this.gfn_isNull(sMsgTypeCd) ? "W" : sMsgTypeCd, sDefaultMessage);
 };
 
+
+/**
+ * @description 서버 · DB 오류 메시지 팝업 표시
+ *              - 서버 미실행 / 통신 실패 : "서버에 연결할 수 없습니다."
+ *              - DB 접속 오류             : "데이터베이스에 연결할 수 없습니다."
+ *              - 응답 시간 초과           : "서버 응답 시간이 초과되었습니다."
+ *              - 그 외                    : 서버에서 반환한 오류 메시지
+ *              TODO : 메시지 등록 후 gfn_msgBox("메시지번호") 로 변경
+ * @param       {nErrCd  : Number} 오류 코드
+ * @param       {sErrMsg : String} 오류 메시지
+ */
+this.fn_showServerError = function(nErrCd, sErrMsg)
+{
+    var sMsg   = this.gfn_isNull(sErrMsg) ? "" : String(sErrMsg);
+    var sUpper = sMsg.toUpperCase();
+    var sNum   = "";
+    var sText  = "";
+
+    // DB 접속 오류 (Oracle · JDBC · 커넥션 풀)
+    if (/ORA-|TNS|JDBC|SQLEXCEPTION|DATASOURCE|CONNECTION POOL|CANNOT GET A CONNECTION|COULD NOT GET|CANNOTGETJDBCCONNECTION|LISTENER/.test(sUpper))
+    {
+        sNum  = "NM-ERR-10010";   // 데이터베이스에 연결할 수 없습니다. DB 서버 상태를 확인 바랍니다.
+        sText = "데이터베이스에 연결할 수 없습니다.\nDB 서버 상태를 확인 바랍니다.";
+    }
+    // 응답 시간 초과
+    else if (/TIMEOUT|TIME OUT|TIMED OUT/.test(sUpper))
+    {
+        sNum  = "NM-ERR-10020";   // 서버 응답 시간이 초과되었습니다. 잠시 후 다시 시도해주세요.
+        sText = "서버 응답 시간이 초과되었습니다.\n잠시 후 다시 시도해주세요.";
+    }
+    // 서버 미실행 · 통신 실패 (메시지가 없거나 통신 오류 문구)
+    else if (sMsg == "" || /FAIL|HTTP|NETWORK|CONNECT|REFUSED|NOT FOUND|404|500|502|503|504|ERR_|통신/.test(sUpper))
+    {
+        sNum  = "NM-ERR-10000";   // 서버에 연결할 수 없습니다. 웹 서버 상태를 확인 바랍니다.
+        sText = "서버에 연결할 수 없습니다.\n웹 서버 상태를 확인 바랍니다.";
+    }
+    // 그 외 서버 처리 오류
+    else
+    {
+        sText = sMsg;
+    }
+
+    // 원인 확인용 로그
+    trace("[서버 오류] 코드=" + nErrCd + ", 메시지=" + sMsg);
+
+    // 메시지번호가 있으면 공통 메시지, 없으면(서버 처리 오류) 서버 메시지 그대로
+    if (sNum != "") this.fn_showLoginMessage(sNum, sText, "E");
+    else            this.gfn_msgBoxText("E", sText);
+};
+
+/**
+ * @description 공통 메시지 조회 실패 시 호출 (libMessage._gfn_messageCallback)
+ *              - 로그인 화면이 열릴 때 서버 · DB 상태를 바로 안내
+ * @param       {nErrCd  : Number} 오류 코드
+ * @param       {sErrMsg : String} 오류 메시지
+ */
+this.fn_onMessageLoadError = function(nErrCd, sErrMsg)
+{
+    this.fn_showServerError(nErrCd, sErrMsg);
+};
 
 /**
  * @description 로그인 성공 후 메인 업무 화면 표시
@@ -702,12 +1029,20 @@ this.fn_goMain = function()
     // 메인 프레임 존재 여부 확인
     if (!objMainFrame)
     {
-        this.alert("메인 프레임을 찾을 수 없습니다.");
+        this.fn_showLoginMessage("NM-ERR-10050", "메인 프레임을 찾을 수 없습니다.", "E");   // 메인 프레임을 찾을 수 없습니다.
         return;
     }
 
     // 로그인 프레임 숨김 및 메인 업무 프레임 표시
     objMainFrame.set_separatesize("0,*");
+
+    // 홈 화면 데이터 조회 (Form_Work.fn_search)
+    try
+    {
+        var objHome = objMainFrame.VFrameSetWork.HFrameSetWork.VFrameSetContent.WorkFrame;
+        if (objHome && objHome.form && objHome.form.fn_search) objHome.form.fn_search("");
+    }
+    catch (e) {}
 };
 
 
@@ -716,23 +1051,54 @@ this.fn_goMain = function()
  */
 this.fn_centerLogin = function()
 {
-    // LIB_UTIL.gfn_center를 이용하여 로그인 Div 중앙 정렬
-    this.gfn_center(this.div_login, this);
+    // 2026-11-28 : 시안 A (좌우 분할형) + 로그인 우측 시안 1 (카드형)
+    //   - 왼쪽 브랜드 영역(div_brand) : 화면 너비의 43.75% (1280 기준 560px), 최소 420 ~ 최대 700
+    //   - 로그인 카드(sta_loginCard)   : div_login + 안쪽 여백(fv_cardPadX, fv_cardPadY), 크기 고정
+    //   - 카드는 오른쪽 영역의 가운데 (화면이 커져도 카드 크기는 유지, 위치만 이동)
+    //   - 저작권 · 회사 소개 문구 : 카드 아래
 
-    // 중앙 정렬된 로그인 Div의 가로 위치
-    var nLeft   = this.div_login.getOffsetLeft();
+    var nPadX = 40;     // 카드 좌우 안쪽 여백
+    var nPadY = 38;     // 카드 상하 안쪽 여백
+    var nFoot = 90;     // 카드 아래 문구 영역 높이 (가운데 계산 시 포함)
 
-    // 중앙 정렬된 로그인 Div의 세로 위치
-    var nTop    = this.div_login.getOffsetTop();
+    // 화면 크기
+    var nFormW = this.getOffsetWidth();
+    var nFormH = this.getOffsetHeight();
 
-    // 로그인 Div의 너비
+    // 로그인 입력 영역 및 카드 크기
     var nWidth  = this.div_login.getOffsetWidth();
-
-    // 로그인 Div의 높이
     var nHeight = this.div_login.getOffsetHeight();
+    var nCardW  = nWidth  + nPadX * 2;
+    var nCardH  = nHeight + nPadY * 2;
 
-    // 저작권 문구를 로그인 Div 아래쪽에 배치
-    this.sta_copyright.move(nLeft, nTop + nHeight + 20, nWidth, 30);
+    // 왼쪽 브랜드 영역 너비 : 화면 너비의 43.75% (확대 · 축소해도 비율 유지, 2026-11-29 최대 700 제한 해제)
+    //   - 오른쪽에 카드 + 좌우 여백(40)이 들어가지 않으면 브랜드를 줄이고, 300 미만이면 숨김 (카드 화면 가운데)
+    var nBrandW = Math.round(nFormW * 0.4375);
+    if (nBrandW > nFormW - nCardW - 40) nBrandW = nFormW - nCardW - 40;
+    if (nBrandW < 300) nBrandW = 0;
+
+    this.div_brand.set_visible(nBrandW > 0);
+    if (nBrandW > 0) this.div_brand.move(0, 0, nBrandW, nFormH);
+
+    // 오른쪽 영역 가운데 정렬 (카드 + 아래 문구)
+    var nCardL = nBrandW + Math.max(20, Math.floor((nFormW - nBrandW - nCardW) / 2));
+    var nCardT = Math.max(20, Math.floor((nFormH - nCardH - nFoot) / 2));
+    this.sta_loginCard.move(nCardL, nCardT, nCardW, nCardH);
+
+    // 입력 영역은 카드 안쪽
+    this.div_login.move(nCardL + nPadX, nCardT + nPadY, nWidth, nHeight);
+
+    // 저작권 문구 : 카드 아래
+    this.sta_copyright.move(nCardL, nCardT + nCardH + 28, nCardW, 24);
+
+    // 회사 소개 문구 : 저작권 문구 아래 (카드 가운데 기준, 너비 640)
+    var nDescW = 640;
+    this.sta_companyDesc.move(nCardL + Math.floor((nCardW - nDescW) / 2), nCardT + nCardH + 56, nDescW, 40);
+
+    // 처리중 표시 : 카드 반투명 덮개 + 화면(브라우저) 가로 · 세로 가운데 기존 로딩 이미지(bes_spin.gif)
+    var nWaitSize = 72;
+    this.sta_waitMask.move(nCardL, nCardT, nCardW, nCardH);
+    this.img_wait.move(Math.floor((nFormW - nWaitSize) / 2), Math.floor((nFormH - nWaitSize) / 2), nWaitSize, nWaitSize);
 };
 
 
@@ -756,6 +1122,9 @@ this.fn_clearLoginData = function()
 this.fn_clearPassword = function()
 {
     this.div_login.form.edt_password.set_value(null);
+
+    // 비밀번호 보기 상태 해제 (다시 ●●● 로 표시)
+    this.fn_setPasswordView(false);
 };
 
 
@@ -768,6 +1137,46 @@ this.fn_setLoginRunning = function(bRunning)
 {
     this.fv_isLoginRunning = bRunning;
     this.div_login.form.btn_login.set_enable(!bRunning);
+};
+
+
+/**
+ * @description 처리중 표시 (카드 반투명 덮개 + 가운데 bes_spin.gif)
+ *              - 진행 중인 요청 수를 세어 첫 요청 시작 시 표시, 마지막 요청 종료 시 숨김
+ *              - 응답이 빨라도(서버 미실행 등) 보이도록 최소 표시 시간 적용
+ * @param       {nDelta : Number} 1 : 요청 시작, -1 : 요청 종료
+ */
+this.fn_showWait = function(nDelta)
+{
+    var nMinTime = 1000;   // 최소 표시 시간 (ms)
+
+    this.fv_waitCnt = Math.max(0, (this.fv_waitCnt || 0) + nDelta);
+
+    if (nDelta > 0)
+    {
+        if (this.fv_waitTimer) { clearTimeout(this.fv_waitTimer); this.fv_waitTimer = null; }
+        if (this.fv_waitCnt == 1) this.fv_waitStart = new Date().getTime();
+
+        this.sta_waitMask.set_visible(true);
+        this.img_wait.set_visible(true);
+        return;
+    }
+
+    if (this.fv_waitCnt > 0) return;
+
+    var objForm = this;
+    var fnHide  = function()
+    {
+        objForm.fv_waitTimer = null;
+        if (objForm.fv_waitCnt > 0) return;   // 그 사이 새 요청 시작
+        objForm.sta_waitMask.set_visible(false);
+        objForm.img_wait.set_visible(false);
+    };
+
+    var nRemain = nMinTime - (new Date().getTime() - (this.fv_waitStart || 0));
+
+    if (nRemain > 0) this.fv_waitTimer = setTimeout(fnHide, nRemain);
+    else             fnHide();
 };
 
 
@@ -844,14 +1253,74 @@ this.edt_password_onkeydown = function(obj, e)
 };
 
 /**
+ * @description 비밀번호 보기 / 숨기기 설정
+ *              - 눈 아이콘을 누르고 있는 동안만 true (떼거나 벗어나면 false)
+ *              - bView true  : 입력한 비밀번호를 글자로 표시, 아이콘 눈 감음(besLoginPwHide)
+ *              - bView false : ●●● 로 표시, 아이콘 눈 뜸(besLoginPwShow)
+ * @param       {bView : Boolean} 보기 여부
+ */
+this.fn_setPasswordView = function(bView)
+{
+    var objLogin = this.div_login.form;
+
+    objLogin.edt_password.set_password(!bView);
+    objLogin.btn_pwView.set_cssclass(bView ? "besLoginPwHide" : "besLoginPwShow");
+};
+
+/**
+ * @description 비밀번호 보기(눈 아이콘) 버튼 : 마우스를 누르고 있는 동안만 비밀번호 표시
+ */
+this.div_login_btn_pwView_onlbuttondown = function(obj, e)
+{
+    this.fn_setPasswordView(true);
+};
+
+/**
+ * @description 비밀번호 보기 버튼 : 마우스를 떼면 다시 ●●● 로 표시하고 입력창으로 포커스 이동
+ */
+this.div_login_btn_pwView_onlbuttonup = function(obj, e)
+{
+    this.fn_setPasswordView(false);
+    this.div_login.form.edt_password.setFocus();
+};
+
+/**
+ * @description 비밀번호 보기 버튼 : 누른 채로 버튼 밖으로 벗어나면 다시 ●●● 로 표시
+ */
+this.div_login_btn_pwView_onmouseleave = function(obj, e)
+{
+    this.fn_setPasswordView(false);
+};
+
+/**
  * @description 아이디 입력창 입력 이벤트
  *              한 글자 입력/삭제할 때마다 관리자 여부를 확인하여 비밀번호 저장 체크박스 표시
  */
 this.edt_userId_oninput = function(obj, e)
 {
     //trace("## [edt_userId_oninput] text=[" + obj.text + "]");
+    // 아이디는 영문 대문자 + 숫자만 허용 (특수문자, 공백, 한글 제거)
+    var sClean = this.fn_cleanUserId(obj.text);
+
+    if (sClean != obj.text)
+    {
+        obj.set_value(sClean);
+        obj.setCaretPos(sClean.length);
+    }
+
     // 현재 입력창에 보이는 텍스트 기준으로 표시 여부 설정
     this.fn_setSavePwVisible(obj.text);
+
+    // 저장된 토큰의 아이디와 다르면 토큰 사용 해제
+    this.fn_setTokenMode(this.fv_useToken && this.fn_isTokenUsable(obj.text));
+};
+
+/**
+ * @description 아이디 입력 완료(포커스 이동) 시 로그인 유지 허용 사용자 확인
+ */
+this.edt_userId_onkillfocus = function(obj, e)
+{
+    this.fn_checkTokenUser(obj.value);
 };
 
 /**
@@ -870,38 +1339,41 @@ this.cbo_lang_onitemchanged = function(obj, e)
 };]]></Script>
     <Layouts>
       <Layout width="1280" height="720" screenid="Desktop_screen">
-        <Div id="div_login" taborder="0" left="427" top="128" width="426" height="463" cssclass="besLoginPanel" text="">
+        <Div id="div_brand" taborder="2" left="0" top="0" width="560" height="720" cssclass="besLoginBrand" text="" formscrolltype="none" formscrollbartype="none">
           <Layouts>
-            <Layout width="426" height="463">
-              <Static id="sta_guideTop" taborder="11" text="26" visible="false" left="0" top="0" width="426" height="26" background="lightseagreen" opacity="0.5" textAlign="center"/>
-              <Static id="sta_guideLeft" taborder="12" text="26" visible="false" left="0" top="26" width="26" height="411" background="gold" opacity="0.5" textAlign="center"/>
-              <Static id="sta_guideRight" taborder="13" text="26" visible="false" left="400" top="26" width="26" height="411" background="gold" opacity="0.5" textAlign="center"/>
-              <Static id="sta_guideBottom" taborder="14" text="26" visible="false" left="0" top="437" width="426" height="26" background="lightseagreen" opacity="0.5" textAlign="center"/>
-              <Static id="sta_guideHeaderGap" taborder="15" text="15" visible="false" left="146" top="26" width="15" height="30" background="lightseagreen" opacity="0.5" textAlign="center"/>
-              <Static id="sta_guideTitleGap" taborder="17" text="15" visible="false" left="50" top="145" width="326" height="15" background="lightseagreen" opacity="0.5" textAlign="center"/>
-              <Static id="sta_guideSubtitleGap" taborder="18" text="15" visible="false" left="50" top="188" width="326" height="15" background="lightseagreen" opacity="0.5" textAlign="center"/>
-              <Static id="sta_guideInputGap" taborder="19" text="15" visible="false" left="50" top="225" width="326" height="15" background="lightseagreen" opacity="0.5" textAlign="center"/>
-              <Static id="sta_guideEditGap" taborder="20" text="10" visible="false" left="50" top="272" width="241" height="10" background="lightseagreen" opacity="0.5" textAlign="center"/>
-              <Static id="sta_guideCheckGap" taborder="21" text="15" visible="false" left="50" top="314" width="241" height="15" background="lightseagreen" opacity="0.5" textAlign="center"/>
-              <Static id="sta_guideInputLeft" taborder="25" text="24" visible="false" left="26" top="240" width="24" height="74" background="gold" opacity="0.5" textAlign="center" verticalAlign="middle"/>
-              <Static id="sta_guideButtonLeft" taborder="24" text="5" visible="false" left="291" top="240" width="5" height="74" background="gold" opacity="0.5" textAlign="center" verticalAlign="middle"/>
-              <Static id="sta_guideButtonRight" taborder="22" text="24" visible="false" left="376" top="240" width="24" height="74" background="gold" opacity="0.5" textAlign="center" verticalAlign="middle"/>
-              <Static id="sta_guideBrandGap" taborder="23" text="60" visible="false" left="50" top="353" width="326" height="60" background="lightseagreen" opacity="0.5" textAlign="center"/>
-              <Static id="sta_systemName" taborder="0" left="26" top="26" width="120" height="30" text="BES" cssclass="besLoginSubtitle"/>
-              <Combo id="cbo_lang" taborder="1" left="250" top="26" width="150" height="30" innerdataset="ds_lang" codecolumn="LANG_CD" datacolumn="LANG_NM" value="ko-KR" cssclass="besLoginCombo" onitemchanged="cbo_lang_onitemchanged"/>
-              <Static id="sta_title" taborder="2" left="50" top="90" width="326" height="55" text="BES" textAlign="center" cssclass="besLoginTitle"/>
-              <Static id="sta_loginTitle" taborder="3" left="50" top="160" width="326" height="28" text="로그인" textAlign="center" cssclass="besLoginSubtitle"/>
-              <Static id="sta_subTitle" taborder="4" left="35" top="203" width="356" height="22" text="로그인 후 시스템을 이용하실 수 있습니다." textAlign="center" cssclass="besLoginSubtitle"/>
-              <Edit id="edt_userId" taborder="5" left="50" top="240" width="241" height="32" displaynulltext="아이디" cssclass="besLoginEdit" oninput="edt_userId_oninput"/>
-              <Edit id="edt_password" taborder="6" left="50" top="282" width="241" height="32" password="true" displaynulltext="비밀번호" cssclass="besLoginEdit" onkeydown="edt_password_onkeydown"/>
-              <Button id="btn_login" taborder="7" left="296" top="240" width="80" height="74" text="로그인" cssclass="besLoginButton" onclick="btn_login_onclick"/>
-              <CheckBox id="chk_saveId" taborder="8" left="50" top="329" width="125" height="24" text="아이디 저장" cssclass="besLoginCheckbox"/>
-              <CheckBox id="chk_savePw" taborder="9" left="192" top="329" width="170" height="24" text="비밀번호 저장" cssclass="besLoginCheckbox" visible="false"/>
-              <Static id="sta_brandName" taborder="10" left="50" top="413" width="326" height="24" text="Built1 Enterprise System" textAlign="center" cssclass="besLoginSubtitle"/>
+            <Layout width="560" height="720">
+              <Static id="sta_brandWave" taborder="4" left="0" right="0" bottom="0" height="700" text="" cssclass="besLoginBrandWave"/>
+              <ImageViewer id="img_brandLogo" taborder="0" left="60" top="56" width="112" height="44" image="url('theme://bes_image/login/login_logo_white.png')" stretch="fit" cssclass="besLoginBrandLogo"/>
+              <Static id="sta_brandTitle" taborder="1" left="60" top="220" width="400" height="84" text="BES" cssclass="besLoginBrandTitle"/>
+              <Static id="sta_brandName" taborder="2" left="60" top="306" width="460" height="32" text="Built1 Enterprise System" cssclass="besLoginBrandSub"/>
+              <Static id="sta_brandDesc" taborder="3" left="60" top="352" width="460" height="56" text="업무를 하나로, 더 가볍게.&#10;통합 업무 시스템에 오신 것을 환영합니다." verticalAlign="top" wordWrap="char" cssclass="besLoginBrandDesc"/>
             </Layout>
           </Layouts>
         </Div>
-        <Static id="sta_copyright" taborder="1" left="427" top="611" width="426" height="30" text="© BES. All rights reserved." textAlign="center" cssclass="besLoginCopyright"/>
+        <!-- 2026-11-28 로그인 카드 (시안 1) : div_login 뒤에 배치되는 흰 카드, 위치는 fn_centerLogin 에서 계산 -->
+        <Static id="sta_loginCard" taborder="4" left="670" top="122" width="460" height="426" text="" cssclass="besLoginCard"/>
+        <Div id="div_login" taborder="0" left="710" top="160" width="380" height="350" cssclass="besLoginPanel" text="" formscrolltype="none" formscrollbartype="none">
+          <Layouts>
+            <Layout width="380" height="350">
+              <Static id="sta_loginTitle" taborder="6" left="0" top="0" width="220" height="38" text="로그인" verticalAlign="middle" cssclass="besLoginHeading"/>
+              <Combo id="cbo_lang" taborder="5" left="230" top="2" width="150" height="34" innerdataset="ds_lang" codecolumn="LANG_CD" datacolumn="LANG_NM" value="ko-KR" cssclass="besLoginCombo" onitemchanged="cbo_lang_onitemchanged"/>
+              <Static id="sta_subTitle" taborder="7" left="0" top="44" width="380" height="22" text="로그인 후 시스템을 이용하실 수 있습니다." cssclass="besLoginSubtitle"/>
+              <Static id="sta_idLabel" taborder="8" left="0" top="96" width="200" height="20" text="아이디" cssclass="besLoginLabel"/>
+              <Edit id="edt_userId" taborder="0" left="0" top="120" width="380" height="42" displaynulltext="아이디" cssclass="besLoginEdit" inputmode="upper" inputtype="numberandenglish" imemode="alpha" oninput="edt_userId_oninput" onkillfocus="edt_userId_onkillfocus"/>
+              <Static id="sta_pwLabel" taborder="9" left="0" top="178" width="200" height="20" text="비밀번호" cssclass="besLoginLabel"/>
+              <Edit id="edt_password" taborder="1" left="0" top="202" width="380" height="42" password="true" displaynulltext="비밀번호" cssclass="besLoginEdit" padding="0px 44px 0px 14px" onkeydown="edt_password_onkeydown"/>
+              <Button id="btn_pwView" taborder="10" left="342" top="211" width="30" height="24" text="" tabstop="false" cssclass="besLoginPwShow" cursor="pointer" tooltiptext="누르고 있는 동안 비밀번호 보기" onlbuttondown="div_login_btn_pwView_onlbuttondown" onlbuttonup="div_login_btn_pwView_onlbuttonup" onmouseleave="div_login_btn_pwView_onmouseleave"/>
+              <CheckBox id="chk_saveId" taborder="2" left="0" top="258" width="150" height="24" text="아이디 저장" cssclass="besLoginCheckbox"/>
+              <CheckBox id="chk_savePw" taborder="3" left="160" top="258" width="200" height="24" text="비밀번호 저장" cssclass="besLoginCheckbox" visible="false"/>
+              <Button id="btn_login" taborder="4" left="0" top="302" width="380" height="44" text="로그인" cssclass="besLoginButton" onclick="btn_login_onclick"/>
+            </Layout>
+          </Layouts>
+        </Div>
+        <Static id="sta_copyright" taborder="1" left="710" top="600" width="380" height="24" text="© BES. All rights reserved." textAlign="center" cssclass="besLoginCopyright"/>
+        <Static id="sta_companyDesc" taborder="3" left="580" top="628" width="640" height="40" text="빌트원은 기업 규모에 맞는 방법론을 채택하여 업무 프로세스 개선 및 시스템 구현 부문에 대한 실적을 인정 받고 있으며&#10;또한, 성공적인 프로젝트를 이끌수 있는 최적의 파트너로 자리 매김하고 있습니다." textAlign="center" verticalAlign="top" wordWrap="char" cssclass="besLoginCompany"/>
+        <!-- 로그인 처리중 표시 (fn_centerLogin : 카드 위치, fn_setLoginRunning : 표시/숨김) -->
+        <Static id="sta_waitMask" taborder="11" left="670" top="122" width="460" height="426" text="" visible="false" cssclass="besLoginWaitMask"/>
+        <ImageViewer id="img_wait" taborder="12" left="864" top="299" width="72" height="72" visible="false" image="url('theme://bes_icon/spin/bes_spin.gif')" stretch="fixaspectratio" cssclass="besLoginWait"/>
       </Layout>
     </Layouts>
   </Form>

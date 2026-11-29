@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+                     "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!--
+    프로파일 등록(SYS11010M) SQL : bsys.sys_profile
+    - 공통 저장(saveList) : insertProfile / updateProfile / deleteProfile
+    - #{USER_ID} : 세션 사용자 ID 자동 설정 (화면에서 보내지 않음)
+    2026.11.29  Built1  최초 생성
+-->
+<mapper namespace="SYS11010M">
+
+    <!-- 프로파일 목록 조회 : 프로파일ID 앞부분 일치, 프로파일명 포함 -->
+    <select id="selectProfileList" parameterType="map" resultType="map">
+        select /* SYS11010M.selectProfileList */
+               'N'                                           as "CHK"
+              ,sp.profile_cd                                 as "PROFILE_CD"
+              ,sp.profile_name                               as "PROFILE_NAME"
+              ,sp.profile_value                              as "PROFILE_VALUE"
+              ,sp.remark                                     as "REMARK"
+              ,to_char(sp.update_date, 'YYYY-MM-DD HH24:MI') as "UPDATE_DATE"
+              ,sp.update_by                                  as "UPDATE_BY"
+          from sys_profile sp
+         where 1=1
+        <if test='PROFILE_CD != null and PROFILE_CD != ""'>
+           and sp.profile_cd like upper(#{PROFILE_CD}) || '%'
+        </if>
+        <if test='PROFILE_NAME != null and PROFILE_NAME != ""'>
+           and sp.profile_name like '%' || #{PROFILE_NAME} || '%'
+        </if>
+         order by sp.profile_cd
+    </select>
+
+    <!-- 프로파일 등록 : 프로파일ID 는 대문자 · 공백 제거 -->
+    <insert id="insertProfile" parameterType="map">
+        insert /* SYS11010M.insertProfile */ into sys_profile (
+             profile_cd
+            ,profile_name
+            ,profile_value
+            ,remark
+            ,create_date
+            ,create_by
+            ,update_date
+            ,update_by
+        ) values (
+             upper(trim(#{PROFILE_CD}))
+            ,#{PROFILE_NAME}
+            ,#{PROFILE_VALUE}
+            ,#{REMARK, jdbcType=VARCHAR}
+            ,sysdate
+            ,#{USER_ID}
+            ,sysdate
+            ,#{USER_ID}
+        )
+    </insert>
+
+    <!-- 프로파일 수정 : 프로파일ID 는 수정 불가 (키) -->
+    <update id="updateProfile" parameterType="map">
+        update /* SYS11010M.updateProfile */ sys_profile
+           set profile_name  = #{PROFILE_NAME}
+              ,profile_value = #{PROFILE_VALUE}
+              ,remark        = #{REMARK, jdbcType=VARCHAR}
+              ,update_date   = sysdate
+              ,update_by     = #{USER_ID}
+         where profile_cd    = #{PROFILE_CD}
+    </update>
+
+    <!-- 프로파일 삭제 -->
+    <delete id="deleteProfile" parameterType="map">
+        delete /* SYS11010M.deleteProfile */ from sys_profile
+         where profile_cd = #{PROFILE_CD}
+    </delete>
+
+</mapper>

@@ -9,8 +9,11 @@
  ===============================================================================
  ● this.gfn_dataSetChange			: DataSet 데이터 변경여부 체크 함수
  ● this.gfn_resetSelectionOnlyRows 	: DataSet 체크박스만 변경된 행의 변경 상태 초기화 함수
+ ● this.gfn_checkSaveData 			: 저장 전 변경 데이터 확인 (체크박스만 변경된 행 정리 + 변경여부 체크 + 안내 메시지)
  ● this.gfn_transaction				: DataSet 데이터를 처리(신규/수정/삭제/조회 등)하기 위한 서비스를 호출하는 트랜잭션 함수
+ ●                                    (서버 처리 중 상단 B 로고 → 처리중 이미지 top_logo_wait.png, 끝나면 원래 로고)
  ● this.gfn_setRowCount 			: Dataset 전체 건수를 Static에 표시하는 함수
+ ● this._gfn_mapTranError			: (내부) 트랜잭션 오류 메시지를 사용자용 공통 메시지로 변환 (DB · 시간초과 · 통신)
  */
 
 
@@ -102,6 +105,36 @@ pForm.gfn_resetSelectionOnlyRows = function(objDs)
 };
 
 /**
+ * @description     저장 전 변경 데이터 확인
+ *                  1) 체크박스만 변경된 기존 행의 변경 상태 초기화 (gfn_resetSelectionOnlyRows)
+ *                  2) 신규 · 수정 · 삭제 행 존재 여부 확인 (gfn_dataSetChange)
+ *                  3) 변경 데이터가 없으면 안내 메시지 표시 (NM-ALT-10020 : 변경된 데이터가 존재하지 않습니다.)
+ * @param           {objDs    : nexacro.NormalDataset} 대상 Dataset
+ * @param           {bShowMsg : Boolean}               안내 메시지 표시 여부 (기본값 true)
+ * @return          {Boolean}                          true : 저장할 데이터 있음, false : 없음
+ * @example         if (!this.gfn_checkSaveData(this.ds_message)) return;
+ * @since           2026-11-28
+ */
+pForm.gfn_checkSaveData = function(objDs, bShowMsg)
+{
+    if (!objDs) return false;
+
+    // 체크박스만 변경된 행 정리
+    this.gfn_resetSelectionOnlyRows(objDs);
+
+    // 변경 데이터 확인
+    if (this.gfn_dataSetChange(objDs)) return true;
+
+    // 변경 데이터 없음 안내
+    if (bShowMsg !== false)
+    {
+        this.gfn_msgBox("NM-ALT-10020");   // 변경된 데이터가 존재하지 않습니다.
+    }
+
+    return false;
+};
+
+/**
  * @description		DataSet 데이터를 처리(신규/수정/삭제/조회 등)하기 위한 서비스를 호출하는 트랜잭션 함수
  * @param 			{sSvcID			: String}	서비스ID 명칭
  * @param  			{sSvcURL		: String} 	controller 호출하기 위한 서비스 URL
@@ -119,13 +152,146 @@ pForm.gfn_transaction = function(sSvcID, sSvcURL, sInDataSets, sOutDataSets, sAr
 	if(pForm.gfn_isNull(nDataType)) nDataType = 0;
 	if(pForm.gfn_isNull(bCompress)) bCompress = false;
 	if(pForm.gfn_isNull(sCallbackFunc)) sCallbackFunc = "_gfn_callback";
-	this.transaction(sSvcID, sSvcURL, sInDataSets, sOutDataSets, sArgument, sCallbackFunc, bAsync, nDataType, bCompress);
+
+	// 2026-11-29 : 화면 콜백은 보관하고, 공통 콜백(_gfn_tranCallback)에서 처리중 표시 해제 후 호출
+	if (!this._gfv_tranCallback) this._gfv_tranCallback = {};
+	this._gfv_tranCallback[sSvcID] = sCallbackFunc;
+
+	// 서버 처리 중 표시 (상단 B 로고 → 처리중 이미지)
+	this._gfn_waitLogo(1);
+
+	try
+	{
+		this.transaction(sSvcID, sSvcURL, sInDataSets, sOutDataSets, sArgument, "_gfn_tranCallback", bAsync, nDataType, bCompress);
+	}
+	catch (e)
+	{
+		this._gfn_waitLogo(-1);
+		throw e;
+	}
+};
+
+/**
+ * @description     트랜잭션 공통 콜백 (내부) : 처리중 표시 해제 후 화면 콜백 호출
+ * @since           2026-11-29
+ */
+pForm._gfn_tranCallback = function(sSvcID, nErrCd, sErrMsg)
+{
+	this._gfn_waitLogo(-1);
+
+	// 2026-11-29 : 기술 오류 문구(ORA-, HTTP 등)는 사용자용 공통 메시지로 변환 (원문은 trace)
+	if (nErrCd < 0) sErrMsg = this._gfn_mapTranError(sSvcID, nErrCd, sErrMsg);
+
+	var objMap    = this._gfv_tranCallback || {};
+	var callback  = objMap[sSvcID];
+	delete objMap[sSvcID];
+
+	if (typeof callback == "function")
+	{
+		callback.call(this, sSvcID, nErrCd, sErrMsg);
+		return;
+	}
+
+	var fnCallback = this[callback || "_gfn_callback"];
+	if (typeof fnCallback == "function")
+	{
+		fnCallback.call(this, sSvcID, nErrCd, sErrMsg);
+	}
+};
+
+/**
+ * @description     트랜잭션 오류 메시지 변환 (내부)
+ *                  - DB 오류   (ORA- · TNS · JDBC · SQL 등)       → NM-ERR-10010
+ *                  - 시간 초과 (timeout · timed out)              → NM-ERR-10020
+ *                  - 통신 오류 (빈 메시지 · HTTP · 404/50x · 연결) → NM-ERR-10000
+ *                  - 그 외(업무 메시지 등)는 원문 그대로
+ *                  - 메시지번호가 gds_message 에 없으면 원문 그대로 (메시지 등록 전에도 동작)
+ * @param           {sSvcID  : String} 서비스ID
+ * @param           {nErrCd  : Number} 오류코드
+ * @param           {sErrMsg : String} 오류메시지 원문
+ * @return          {String} 화면에 표시할 오류메시지
+ * @since           2026-11-29
+ */
+pForm._gfn_mapTranError = function(sSvcID, nErrCd, sErrMsg)
+{
+	var sOrg = (sErrMsg == null) ? "" : String(sErrMsg);
+	var sNum = "";
+
+	if      (/ORA-\d+|TNS[:\-]|JDBC|SQLException|SQL\s*Error|BadSqlGrammar|DataAccess|Connection\s*pool/i.test(sOrg)) sNum = "NM-ERR-10010";   // 데이터베이스 처리 중 오류
+	else if (/time\s*out|timed\s*out/i.test(sOrg))                                                                  sNum = "NM-ERR-10020";   // 응답 시간 초과
+	else if (sOrg == "" || /HTTP|\b(404|500|502|503|504)\b|FAIL|CONNECT|network|communication/i.test(sOrg))       sNum = "NM-ERR-10000";   // 서버 통신 오류
+
+	if (sNum == "") return sOrg;
+
+	// 공통 메시지에 등록된 번호만 변환
+	var gdsMessage = nexacro.getApplication().gds_message;
+	if (!gdsMessage || gdsMessage.findRow("MESSAGE_NUM", sNum) < 0) return sOrg;
+
+	trace("[트랜잭션 오류] " + sSvcID + " (" + nErrCd + ") " + sOrg);
+
+	return this._gfn_selMessage(sNum);
+};
+
+/**
+ * @description     서버 처리 중 상단 B 로고 표시 (내부)
+ *                  - 진행 중인 요청 수를 Application 에 세어, 첫 요청 시작 시 처리중 이미지, 마지막 요청 종료 시 원래 로고
+ *                  - 로그인 화면 등 상단 프레임이 없으면 건너뜀
+ * @param           {nDelta : Number} 1 : 요청 시작, -1 : 요청 종료
+ * @since           2026-11-29
+ */
+pForm._gfn_waitLogo = function(nDelta)
+{
+	var objApp = nexacro.getApplication();
+	var nCnt   = Math.max(0, (objApp._gfv_waitCnt || 0) + nDelta);
+
+	objApp._gfv_waitCnt = nCnt;
+
+	// 첫 요청 시작 · 마지막 요청 종료 때만 이미지 변경 (진행 중 이미지 다시 그리지 않음)
+	if (nDelta > 0 && nCnt != 1) return;
+	if (nDelta < 0 && nCnt != 0) return;
+
+	// 처리중 이미지 최소 표시 시간 (ms) : 응답이 빨라도 한 바퀴는 보이도록 (2026-11-29)
+	// top_logo_wait.png : 36프레임 × 60ms = 2160ms (한 바퀴, 원래 로고 방향에서 끝남)
+	var nMinTime = 2160;
+
+	try
+	{
+		var objTop = objApp.mainframe.VFrameSetMain.VFrameSetWork.TopFrame.form;
+		if (!objTop || !objTop.img_Brand) return;
+
+		// 상단 로고 항상 회전 (Form_Top.fv_logoAlwaysSpin) 이면 이미지 전환 안 함
+		if (objTop.fv_logoAlwaysSpin) return;
+
+		if (nCnt > 0)
+		{
+			// 이전 요청의 복원 예약이 남아 있으면 취소 (처리중 이미지 유지)
+			if (objApp._gfv_waitTimer) { clearTimeout(objApp._gfv_waitTimer); objApp._gfv_waitTimer = null; }
+
+			objApp._gfv_waitStart = new Date().getTime();
+			objTop.img_Brand.set_image("url('theme://bes_image/main/top_logo_wait.png')");
+			return;
+		}
+
+		// 마지막 요청 종료 : 최소 표시 시간이 지난 뒤 원래 로고로 복원
+		var nRemain = nMinTime - (new Date().getTime() - (objApp._gfv_waitStart || 0));
+
+		var fnRestore = function()
+		{
+			objApp._gfv_waitTimer = null;
+			if ((objApp._gfv_waitCnt || 0) > 0) return;   // 그 사이 새 요청 시작
+			objTop.img_Brand.set_image("url('theme://bes_image/main/top_logo.png')");
+		};
+
+		if (nRemain > 0) objApp._gfv_waitTimer = setTimeout(fnRestore, nRemain);
+		else             fnRestore();
+	}
+	catch (e) {}
 };
 
 pForm._gfn_callback = function(sServiceID, nErrorCode, sErrorMessage)
 {
 	if(nErrorCode < 0) {
-		alert("[라이브러리 오류] : " + sErrorMessage);
+		this.gfn_msgBox("NM-ERR-10030", [sErrorMessage]);   // 처리 중 오류가 발생했습니다. {1}
 		return;
 	}
 };

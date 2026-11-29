@@ -1,0 +1,63 @@
+/***************************************************************************************
+ * BES 사용자 폰트 정의
+ * 파일   : E:\BES\workspace\bes\src\main\bes-ui\_resource_\_font_\bes_font.css
+ * 연결   : bes_font.xfont (@import) → environment.xml userfontid="font::bes_font.xfont"
+ *
+ * ★ 글꼴 일괄 관리 ★
+ *   - 모든 CSS(theme.xcss, bes_[영역코드]_css.xcss)는 font-family 를 "BESFont" 로만 사용
+ *   - 화면 전체 글꼴을 바꾸려면 아래 "BESFont" 의 src 만 변경 (이 파일 1곳)
+ *       예) 맑은 고딕 : src: local('Malgun Gothic') ...           ← 현재
+ *           Pretendard : src: url('./Pretendard-Regular.woff2') format('woff2');
+ *   - 굵기는 400(보통) / 700(굵게) 두 가지만 사용
+ *---------------------------------------------------------------------------------------
+ * 2026-11-28  Built1  Pretendard.css → bes_font.css 명칭 변경 (bes_ 표준)
+ * 2026-11-28  Built1  "BESFont" 추가 : 맑은 고딕 (윈도우 화면에서 또렷하게), 글꼴 일괄 관리
+ ***************************************************************************************/
+
+/* ===== BESFont : 화면 공통 글꼴 (현재 맑은 고딕) ===== */
+@font-face {
+    font-family: 'BESFont';
+    font-style: normal;
+    font-weight: 400;
+    src: local('Malgun Gothic'), local('MalgunGothic'), local('맑은 고딕');
+}
+
+@font-face {
+    font-family: 'BESFont';
+    font-style: normal;
+    font-weight: 700;
+    src: local('Malgun Gothic Bold'), local('MalgunGothicBold'), local('맑은 고딕 Bold');
+}
+
+/* ===== Pretendard : 보관용 (BESFont 를 Pretendard 로 바꿀 때 아래 woff2 사용) ===== */
+/* 400 Regular */
+@font-face {
+    font-family: 'Pretendard';
+    font-style: normal;
+    font-weight: 400;
+    src: url('./Pretendard-Regular.woff2') format('woff2');
+}
+
+/* 500 Medium */
+@font-face {
+    font-family: 'Pretendard';
+    font-style: normal;
+    font-weight: 500;
+    src: url('./Pretendard-Medium.woff2') format('woff2');
+}
+
+/* 600 SemiBold */
+@font-face {
+    font-family: 'Pretendard';
+    font-style: normal;
+    font-weight: 600;
+    src: url('./Pretendard-SemiBold.woff2') format('woff2');
+}
+
+/* 700 Bold */
+@font-face {
+    font-family: 'Pretendard';
+    font-style: normal;
+    font-weight: 700;
+    src: url('./Pretendard-Bold.woff2') format('woff2');
+}

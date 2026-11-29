@@ -18,8 +18,9 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import com.nexacro.uiadapter.spring.core.annotation.ParamDataSet;
 import com.nexacro.uiadapter.spring.core.data.NexacroResult;
 
+import erp.core.log.SysLogAspect;
+import erp.core.util.ServerEnv;
 import erp.core.util.SessionConst;
-import erp.core.util.SessionUserInfo;
 import erp.sys.service.SYS10000MService;
 import erp.sys.vo.SYS10000MVO;
 import lombok.extern.slf4j.Slf4j;
@@ -40,6 +41,11 @@ import static erp.core.util.MessageFinder.*;
  * 2026.11.12        Built1             로그인시간 세션정보 추가, 사용자정보 팝업 연동
  * 2026.11.16        Built1             비밀번호 검증 WAS 이관, 입력값 검증 추가,
  *                                      조회 파라미터에서 비밀번호 제외, 로그인 결과 처리 통합
+ * 2026.11.28        Built1             로그인 유지 토큰(sys_token) 적용 : 비밀번호 저장 대체, 입력 Dataset dsLogin → inLogin
+ * 2026.11.28        Built1             아이디 : 영문 대문자 + 숫자만 허용 (특수문자 제거, 대문자 변환)
+ * 2026.11.29        Built1             한글 메시지 → 메시지번호(JM) 적용, 로그인 유지 허용 사용자 확인(checkTokenUser.do) 추가
+ * 2026.11.29        Built1             로그인 로그 : 사용자ID · 실패 결과를 요청 속성으로 전달 (SysLogAspect → sys_log)
+ * 2026.11.29        Built1             로그인 결과(outLogin)에 실행 환경(SERVER_ENV) 추가
  */
 @Slf4j
 @Controller
@@ -53,7 +59,7 @@ public class SYS10000MController {
     private static final String RESULT_FAIL    = "F";
 
     /** 로그인 실패 기본 메시지 (ID 존재 여부를 노출하지 않도록 공통 문구 사용) */
-    private static final String MSG_LOGIN_FAIL = "사용자ID 또는 비밀번호가 올바르지 않습니다.";
+    private static final String MSG_LOGIN_FAIL = "JM-ALT-10050";   // 사용자ID 또는 비밀번호가 올바르지 않습니다.
 
     /** 로그인시간 표시 형식 */
     private static final DateTimeFormatter LOGIN_TIME_FORMAT = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
@@ -66,13 +72,14 @@ public class SYS10000MController {
      * @author              : Built1
      * @date                : 2026.11.03
      * @description         : 사용자 로그인 인증 후 세션정보 등록 및 사용자정보·프로파일·메뉴 반환
-     * @param paramMap      : 로그인 요청정보 (dsLogin : USER_ID, PASSWORD, LANG_CD)
+     * @param paramMap      : 로그인 요청정보 (inLogin : USER_ID, PASSWORD, LANG_CD, LOGIN_TOKEN, SAVE_TOKEN_YN)
+     *                        PASSWORD 가 비어 있고 LOGIN_TOKEN 이 있으면 토큰으로 인증
      * @param request       : HTTP 요청정보
-     * @return              : outLogin, outSelectUserInfo, outSelectProfileList, outSelectMenuList
+     * @return              : outLogin(RESULT_CD, RESULT_DESCR, LOGIN_TOKEN), outSelectUserInfo, outSelectProfileList, outSelectMenuList
      * @throws Exception
      */
     @RequestMapping(value = "login.do")
-    public NexacroResult login(@ParamDataSet(name = "dsLogin") Map<String, Object> paramMap
+    public NexacroResult login(@ParamDataSet(name = "inLogin") Map<String, Object> paramMap
                               ,HttpServletRequest request) throws Exception {
 
         NexacroResult result = new NexacroResult();
@@ -80,30 +87,43 @@ public class SYS10000MController {
         // 요청 Dataset이 비어 있는 경우 대비
         Map<String, Object> reqMap = (paramMap == null) ? Collections.emptyMap() : paramMap;
 
-        String sUserId   = toStr(reqMap.get("USER_ID"));
+        String sUserId   = String.valueOf(reqMap.get("USER_ID") == null ? "" : reqMap.get("USER_ID")).replaceAll("[^A-Za-z0-9]", "").toUpperCase();   // 영문 대문자 + 숫자만
         String sPassword = toStr(reqMap.get("PASSWORD"));
         String sLangCd   = toStr(reqMap.get("LANG_CD"));
+        String sToken    = toStr(reqMap.get("LOGIN_TOKEN"));
+        String sSaveYn   = toStr(reqMap.get("SAVE_TOKEN_YN"));
+
+        // 비밀번호 대신 저장된 토큰으로 로그인하는 경우
+        boolean bTokenLogin = isBlank(sPassword) && !isBlank(sToken);
 
         log.debug("## [ LOGIN ] sUserId : {}", sUserId);
         log.debug("## [ LOGIN ] sLangCd : {}", sLangCd);
 
+        // 로그인 로그 : 세션 생성 전이므로 입력 아이디로 기록 (비밀번호 · 토큰은 기록하지 않음)
+        request.setAttribute(SysLogAspect.ATTR_USER_ID, sUserId);
+
         // ----------------------------------------------------------------------------
         // 1. 입력값 검증 (화면 검증과 별개로 서버에서도 확인)
         // ----------------------------------------------------------------------------
-        if (isBlank(sUserId) || isBlank(sPassword)) {
-            return addLoginResult(result, RESULT_FAIL, MSG_LOGIN_FAIL);
+        if (isBlank(sUserId) || (isBlank(sPassword) && !bTokenLogin)) {
+            return loginFail(result, request, toMessage(MSG_LOGIN_FAIL, sLangCd));
         }
 
         // ----------------------------------------------------------------------------
-        // 2. 비밀번호 검증 및 결과 기록 (실패 횟수, 계정 잠금)
+        // 2. 비밀번호 또는 토큰 검증 및 결과 기록 (실패 횟수, 계정 잠금)
+        //    만료된 토큰 자동 삭제 (프로파일 LOGIN_TOKEN_AUTO_DEL_YN = Y)
         // ----------------------------------------------------------------------------
-        Map<String, Object> loginResultMap = service.checkLogin(sUserId, sPassword);
+        service.deleteExpiredToken();
+
+        Map<String, Object> loginResultMap = bTokenLogin
+                ? service.checkToken(sUserId, sToken)
+                : service.checkLogin(sUserId, sPassword);
 
         String sResultCd    = toStr(loginResultMap.get("RESULT_CD"));
         String sResultDescr = toStr(loginResultMap.get("RESULT_DESCR"));
 
         if (!RESULT_SUCCESS.equals(sResultCd)) {
-            return addLoginResult(result, RESULT_FAIL, isBlank(sResultDescr) ? MSG_LOGIN_FAIL : sResultDescr);
+            return loginFail(result, request, toMessage(isBlank(sResultDescr) ? MSG_LOGIN_FAIL : sResultDescr, sLangCd));
         }
 
         // ----------------------------------------------------------------------------
@@ -121,14 +141,10 @@ public class SYS10000MController {
         @SuppressWarnings("unchecked")
         Map<String, Object> comUserInfoMap = (Map<String, Object>) allDataMap.get("comUserInfo");
 
-        // 인증은 성공했으나 사용자정보(사원 매핑 등)가 없는 경우
-        // 로그인 성공 후 : getMessage("JM-ALT-10041");
-        // 로그인 전      : getMessageWithoutSession("JM-ALT-10041", sLangCd);
-        log.debug("## [ LOGIN ] 성공-getMessageWithoutSession(\"JM-ALT-10041\", sLangCd) : {}", getMessageWithoutSession("JM-ALT-10041", sLangCd));
-        log.debug("## [ LOGIN ] 성공-SessionUserInfo.getLangCd()                         : {}", SessionUserInfo.getLangCd());
+        // 인증은 성공했으나 사용자정보(사원 매핑 등)가 없는 경우 (로그인 전이라 요청 언어코드로 조회)
         if (comUserInfoMap == null) {
             log.warn("## [ LOGIN ] 사용자정보 없음 : {}", sUserId);
-            return addLoginResult(result, RESULT_FAIL, getMessageWithoutSession("JM-ALT-10041", sLangCd));  // 사용자정보가 등록되지 않았습니다. 관리자에게 문의해 주세요.
+            return loginFail(result, request, getMessageWithoutSession("JM-ALT-10041", sLangCd));  // 사용자정보가 등록되지 않았습니다. 관리자에게 문의해 주세요.
         }
 
         // ----------------------------------------------------------------------------
@@ -149,17 +165,26 @@ public class SYS10000MController {
         session.setMaxInactiveInterval(SessionConst.SESSION_TIMEOUT);
 
         // ----------------------------------------------------------------------------
-        // 5. 응답 Dataset 구성
+        // 5. 로그인 유지 토큰 : 저장 선택 + 허용 사용자(LOGIN_TOKEN_USER_LIST)면 새 토큰 발급 (매 로그인마다 교체), 그 외 삭제
+        // ----------------------------------------------------------------------------
+        String sNewToken = null;
+
+        if ("Y".equals(sSaveYn) && service.isTokenUser(sUserId)) {
+            sNewToken = service.issueToken(sUserId, request.getRemoteAddr(), request.getHeader("User-Agent"));
+        } else {
+            service.deleteToken(sUserId);
+        }
+
+        // ----------------------------------------------------------------------------
+        // 6. 응답 Dataset 구성
         // ----------------------------------------------------------------------------
         result.addDataSet("outSelectUserInfo"   , Collections.singletonList(toUserInfoMap(loginUserVO)));  // gds_user_info
         result.addDataSet("outSelectProfileList", toList(allDataMap.get("sysProfileList")));               // gds_profile
         result.addDataSet("outSelectMenuList"   , toList(allDataMap.get("comUserMenuList")));              // gds_menu
 
-        // 로그인 성공 후 : getMessage("JM-ALT-10041");
-        log.debug("## [ LOGIN ] 성공-sUserId                      : {}", sUserId);
-        log.debug("## [ LOGIN ] 성공-getMessage(\"JM-ALT-10041\") : {}", getMessage("JM-ALT-10041"));
+        log.debug("## [ LOGIN ] 성공-sUserId : {}", sUserId);
 
-        return addLoginResult(result, RESULT_SUCCESS, sResultDescr);
+        return addLoginResult(result, RESULT_SUCCESS, sResultDescr, sNewToken);
     }
 
     /**
@@ -180,7 +205,7 @@ public class SYS10000MController {
 
         if (sessionUserVO == null) {
             result.setErrorCode(-1);
-            result.setErrorMsg("세션이 만료되었습니다. 다시 로그인해 주세요.");
+            result.setErrorMsg(getMessage("JM-ALT-10090"));   // 세션이 만료되었습니다. 다시 로그인해 주세요.
             return result;
         }
 
@@ -200,6 +225,29 @@ public class SYS10000MController {
         }
 
         result.addDataSet("outSelectUserInfo", Collections.singletonList(toUserInfoMap(sessionUserVO)));   // gds_user_info
+
+        return result;
+    }
+
+    /**
+     * 로그인 유지(토큰 저장) 허용 사용자 확인 : 로그인 화면에서 저장 체크박스 표시 여부 판단 (로그인 전 호출)
+     * @param paramMap      : inLogin (USER_ID)
+     * @return              : outCheckTokenUser (TOKEN_USER_YN : Y/N)
+     */
+    @RequestMapping(value = "checkTokenUser.do")
+    public NexacroResult checkTokenUser(@ParamDataSet(name = "inLogin") Map<String, Object> paramMap) throws Exception {
+
+        NexacroResult result = new NexacroResult();
+
+        // 1. 아이디 정리 (영문 대문자 + 숫자만)
+        Object oUserId = (paramMap == null) ? null : paramMap.get("USER_ID");
+        String sUserId = String.valueOf(oUserId == null ? "" : oUserId).replaceAll("[^A-Za-z0-9]", "").toUpperCase();
+
+        // 2. 프로파일 LOGIN_TOKEN_USER_LIST 기준 허용 여부
+        Map<String, Object> outMap = new HashMap<>();
+        outMap.put("TOKEN_USER_YN", !isBlank(sUserId) && service.isTokenUser(sUserId) ? "Y" : "N");
+
+        result.addDataSet("outCheckTokenUser", Collections.singletonList(outMap));
 
         return result;
     }
@@ -234,10 +282,29 @@ public class SYS10000MController {
      * @return              : 응답 객체
      */
     private NexacroResult addLoginResult(NexacroResult result, String resultCd, String resultDescr) {
+        return addLoginResult(result, resultCd, resultDescr, null);
+    }
+
+    // 로그인 실패 응답 + 로그 결과(F) · 사유 기록
+    private NexacroResult loginFail(NexacroResult result, HttpServletRequest request, String sMessage) {
+        request.setAttribute(SysLogAspect.ATTR_RESULT_CD, RESULT_FAIL);
+        request.setAttribute(SysLogAspect.ATTR_ERROR_MSG, sMessage);
+        return addLoginResult(result, RESULT_FAIL, sMessage);
+    }
+
+    // 메시지번호(JM-ALT-10050 등)면 요청 언어코드로 변환, 그 외(DB 프로시저 메시지 등)는 그대로
+    private String toMessage(String text, String langCd) {
+        return (text != null && text.matches("^[NJ]M-[A-Z]{3}-\\d{5}$")) ? getMessageWithoutSession(text, langCd) : text;
+    }
+
+    // 로그인 결과 Dataset(outLogin) 추가 + 로그인 유지 토큰 (저장 선택 시)
+    private NexacroResult addLoginResult(NexacroResult result, String resultCd, String resultDescr, String loginToken) {
 
         Map<String, Object> outLoginMap = new HashMap<>();
         outLoginMap.put("RESULT_CD",    resultCd);
         outLoginMap.put("RESULT_DESCR", resultDescr);
+        outLoginMap.put("LOGIN_TOKEN",  loginToken);
+        outLoginMap.put("SERVER_ENV",   ServerEnv.get());   // 실행 환경 (local · dev · prod) : 화면 상단 환경 표시
 
         result.addDataSet("outLogin", Collections.singletonList(outLoginMap));
 

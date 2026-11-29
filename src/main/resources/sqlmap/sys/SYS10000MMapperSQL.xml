@@ -3,22 +3,23 @@
 
 <!--
     =====================================================================================
-    파일명      : SYS10000MMapper.xml
+    파일명      : SYS10000M.xml
     설명        : 사용자 로그인 인증 및 로그인 후 조회
     =====================================================================================
     2026.11.02  Built1  최초 생성
     2026.11.16  Built1  loginPassword 삭제 (비밀번호 검증 WAS 이관), 바인딩 변수 대문자 적용
+    2026.11.28  Built1  namespace 프로그램ID(SYS10000M) 변경 : 공통 DAO 사용, 로그인 유지 토큰 SQL 추가
     =====================================================================================
 -->
 
-<mapper namespace="erp.sys.service.impl.SYS10000MMapper">
+<mapper namespace="SYS10000M">
 
     <!-- =========================================================
          로그인 검증용 비밀번호 해시 및 계정상태 조회
          결과 키 : PASSWORD, USER_YN, LOCK_YN
     ========================================================== -->
     <select id="selectLoginPassword" parameterType="string" resultType="map">
-        select /* SYS10000MMapper.selectLoginPassword */
+        select /* SYS10000M.selectLoginPassword */
                cu.password
               ,cu.user_yn
               ,cu.lock_yn
@@ -34,7 +35,7 @@
     ========================================================== -->
 	<update id="loginResult" statementType="CALLABLE" parameterType="map">
 	    begin
-	    	/* SYS10000MMapper.loginResult */
+	    	/* SYS10000M.loginResult */
 		    { call bcom.com_user_pkg.login_result_p(
 		          #{USER_ID,      mode=IN,  jdbcType=VARCHAR}
 		        , #{SUCCESS_YN,   mode=IN,  jdbcType=VARCHAR}
@@ -49,7 +50,7 @@
          파라미터 : USER_ID(필수), LANG_CD
     ========================================================== -->
     <select id="selectLoginUserInfo" parameterType="map" resultType="map">
-        select /* SYS10000MMapper.selectLoginUserInfo */
+        select /* SYS10000M.selectLoginUserInfo */
                nvl(#{LANG_CD}, 'KO') as lang_cd
               ,cuiv.user_id
               ,cuiv.user_nm
@@ -81,7 +82,7 @@
          현재는 MDI 탭 최대 개수만 조회
     ========================================================== -->
     <select id="selectProfileList" resultType="map">
-        select /* SYS10000MMapper.selectProfileList */
+        select /* SYS10000M.selectProfileList */
                sp.profile_cd
               ,sp.profile_name
               ,sp.profile_value
@@ -96,7 +97,7 @@
          수정예정 : 사용자 / 권한 / 메뉴 조회
     ========================================================== -->
     <select id="selectMenuList" parameterType="map" resultType="map">
-        select /* SYS10000MMapper.selectMenuList */
+        select /* SYS10000M.selectMenuList */
                cm.menu_id
               ,cm.parent_menu_cd
               ,cm.child_menu_cd
@@ -127,5 +128,66 @@
                  ,cm.menu_id
 
     </select>
+
+    <!-- =========================================================
+         프로파일 값 조회 (LOGIN_TOKEN_DAYS, LOGIN_TOKEN_AUTO_DEL_YN 등)
+    ========================================================== -->
+    <select id="selectProfileValue" parameterType="string" resultType="string">
+        select /* SYS10000M.selectProfileValue */
+               sp.profile_value
+          from sys_profile sp
+         where sp.profile_cd = #{PROFILE_CD}
+    </select>
+
+    <!-- =========================================================
+         로그인 유지 토큰 조회 (TOKEN_HASH, VALID_YN : 만료 전 Y)
+    ========================================================== -->
+    <select id="selectToken" parameterType="map" resultType="map">
+        select /* SYS10000M.selectToken */
+               st.token_hash
+              ,case when st.expire_date &gt; sysdate then 'Y' else 'N' end as valid_yn
+          from sys_token st
+         where st.user_id = #{USER_ID}
+    </select>
+
+    <!-- =========================================================
+         로그인 유지 토큰 등록 · 변경 (해시만 저장, 만료일 = 현재 + TOKEN_DAYS)
+    ========================================================== -->
+    <update id="mergeToken" parameterType="map">
+        merge /* SYS10000M.mergeToken */
+         into sys_token st
+        using (select #{USER_ID} as user_id from dual) src
+           on (st.user_id = src.user_id)
+         when matched then update set
+              st.token_hash    = #{TOKEN_HASH}
+             ,st.expire_date   = sysdate + #{TOKEN_DAYS}
+             ,st.last_use_date = sysdate
+             ,st.client_ip     = #{CLIENT_IP, jdbcType=VARCHAR}
+             ,st.client_info   = #{CLIENT_INFO, jdbcType=VARCHAR}
+             ,st.update_date   = sysdate
+             ,st.update_by     = #{USER_ID}
+         when not matched then insert
+              (user_id, token_hash, expire_date, last_use_date, client_ip, client_info, create_date, create_by, update_date, update_by)
+         values
+              (#{USER_ID}, #{TOKEN_HASH}, sysdate + #{TOKEN_DAYS}, sysdate, #{CLIENT_IP, jdbcType=VARCHAR}, #{CLIENT_INFO, jdbcType=VARCHAR}, sysdate, #{USER_ID}, sysdate, #{USER_ID})
+    </update>
+
+    <!-- =========================================================
+         로그인 유지 토큰 삭제 (사용자)
+    ========================================================== -->
+    <delete id="deleteToken" parameterType="map">
+        delete /* SYS10000M.deleteToken */
+          from sys_token st
+         where st.user_id = #{USER_ID}
+    </delete>
+
+    <!-- =========================================================
+         만료된 로그인 유지 토큰 일괄 삭제
+    ========================================================== -->
+    <delete id="deleteExpiredToken">
+        delete /* SYS10000M.deleteExpiredToken */
+          from sys_token st
+         where st.expire_date &lt; sysdate
+    </delete>
 
 </mapper>

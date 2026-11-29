@@ -16,8 +16,7 @@
     <!-- 2026.10.01 :: Nexacro UIAdapter에서 제공하는 Oracle 전용 DBMS 클래스를 Spring 컨터이너 객체에 등록 -->
     <bean id="oracleDbms" class="com.nexacro.uiadapter.spring.dao.dbms.Oracle" />
     
-    <!-- 
-    <bean id="hsqlDbms"   class="com.nexacro.uiadapter.spring.dao.dbms.Hsql" />
+    <!-- 2026.11.29 :: 메모리 DB(HSQL) 항목 삭제
     <bean id="mssqlDbms"  class="com.nexacro.uiadapter.spring.dao.dbms.Mssql" />
     <bean id="mysqlDbms"  class="com.nexacro.uiadapter.spring.dao.dbms.Mysql" />
     <bean id="tiberoDbms" class="com.nexacro.uiadapter.spring.dao.dbms.Tibero" />
@@ -34,7 +33,6 @@
                  <entry key="Oracle"     value-ref="oracleDbms"/>
                  
                  <!-- 
-                 <entry key="HSQL Database Engine" value-ref="hsqlDbms"/>
                  <entry key="Microsoft SQL Server" value-ref="mssqlDbms"/>
                  <entry key="MySQL"      value-ref="mysqlDbms"/>
                 <entry key="Tibero"     value-ref="tiberoDbms"/>

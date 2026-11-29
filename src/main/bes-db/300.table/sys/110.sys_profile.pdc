@@ -10,7 +10,7 @@ create table bsys.sys_profile
 (
      profile_cd              varchar2(30)   not null
     ,profile_name            varchar2(50)   not null
-    ,profile_value           varchar2(30)   not null
+    ,profile_value           varchar2(1000) not null
     ,remark                  varchar2(4000)
     ,create_date             date           default sysdate
     ,create_by               varchar2(50)   default 'ADMIN'
