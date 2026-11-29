@@ -20,6 +20,7 @@
  * 2026-11-28  Built1  글꼴 일괄 관리 : 모든 font 를 "BESFont" 로 통일 (실제 글꼴은 _font_\bes_font.css 에서 한 번만 지정)
  * 2026-11-29  Built1  그리드 셀 짧은 알림 → 풍선 도움말 : sta_WF_cellTip 변경, sta_WF_cellTipTailUp / Down 추가 (5초 표시)
  * 2026-11-29  Built1  홈 화면(Form_Work) 클래스 추가 : besHome* (카드 · 제목 · 요약 숫자 · 막대 · 자주 쓰는 화면 · 상태 셀)
+ * 2026-11-29  Built1  화면 도움말 아이콘(btn_WF_help, 제목 옆 윗첨자 14px) · 프로그램ID 작은 글씨(font_WF_pgmId) 추가
  ***************************************************************************************/
 
 /* =========================================================
@@ -929,5 +930,48 @@
 
 /* 오류 메시지 셀 */
 .Grid .body .row .cell.besHomeErr { color : #B23A3A; }
+
+/* =========================================================
+   WF - 화면 도움말 아이콘 (2026-11-29, 공통 gfn_showProgramId 에서 생성)
+   - 제목 오른쪽 위 윗첨자처럼 작게 : 14px 원형, 회색 테두리 → 마우스 올림 남색
+   - 도움말 미등록 화면 : 흐리게 (disabled)
+   ========================================================= */
+.Button.btn_WF_help,
+.Button.btn_WF_help[userstatus=selected]
+{
+    background : #FFFFFF;
+    color : #6B778A;
+    font : bold 9px/normal "BESFont", "Malgun Gothic", "Arial";
+    -nexa-border : 1px solid #9AA6B8;
+    border-radius : 7px;
+    -nexa-edge : none;
+    -nexa-padding : 0px;
+    -nexa-text-align : center;
+}
+
+.Button.btn_WF_help[status=mouseover],
+.Button.btn_WF_help[status=focused],
+.Button.btn_WF_help[userstatus=pushed]
+{
+    background : #2E4B78;
+    color : #FFFFFF;
+    -nexa-border : 1px solid #2E4B78;
+    -nexa-edge : none;
+}
+
+.Button.btn_WF_help[status=disabled]
+{
+    background : #FFFFFF;
+    color : #C3CAD4;
+    -nexa-border : 1px solid #D5DBE3;
+    -nexa-edge : none;
+}
+
+/* 화면 제목 옆 [ 프로그램ID ] : 작은 글씨 10px #9AA4B4 */
+.Static.font_WF_pgmId
+{
+    color : #9AA4B4;
+    font : 10px/normal "BESFont", "Malgun Gothic", "Arial";
+}
 ]]></CSSData>
 </XCSS>

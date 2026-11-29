@@ -1,0 +1,889 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<FDL version="2.1">
+  <Form id="COM10010M" width="1007" height="720" titletext="코드등록" onload="fn_init">
+    <Layouts>
+      <Layout height="720" mobileorientation="landscape" width="1007">
+        <Static id="sta_margin_left" taborder="0" text="10" left="0" top="0" width="10" height="720" background="aqua" textAlign="center" visible="false"/>
+        <Static id="sta_margin_top" taborder="1" text="10" left="0" top="0" width="1007" height="10" background="aqua" textAlign="center" visible="false"/>
+        <Static id="sta_margin_right" taborder="2" text="10" left="997" top="0" width="10" height="720" background="aqua" textAlign="center" visible="false"/>
+        <Static id="sta_margin_bottom" taborder="3" text="10" left="0" top="710" width="1007" height="10" background="aqua" textAlign="center" visible="false"/>
+        <Div id="div_com" taborder="4" text="28" left="10" top="sta_margin_top:0" height="28" right="10">
+          <Layouts>
+            <Layout>
+              <Static id="sta_title" taborder="0" text="코드등록" left="35" top="2" width="229" height="24" cssclass="font_WF_title" fittocontents="width"/>
+              <Button id="btn_pageTitle" taborder="1" left="0" top="2" width="24" height="24" onclick="nfn_searchOpen_onclick" cssclass="btn_WF_pageTitle"/>
+              <Button id="btn_save" taborder="2" top="2" height="24" right="4" width="68" onclick="fn_save" tooltiptext="저장" cssclass="btn_WF_save" text="저장"/>
+            </Layout>
+          </Layouts>
+        </Div>
+        <Div id="div_search" taborder="5" left="10" top="div_com:5" height="46" background="#EEF2F9" right="10" formscrolltype="none" formscrollbartype="none" text="" border="1px solid #D5DEEA">
+          <Layouts>
+            <Layout>
+              <Static id="sta_marginTop" taborder="9" text="11" background="aqua" textAlign="center" visible="false" height="11" left="0" top="0" right="0"/>
+              <Static id="sta_marginBottom" taborder="10" text="11" background="aqua" textAlign="center" visible="false" left="0" right="0" height="11" top="35"/>
+              <Static id="sta_margin_left" taborder="11" text="10" left="0" top="0" width="10" background="aqua" textAlign="center" visible="false" bottom="0"/>
+              <Static id="sta_code_type_txt" taborder="0" text="코드유형" left="sta_margin_left:0" top="11" width="100" height="24" verticalAlign="middle" textAlign="right" cssclass="font_WF"/>
+              <Edit id="edt_code_type_txt" taborder="1" left="sta_code_type_txt:5" top="sta_marginTop:0" width="160" bottom="sta_marginBottom:0" maxlength="200" cssclass="font_WF" onkeyup="fn_search_onkeyup"/>
+              <Static id="sta_code_txt" taborder="2" text="코드" left="edt_code_type_txt:10" top="11" width="100" height="24" verticalAlign="middle" textAlign="right" cssclass="font_WF"/>
+              <Edit id="edt_code_txt" taborder="3" left="sta_code_txt:5" top="sta_marginTop:0" width="160" bottom="sta_marginBottom:0" maxlength="200" cssclass="font_WF" onkeyup="fn_search_onkeyup"/>
+              <Static id="sta_use_yn" taborder="4" text="사용여부" left="edt_code_txt:10" top="11" width="100" height="24" verticalAlign="middle" textAlign="right" cssclass="font_WF"/>
+              <Combo id="cbo_use_yn" taborder="5" left="sta_use_yn:5" top="sta_marginTop:0" width="110" bottom="sta_marginBottom:0" innerdataset="ds_cbo_use_yn" codecolumn="CODE" datacolumn="CODE_NM" cssclass="font_WF" text=""/>
+              <Button id="btn_searchClear" taborder="8" text="초기화" top="11" height="24" width="68" right="4" tooltiptext="초기화" onclick="fn_searchClear" cssclass="btn_WF_searchClear"/>
+              <Button id="btn_search" taborder="7" text="조회" top="11" height="24" width="68" right="btn_searchClear:2" tooltiptext="조회" onclick="fn_search" cssclass="btn_WF_search"/>
+            </Layout>
+          </Layouts>
+        </Div>
+        <Div id="div_titleType" taborder="6" text="32" left="10" top="div_search:5" height="32" right="10">
+          <Layouts>
+            <Layout>
+              <Button id="btn_gridTitle" taborder="0" left="0" top="4" width="24" height="24" cssclass="btn_WF_gridTitle"/>
+              <Static id="sta_gridTitle" taborder="1" text="코드유형 목록" left="btn_gridTitle:5" top="4" width="68" height="24" cssclass="font_WF_listTitle" fittocontents="width" verticalAlign="middle"/>
+              <Static id="sta_titleCnt" taborder="2" text="| 0건" left="sta_gridTitle:4" top="4" width="40" height="24" cssclass="font_WF_titleCnt" fittocontents="width" verticalAlign="middle"/>
+              <Button id="btn_delRow" taborder="6" text="행삭제" top="4" width="68" height="24" right="4" tooltiptext="행삭제" onclick="fn_del_row_type" cssclass="btn_WF_delRow"/>
+              <Button id="btn_addRow" taborder="5" text="행추가" top="4" width="68" height="24" right="btn_delRow:2" tooltiptext="행추가" onclick="fn_add_row_type" cssclass="btn_WF_addRow"/>
+              <Button id="btn_excel_down" taborder="4" text="엑셀다운로드" top="4" width="100" height="24" right="btn_addRow:2" tooltiptext="엑셀다운로드" onclick="fn_excel_down" cssclass="btn_WF_excelDown"/>
+              <Button id="btn_excel_up" taborder="3" text="엑셀업로드" top="4" width="100" height="24" right="btn_excel_down:2" tooltiptext="엑셀업로드" onclick="fn_excel_up" cssclass="btn_WF_excelUp"/>
+            </Layout>
+          </Layouts>
+        </Div>
+        <Grid id="grd_codeType" taborder="7" left="10" top="div_titleType:0" right="10" height="142" binddataset="ds_codeType" selecttype="row" autoenter="select" autofittype="none" onheadclick="fn_grd_onheadclick" oncellclick="fn_grd_oncellclick" oncelldblclick="fn_grd_oncelldblclick" cssclass="font_WF_grid">
+          <Formats>
+            <Format id="default">
+              <Columns>
+                <Column size="44"/>
+                <Column size="42"/>
+                <Column size="160"/>
+                <Column size="190"/>
+                <Column size="130"/>
+                <Column size="85"/>
+                <Column size="110"/>
+                <Column size="110"/>
+                <Column size="100"/>
+              </Columns>
+              <Rows>
+                <Row size="28" band="head"/>
+                <Row size="28"/>
+              </Rows>
+              <Band id="head">
+                <Cell text="No"/>
+                <Cell col="1" text="0" edittype="checkbox" displaytype="checkboxcontrol" checkboxtruevalue="Y" checkboxfalsevalue="N"/>
+                <Cell col="2" text="*코드유형"/>
+                <Cell col="3" text="*코드유형명"/>
+                <Cell col="4" text="*약칭"/>
+                <Cell col="5" text="생성유형"/>
+                <Cell col="6" text="시작일자"/>
+                <Cell col="7" text="종료일자"/>
+                <Cell col="8" text="비고"/>
+              </Band>
+              <Band id="body">
+                <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNewNo' : ''" text="expr:currow+1" edittype="none" textAlign="center"/>
+                <Cell col="1" text="bind:CHK" displaytype="checkboxcontrol" edittype="checkbox" textAlign="center" checkboxtruevalue="Y" checkboxfalsevalue="N" cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''"/>
+                <Cell col="2" text="bind:CODE_TYPE" edittype="expr:dataset.getRowType(currow)==2?'text':'none'" textAlign="left" editinputtype="english" editinputmode="upper" cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''"/>
+                <Cell col="3" text="bind:CODE_TYPE_NM" edittype="text" textAlign="left" cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''"/>
+                <Cell col="4" text="bind:CODE_TYPE_NM_S" edittype="text" textAlign="left" cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''"/>
+                <Cell col="5" text="bind:CREATE_TYPE_CD" displaytype="combocontrol" edittype="combo" combodataset="ds_grd_create_type_cd" combocodecol="CODE" combodatacol="CODE_NM" textAlign="center" cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''"/>
+                <Cell col="6" text="bind:START_DATE" displaytype="date" edittype="date" textAlign="center" calendardateformat="yyyy-MM-dd" calendardisplaynulltype="none" cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''"/>
+                <Cell col="7" text="bind:END_DATE" displaytype="date" edittype="date" textAlign="center" calendardateformat="yyyy-MM-dd" calendardisplaynulltype="none" cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''"/>
+                <Cell col="8" text="bind:REMARK" edittype="text" textAlign="left" cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''"/>
+              </Band>
+            </Format>
+          </Formats>
+        </Grid>
+        <Div id="div_titleCode" taborder="8" text="32" left="10" top="grd_codeType:5" height="32" right="10">
+          <Layouts>
+            <Layout>
+              <Button id="btn_gridTitle" taborder="0" left="0" top="4" width="24" height="24" cssclass="btn_WF_gridTitle"/>
+              <Static id="sta_gridTitle" taborder="1" text="코드 목록" left="btn_gridTitle:5" top="4" width="68" height="24" cssclass="font_WF_listTitle" fittocontents="width" verticalAlign="middle"/>
+              <Static id="sta_titleCnt" taborder="2" text="| 0건" left="sta_gridTitle:4" top="4" width="40" height="24" cssclass="font_WF_titleCnt" fittocontents="width" verticalAlign="middle"/>
+              <Button id="btn_delRow" taborder="6" text="행삭제" top="4" width="68" height="24" right="4" tooltiptext="행삭제" onclick="fn_del_row_code" cssclass="btn_WF_delRow"/>
+              <Button id="btn_addRow" taborder="5" text="행추가" top="4" width="68" height="24" right="btn_delRow:2" tooltiptext="행추가" onclick="fn_add_row_code" cssclass="btn_WF_addRow"/>
+              <Button id="btn_excel_down" taborder="4" text="엑셀다운로드" top="4" width="100" height="24" right="btn_addRow:2" tooltiptext="엑셀다운로드" onclick="fn_excel_down" cssclass="btn_WF_excelDown"/>
+              <Button id="btn_excel_up" taborder="3" text="엑셀업로드" top="4" width="100" height="24" right="btn_excel_down:2" tooltiptext="엑셀업로드" onclick="fn_excel_up" cssclass="btn_WF_excelUp"/>
+            </Layout>
+          </Layouts>
+        </Div>
+        <Grid id="grd_code" taborder="9" left="10" top="div_titleCode:0" right="10" bottom="10" binddataset="ds_code" selecttype="row" autoenter="select" autofittype="none" onheadclick="fn_grd_onheadclick" oncellclick="fn_grd_oncellclick" oncelldblclick="fn_grd_oncelldblclick" cssclass="font_WF_grid">
+          <Formats>
+            <Format id="default">
+              <Columns>
+                <Column size="44"/>
+                <Column size="42"/>
+                <Column size="90"/>
+                <Column size="160"/>
+                <Column size="110"/>
+                <Column size="70"/>
+                <Column size="110"/>
+                <Column size="110"/>
+                <Column size="120"/>
+                <Column size="120"/>
+                <Column size="120"/>
+                <Column size="120"/>
+                <Column size="120"/>
+                <Column size="90"/>
+                <Column size="90"/>
+                <Column size="90"/>
+                <Column size="90"/>
+                <Column size="90"/>
+                <Column size="110"/>
+                <Column size="110"/>
+                <Column size="110"/>
+                <Column size="110"/>
+                <Column size="110"/>
+                <Column size="250"/>
+              </Columns>
+              <Rows>
+                <Row size="28" band="head"/>
+                <Row size="28"/>
+              </Rows>
+              <Band id="head">
+                <Cell text="No"/>
+                <Cell col="1" text="0" edittype="checkbox" displaytype="checkboxcontrol" checkboxtruevalue="Y" checkboxfalsevalue="N"/>
+                <Cell col="2" text="*코드"/>
+                <Cell col="3" text="*코드명"/>
+                <Cell col="4" text="*약칭"/>
+                <Cell col="5" text="정렬순서"/>
+                <Cell col="6" text="시작일자"/>
+                <Cell col="7" text="종료일자"/>
+                <Cell col="8" text="부가문자1"/>
+                <Cell col="9" text="부가문자2"/>
+                <Cell col="10" text="부가문자3"/>
+                <Cell col="11" text="부가문자4"/>
+                <Cell col="12" text="부가문자5"/>
+                <Cell col="13" text="부가숫자1"/>
+                <Cell col="14" text="부가숫자2"/>
+                <Cell col="15" text="부가숫자3"/>
+                <Cell col="16" text="부가숫자4"/>
+                <Cell col="17" text="부가숫자5"/>
+                <Cell col="18" text="부가날짜1"/>
+                <Cell col="19" text="부가날짜2"/>
+                <Cell col="20" text="부가날짜3"/>
+                <Cell col="21" text="부가날짜4"/>
+                <Cell col="22" text="부가날짜5"/>
+                <Cell col="23" text="비고"/>
+              </Band>
+              <Band id="body">
+                <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNewNo' : ''" text="expr:currow+1" edittype="none" textAlign="center"/>
+                <Cell col="1" text="bind:CHK" displaytype="checkboxcontrol" edittype="checkbox" textAlign="center" checkboxtruevalue="Y" checkboxfalsevalue="N" cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''"/>
+                <Cell col="2" text="bind:CODE" edittype="expr:dataset.getRowType(currow)==2?'text':'none'" textAlign="left" editinputtype="english" editinputmode="upper" cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''"/>
+                <Cell col="3" text="bind:CODE_NM" edittype="text" textAlign="left" cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''"/>
+                <Cell col="4" text="bind:CODE_NM_S" edittype="text" textAlign="left" cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''"/>
+                <Cell col="5" text="bind:SORT_ORDER" edittype="text" textAlign="right" editinputtype="digit" cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''"/>
+                <Cell col="6" text="bind:START_DATE" displaytype="date" edittype="date" textAlign="center" calendardateformat="yyyy-MM-dd" calendardisplaynulltype="none" cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''"/>
+                <Cell col="7" text="bind:END_DATE" displaytype="date" edittype="date" textAlign="center" calendardateformat="yyyy-MM-dd" calendardisplaynulltype="none" cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''"/>
+                <Cell col="8" text="bind:ATTR_CHR1" edittype="text" textAlign="left" cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''"/>
+                <Cell col="9" text="bind:ATTR_CHR2" edittype="text" textAlign="left" cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''"/>
+                <Cell col="10" text="bind:ATTR_CHR3" edittype="text" textAlign="left" cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''"/>
+                <Cell col="11" text="bind:ATTR_CHR4" edittype="text" textAlign="left" cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''"/>
+                <Cell col="12" text="bind:ATTR_CHR5" edittype="text" textAlign="left" cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''"/>
+                <Cell col="13" text="bind:ATTR_NUM1" edittype="text" textAlign="right" editinputtype="number" cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''"/>
+                <Cell col="14" text="bind:ATTR_NUM2" edittype="text" textAlign="right" editinputtype="number" cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''"/>
+                <Cell col="15" text="bind:ATTR_NUM3" edittype="text" textAlign="right" editinputtype="number" cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''"/>
+                <Cell col="16" text="bind:ATTR_NUM4" edittype="text" textAlign="right" editinputtype="number" cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''"/>
+                <Cell col="17" text="bind:ATTR_NUM5" edittype="text" textAlign="right" editinputtype="number" cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''"/>
+                <Cell col="18" text="bind:ATTR_DATE1" displaytype="date" edittype="date" textAlign="center" calendardateformat="yyyy-MM-dd" calendardisplaynulltype="none" cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''"/>
+                <Cell col="19" text="bind:ATTR_DATE2" displaytype="date" edittype="date" textAlign="center" calendardateformat="yyyy-MM-dd" calendardisplaynulltype="none" cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''"/>
+                <Cell col="20" text="bind:ATTR_DATE3" displaytype="date" edittype="date" textAlign="center" calendardateformat="yyyy-MM-dd" calendardisplaynulltype="none" cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''"/>
+                <Cell col="21" text="bind:ATTR_DATE4" displaytype="date" edittype="date" textAlign="center" calendardateformat="yyyy-MM-dd" calendardisplaynulltype="none" cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''"/>
+                <Cell col="22" text="bind:ATTR_DATE5" displaytype="date" edittype="date" textAlign="center" calendardateformat="yyyy-MM-dd" calendardisplaynulltype="none" cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''"/>
+                <Cell col="23" text="bind:REMARK" edittype="text" textAlign="left" cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''"/>
+              </Band>
+            </Format>
+          </Formats>
+        </Grid>
+      </Layout>
+    </Layouts>
+    <Script type="xscript5.1"><![CDATA[/***************************************************************************************
+ * 프로젝트        : Built1 Enterprise System 구축 프로젝트
+ * 업무구분        : 공통관리
+ * 파일명          : COM10010M.xfdl
+ * 작성자          : Built1
+ * 작성일          : 2026-11-29
+ *
+ * 화면            : 코드등록
+ * 설명            : 공통코드(코드유형 · 코드)를 등록하고 관리하는 기능
+ *                   - 위 : 코드유형 목록 (4행 고정), 아래 : 선택한 코드유형의 코드 목록 (화면 하단까지 채움)
+ *                   - 저장 : 코드유형 · 코드 변경분을 한 번에 저장 (서버 한 트랜잭션)
+ *---------------------------------------------------------------------------------------
+ * 변경일            변경자            변경내역
+ *---------------------------------------------------------------------------------------
+ * 2026-11-29        Built1            최초작성 (템플릿 TPL10000M 기준, 시안 A : 위 / 아래)
+ * 2026-11-29        Built1            신규 코드유형 · 코드 대문자 입력, 날짜 컬럼 넓이 110, 코드유형 비고 오른쪽까지 채움 (gfn_gridFitCol)
+ * 2026-11-29        Built1            저장 전 코드유형에도 코드 추가 가능 (한 번에 저장), 코드 변경 취소 확인 NM-CNF-10060
+ ***************************************************************************************/
+
+
+/***************************************************************************************
+ * 1. 폼 변수
+ ***************************************************************************************/
+
+// 서버 URL 접두어 : [업무구분ID]/[프로그램ID]/ (COM10010MController)
+this.fv_svcUrl     = "svcUrl::com/COM10010M/";
+
+// 코드유형 행 이동 확인용
+this.fv_skipCheck  = false;   // true : 코드 변경 확인 없이 행 이동
+this.fv_noReload   = false;   // true : 행 이동해도 코드 다시 조회 안 함 (코드유형 행삭제 중)
+this.fv_nextRow    = -1;      // 확인 후 이동할 코드유형 행
+this.fv_pending    = "";      // 확인 후 처리 : search(조회) · move(행 이동) · addType(코드유형 행추가)
+
+// 저장 후 다시 선택할 코드유형
+this.fv_keepType   = "";
+
+// 코드유형 조회 중 (조회 결과 적재 때 자동 행 이동으로 코드가 두 번 조회되지 않도록)
+this.fv_loading    = false;
+
+
+/***************************************************************************************
+ * 2. 폼 오픈
+ ***************************************************************************************/
+/**
+ * @description  화면 초기화
+ *               - 조회조건 · 그리드 콤보 공통코드 조회
+ *               - 목록 건수 0건 표시, 필수 항목 * 붉은색 표시
+ * @event        Form : onload
+ * @see          gfn_getCode, gfn_setRowCount, gfn_essential
+ */
+this.fn_init = function(obj:Form, e:nexacro.LoadEventInfo)
+{
+    // 화면 제목 옆 프로그램ID 표시 (프로파일 PGM_ID_SHOW_USER_LIST 사용자만)
+    this.gfn_showProgramId(this);
+
+    // 조회조건 공통코드
+    this.gfn_getCode(this, "ds_cbo_use_yn", "YN_CD", "", "Y");                   // 사용여부 (전체 포함)
+
+    // 그리드 공통코드
+    this.gfn_getCode(this, "ds_grd_create_type_cd", "CREATE_TYPE_CD", "", "N");  // 생성유형
+
+    // 코드유형 목록 : 비고 컬럼만 늘려 오른쪽 끝까지 채움 (가로 스크롤 없음)
+    this.gfn_gridFitCol(this.grd_codeType, [0, 1, 2, 3, 4, 5, 6, 7]);
+
+    // 건수 초기화
+    this.gfn_setRowCount(this.ds_codeType, this.div_titleType.form.sta_titleCnt);
+    this.gfn_setRowCount(this.ds_code    , this.div_titleCode.form.sta_titleCnt);
+
+    // 필수항목 * 붉은색 표기
+    this.gfn_essential(this);
+};
+
+
+/***************************************************************************************
+ * 3. 공통 버튼
+ ***************************************************************************************/
+/**
+ * @description  조회
+ *               - 저장하지 않은 변경사항이 있으면 확인 (NM-CNF-10020)
+ *               - 코드유형 조회 후 첫 행(또는 저장 전 선택한 코드유형)의 코드 조회
+ * @event        div_search.btn_search : onclick
+ */
+this.fn_search = function(obj, e)
+{
+    if (this.fn_isChanged())
+    {
+        this.fv_pending = "search";
+        this.gfn_msgBox("NM-CNF-10020", null, "fn_msgCallback", "YN");   // 저장하지 않은 변경사항이 있습니다. 다시 조회하시겠습니까?
+        return;
+    }
+
+    this.fn_searchCodeType();
+};
+
+
+/**
+ * @description  조회초기화
+ * @event        div_search.btn_searchClear : onclick
+ * @see          gfn_searchClear
+ */
+this.fn_searchClear = function(obj, e)
+{
+    this.gfn_searchClear(this.div_search);
+};
+
+
+/**
+ * @description  저장
+ *               - 코드유형 · 코드 변경 데이터 확인 (없으면 NM-ALT-10020)
+ *               - 필수 · 중복 검증 후 두 목록을 한 번에 저장
+ * @event        div_com.btn_save : onclick
+ * @see          gfn_resetSelectionOnlyRows, fn_validate, gfn_transaction
+ */
+this.fn_save = function(obj, e)
+{
+    if (!this.fn_isChanged())
+    {
+        this.gfn_msgBox("NM-ALT-10020");   // 변경된 데이터가 존재하지 않습니다.
+        return;
+    }
+
+    if (!this.fn_validate()) return;
+
+    // 저장 후 다시 선택할 코드유형
+    this.fv_keepType = this.ds_codeType.getColumn(this.ds_codeType.rowposition, "CODE_TYPE") || "";
+
+    var sSvcID        = "saveCode";
+    var sSvcURL       = this.fv_svcUrl + "saveCode.do";
+    var sInDatasets   = "inCodeType=ds_codeType:U inCode=ds_code:U";
+    var sOutDatasets  = "";
+    var sArgument     = "";   // 사용자 ID 는 서버 세션에서 조회
+    var sCallbackFunc = "fn_callBack";
+
+    this.gfn_transaction(sSvcID, sSvcURL, sInDatasets, sOutDatasets, sArgument, sCallbackFunc);
+};
+
+
+/***************************************************************************************
+ * 4. 추가 공통 버튼
+ *    행추가, 행삭제, 엑셀다운로드, 엑셀업로드
+ ***************************************************************************************/
+/**
+ * @description  코드유형 행추가
+ *               - 코드 목록에 저장하지 않은 변경이 있으면 취소 확인 (NM-CNF-10060)
+ * @event        div_titleType.btn_addRow : onclick
+ * @see          fn_addType
+ */
+this.fn_add_row_type = function(obj, e)
+{
+    this.gfn_resetSelectionOnlyRows(this.ds_code);
+
+    if (this.gfn_dataSetChange(this.ds_code))
+    {
+        this.fv_pending = "addType";
+        this.gfn_msgBox("NM-CNF-10060", null, "fn_msgCallback", "YN");   // 변경사항이 존재합니다. 계속하시겠습니까?
+        return;
+    }
+
+    this.fn_addType();
+};
+
+
+/**
+ * @description  코드유형 행 추가 실행 : 첫 행 추가 + 기본값 (생성유형 사용자 U, 시작일자 오늘) + 코드 목록 비움
+ * @see          gfn_gridAddRow
+ */
+this.fn_addType = function()
+{
+    this.fv_skipCheck = true;
+    this.gfn_gridAddRow(this.grd_codeType, this.div_titleType.form.sta_titleCnt);   // onrowposchanged → 코드 목록 비움
+    this.fv_skipCheck = false;
+
+    var nRow = this.ds_codeType.rowposition;
+    if (nRow >= 0 && this.ds_codeType.getRowType(nRow) == Dataset.ROWTYPE_INSERT)
+    {
+        this.ds_codeType.setColumn(nRow, "CREATE_TYPE_CD", "U");
+        this.ds_codeType.setColumn(nRow, "START_DATE"    , this.fn_today());
+        this.ds_codeType.setColumn(nRow, "CODE_CNT"      , 0);
+    }
+};
+
+
+/**
+ * @description  코드유형 행삭제
+ *               - 하위 코드가 있는 코드유형은 삭제 불가 (NM-ALT-10150)
+ *               - 선택 중인 코드유형을 지우면 이동한 행의 코드 조회, 아니면 코드 목록 유지
+ * @event        div_titleType.btn_delRow : onclick
+ * @see          gfn_gridDelRow
+ */
+this.fn_del_row_type = function(obj, e)
+{
+    var objDs = this.ds_codeType;
+
+    for (var i = 0; i < objDs.rowcount; i++)
+    {
+        if (objDs.getColumn(i, "CHK") == "Y" && nexacro.toNumber(objDs.getColumn(i, "CODE_CNT"), 0) > 0)
+        {
+            this.gfn_msgBox("NM-ALT-10150", [objDs.getColumn(i, "CODE_TYPE")]);   // {1} 코드유형은 하위 코드가 있어 삭제할 수 없습니다.
+            return;
+        }
+    }
+
+    var bCurDel = (objDs.rowposition >= 0 && objDs.getColumn(objDs.rowposition, "CHK") == "Y");
+
+    this.fv_noReload = true;
+    this.gfn_gridDelRow(this.grd_codeType, this.div_titleType.form.sta_titleCnt);
+    this.fv_noReload = false;
+
+    if (bCurDel) this.fn_searchCode(objDs.rowposition);
+};
+
+
+/**
+ * @description  코드 행추가
+ *               - 코드유형이 없거나, 신규 코드유형의 코드유형 값이 비어 있으면 안내 (NM-ALT-10010) 후 해당 셀로 이동
+ *               - 신규(저장 전) 코드유형에도 추가 가능 → 저장 시 코드유형 · 코드를 한 번에 저장
+ * @event        div_titleCode.btn_addRow : onclick
+ * @see          gfn_gridAddRow, gfn_gridFocusCell
+ */
+this.fn_add_row_code = function(obj, e)
+{
+    var nTypeRow  = this.ds_codeType.rowposition;
+    var nTypeCell = this.gfn_getGridColumnIndex(this.grd_codeType, "CODE_TYPE");
+    var sCodeType = (nTypeRow < 0) ? "" : this.ds_codeType.getColumn(nTypeRow, "CODE_TYPE");
+
+    if (this.gfn_isNull(sCodeType))
+    {
+        var objForm = this;
+        this.gfn_msgBox("NM-ALT-10010", [this.gfn_getGridHeaderText(this.grd_codeType, nTypeCell)], function()   // {1} 항목은 필수입니다.
+        {
+            if (nTypeRow >= 0) objForm.gfn_gridFocusCell(objForm.grd_codeType, nTypeRow, nTypeCell);
+        });
+        return;
+    }
+
+    this.gfn_gridAddRow(this.grd_code, this.div_titleCode.form.sta_titleCnt);
+
+    var nRow = this.ds_code.rowposition;
+    this.ds_code.setColumn(nRow, "CODE_TYPE" , sCodeType);
+    this.ds_code.setColumn(nRow, "START_DATE", this.fn_today());
+};
+
+
+/**
+ * @description  코드 행삭제
+ * @event        div_titleCode.btn_delRow : onclick
+ * @see          gfn_gridDelRow
+ */
+this.fn_del_row_code = function(obj, e)
+{
+    this.gfn_gridDelRow(this.grd_code, this.div_titleCode.form.sta_titleCnt);
+};
+
+
+/**
+ * @description  엑셀다운로드 (추후 구현)
+ * @event        div_titleType · div_titleCode.btn_excel_down : onclick
+ */
+this.fn_excel_down = function(obj, e)
+{
+    this.gfn_msgBox("NM-INF-10010");   // 엑셀다운로드 기능 연결 후 테스트할 예정입니다.
+};
+
+
+/**
+ * @description  엑셀업로드 (추후 구현)
+ * @event        div_titleType · div_titleCode.btn_excel_up : onclick
+ */
+this.fn_excel_up = function(obj, e)
+{
+    this.gfn_msgBox("NM-INF-10000");   // 개발 예정입니다.
+};
+
+
+/***************************************************************************************
+ * 5. 콜백
+ ***************************************************************************************/
+/**
+ * @description  트랜잭션 콜백
+ *               - selectCodeTypeList : 건수 갱신, 저장 전 선택한 코드유형(없으면 첫 행) 선택 → 코드 조회
+ *               - selectCodeList     : 코드 건수 갱신 (결과 없음 안내 안 함)
+ *               - saveCode           : 저장 완료 안내 후 재조회
+ * @event        gfn_transaction 완료
+ */
+this.fn_callBack = function(sSvcID, nErrCd, sErrMsg)
+{
+    if (sSvcID == "selectCodeTypeList") this.fv_loading = false;
+
+    if (nErrCd < 0)
+    {
+        this.gfn_msgBox("NM-ERR-10030", [sErrMsg]);   // 처리 중 오류가 발생했습니다. {1}
+        return;
+    }
+
+    switch (sSvcID)
+    {
+        // 코드유형 목록 조회
+        case "selectCodeTypeList":
+
+            this.gfn_gridSearchAfter(this.grd_codeType, this.div_titleType.form.sta_titleCnt);
+
+            var nRow = this.gfn_isNull(this.fv_keepType) ? 0 : Math.max(0, this.ds_codeType.findRow("CODE_TYPE", this.fv_keepType));
+            this.fv_keepType = "";
+
+            this.ds_code.clearData();
+            this.gfn_setRowCount(this.ds_code, this.div_titleCode.form.sta_titleCnt);
+
+            if (this.ds_codeType.rowcount > 0)
+            {
+                this.fv_skipCheck = true;
+                this.ds_codeType.set_rowposition(-1);
+                this.ds_codeType.set_rowposition(nRow);   // onrowposchanged → 코드 조회
+                this.fv_skipCheck = false;
+            }
+            break;
+
+        // 코드 목록 조회
+        case "selectCodeList":
+            this.gfn_gridSearchAfter(this.grd_code, this.div_titleCode.form.sta_titleCnt, false);
+            break;
+
+        // 저장
+        case "saveCode":
+            this.gfn_msgBox("NM-ALT-10000");   // 정상적으로 저장 되었습니다.
+            this.fn_searchCodeType();
+            break;
+    }
+};
+
+
+/**
+ * @description  메시지 확인 콜백
+ *               - NM-CNF-10020 (조회)           : 예 → 재조회
+ *               - NM-CNF-10060 (행 이동 · 행추가) : 예 → 코드 변경 취소 후 진행
+ * @param        {sMessageNum : String} 메시지번호
+ * @param        {sReturn     : String} Y : 예, N : 아니오
+ */
+this.fn_msgCallback = function(sMessageNum, sReturn)
+{
+    var sPending = this.fv_pending;
+    var nRow     = this.fv_nextRow;
+
+    this.fv_pending = "";
+    this.fv_nextRow = -1;
+
+    if (sReturn != "Y") return;
+
+    switch (sPending)
+    {
+        // 조회 버튼
+        case "search":
+            this.fn_searchCodeType();
+            break;
+
+        // 코드유형 행 이동 (onrowposchanged → 코드 다시 조회)
+        case "move":
+            this.fv_skipCheck = true;
+            this.ds_codeType.set_rowposition(nRow);
+            this.fv_skipCheck = false;
+            break;
+
+        // 코드유형 행추가
+        case "addType":
+            this.fn_addType();
+            break;
+    }
+};
+
+
+/***************************************************************************************
+ * 7. 기타 함수
+ ***************************************************************************************/
+/**
+ * @description  코드유형 목록 조회 (변경 확인 없이)
+ * @see          gfn_transaction
+ */
+this.fn_searchCodeType = function()
+{
+    this.fn_setSearch("");
+    this.fv_loading = true;
+
+    var sSvcID        = "selectCodeTypeList";
+    var sSvcURL       = this.fv_svcUrl + "selectCodeTypeList.do";
+    var sInDatasets   = "inSearch=ds_search";
+    var sOutDatasets  = "ds_codeType=outSelectCodeTypeList";
+
+    this.gfn_transaction(sSvcID, sSvcURL, sInDatasets, sOutDatasets, "", "fn_callBack");
+};
+
+
+/**
+ * @description  선택한 코드유형의 코드 목록 조회
+ *               - 신규(저장 전) 코드유형은 서버 조회 없이 빈 목록
+ * @param        {nRow : Number} 코드유형 행
+ */
+this.fn_searchCode = function(nRow)
+{
+    this.ds_code.clearData();
+    this.gfn_setRowCount(this.ds_code, this.div_titleCode.form.sta_titleCnt);
+
+    if (nRow < 0 || this.ds_codeType.getRowType(nRow) == Dataset.ROWTYPE_INSERT) return;
+
+    this.fn_setSearch(this.ds_codeType.getColumn(nRow, "CODE_TYPE"));
+
+    var sSvcID        = "selectCodeList";
+    var sSvcURL       = this.fv_svcUrl + "selectCodeList.do";
+    var sInDatasets   = "inSearch=ds_search";
+    var sOutDatasets  = "ds_code=outSelectCodeList";
+
+    this.gfn_transaction(sSvcID, sSvcURL, sInDatasets, sOutDatasets, "", "fn_callBack");
+};
+
+
+/**
+ * @description  조회조건 Dataset 설정
+ * @param        {sCodeType : String} 코드유형 (코드 조회 시)
+ */
+this.fn_setSearch = function(sCodeType)
+{
+    var objForm = this.div_search.form;
+
+    this.ds_search.clearData();
+    var nRow = this.ds_search.addRow();
+
+    this.ds_search.setColumn(nRow, "CODE_TYPE_TXT", objForm.edt_code_type_txt.value);
+    this.ds_search.setColumn(nRow, "CODE_TXT"     , objForm.edt_code_txt.value);
+    this.ds_search.setColumn(nRow, "USE_YN"       , objForm.cbo_use_yn.value);
+    this.ds_search.setColumn(nRow, "CODE_TYPE"    , sCodeType);
+};
+
+
+/**
+ * @description  코드유형 · 코드 변경 여부 (체크박스만 변경된 행 제외)
+ * @return       {Boolean} true : 변경 있음
+ */
+this.fn_isChanged = function()
+{
+    this.gfn_resetSelectionOnlyRows(this.ds_codeType);
+    this.gfn_resetSelectionOnlyRows(this.ds_code);
+
+    return this.gfn_dataSetChange(this.ds_codeType) || this.gfn_dataSetChange(this.ds_code);
+};
+
+
+/**
+ * @description  필수 · 중복 검증
+ *               - 필수 : NM-ALT-10010 ({1} 항목은 필수입니다.)
+ *               - 중복 : NM-ALT-10120 (중복된 {1}입니다. {2})
+ * @return       {Boolean} true : 통과
+ * @see          gfn_gridCheckRequired
+ */
+this.fn_validate = function()
+{
+    if (!this.gfn_gridCheckRequired(this.grd_codeType, ["CODE_TYPE", "CODE_TYPE_NM", "CODE_TYPE_NM_S"])) return false;
+    if (!this.gfn_gridCheckRequired(this.grd_code    , ["CODE", "CODE_NM", "CODE_NM_S"])) return false;
+
+    if (!this.fn_checkDup(this.grd_codeType, "CODE_TYPE")) return false;
+    if (!this.fn_checkDup(this.grd_code    , "CODE"))      return false;
+
+    return true;
+};
+
+
+/**
+ * @description  키 컬럼 중복 확인 (대소문자 · 앞뒤 공백 무시)
+ * @param        {objGrid : nexacro.Grid} 대상 그리드
+ * @param        {sColumn : String}       키 컬럼
+ * @return       {Boolean} true : 중복 없음
+ */
+this.fn_checkDup = function(objGrid, sColumn)
+{
+    var objDs  = objGrid.getBindDataset();
+    var objMap = {};
+
+    for (var i = 0; i < objDs.rowcount; i++)
+    {
+        var sKey = String(objDs.getColumn(i, sColumn) || "").trim().toUpperCase();
+        if (sKey == "") continue;
+
+        if (objMap[sKey] !== undefined)
+        {
+            var nCol    = this.gfn_getGridColumnIndex(objGrid, sColumn);
+            var nRow    = i;
+            var objForm = this;
+
+            this.gfn_msgBox("NM-ALT-10120", [this.gfn_getGridHeaderText(objGrid, nCol), sKey], function()   // 중복된 {1}입니다. {2}
+            {
+                objForm.gfn_gridFocusCell(objGrid, nRow, nCol);   // 메시지 닫은 뒤 해당 셀로 이동
+            });
+            return false;
+        }
+        objMap[sKey] = i;
+    }
+    return true;
+};
+
+
+/**
+ * @description  오늘 날짜 (yyyyMMdd)
+ * @return       {String}
+ */
+this.fn_today = function()
+{
+    var d = new Date();
+    return String(d.getFullYear()) + ("0" + (d.getMonth() + 1)).slice(-2) + ("0" + d.getDate()).slice(-2);
+};
+
+
+/***************************************************************************************
+ * 8. 이벤트
+ ***************************************************************************************/
+/**
+ * @description  코드유형 행 이동 전 : 코드 목록에 저장하지 않은 변경이 있으면 취소 확인 (NM-CNF-10060)
+ * @event        ds_codeType : canrowposchange
+ */
+this.ds_codeType_canrowposchange = function(obj, e)
+{
+    // 검증 메시지 후 오류 셀로 이동(gfn_gridFocusCell) 중이면 확인 없이 이동
+    if (this.fv_skipCheck || this.fv_loading || this.fv_noReload || this._gfv_gridFocusing || e.newrow < 0) return true;
+
+    this.gfn_resetSelectionOnlyRows(this.ds_code);
+
+    if (this.gfn_dataSetChange(this.ds_code))
+    {
+        this.fv_pending = "move";
+        this.fv_nextRow = e.newrow;
+        this.gfn_msgBox("NM-CNF-10060", null, "fn_msgCallback", "YN");   // 변경사항이 존재합니다. 계속하시겠습니까?
+        return false;
+    }
+    return true;
+};
+
+
+/**
+ * @description  코드유형 행 이동 후 : 선택한 코드유형의 코드 조회
+ * @event        ds_codeType : onrowposchanged
+ */
+this.ds_codeType_onrowposchanged = function(obj, e)
+{
+    // 오류 셀로 이동 중이면 코드 목록 유지 (입력 중인 코드 보존)
+    if (this.fv_loading || this.fv_noReload || this._gfv_gridFocusing) return;
+
+    this.fn_searchCode(e.newrow);
+};
+
+
+/**
+ * @description  코드유형 값 변경 : 대문자 변환 + 신규 코드유형이면 아래 코드 행의 코드유형도 같이 변경
+ * @event        ds_codeType : oncolumnchanged
+ */
+this.ds_codeType_oncolumnchanged = function(obj, e)
+{
+    if (e.columnid != "CODE_TYPE") return;
+
+    var sNew = String(e.newvalue || "").trim().toUpperCase();
+    var sOld = String(e.oldvalue || "").trim().toUpperCase();
+
+    // 아래 코드 행의 코드유형 같이 변경
+    if (sOld != "" && sOld != sNew)
+    {
+        for (var i = 0; i < this.ds_code.rowcount; i++)
+        {
+            if (this.ds_code.getColumn(i, "CODE_TYPE") == sOld) this.ds_code.setColumn(i, "CODE_TYPE", sNew);
+        }
+    }
+
+    // 대문자로 다시 저장 (다시 호출되지만 대문자 값이라 변경 없음)
+    if (sNew != (e.newvalue || "")) obj.setColumn(e.row, "CODE_TYPE", sNew);
+};
+
+
+/**
+ * @description  코드 값 변경 : 대문자 변환
+ * @event        ds_code : oncolumnchanged
+ */
+this.ds_code_oncolumnchanged = function(obj, e)
+{
+    if (e.columnid != "CODE") return;
+
+    var sNew = String(e.newvalue || "").trim().toUpperCase();
+    if (sNew != (e.newvalue || "")) obj.setColumn(e.row, "CODE", sNew);
+};
+
+
+/**
+ * @description  조회조건 입력 후 Enter : 조회
+ * @event        div_search.edt_code_type_txt · edt_code_txt : onkeyup
+ */
+this.fn_search_onkeyup = function(obj, e)
+{
+    if (e.keycode == 13) this.fn_search();
+};
+
+
+/**
+ * @description  그리드 헤더 체크박스 클릭 : 전체 선택 / 해제
+ * @event        grd_codeType · grd_code : onheadclick
+ * @see          gfn_gridCheckAll
+ */
+this.fn_grd_onheadclick = function(obj, e)
+{
+    this.gfn_gridCheckAll(obj, e);
+};
+
+
+/**
+ * @description  그리드 셀 클릭 : 콤보 한 번에 펼치기
+ * @event        grd_codeType · grd_code : oncellclick
+ * @see          gfn_gridComboDropdown
+ */
+this.fn_grd_oncellclick = function(obj, e)
+{
+    this.gfn_gridComboDropdown(obj, e);
+};
+
+
+/**
+ * @description  그리드 셀 더블클릭 : 코드유형 · 코드 복사 (풍선 도움말 5초)
+ * @event        grd_codeType · grd_code : oncelldblclick
+ * @see          gfn_gridCopyCell
+ */
+this.fn_grd_oncelldblclick = function(obj, e)
+{
+    this.gfn_gridCopyCell(obj, e, obj.name == "grd_codeType" ? "CODE_TYPE" : "CODE");
+};
+
+]]></Script>
+    <Objects>
+      <Dataset id="ds_search">
+        <ColumnInfo>
+          <Column id="CODE_TYPE_TXT" type="STRING" size="200"/>
+          <Column id="CODE_TXT" type="STRING" size="200"/>
+          <Column id="USE_YN" type="STRING" size="10"/>
+          <Column id="CODE_TYPE" type="STRING" size="30"/>
+        </ColumnInfo>
+        <Rows>
+          <Row/>
+        </Rows>
+      </Dataset>
+      <Dataset id="ds_codeType" canrowposchange="ds_codeType_canrowposchange" onrowposchanged="ds_codeType_onrowposchanged" oncolumnchanged="ds_codeType_oncolumnchanged">
+        <ColumnInfo>
+          <Column id="CHK" type="STRING" size="1"/>
+          <Column id="CODE_TYPE" type="STRING" size="30"/>
+          <Column id="CODE_TYPE_NM" type="STRING" size="200"/>
+          <Column id="CODE_TYPE_NM_S" type="STRING" size="100"/>
+          <Column id="CREATE_TYPE_CD" type="STRING" size="30"/>
+          <Column id="START_DATE" type="STRING" size="8"/>
+          <Column id="END_DATE" type="STRING" size="8"/>
+          <Column id="REMARK" type="STRING" size="4000"/>
+          <Column id="CODE_CNT" type="INT" size="10"/>
+        </ColumnInfo>
+      </Dataset>
+      <Dataset id="ds_code" oncolumnchanged="ds_code_oncolumnchanged">
+        <ColumnInfo>
+          <Column id="CHK" type="STRING" size="1"/>
+          <Column id="CODE_TYPE" type="STRING" size="30"/>
+          <Column id="CODE" type="STRING" size="30"/>
+          <Column id="CODE_NM" type="STRING" size="200"/>
+          <Column id="CODE_NM_S" type="STRING" size="100"/>
+          <Column id="SORT_ORDER" type="INT" size="10"/>
+          <Column id="START_DATE" type="STRING" size="8"/>
+          <Column id="END_DATE" type="STRING" size="8"/>
+          <Column id="ATTR_CHR1" type="STRING" size="200"/>
+          <Column id="ATTR_CHR2" type="STRING" size="200"/>
+          <Column id="ATTR_CHR3" type="STRING" size="200"/>
+          <Column id="ATTR_CHR4" type="STRING" size="200"/>
+          <Column id="ATTR_CHR5" type="STRING" size="200"/>
+          <Column id="ATTR_NUM1" type="BIGDECIMAL" size="20"/>
+          <Column id="ATTR_NUM2" type="BIGDECIMAL" size="20"/>
+          <Column id="ATTR_NUM3" type="BIGDECIMAL" size="20"/>
+          <Column id="ATTR_NUM4" type="BIGDECIMAL" size="20"/>
+          <Column id="ATTR_NUM5" type="BIGDECIMAL" size="20"/>
+          <Column id="ATTR_DATE1" type="STRING" size="8"/>
+          <Column id="ATTR_DATE2" type="STRING" size="8"/>
+          <Column id="ATTR_DATE3" type="STRING" size="8"/>
+          <Column id="ATTR_DATE4" type="STRING" size="8"/>
+          <Column id="ATTR_DATE5" type="STRING" size="8"/>
+          <Column id="REMARK" type="STRING" size="4000"/>
+        </ColumnInfo>
+      </Dataset>
+      <Dataset id="ds_cbo_use_yn">
+        <ColumnInfo>
+          <Column id="CODE" type="STRING" size="30"/>
+          <Column id="CODE_NM" type="STRING" size="100"/>
+        </ColumnInfo>
+      </Dataset>
+      <Dataset id="ds_grd_create_type_cd">
+        <ColumnInfo>
+          <Column id="CODE" type="STRING" size="30"/>
+          <Column id="CODE_NM" type="STRING" size="100"/>
+        </ColumnInfo>
+      </Dataset>
+    </Objects>
+  </Form>
+</FDL>

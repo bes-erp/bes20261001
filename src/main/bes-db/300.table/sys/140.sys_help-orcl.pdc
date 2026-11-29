@@ -1,0 +1,58 @@
+-- ------------------------------------------------------------------------------------------------
+conn system/manager@orcl;
+-- ------------------------------------------------------------------------------------------------
+
+-- 테이블 삭제
+drop table bsys.sys_help cascade constraints;
+
+-- 테이블 생성
+create table bsys.sys_help
+(
+     program_id              varchar2(30)   not null
+    ,lang_cd                 varchar2(10)   default 'KO' not null
+    ,help_desc               varchar2(4000)
+    ,help_step               varchar2(4000)
+    ,help_note               varchar2(4000)
+    ,remark                  varchar2(4000)
+    ,create_date             date           default sysdate
+    ,create_by               varchar2(50)   default 'ADMIN'
+    ,update_date             date           default sysdate
+    ,update_by               varchar2(50)   default 'ADMIN'
+) tablespace bes_data;
+
+-- 테이블 설명
+comment on table  bsys.sys_help                         is '[시스템관리] 화면 도움말';
+comment on column bsys.sys_help.program_id              is '프로그램ID';
+comment on column bsys.sys_help.lang_cd                 is '언어코드 (KO, EN, ZH, JA, OT)';
+comment on column bsys.sys_help.help_desc               is '화면 설명';
+comment on column bsys.sys_help.help_step               is '사용 순서';
+comment on column bsys.sys_help.help_note               is '주의 사항';
+comment on column bsys.sys_help.remark                  is '비고';
+
+comment on column bsys.sys_help.create_date             is '생성일시';
+comment on column bsys.sys_help.create_by               is '생성자';
+comment on column bsys.sys_help.update_date             is '수정일시';
+comment on column bsys.sys_help.update_by               is '수정자';
+
+
+-- primary 인덱스
+alter table bsys.sys_help add constraint sys_help_pk primary key (program_id, lang_cd) using index tablespace bes_index;
+
+
+-- 권한부여
+--grant all on bsys.sys_help to bcom;
+--grant all on bsys.sys_help to bhrm;
+
+-- 시노님 생성
+--create or replace synonym bcom.sys_help for bsys.sys_help;
+--create or replace synonym bhrm.sys_help for bsys.sys_help;
+
+
+-- ----------------------------------------------------------------------------
+conn bsys/bsys@orcl;
+-- ----------------------------------------------------------------------------
+-- 데이터 조회
+select sh.*
+  from sys_help sh
+ where 1=1
+;

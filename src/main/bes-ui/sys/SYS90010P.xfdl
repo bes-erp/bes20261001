@@ -1,0 +1,208 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<FDL version="2.1">
+  <Form id="SYS90010P" width="620" height="460" titletext="도움말 팝업" cssclass="frm_POP_msgBox" onload="fn_init" onkeydown="SYS90010P_onkeydown">
+    <Objects>
+      <Dataset id="ds_search">
+        <ColumnInfo>
+          <Column id="PROGRAM_ID" type="STRING" size="30"/>
+          <Column id="LANG_CD" type="STRING" size="10"/>
+        </ColumnInfo>
+        <Rows>
+          <Row/>
+        </Rows>
+      </Dataset>
+      <Dataset id="ds_help">
+        <ColumnInfo>
+          <Column id="PROGRAM_ID" type="STRING" size="30"/>
+          <Column id="LANG_CD" type="STRING" size="10"/>
+          <Column id="HELP_DESC" type="STRING" size="4000"/>
+          <Column id="HELP_STEP" type="STRING" size="4000"/>
+          <Column id="HELP_NOTE" type="STRING" size="4000"/>
+          <Column id="UPD_DATE" type="STRING" size="10"/>
+          <Column id="UPD_BY" type="STRING" size="50"/>
+        </ColumnInfo>
+      </Dataset>
+    </Objects>
+    <Script type="xscript5.1"><![CDATA[/***************************************************************************************
+ * 프로젝트        : Built1 Enterprise System 구축 프로젝트
+ * 업무구분        : 시스템관리
+ * 파일명          : SYS90010P.xfdl
+ * 작성자          : Built1
+ * 작성일          : 2026-11-29
+ *
+ * 화면            : 도움말 팝업
+ * 설명            : 화면(프로그램ID)별 도움말 표시 (화면 설명 · 사용 순서 · 주의 사항)
+ *                   - 호출 : 공통 gfn_openHelp (화면 제목 옆 도움말 아이콘 클릭 · F1)
+ *                   - 도움말 : sys_help (현재 언어, 없으면 국어)
+ *---------------------------------------------------------------------------------------
+ * [호출 매개변수] showModal 의 objArgs
+ *   pProgramId   : 프로그램ID       (예. COM10010M)
+ *   pTitle       : 화면 제목        (예. 코드등록)
+ *---------------------------------------------------------------------------------------
+ * 변경일            변경자            변경내역
+ *---------------------------------------------------------------------------------------
+ * 2026-11-29        Built1            최초작성
+ ***************************************************************************************/
+
+/***************************************************************************************
+ * 1. FORM 변수 선언
+ ***************************************************************************************/
+
+// 서버 URL 접두어 (SYS90010PController)
+this.fv_svcUrl = "svcUrl::sys/SYS90010P/";
+
+// 화면 문구 (언어별)
+this.fv_text =
+{
+    "KO" : { "title" : "도움말", "desc" : "화면 설명", "step" : "사용 순서", "note" : "주의 사항", "upd" : "수정일", "close" : "닫기" },
+    "EN" : { "title" : "Help",   "desc" : "Overview",  "step" : "How to use", "note" : "Notes",     "upd" : "Updated", "close" : "Close" },
+    "ZH" : { "title" : "帮助",   "desc" : "画面说明",  "step" : "使用步骤",   "note" : "注意事项",  "upd" : "修改日", "close" : "关闭" },
+    "JA" : { "title" : "ヘルプ", "desc" : "画面説明",  "step" : "使用手順",   "note" : "注意事項",  "upd" : "更新日", "close" : "閉じる" },
+    "OT" : { "title" : "Help",   "desc" : "Overview",  "step" : "How to use", "note" : "Notes",     "upd" : "Updated", "close" : "Close" }
+};
+
+this.fv_lang = "KO";
+
+/***************************************************************************************
+ * 2. FORM LOAD
+ ***************************************************************************************/
+/**
+ * @description  화면 초기화 : 제목 · 문구 설정 후 도움말 조회
+ * @event        Form : onload
+ */
+this.fn_init = function(obj:nexacro.Form, e:nexacro.LoadEventInfo)
+{
+    var objFrame   = this.parent;
+    var sProgramId = this.gfn_isNull(objFrame.pProgramId) ? "" : String(objFrame.pProgramId);
+    var sTitle     = this.gfn_isNull(objFrame.pTitle)     ? "" : String(objFrame.pTitle);
+
+    // 현재 언어 (미지원 언어는 국어)
+    var sLang = this.gfn_getCurrentLanguage();
+    if (!this.fv_text.hasOwnProperty(sLang)) sLang = "KO";
+    this.fv_lang = sLang;
+
+    var objText = this.fv_text[sLang];
+
+    // 제목 : 도움말 · 화면명  [ 프로그램ID ] (프로그램ID 는 프로파일 PGM_ID_SHOW_USER_LIST 사용자만)
+    this.sta_title.set_text(objText["title"] + (this.gfn_isNull(sTitle) ? "" : " · " + sTitle));
+    this.sta_pgmId.set_text(this.gfn_isProfileUser("PGM_ID_SHOW_USER_LIST") ? "[ " + sProgramId + " ]" : "");
+    this.btn_ok.set_text(objText["close"]);
+    this.sta_update.set_text("");
+    this.div_body.form.sta_body.set_text("");
+
+    this.btn_ok.setFocus();
+
+    // 도움말 조회
+    this.ds_search.setColumn(0, "PROGRAM_ID", sProgramId);
+    this.ds_search.setColumn(0, "LANG_CD"   , sLang);
+
+    this.gfn_transaction("selectHelp", this.fv_svcUrl + "selectHelp.do", "inSearch=ds_search", "ds_help=outSelectHelp", "", "fn_callBack");
+};
+
+/***************************************************************************************
+ * 3. 공통 버튼
+ ***************************************************************************************/
+/**
+ * @description  닫기
+ * @event        btn_ok · btn_close : onclick
+ */
+this.fn_close = function(obj, e)
+{
+    this.close();
+};
+
+/***************************************************************************************
+ * 4. TRANSACTION, CALLBACK
+ ***************************************************************************************/
+/**
+ * @description  도움말 조회 콜백 : 내용 표시 (없으면 NM-ALT-10160 안내 후 닫기)
+ */
+this.fn_callBack = function(sSvcID, nErrCd, sErrMsg)
+{
+    if (nErrCd < 0)
+    {
+        this.gfn_msgBox("NM-ERR-10030", [sErrMsg]);   // 처리 중 오류가 발생했습니다. {1}
+        return;
+    }
+
+    if (this.ds_help.rowcount == 0)
+    {
+        this.gfn_msgBox("NM-ALT-10160", null, "fn_close");   // 등록된 도움말이 없습니다.
+        return;
+    }
+
+    var objText = this.fv_text[this.fv_lang];
+    var arrBody = [];
+
+    this.fn_addSection(arrBody, objText["desc"], this.ds_help.getColumn(0, "HELP_DESC"));
+    this.fn_addSection(arrBody, objText["step"], this.ds_help.getColumn(0, "HELP_STEP"));
+    this.fn_addSection(arrBody, objText["note"], this.ds_help.getColumn(0, "HELP_NOTE"));
+
+    this.div_body.form.sta_body.set_text(arrBody.join("\n\n"));
+
+    // 수정일 · 수정자
+    var sUpd = this.ds_help.getColumn(0, "UPD_DATE") || "";
+    var sBy  = this.ds_help.getColumn(0, "UPD_BY")   || "";
+    this.sta_update.set_text(this.gfn_isNull(sUpd) ? "" : objText["upd"] + " " + sUpd + (this.gfn_isNull(sBy) ? "" : " · " + sBy));
+};
+
+/***************************************************************************************
+ * 6. 기타 함수
+ ***************************************************************************************/
+/**
+ * @description  도움말 항목 추가 : 남색 굵은 제목 + 내용 (내용이 없으면 항목 생략)
+ * @param        {arrBody : Array}  내용 배열
+ * @param        {sTitle  : String} 항목 제목
+ * @param        {sText   : String} 항목 내용
+ */
+this.fn_addSection = function(arrBody, sTitle, sText)
+{
+    if (this.gfn_isNull(sText)) return;
+
+    arrBody.push("<b v='true'><fc v='#2E4B78'>" + sTitle + "</fc></b>\n" + this.fn_escape(String(sText)));
+};
+
+/**
+ * @description  꾸밈 글자(usedecorate) 특수문자 변환
+ * @param        {sText : String}
+ * @return       {String}
+ */
+this.fn_escape = function(sText)
+{
+    return sText.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+};
+
+/***************************************************************************************
+ * 7. 이벤트
+ ***************************************************************************************/
+/**
+ * @description  키보드 : Enter · ESC 닫기
+ * @event        Form : onkeydown
+ */
+this.SYS90010P_onkeydown = function(obj:nexacro.Form, e:nexacro.KeyEventInfo)
+{
+    if (e.keycode == 13 || e.keycode == 27) this.fn_close();
+};
+]]></Script>
+    <Layouts>
+      <Layout height="460" width="620">
+        <Static id="sta_frame" taborder="0" left="0" top="0" right="0" bottom="0" cssclass="sta_POP_msgFrame"/>
+        <Static id="sta_head" taborder="1" left="1" top="1" right="1" height="44" cssclass="sta_POP_helpHead"/>
+        <Static id="sta_foot" taborder="2" left="1" top="406" right="1" bottom="1" cssclass="sta_POP_msgFoot"/>
+        <Static id="sta_icon" taborder="3" left="19" top="12" width="20" height="20" text="?" textAlign="center" verticalAlign="middle" cssclass="sta_POP_helpIcon"/>
+        <Static id="sta_title" taborder="4" left="47" top="10" width="300" height="24" text="" verticalAlign="middle" cssclass="sta_POP_helpTitle" fittocontents="width"/>
+        <Static id="sta_pgmId" taborder="5" left="sta_title:8" top="10" width="120" height="24" text="" verticalAlign="middle" cssclass="font_WF_pgmId" fittocontents="width"/>
+        <Div id="div_body" taborder="6" left="1" top="46" right="1" bottom="55" formscrolltype="vertical" formscrollbartype="auto" text="">
+          <Layouts>
+            <Layout>
+              <Static id="sta_body" taborder="0" left="22" top="14" right="22" height="40" text="" textAlign="left" verticalAlign="top" wordWrap="char" usedecorate="true" fittocontents="height" cssclass="sta_POP_helpText"/>
+            </Layout>
+          </Layouts>
+        </Div>
+        <Static id="sta_update" taborder="7" left="20" top="418" width="300" height="30" text="" verticalAlign="middle" cssclass="sta_POP_msgNum"/>
+        <Button id="btn_ok" taborder="8" top="418" right="16" width="80" height="30" text="" cssclass="btn_POP_yes" onclick="fn_close"/>
+        <Button id="btn_close" taborder="9" top="10" right="13" width="24" height="24" text="×" cssclass="btn_POP_msgClose" onclick="fn_close"/>
+      </Layout>
+    </Layouts>
+  </Form>
+</FDL>

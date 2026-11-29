@@ -192,6 +192,26 @@ values
       ('NM-CNF-10050', 'C', '변경사항이 존재합니다. 화면을 닫으시겠습니까?', 'There are unsaved changes. Do you want to close the screen?', '存在未保存的更改。确定要关闭画面吗？', '変更内容があります。画面を閉じますか？', '기', '시스템 등록 데이터 / 사용: Form_Mdi (업무 탭 닫기 시 변경사항 존재)', sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
 
+-- NM-CNF-10060 : 변경사항이 존재합니다. 계속하시겠습니까?
+merge into sys_message sm
+using (select 'NM-CNF-10060' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'C'
+      ,sm.message_text_ko = '변경사항이 존재합니다. 계속하시겠습니까?'
+      ,sm.message_text_en = 'There are unsaved changes. Do you want to continue?'
+      ,sm.message_text_zh = '存在未保存的更改。确定要继续吗？'
+      ,sm.message_text_ja = '変更内容があります。続行しますか？'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: COM10010M (코드유형 행 이동 · 행추가 시 코드 변경사항 존재)'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('NM-CNF-10060', 'C', '변경사항이 존재합니다. 계속하시겠습니까?', 'There are unsaved changes. Do you want to continue?', '存在未保存的更改。确定要继续吗？', '変更内容があります。続行しますか？', '기', '시스템 등록 데이터 / 사용: COM10010M (코드유형 행 이동 · 행추가 시 코드 변경사항 존재)', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
 -- NM-ALT-10060 : 삭제할 데이터를 선택하세요.
 merge into sys_message sm
 using (select 'NM-ALT-10060' message_num from dual) src
@@ -370,6 +390,46 @@ when not matched then insert
       (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
 values
       ('NM-ALT-10140', 'A', '배치작업 생성 요청은 응답되었으나 처리 결과 데이터가 없습니다.', 'The batch job creation request was answered, but there is no result data.', '批处理作业创建请求已响应，但没有处理结果数据。', 'バッチジョブ作成要求は応答されましたが、処理結果データがありません。', '기', '시스템 등록 데이터 / 사용: TPL90000M', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- NM-ALT-10150 : {1} 코드유형은 하위 코드가 있어 삭제할 수 없습니다.
+merge into sys_message sm
+using (select 'NM-ALT-10150' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'A'
+      ,sm.message_text_ko = '{1} 코드유형은 하위 코드가 있어 삭제할 수 없습니다.'
+      ,sm.message_text_en = 'Code type {1} cannot be deleted because it has codes.'
+      ,sm.message_text_zh = '代码类型{1}存在下级代码，无法删除。'
+      ,sm.message_text_ja = 'コードタイプ{1}は下位コードがあるため削除できません。'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: COM10010M ({1} 코드유형)'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('NM-ALT-10150', 'A', '{1} 코드유형은 하위 코드가 있어 삭제할 수 없습니다.', 'Code type {1} cannot be deleted because it has codes.', '代码类型{1}存在下级代码，无法删除。', 'コードタイプ{1}は下位コードがあるため削除できません。', '기', '시스템 등록 데이터 / 사용: COM10010M ({1} 코드유형)', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- NM-ALT-10160 : 등록된 도움말이 없습니다.
+merge into sys_message sm
+using (select 'NM-ALT-10160' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'A'
+      ,sm.message_text_ko = '등록된 도움말이 없습니다.'
+      ,sm.message_text_en = 'There is no registered help.'
+      ,sm.message_text_zh = '没有已登记的帮助。'
+      ,sm.message_text_ja = '登録されたヘルプがありません。'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: libUtil.gfn_openHelp, SYS90010P (도움말 팝업)'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('NM-ALT-10160', 'A', '등록된 도움말이 없습니다.', 'There is no registered help.', '没有已登记的帮助。', '登録されたヘルプがありません。', '기', '시스템 등록 데이터 / 사용: libUtil.gfn_openHelp, SYS90010P (도움말 팝업)', sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
 
 -- NM-INF-10000 : 개발 예정입니다.

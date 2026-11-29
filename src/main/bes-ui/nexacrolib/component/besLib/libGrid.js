@@ -11,7 +11,8 @@
  ● this.gfn_getGridColumnIndex 		: 그리드 특정 컬럼의 인덱스 찾기는 함수
  ● this.gfn_getGridHeaderIndex		: 그리드 Body 셀 인덱스를 기준으로 헤더 셀 인덱스를 찾는 함수 
  ● this.gfn_getGridHeaderText 		: 그리드 컬럼 인덱스를 기준으로 헤더 텍스트 찾는 함수
- ● this.gfn_gridCheckRequired		: 그리드의 필수 항목 체크하는 함수
+ ● this.gfn_gridCheckRequired		: 그리드의 필수 항목 체크하는 함수 (메시지 닫은 뒤 해당 셀로 이동)
+ ● this.gfn_gridFocusCell          : 그리드 지정 셀로 이동 후 편집 상태 (메시지 닫은 뒤 포커스 등)
  ● this.gfn_gridCheckAll			: 그리드 헤더 체크박스 클릭 시 전체 행 선택/해제 처리 함수
  ● this.gfn_gridCheckReset 			: 그리드 헤더 체크박스 초기화 함수
  ● this.gfn_gridCopyCell 			: 그리드 셀 더블클릭 값 복사 + 셀 아래 풍선 도움말 5초 표시 (oncelldblclick 에 연결)
@@ -154,18 +155,56 @@ pForm.gfn_gridCheckRequired = function(objGrid, arrRequired)
                 var nColIndex   = this.gfn_getGridColumnIndex(objGrid, sColumnName);
                 var sHeaderText = this.gfn_getGridHeaderText(objGrid, nColIndex);
 
-                this.gfn_msgBox("NM-ALT-10010", [sHeaderText]);   // {1} 항목은 필수입니다.
+                // 2026-11-29 : 메시지 팝업을 닫은 뒤 오류 셀로 이동 (팝업이 닫히면서 포커스를 가져가므로 콜백에서 이동)
+                var objForm = this;
+                var nErrRow = nRow;
+                var nErrCol = nColIndex;
 
-                //오류 발생 위치로 이동
-				if (nColIndex>=0) {
-                    objGrid.setFocus();
-                    objGrid.selectCell(nRow, nColIndex);
-                }
+                this.gfn_msgBox("NM-ALT-10010", [sHeaderText], function()   // {1} 항목은 필수입니다.
+                {
+                    objForm.gfn_gridFocusCell(objGrid, nErrRow, nErrCol);
+                });
                 return false;
             }
         }
     }
     return true;
+};
+
+/**
+ * @description     그리드 지정 셀로 이동 후 편집 상태
+ *                  - 메시지 팝업 콜백에서 호출 : 팝업이 완전히 닫힌 뒤 이동하도록 setTimeout 0 사용
+ *                  - 이동하는 동안 this._gfv_gridFocusing = true (마스터 · 디테일 화면에서 행 이동 확인 · 재조회 생략에 사용)
+ * @param           {objGrid : nexacro.Grid} 대상 그리드
+ * @param           {nRow    : Number}       행
+ * @param           {nCell   : Number}       body 셀 인덱스 (gfn_getGridColumnIndex)
+ * @example         this.gfn_gridFocusCell(this.grd_code, 0, 2);
+ * @since           2026-11-29
+ */
+pForm.gfn_gridFocusCell = function(objGrid, nRow, nCell)
+{
+    if (!objGrid || nRow < 0 || nCell < 0) return;
+
+    var objForm = this;
+
+    setTimeout(function()
+    {
+        // 이동 중 표시 : 화면의 행 이동 이벤트(canrowposchange 등)에서 확인 · 재조회 생략용 (this._gfv_gridFocusing)
+        objForm._gfv_gridFocusing = true;
+        try
+        {
+            var objDs = objGrid.getBindDataset();
+            if (objDs) objDs.set_rowposition(nRow);
+
+            objGrid.setFocus();
+            objGrid.setCellPos(nCell);
+            objGrid.showEditor(true);
+        }
+        finally
+        {
+            objForm._gfv_gridFocusing = false;
+        }
+    }, 0);
 };
 
 /** 

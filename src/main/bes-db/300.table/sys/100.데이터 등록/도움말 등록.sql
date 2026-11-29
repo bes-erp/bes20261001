@@ -1,0 +1,214 @@
+﻿-- 데이터 조회
+select sh.*
+      ,sh.rowid
+  from sys_help sh
+ order by sh.program_id, sh.lang_cd
+;
+
+
+-- ------------------------------------------------------------------------------------------------
+-- 화면 도움말 등록 (반복 실행 가능 : 있으면 수정, 없으면 등록)
+--   프로그램ID = 화면 파일명 (예: COM10010M), 언어코드 KO 필수 (다른 언어가 없으면 KO 표시)
+--   줄바꿈 : chr(10) 으로 연결
+--   화면에서 등록 : 시스템관리 > 도움말 > 도움말등록 (SYS19010M)
+-- ------------------------------------------------------------------------------------------------
+
+-- COM10010M : 코드등록
+merge into sys_help sh
+using (select 'COM10010M' program_id, 'KO' lang_cd from dual) src
+   on (sh.program_id = src.program_id and sh.lang_cd = src.lang_cd)
+when matched then update set
+       sh.help_desc   = '공통으로 사용하는 코드유형과 코드를 등록하고 관리합니다.' || chr(10) ||
+                         '위는 코드유형 목록, 아래는 선택한 코드유형의 코드 목록입니다.'
+      ,sh.help_step   = '1. 코드유형 · 코드 · 사용여부 조건 입력 후 조회 (Enter 가능)' || chr(10) ||
+                         '2. 코드유형 목록에서 행을 선택하면 아래에 코드 목록 표시' || chr(10) ||
+                         '3. 코드유형 · 코드 각각 행추가 · 수정 · 행삭제' || chr(10) ||
+                         '4. 저장 : 코드유형과 코드를 한 번에 저장' || chr(10) ||
+                         '5. 코드유형 · 코드 셀 더블클릭 : 값 복사'
+      ,sh.help_note   = '- 코드유형 · 코드는 신규 행에서만 입력 (자동 대문자, 저장 후 변경 불가)' || chr(10) ||
+                         '- 저장 전 새 코드유형에도 코드 추가 가능 (함께 저장)' || chr(10) ||
+                         '- 하위 코드가 있는 코드유형은 삭제할 수 없음 (코드를 먼저 삭제)' || chr(10) ||
+                         '- 정렬순서를 비우면 마지막 순서 + 10 으로 저장' || chr(10) ||
+                         '- 코드 목록을 저장하지 않고 다른 코드유형을 선택하면 확인 메시지 표시'
+      ,sh.update_date = sysdate
+      ,sh.update_by   = 'ADMIN'
+when not matched then insert
+      (program_id, lang_cd, help_desc, help_step, help_note, remark, create_date, create_by, update_date, update_by)
+values
+      ('COM10010M', 'KO'
+      ,'공통으로 사용하는 코드유형과 코드를 등록하고 관리합니다.' || chr(10) ||
+       '위는 코드유형 목록, 아래는 선택한 코드유형의 코드 목록입니다.'
+      ,'1. 코드유형 · 코드 · 사용여부 조건 입력 후 조회 (Enter 가능)' || chr(10) ||
+       '2. 코드유형 목록에서 행을 선택하면 아래에 코드 목록 표시' || chr(10) ||
+       '3. 코드유형 · 코드 각각 행추가 · 수정 · 행삭제' || chr(10) ||
+       '4. 저장 : 코드유형과 코드를 한 번에 저장' || chr(10) ||
+       '5. 코드유형 · 코드 셀 더블클릭 : 값 복사'
+      ,'- 코드유형 · 코드는 신규 행에서만 입력 (자동 대문자, 저장 후 변경 불가)' || chr(10) ||
+       '- 저장 전 새 코드유형에도 코드 추가 가능 (함께 저장)' || chr(10) ||
+       '- 하위 코드가 있는 코드유형은 삭제할 수 없음 (코드를 먼저 삭제)' || chr(10) ||
+       '- 정렬순서를 비우면 마지막 순서 + 10 으로 저장' || chr(10) ||
+       '- 코드 목록을 저장하지 않고 다른 코드유형을 선택하면 확인 메시지 표시'
+      ,'시스템 등록 데이터', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- COM12010M : 메시지등록
+merge into sys_help sh
+using (select 'COM12010M' program_id, 'KO' lang_cd from dual) src
+   on (sh.program_id = src.program_id and sh.lang_cd = src.lang_cd)
+when matched then update set
+       sh.help_desc   = '화면 · 서버에서 사용하는 공통 메시지를 언어별(한글 · 영문 · 중국 · 일본 · 기타)로 등록하고 관리합니다.'
+      ,sh.help_step   = '1. 메시지분류 · 메시지유형 · 메시지(한글) 조건 입력 후 조회' || chr(10) ||
+                         '2. 행추가 후 메시지분류 · 메시지유형 · 메시지(한글) 입력' || chr(10) ||
+                         '3. 수정할 메시지 내용 변경, 삭제할 행은 체크 후 행삭제' || chr(10) ||
+                         '4. 저장 : 저장 후 서버 메시지 정보 자동 갱신' || chr(10) ||
+                         '5. 메시지번호 셀 더블클릭 : 메시지번호 복사'
+      ,sh.help_note   = '- 메시지번호는 저장 시 분류 · 유형별로 자동 부여 (예 : NM-ALT-10170)' || chr(10) ||
+                         '- 메시지분류 · 메시지유형은 신규 행에서만 선택 가능' || chr(10) ||
+                         '- 메시지분류 : NM 화면, JM 서버 / 메시지유형 : 알림 · 확인 · 정보 · 경고 · 오류' || chr(10) ||
+                         '- 마침표(.) 뒤 공백은 메시지 팝업에서 줄바꿈으로 표시' || chr(10) ||
+                         '- 사용 중인 메시지는 삭제하지 않도록 주의 (화면 · 서버 소스에서 메시지번호 확인)' || chr(10) ||
+                         '- 화면에 반영 : 다시 로그인 또는 새로고침'
+      ,sh.update_date = sysdate
+      ,sh.update_by   = 'ADMIN'
+when not matched then insert
+      (program_id, lang_cd, help_desc, help_step, help_note, remark, create_date, create_by, update_date, update_by)
+values
+      ('COM12010M', 'KO'
+      ,'화면 · 서버에서 사용하는 공통 메시지를 언어별(한글 · 영문 · 중국 · 일본 · 기타)로 등록하고 관리합니다.'
+      ,'1. 메시지분류 · 메시지유형 · 메시지(한글) 조건 입력 후 조회' || chr(10) ||
+       '2. 행추가 후 메시지분류 · 메시지유형 · 메시지(한글) 입력' || chr(10) ||
+       '3. 수정할 메시지 내용 변경, 삭제할 행은 체크 후 행삭제' || chr(10) ||
+       '4. 저장 : 저장 후 서버 메시지 정보 자동 갱신' || chr(10) ||
+       '5. 메시지번호 셀 더블클릭 : 메시지번호 복사'
+      ,'- 메시지번호는 저장 시 분류 · 유형별로 자동 부여 (예 : NM-ALT-10170)' || chr(10) ||
+       '- 메시지분류 · 메시지유형은 신규 행에서만 선택 가능' || chr(10) ||
+       '- 메시지분류 : NM 화면, JM 서버 / 메시지유형 : 알림 · 확인 · 정보 · 경고 · 오류' || chr(10) ||
+       '- 마침표(.) 뒤 공백은 메시지 팝업에서 줄바꿈으로 표시' || chr(10) ||
+       '- 사용 중인 메시지는 삭제하지 않도록 주의 (화면 · 서버 소스에서 메시지번호 확인)' || chr(10) ||
+       '- 화면에 반영 : 다시 로그인 또는 새로고침'
+      ,'시스템 등록 데이터', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- SYS11010M : 프로파일등록
+merge into sys_help sh
+using (select 'SYS11010M' program_id, 'KO' lang_cd from dual) src
+   on (sh.program_id = src.program_id and sh.lang_cd = src.lang_cd)
+when matched then update set
+       sh.help_desc   = '시스템 동작 기준값(프로파일)을 등록하고 관리합니다.' || chr(10) ||
+                         '예 : 로그인 유지 일수, 프로그램ID · 메시지번호 표시 사용자, 로그 보관 주기 등'
+      ,sh.help_step   = '1. 프로파일ID · 프로파일명 조건 입력 후 조회' || chr(10) ||
+                         '2. 행추가 후 프로파일ID · 프로파일명 · 프로파일값 입력' || chr(10) ||
+                         '3. 값 수정, 삭제할 행은 체크 후 행삭제' || chr(10) ||
+                         '4. 저장' || chr(10) ||
+                         '5. 프로파일ID 셀 더블클릭 : 값 복사'
+      ,sh.help_note   = '- 프로파일ID 는 신규 행에서만 입력 (저장 후 변경 불가)' || chr(10) ||
+                         '- 화면에서 사용하는 프로파일은 다음 로그인부터 적용' || chr(10) ||
+                         '- 사용자 목록 값은 쉼표로 구분, * 는 전체 사용자 (예 : ADMIN,TEST01)' || chr(10) ||
+                         '- 소스에서 사용 중인 프로파일ID 는 삭제 · 변경하지 않도록 주의'
+      ,sh.update_date = sysdate
+      ,sh.update_by   = 'ADMIN'
+when not matched then insert
+      (program_id, lang_cd, help_desc, help_step, help_note, remark, create_date, create_by, update_date, update_by)
+values
+      ('SYS11010M', 'KO'
+      ,'시스템 동작 기준값(프로파일)을 등록하고 관리합니다.' || chr(10) ||
+       '예 : 로그인 유지 일수, 프로그램ID · 메시지번호 표시 사용자, 로그 보관 주기 등'
+      ,'1. 프로파일ID · 프로파일명 조건 입력 후 조회' || chr(10) ||
+       '2. 행추가 후 프로파일ID · 프로파일명 · 프로파일값 입력' || chr(10) ||
+       '3. 값 수정, 삭제할 행은 체크 후 행삭제' || chr(10) ||
+       '4. 저장' || chr(10) ||
+       '5. 프로파일ID 셀 더블클릭 : 값 복사'
+      ,'- 프로파일ID 는 신규 행에서만 입력 (저장 후 변경 불가)' || chr(10) ||
+       '- 화면에서 사용하는 프로파일은 다음 로그인부터 적용' || chr(10) ||
+       '- 사용자 목록 값은 쉼표로 구분, * 는 전체 사용자 (예 : ADMIN,TEST01)' || chr(10) ||
+       '- 소스에서 사용 중인 프로파일ID 는 삭제 · 변경하지 않도록 주의'
+      ,'시스템 등록 데이터', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- SYS19010M : 도움말등록
+merge into sys_help sh
+using (select 'SYS19010M' program_id, 'KO' lang_cd from dual) src
+   on (sh.program_id = src.program_id and sh.lang_cd = src.lang_cd)
+when matched then update set
+       sh.help_desc   = '메뉴에 등록된 화면별 도움말(화면 설명 · 사용 순서 · 주의 사항)을 언어별로 등록합니다.'
+      ,sh.help_step   = '1. 언어 선택 후 조회 (프로그램 · 등록여부 조건 사용 가능)' || chr(10) ||
+                         '2. 화면 목록에서 화면 선택' || chr(10) ||
+                         '3. 아래 도움말 내용 입력 후 저장 (여러 화면을 고친 뒤 한 번에 저장 가능)' || chr(10) ||
+                         '4. 미리보기로 저장된 도움말 확인'
+      ,sh.help_note   = '- 행삭제 후 저장하면 선택 언어의 도움말이 삭제됨' || chr(10) ||
+                         '- 화면 제목 옆 도움말 아이콘은 국어 도움말 기준, 저장 후 새로 여는 화면부터 반영' || chr(10) ||
+                         '- 선택 언어 도움말이 없으면 국어 도움말 표시' || chr(10) ||
+                         '- 항목마다 최대 4000 바이트 (한글 약 1,300자)'
+      ,sh.update_date = sysdate
+      ,sh.update_by   = 'ADMIN'
+when not matched then insert
+      (program_id, lang_cd, help_desc, help_step, help_note, remark, create_date, create_by, update_date, update_by)
+values
+      ('SYS19010M', 'KO'
+      ,'메뉴에 등록된 화면별 도움말(화면 설명 · 사용 순서 · 주의 사항)을 언어별로 등록합니다.'
+      ,'1. 언어 선택 후 조회 (프로그램 · 등록여부 조건 사용 가능)' || chr(10) ||
+       '2. 화면 목록에서 화면 선택' || chr(10) ||
+       '3. 아래 도움말 내용 입력 후 저장 (여러 화면을 고친 뒤 한 번에 저장 가능)' || chr(10) ||
+       '4. 미리보기로 저장된 도움말 확인'
+      ,'- 행삭제 후 저장하면 선택 언어의 도움말이 삭제됨' || chr(10) ||
+       '- 화면 제목 옆 도움말 아이콘은 국어 도움말 기준, 저장 후 새로 여는 화면부터 반영' || chr(10) ||
+       '- 선택 언어 도움말이 없으면 국어 도움말 표시' || chr(10) ||
+       '- 항목마다 최대 4000 바이트 (한글 약 1,300자)'
+      ,'시스템 등록 데이터', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- TPL10000M : 템플릿-조회
+merge into sys_help sh
+using (select 'TPL10000M' program_id, 'KO' lang_cd from dual) src
+   on (sh.program_id = src.program_id and sh.lang_cd = src.lang_cd)
+when matched then update set
+       sh.help_desc   = '업무 화면 개발용 표준 템플릿입니다. (조회 · 행추가 · 행삭제 · 저장 기본 동작)' || chr(10) ||
+                         '새 화면은 이 화면을 복사하여 작성합니다.'
+      ,sh.help_step   = '1. 조회 조건 입력 후 조회' || chr(10) ||
+                         '2. 행추가 · 수정 · 행삭제 후 저장' || chr(10) ||
+                         '3. 소스 구성 : 1.폼 변수 → 2.폼 오픈 → 3.공통 버튼 → 4.추가 버튼 → 5.콜백 → 7.기타 → 8.이벤트'
+      ,sh.help_note   = '- 개발 · 테스트용 화면 (운영 메뉴 제외 예정)' || chr(10) ||
+                         '- 저장 방식 3가지 (fv_saveUrl) : 공통 저장 · MERGE 저장 · 업무 로직 저장' || chr(10) ||
+                         '- 메시지는 메시지번호 사용 (소스에 한글 문구 직접 작성 금지)'
+      ,sh.update_date = sysdate
+      ,sh.update_by   = 'ADMIN'
+when not matched then insert
+      (program_id, lang_cd, help_desc, help_step, help_note, remark, create_date, create_by, update_date, update_by)
+values
+      ('TPL10000M', 'KO'
+      ,'업무 화면 개발용 표준 템플릿입니다. (조회 · 행추가 · 행삭제 · 저장 기본 동작)' || chr(10) ||
+       '새 화면은 이 화면을 복사하여 작성합니다.'
+      ,'1. 조회 조건 입력 후 조회' || chr(10) ||
+       '2. 행추가 · 수정 · 행삭제 후 저장' || chr(10) ||
+       '3. 소스 구성 : 1.폼 변수 → 2.폼 오픈 → 3.공통 버튼 → 4.추가 버튼 → 5.콜백 → 7.기타 → 8.이벤트'
+      ,'- 개발 · 테스트용 화면 (운영 메뉴 제외 예정)' || chr(10) ||
+       '- 저장 방식 3가지 (fv_saveUrl) : 공통 저장 · MERGE 저장 · 업무 로직 저장' || chr(10) ||
+       '- 메시지는 메시지번호 사용 (소스에 한글 문구 직접 작성 금지)'
+      ,'시스템 등록 데이터', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- TPL90000M : 공통기능-테스트
+merge into sys_help sh
+using (select 'TPL90000M' program_id, 'KO' lang_cd from dual) src
+   on (sh.program_id = src.program_id and sh.lang_cd = src.lang_cd)
+when matched then update set
+       sh.help_desc   = '공통 라이브러리 기능(공통코드 콤보, 날짜, 배치작업 등)을 확인하는 테스트 화면입니다.'
+      ,sh.help_step   = '1. 테스트할 기능의 버튼 클릭' || chr(10) ||
+                         '2. 결과는 화면 · 그리드 · 콘솔(trace)에서 확인'
+      ,sh.help_note   = '- 개발 · 테스트용 화면 (운영 메뉴 제외 예정)' || chr(10) ||
+                         '- 배치작업 생성 · 삭제는 실제 DB 에 반영되므로 주의'
+      ,sh.update_date = sysdate
+      ,sh.update_by   = 'ADMIN'
+when not matched then insert
+      (program_id, lang_cd, help_desc, help_step, help_note, remark, create_date, create_by, update_date, update_by)
+values
+      ('TPL90000M', 'KO'
+      ,'공통 라이브러리 기능(공통코드 콤보, 날짜, 배치작업 등)을 확인하는 테스트 화면입니다.'
+      ,'1. 테스트할 기능의 버튼 클릭' || chr(10) ||
+       '2. 결과는 화면 · 그리드 · 콘솔(trace)에서 확인'
+      ,'- 개발 · 테스트용 화면 (운영 메뉴 제외 예정)' || chr(10) ||
+       '- 배치작업 생성 · 삭제는 실제 DB 에 반영되므로 주의'
+      ,'시스템 등록 데이터', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+commit;

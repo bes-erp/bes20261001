@@ -1,0 +1,496 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<FDL version="2.1">
+  <Form id="SYS19010M" width="1007" height="720" titletext="도움말등록" onload="fn_init">
+    <Layouts>
+      <Layout height="720" mobileorientation="landscape" width="1007">
+        <Static id="sta_margin_left" taborder="0" text="10" left="0" top="0" width="10" height="720" background="aqua" textAlign="center" visible="false"/>
+        <Static id="sta_margin_top" taborder="1" text="10" left="0" top="0" width="1007" height="10" background="aqua" textAlign="center" visible="false"/>
+        <Static id="sta_margin_right" taborder="2" text="10" left="997" top="0" width="10" height="720" background="aqua" textAlign="center" visible="false"/>
+        <Static id="sta_margin_bottom" taborder="3" text="10" left="0" top="710" width="1007" height="10" background="aqua" textAlign="center" visible="false"/>
+        <Div id="div_com" taborder="4" text="28" left="10" top="sta_margin_top:0" height="28" right="10">
+          <Layouts>
+            <Layout>
+              <Static id="sta_title" taborder="0" text="도움말등록" left="35" top="2" width="229" height="24" cssclass="font_WF_title" fittocontents="width"/>
+              <Button id="btn_pageTitle" taborder="1" left="0" top="2" width="24" height="24" onclick="nfn_searchOpen_onclick" cssclass="btn_WF_pageTitle"/>
+              <Button id="btn_save" taborder="2" top="2" height="24" right="4" width="68" onclick="fn_save" tooltiptext="저장" cssclass="btn_WF_save" text="저장"/>
+            </Layout>
+          </Layouts>
+        </Div>
+        <Div id="div_search" taborder="5" left="10" top="div_com:5" height="46" background="#EEF2F9" right="10" formscrolltype="none" formscrollbartype="none" text="" border="1px solid #D5DEEA">
+          <Layouts>
+            <Layout>
+              <Static id="sta_marginTop" taborder="9" text="11" background="aqua" textAlign="center" visible="false" height="11" left="0" top="0" right="0"/>
+              <Static id="sta_marginBottom" taborder="10" text="11" background="aqua" textAlign="center" visible="false" left="0" right="0" height="11" top="35"/>
+              <Static id="sta_margin_left" taborder="11" text="10" left="0" top="0" width="10" background="aqua" textAlign="center" visible="false" bottom="0"/>
+              <Static id="sta_program_txt" taborder="0" text="프로그램" left="sta_margin_left:0" top="11" width="100" height="24" verticalAlign="middle" textAlign="right" cssclass="font_WF"/>
+              <Edit id="edt_program_txt" taborder="1" left="sta_program_txt:5" top="sta_marginTop:0" width="160" bottom="sta_marginBottom:0" maxlength="200" cssclass="font_WF" onkeyup="fn_search_onkeyup"/>
+              <Static id="sta_lang_cd" taborder="2" text="언어" left="edt_program_txt:10" top="11" width="100" height="24" verticalAlign="middle" textAlign="right" cssclass="font_WF"/>
+              <Combo id="cbo_lang_cd" taborder="3" left="sta_lang_cd:5" top="sta_marginTop:0" width="110" bottom="sta_marginBottom:0" innerdataset="ds_cbo_lang_cd" codecolumn="CODE" datacolumn="CODE_NM" cssclass="font_WF" value="KO" index="0" text=""/>
+              <Static id="sta_help_yn" taborder="4" text="등록여부" left="cbo_lang_cd:10" top="11" width="100" height="24" verticalAlign="middle" textAlign="right" cssclass="font_WF"/>
+              <Combo id="cbo_help_yn" taborder="5" left="sta_help_yn:5" top="sta_marginTop:0" width="110" bottom="sta_marginBottom:0" innerdataset="ds_cbo_help_yn" codecolumn="CODE" datacolumn="CODE_NM" cssclass="font_WF" text=""/>
+              <Button id="btn_searchClear" taborder="8" text="초기화" top="11" height="24" width="68" right="4" tooltiptext="초기화" onclick="fn_searchClear" cssclass="btn_WF_searchClear"/>
+              <Button id="btn_search" taborder="7" text="조회" top="11" height="24" width="68" right="btn_searchClear:2" tooltiptext="조회" onclick="fn_search" cssclass="btn_WF_search"/>
+            </Layout>
+          </Layouts>
+        </Div>
+        <Div id="div_title" taborder="6" text="32" left="10" top="div_search:5" height="32" right="10">
+          <Layouts>
+            <Layout>
+              <Button id="btn_gridTitle" taborder="0" left="0" top="4" width="24" height="24" cssclass="btn_WF_gridTitle"/>
+              <Static id="sta_gridTitle" taborder="1" text="화면 목록" left="btn_gridTitle:5" top="4" width="68" height="24" cssclass="font_WF_listTitle" fittocontents="width" verticalAlign="middle"/>
+              <Static id="sta_titleCnt" taborder="2" text="| 0건" left="sta_gridTitle:4" top="4" width="40" height="24" cssclass="font_WF_titleCnt" fittocontents="width" verticalAlign="middle"/>
+              <Button id="btn_delRow" taborder="4" text="행삭제" top="4" width="68" height="24" right="4" tooltiptext="행삭제 (도움말 삭제)" onclick="fn_del_row" cssclass="btn_WF_delRow"/>
+              <Button id="btn_excel_down" taborder="3" text="엑셀다운로드" top="4" width="100" height="24" right="btn_delRow:2" tooltiptext="엑셀다운로드" onclick="fn_excel_down" cssclass="btn_WF_excelDown"/>
+            </Layout>
+          </Layouts>
+        </Div>
+        <Grid id="grd_help" taborder="7" left="10" top="div_title:0" right="10" height="254" binddataset="ds_help" selecttype="row" autoenter="select" autofittype="none" onheadclick="fn_grd_onheadclick" oncelldblclick="fn_grd_oncelldblclick" cssclass="font_WF_grid">
+          <Formats>
+            <Format id="default">
+              <Columns>
+                <Column size="44"/>
+                <Column size="42"/>
+                <Column size="120"/>
+                <Column size="220"/>
+                <Column size="80"/>
+                <Column size="110"/>
+                <Column size="110"/>
+                <Column size="200"/>
+              </Columns>
+              <Rows>
+                <Row size="28" band="head"/>
+                <Row size="28"/>
+              </Rows>
+              <Band id="head">
+                <Cell text="No"/>
+                <Cell col="1" text="0" edittype="checkbox" displaytype="checkboxcontrol" checkboxtruevalue="Y" checkboxfalsevalue="N"/>
+                <Cell col="2" text="프로그램ID"/>
+                <Cell col="3" text="메뉴명"/>
+                <Cell col="4" text="등록여부"/>
+                <Cell col="5" text="수정일"/>
+                <Cell col="6" text="수정자"/>
+                <Cell col="7" text="화면 설명"/>
+              </Band>
+              <Band id="body">
+                <Cell text="expr:currow+1" edittype="none" textAlign="center"/>
+                <Cell col="1" text="bind:CHK" displaytype="checkboxcontrol" edittype="checkbox" textAlign="center" checkboxtruevalue="Y" checkboxfalsevalue="N"/>
+                <Cell col="2" text="bind:PROGRAM_ID" edittype="none" textAlign="left"/>
+                <Cell col="3" text="bind:MENU_NM" edittype="none" textAlign="left"/>
+                <Cell col="4" text="bind:HELP_YN" displaytype="combotext" edittype="none" combodataset="ds_grd_help_yn" combocodecol="CODE" combodatacol="CODE_NM" textAlign="center"/>
+                <Cell col="5" text="bind:UPD_DATE" edittype="none" textAlign="center"/>
+                <Cell col="6" text="bind:UPD_BY" edittype="none" textAlign="center"/>
+                <Cell col="7" text="bind:HELP_DESC" edittype="none" textAlign="left"/>
+              </Band>
+            </Format>
+          </Formats>
+        </Grid>
+        <Div id="div_titleEdit" taborder="8" text="32" left="10" top="grd_help:5" height="32" right="10">
+          <Layouts>
+            <Layout>
+              <Button id="btn_gridTitle" taborder="0" left="0" top="4" width="24" height="24" cssclass="btn_WF_gridTitle"/>
+              <Static id="sta_gridTitle" taborder="1" text="도움말 내용" left="btn_gridTitle:5" top="4" width="68" height="24" cssclass="font_WF_listTitle" fittocontents="width" verticalAlign="middle"/>
+              <Static id="sta_selProgram" taborder="2" text="" left="sta_gridTitle:8" top="4" width="200" height="24" cssclass="font_WF_titleCnt" fittocontents="width" verticalAlign="middle"/>
+              <Button id="btn_preview" taborder="3" text="미리보기" top="4" width="68" height="24" right="4" tooltiptext="미리보기 (저장 후)" onclick="fn_preview" cssclass="btn_WF_searchClear"/>
+            </Layout>
+          </Layouts>
+        </Div>
+        <Div id="div_edit" taborder="9" left="10" top="div_titleEdit:0" right="10" bottom="10" formscrolltype="none" formscrollbartype="none" text="" border="1px solid #D5DEEA">
+          <Layouts>
+            <Layout>
+              <Static id="sta_desc" taborder="0" text="화면 설명" left="10" top="8" width="200" height="22" verticalAlign="middle" cssclass="font_WF_listTitle"/>
+              <TextArea id="txa_desc" taborder="1" left="10" top="sta_desc:2" right="10" height="54" maxlength="4000" lengthunit="utf8" wordWrap="char" cssclass="font_WF"/>
+              <Static id="sta_step" taborder="2" text="사용 순서" left="10" top="txa_desc:6" width="200" height="22" verticalAlign="middle" cssclass="font_WF_listTitle"/>
+              <Static id="sta_note" taborder="4" text="주의 사항" left="10" bottom="txa_note:2" width="200" height="22" verticalAlign="middle" cssclass="font_WF_listTitle"/>
+              <TextArea id="txa_note" taborder="5" left="10" right="10" bottom="10" height="70" maxlength="4000" lengthunit="utf8" wordWrap="char" cssclass="font_WF"/>
+              <TextArea id="txa_step" taborder="3" left="10" top="sta_step:2" right="10" bottom="sta_note:6" maxlength="4000" lengthunit="utf8" wordWrap="char" cssclass="font_WF"/>
+            </Layout>
+          </Layouts>
+        </Div>
+      </Layout>
+    </Layouts>
+    <Script type="xscript5.1"><![CDATA[/***************************************************************************************
+ * 프로젝트        : Built1 Enterprise System 구축 프로젝트
+ * 업무구분        : 시스템관리
+ * 파일명          : SYS19010M.xfdl
+ * 작성자          : Built1
+ * 작성일          : 2026-11-29
+ *
+ * 화면            : 도움말등록
+ * 설명            : 메뉴 화면(프로그램ID)별 도움말 등록 (화면 설명 · 사용 순서 · 주의 사항, 언어별)
+ *                   - 위 : 화면 목록 (메뉴에 등록된 화면), 아래 : 선택 화면 도움말 입력
+ *                   - 저장 : 내용을 고친 화면은 등록/수정, 행삭제한 화면은 도움말 삭제
+ *                   - 저장 후 로그인 메뉴정보(gds_menu.HELP_YN) 갱신 → 새로 여는 화면부터 도움말 아이콘 반영
+ *---------------------------------------------------------------------------------------
+ * 변경일            변경자            변경내역
+ *---------------------------------------------------------------------------------------
+ * 2026-11-29        Built1            최초작성 (템플릿 TPL10000M 기준)
+ ***************************************************************************************/
+
+
+/***************************************************************************************
+ * 1. 폼 변수
+ ***************************************************************************************/
+
+// 서버 URL 접두어 : [업무구분ID]/[프로그램ID]/ (SYS19010MController)
+this.fv_svcUrl = "svcUrl::sys/SYS19010M/";
+
+// 저장 후 다시 선택할 프로그램ID
+this.fv_keepPgm = "";
+
+
+/***************************************************************************************
+ * 2. 폼 오픈
+ ***************************************************************************************/
+/**
+ * @description  화면 초기화
+ *               - 언어 : 현재 언어 기본, 등록여부 : 전체
+ *               - 화면 목록 바로 조회
+ * @event        Form : onload
+ */
+this.fn_init = function(obj:Form, e:nexacro.LoadEventInfo)
+{
+    // 화면 제목 옆 도움말 아이콘 · 프로그램ID 표시
+    this.gfn_showProgramId(this);
+
+    // 등록여부 (전체 포함) · 그리드 표시용
+    this.gfn_getCode(this, "ds_cbo_help_yn", "YN_CD", "", "Y");
+    this.gfn_getCode(this, "ds_grd_help_yn", "YN_CD", "", "N");
+
+    // 언어 기본값 : 현재 언어
+    var sLang = this.gfn_getCurrentLanguage();
+    this.div_search.form.cbo_lang_cd.set_value(this.ds_cbo_lang_cd.findRow("CODE", sLang) >= 0 ? sLang : "KO");
+
+    // 화면 목록 : 비고(화면 설명) 컬럼만 늘려 오른쪽 끝까지
+    this.gfn_gridFitCol(this.grd_help, [0, 1, 2, 3, 4, 5, 6]);
+
+    this.fn_setEditEnable();
+    this.fn_searchHelp();
+};
+
+
+/***************************************************************************************
+ * 3. 공통 버튼
+ ***************************************************************************************/
+/**
+ * @description  조회 (저장하지 않은 변경이 있으면 NM-CNF-10020 확인)
+ * @event        div_search.btn_search : onclick
+ */
+this.fn_search = function(obj, e)
+{
+    this.gfn_resetSelectionOnlyRows(this.ds_help);
+
+    if (this.gfn_dataSetChange(this.ds_help))
+    {
+        this.gfn_msgBox("NM-CNF-10020", null, "fn_msgCallback", "YN");   // 저장하지 않은 변경사항이 있습니다. 다시 조회하시겠습니까?
+        return;
+    }
+
+    this.fn_searchHelp();
+};
+
+
+/**
+ * @description  조회초기화 (언어는 현재 언어로)
+ * @event        div_search.btn_searchClear : onclick
+ */
+this.fn_searchClear = function(obj, e)
+{
+    this.gfn_searchClear(this.div_search);
+
+    var sLang = this.gfn_getCurrentLanguage();
+    this.div_search.form.cbo_lang_cd.set_value(this.ds_cbo_lang_cd.findRow("CODE", sLang) >= 0 ? sLang : "KO");
+};
+
+
+/**
+ * @description  저장 : 수정 행 등록/수정, 삭제 행 도움말 삭제
+ * @event        div_com.btn_save : onclick
+ * @see          gfn_checkSaveData, gfn_transaction
+ */
+this.fn_save = function(obj, e)
+{
+    if (!this.gfn_checkSaveData(this.ds_help)) return;
+
+    this.fv_keepPgm = this.ds_help.getColumn(this.ds_help.rowposition, "PROGRAM_ID") || "";
+
+    // 저장 후 메뉴정보 갱신용 (저장 결과 : 삭제 N, 그 외 내용 있으면 Y)
+    this.fv_saveYn = {};
+    for (var i = 0; i < this.ds_help.rowcount; i++)
+    {
+        if (this.ds_help.getRowType(i) == Dataset.ROWTYPE_UPDATE) this.fv_saveYn[this.ds_help.getColumn(i, "PROGRAM_ID")] = "Y";
+    }
+    for (var j = 0; j < this.ds_help.getDeletedRowCount(); j++)
+    {
+        this.fv_saveYn[this.ds_help.getDeletedColumn(j, "PROGRAM_ID")] = "N";
+    }
+
+    this.gfn_transaction("saveHelp", this.fv_svcUrl + "saveHelp.do", "inHelp=ds_help:U", "", "", "fn_callBack");
+};
+
+
+/***************************************************************************************
+ * 4. 추가 공통 버튼
+ ***************************************************************************************/
+/**
+ * @description  행삭제 : 체크한 화면의 도움말 삭제 (저장 시 반영)
+ * @event        div_title.btn_delRow : onclick
+ * @see          gfn_gridDelRow
+ */
+this.fn_del_row = function(obj, e)
+{
+    this.gfn_gridDelRow(this.grd_help, this.div_title.form.sta_titleCnt);
+    this.fn_setEditEnable();
+};
+
+
+/**
+ * @description  엑셀다운로드 (추후 구현)
+ * @event        div_title.btn_excel_down : onclick
+ */
+this.fn_excel_down = function(obj, e)
+{
+    this.gfn_msgBox("NM-INF-10010");   // 엑셀다운로드 기능 연결 후 테스트할 예정입니다.
+};
+
+
+/**
+ * @description  미리보기 : 선택 화면 도움말 팝업 (저장된 내용 기준)
+ * @event        div_titleEdit.btn_preview : onclick
+ */
+this.fn_preview = function(obj, e)
+{
+    var nRow = this.ds_help.rowposition;
+    if (nRow < 0) return;
+
+    if (this.ds_help.getColumn(nRow, "HELP_YN") != "Y")
+    {
+        this.gfn_msgBox("NM-ALT-10160");   // 등록된 도움말이 없습니다.
+        return;
+    }
+
+    var objCF = new ChildFrame();
+    objCF.init("popHelp_" + (new Date()).getTime(), 0, 0, 620, 460, null, null, "sys::SYS90010P.xfdl");
+    objCF.set_openalign("center middle");
+    objCF.set_showtitlebar(false);
+    objCF.set_showstatusbar(false);
+    objCF.set_resizable(false);
+    objCF.set_dragmovetype("all");
+    objCF.showModal(this.getOwnerFrame(), { pProgramId : this.ds_help.getColumn(nRow, "PROGRAM_ID"), pTitle : this.ds_help.getColumn(nRow, "MENU_NM") }, this);
+};
+
+
+/***************************************************************************************
+ * 5. 콜백
+ ***************************************************************************************/
+/**
+ * @description  트랜잭션 콜백
+ *               - selectHelpList : 건수 갱신, 저장 전 선택 화면(없으면 첫 행) 선택
+ *               - saveHelp       : 메뉴정보 HELP_YN 갱신, 저장 완료 안내 후 재조회
+ */
+this.fn_callBack = function(sSvcID, nErrCd, sErrMsg)
+{
+    if (nErrCd < 0)
+    {
+        this.gfn_msgBox("NM-ERR-10030", [sErrMsg]);   // 처리 중 오류가 발생했습니다. {1}
+        return;
+    }
+
+    switch (sSvcID)
+    {
+        case "selectHelpList":
+            this.gfn_gridSearchAfter(this.grd_help, this.div_title.form.sta_titleCnt);
+
+            if (!this.gfn_isNull(this.fv_keepPgm))
+            {
+                var nRow = this.ds_help.findRow("PROGRAM_ID", this.fv_keepPgm);
+                if (nRow >= 0) this.ds_help.set_rowposition(nRow);
+                this.fv_keepPgm = "";
+            }
+            this.fn_setEditEnable();
+            break;
+
+        case "saveHelp":
+            this.fn_updateMenuHelp();
+            this.gfn_msgBox("NM-ALT-10000");   // 정상적으로 저장 되었습니다.
+            this.fn_searchHelp();
+            break;
+    }
+};
+
+
+/**
+ * @description  메시지 확인 콜백 : NM-CNF-10020 예 → 재조회
+ */
+this.fn_msgCallback = function(sMessageNum, sReturn)
+{
+    if (sMessageNum == "NM-CNF-10020" && sReturn == "Y") this.fn_searchHelp();
+};
+
+
+/***************************************************************************************
+ * 7. 기타 함수
+ ***************************************************************************************/
+/**
+ * @description  화면 목록 조회 (변경 확인 없이)
+ */
+this.fn_searchHelp = function()
+{
+    var objForm = this.div_search.form;
+
+    this.ds_search.clearData();
+    var nRow = this.ds_search.addRow();
+    this.ds_search.setColumn(nRow, "PROGRAM_TXT", objForm.edt_program_txt.value);
+    this.ds_search.setColumn(nRow, "LANG_CD"    , objForm.cbo_lang_cd.value || "KO");
+    this.ds_search.setColumn(nRow, "HELP_YN"    , objForm.cbo_help_yn.value);
+
+    this.gfn_transaction("selectHelpList", this.fv_svcUrl + "selectHelpList.do", "inSearch=ds_search", "ds_help=outSelectHelpList", "", "fn_callBack");
+};
+
+
+/**
+ * @description  도움말 입력 영역 사용 여부 · 선택 화면 표시
+ */
+this.fn_setEditEnable = function()
+{
+    var nRow  = this.ds_help.rowposition;
+    var bEdit = (nRow >= 0);
+
+    this.div_edit.set_enable(bEdit);
+    this.div_titleEdit.form.btn_preview.set_enable(bEdit);
+    this.div_titleEdit.form.sta_selProgram.set_text(bEdit ? "[ " + this.ds_help.getColumn(nRow, "PROGRAM_ID") + " ] " + (this.ds_help.getColumn(nRow, "MENU_NM") || "") : "");
+};
+
+
+/**
+ * @description  저장한 화면의 로그인 메뉴정보(gds_menu.HELP_YN) 갱신 (국어 기준)
+ *               - 새로 여는 화면부터 도움말 아이콘 활성/비활성 반영
+ */
+this.fn_updateMenuHelp = function()
+{
+    var objMenu = nexacro.getApplication().gds_menu;
+    var objSave = this.fv_saveYn || {};
+
+    if (!objMenu || objMenu.getColIndex("HELP_YN") < 0) return;
+    if ((this.div_search.form.cbo_lang_cd.value || "KO") != "KO") return;   // 아이콘은 국어 도움말 기준
+
+    for (var i = 0; i < objMenu.rowcount; i++)
+    {
+        var sPgm = String(objMenu.getColumn(i, "CHILD_PAGE_ULR") || "").replace(/^.*::/, "").replace(/\.xfdl$/i, "");
+        if (objSave.hasOwnProperty(sPgm)) objMenu.setColumn(i, "HELP_YN", objSave[sPgm]);
+    }
+};
+
+
+/***************************************************************************************
+ * 8. 이벤트
+ ***************************************************************************************/
+/**
+ * @description  화면 목록 행 이동 : 선택 화면 표시
+ * @event        ds_help : onrowposchanged
+ */
+this.ds_help_onrowposchanged = function(obj, e)
+{
+    this.fn_setEditEnable();
+};
+
+
+/**
+ * @description  조회조건 입력 후 Enter : 조회
+ */
+this.fn_search_onkeyup = function(obj, e)
+{
+    if (e.keycode == 13) this.fn_search();
+};
+
+
+/**
+ * @description  그리드 헤더 체크박스 : 전체 선택 / 해제
+ */
+this.fn_grd_onheadclick = function(obj, e)
+{
+    this.gfn_gridCheckAll(obj, e);
+};
+
+
+/**
+ * @description  그리드 셀 더블클릭 : 프로그램ID 복사
+ */
+this.fn_grd_oncelldblclick = function(obj, e)
+{
+    this.gfn_gridCopyCell(obj, e, "PROGRAM_ID");
+};
+
+]]></Script>
+    <Objects>
+      <Dataset id="ds_search">
+        <ColumnInfo>
+          <Column id="PROGRAM_TXT" type="STRING" size="200"/>
+          <Column id="LANG_CD" type="STRING" size="10"/>
+          <Column id="HELP_YN" type="STRING" size="10"/>
+        </ColumnInfo>
+        <Rows>
+          <Row/>
+        </Rows>
+      </Dataset>
+      <Dataset id="ds_help" onrowposchanged="ds_help_onrowposchanged">
+        <ColumnInfo>
+          <Column id="CHK" type="STRING" size="1"/>
+          <Column id="PROGRAM_ID" type="STRING" size="30"/>
+          <Column id="MENU_NM" type="STRING" size="200"/>
+          <Column id="LANG_CD" type="STRING" size="10"/>
+          <Column id="HELP_YN" type="STRING" size="1"/>
+          <Column id="HELP_DESC" type="STRING" size="4000"/>
+          <Column id="HELP_STEP" type="STRING" size="4000"/>
+          <Column id="HELP_NOTE" type="STRING" size="4000"/>
+          <Column id="UPD_DATE" type="STRING" size="10"/>
+          <Column id="UPD_BY" type="STRING" size="50"/>
+        </ColumnInfo>
+      </Dataset>
+      <Dataset id="ds_cbo_lang_cd">
+        <ColumnInfo>
+          <Column id="CODE" type="STRING" size="10"/>
+          <Column id="CODE_NM" type="STRING" size="50"/>
+        </ColumnInfo>
+        <Rows>
+          <Row>
+            <Col id="CODE">KO</Col>
+            <Col id="CODE_NM">한국어</Col>
+          </Row>
+          <Row>
+            <Col id="CODE">EN</Col>
+            <Col id="CODE_NM">English</Col>
+          </Row>
+          <Row>
+            <Col id="CODE">ZH</Col>
+            <Col id="CODE_NM">中文</Col>
+          </Row>
+          <Row>
+            <Col id="CODE">JA</Col>
+            <Col id="CODE_NM">日本語</Col>
+          </Row>
+          <Row>
+            <Col id="CODE">OT</Col>
+            <Col id="CODE_NM">Other</Col>
+          </Row>
+        </Rows>
+      </Dataset>
+      <Dataset id="ds_cbo_help_yn">
+        <ColumnInfo>
+          <Column id="CODE" type="STRING" size="30"/>
+          <Column id="CODE_NM" type="STRING" size="100"/>
+        </ColumnInfo>
+      </Dataset>
+      <Dataset id="ds_grd_help_yn">
+        <ColumnInfo>
+          <Column id="CODE" type="STRING" size="30"/>
+          <Column id="CODE_NM" type="STRING" size="100"/>
+        </ColumnInfo>
+      </Dataset>
+    </Objects>
+    <Bind>
+      <BindItem id="item0" compid="div_edit.form.txa_desc" propid="value" datasetid="ds_help" columnid="HELP_DESC"/>
+      <BindItem id="item1" compid="div_edit.form.txa_step" propid="value" datasetid="ds_help" columnid="HELP_STEP"/>
+      <BindItem id="item2" compid="div_edit.form.txa_note" propid="value" datasetid="ds_help" columnid="HELP_NOTE"/>
+    </Bind>
+  </Form>
+</FDL>

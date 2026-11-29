@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+                     "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!-- ************************************************************
+     도움말 팝업 (SYS90010P) : 화면 도움말(sys_help)
+     2026.11.29  Built1  최초 생성
+************************************************************* -->
+<mapper namespace="SYS90010P">
+
+    <!-- ************************************************************
+         도움말 조회 : 현재 언어 우선, 없으면 국어(KO)
+    ************************************************************* -->
+    <select id="selectHelp" resultType="map">
+        select /* SYS90010P.selectHelp */
+               t.program_id     as "PROGRAM_ID"
+              ,t.lang_cd        as "LANG_CD"
+              ,t.help_desc      as "HELP_DESC"
+              ,t.help_step      as "HELP_STEP"
+              ,t.help_note      as "HELP_NOTE"
+              ,t.upd_date       as "UPD_DATE"
+              ,t.upd_by         as "UPD_BY"
+          from (select sh.program_id
+                      ,sh.lang_cd
+                      ,sh.help_desc
+                      ,sh.help_step
+                      ,sh.help_note
+                      ,to_char(nvl(sh.update_date, sh.create_date), 'yyyy-mm-dd') as upd_date
+                      ,nvl(sh.update_by, sh.create_by)                             as upd_by
+                  from sys_help sh
+                 where sh.program_id = #{PROGRAM_ID}
+                   and sh.lang_cd in (nvl(#{LANG_CD}, 'KO'), 'KO')
+                 order by case when sh.lang_cd = nvl(#{LANG_CD}, 'KO') then 0 else 1 end) t
+         where rownum = 1
+    </select>
+
+</mapper>

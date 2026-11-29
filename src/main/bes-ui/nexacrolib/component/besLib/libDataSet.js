@@ -201,7 +201,8 @@ pForm._gfn_tranCallback = function(sSvcID, nErrCd, sErrMsg)
 
 /**
  * @description     트랜잭션 오류 메시지 변환 (내부)
- *                  - DB 오류   (ORA- · TNS · JDBC · SQL 등)       → NM-ERR-10010
+ *                  - DB 연결   (TNS · ORA-12xxx/17002 · JDBC 연결 실패) → NM-ERR-10010
+ *                    (중복키 ORA-00001 등 일반 DB 오류는 원문 유지 : 2026-11-29 COM10010M 작업 중 수정)
  *                  - 시간 초과 (timeout · timed out)              → NM-ERR-10020
  *                  - 통신 오류 (빈 메시지 · HTTP · 404/50x · 연결) → NM-ERR-10000
  *                  - 그 외(업무 메시지 등)는 원문 그대로
@@ -217,7 +218,7 @@ pForm._gfn_mapTranError = function(sSvcID, nErrCd, sErrMsg)
 	var sOrg = (sErrMsg == null) ? "" : String(sErrMsg);
 	var sNum = "";
 
-	if      (/ORA-\d+|TNS[:\-]|JDBC|SQLException|SQL\s*Error|BadSqlGrammar|DataAccess|Connection\s*pool/i.test(sOrg)) sNum = "NM-ERR-10010";   // 데이터베이스 처리 중 오류
+	if      (/TNS[:\-]|ORA-(12\d{3}|17002|01017|28000)|Could not get JDBC Connection|CannotGetJdbcConnection|Connection\s*pool/i.test(sOrg)) sNum = "NM-ERR-10010";   // 데이터베이스에 연결할 수 없습니다
 	else if (/time\s*out|timed\s*out/i.test(sOrg))                                                                  sNum = "NM-ERR-10020";   // 응답 시간 초과
 	else if (sOrg == "" || /HTTP|\b(404|500|502|503|504)\b|FAIL|CONNECT|network|communication/i.test(sOrg))       sNum = "NM-ERR-10000";   // 서버 통신 오류
 

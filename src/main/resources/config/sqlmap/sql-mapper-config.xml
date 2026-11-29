@@ -11,6 +11,11 @@
     </typeAliases> 
     -->
         
+    <!-- 2026.11.29 :: null 파라미터를 jdbcType 없이 처리 (Mapper 에 #{값,jdbcType=VARCHAR} 지정 불필요) -->
+    <settings>
+        <setting name="jdbcTypeForNull" value="NULL"/>
+    </settings>
+
     <!-- 2026.10.01 :: Mapper xml 처리결과 데이터 건수가 0일 경우 조회된 쿼리의 컬럼에 대한 정보를 리턴 -->
     <plugins>    
 	    <plugin interceptor="com.nexacro.uiadapter.spring.dao.mybatis.NexacroMybatisMetaDataProvider" />

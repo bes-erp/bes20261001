@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+                     "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!-- ************************************************************
+     도움말등록 (SYS19010M) : 메뉴 화면별 도움말(sys_help) 등록
+     2026.11.29  Built1  최초 생성
+************************************************************* -->
+<mapper namespace="SYS19010M">
+
+    <!-- ************************************************************
+         화면(메뉴) 목록 + 선택 언어 도움말
+         - 프로그램ID : 메뉴 화면 URL 파일명 (com::COM10010M.xfdl → COM10010M)
+         - HELP_YN    : 선택 언어 도움말 등록 여부
+    ************************************************************* -->
+    <select id="selectHelpList" resultType="map">
+        select /* SYS19010M.selectHelpList */
+               'N'                                                          as "CHK"
+              ,p.program_id                                                 as "PROGRAM_ID"
+              ,p.menu_nm                                                    as "MENU_NM"
+              ,nvl(#{LANG_CD}, 'KO')                                        as "LANG_CD"
+              ,case when sh.program_id is null then 'N' else 'Y' end        as "HELP_YN"
+              ,sh.help_desc                                                 as "HELP_DESC"
+              ,sh.help_step                                                 as "HELP_STEP"
+              ,sh.help_note                                                 as "HELP_NOTE"
+              ,to_char(nvl(sh.update_date, sh.create_date), 'yyyy-mm-dd')   as "UPD_DATE"
+              ,nvl(sh.update_by, sh.create_by)                              as "UPD_BY"
+          from (select regexp_replace(cm.child_page_ulr, '^.*::|\.xfdl$', '') as program_id
+                      ,max(cm.child_menu_nm)                                   as menu_nm
+                      ,min(cm.child_menu_seq)                                  as menu_seq
+                  from com_menu cm
+                 where cm.child_page_ulr like '%::%.xfdl'
+                 group by regexp_replace(cm.child_page_ulr, '^.*::|\.xfdl$', '')) p
+          left outer join sys_help sh
+            on sh.program_id = p.program_id
+           and sh.lang_cd    = nvl(#{LANG_CD}, 'KO')
+         where 1=1
+
+        <!-- 프로그램ID · 메뉴명 -->
+        <if test='PROGRAM_TXT != null and PROGRAM_TXT != ""'>
+            and (upper(p.program_id) like '%' || upper(#{PROGRAM_TXT}) || '%' or p.menu_nm like '%' || #{PROGRAM_TXT} || '%')
+        </if>
+
+        <!-- 등록여부 -->
+        <if test='HELP_YN == "Y"'>
+            and sh.program_id is not null
+        </if>
+        <if test='HELP_YN == "N"'>
+            and sh.program_id is null
+        </if>
+
+         order by p.menu_seq, p.program_id
+    </select>
+
+    <!-- =========================================================
+         도움말 저장 (있으면 수정, 없으면 등록)
+    ========================================================= -->
+    <update id="mergeHelp" parameterType="map">
+        merge /* SYS19010M.mergeHelp */ into sys_help sh
+        using (select #{PROGRAM_ID} as program_id, nvl(#{LANG_CD}, 'KO') as lang_cd from dual) src
+           on (sh.program_id = src.program_id and sh.lang_cd = src.lang_cd)
+        when matched then update set
+               sh.help_desc   = #{HELP_DESC}
+              ,sh.help_step   = #{HELP_STEP}
+              ,sh.help_note   = #{HELP_NOTE}
+              ,sh.update_date = sysdate
+              ,sh.update_by   = #{USER_ID}
+        when not matched then insert
+              (program_id, lang_cd, help_desc, help_step, help_note, create_date, create_by, update_date, update_by)
+        values
+              (src.program_id, src.lang_cd, #{HELP_DESC}, #{HELP_STEP}, #{HELP_NOTE}, sysdate, #{USER_ID}, sysdate, #{USER_ID})
+    </update>
+
+    <!-- =========================================================
+         도움말 삭제 (선택 언어)
+    ========================================================= -->
+    <delete id="deleteHelp" parameterType="map">
+        delete /* SYS19010M.deleteHelp */ from sys_help
+         where program_id = #{PROGRAM_ID}
+           and lang_cd    = nvl(#{LANG_CD}, 'KO')
+    </delete>
+
+</mapper>

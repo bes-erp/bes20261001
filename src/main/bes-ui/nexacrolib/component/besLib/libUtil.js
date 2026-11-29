@@ -12,12 +12,14 @@
  ● this.gfn_getTextWidth            : 문자열이 화면에 표시될 때의 가로 폭(px) 계산 함수
  ● this.gfn_getProfile              : 프로파일 코드로 시스템 프로파일 값을 조회하는 함수
  ● this.gfn_isProfileUser          : 로그인 사용자가 프로파일 사용자 목록(쉼표 구분, * 전체)에 포함되는지 확인
- ● this.gfn_showProgramId          : 화면 제목 옆에 프로그램ID 표시 (프로파일 PGM_ID_SHOW_USER_LIST 사용자만)
+ ● this.gfn_showProgramId          : 화면 제목 옆 도움말 아이콘(윗첨자) + [ 프로그램ID ] 표시 (프로그램ID 는 프로파일 PGM_ID_SHOW_USER_LIST 사용자만)
+ ● this.gfn_openHelp               : 화면 도움말 팝업(SYS90010P) 열기 (도움말 아이콘 클릭 · F1)
  ● this.gfn_isFormChanged           : 화면(폼)에 저장하지 않은 변경사항이 있는지 확인 (체크박스만 변경 · 조회조건 제외)
  ● this.gfn_isWorkChanged           : 열려 있는 업무 탭 전체 중 변경사항이 있는 화면이 있는지 확인
  ● this.gfn_msgConfirm              : 확인(예 · 아니오) 메시지 표시 후 [예] 선택 시 함수 실행 (메시지 미등록 시 기본 문구)
  ● _gfn_setBrowserIcon (자동 실행)  : 브라우저 탭 · 작업표시줄 아이콘(favicon, manifest) 및 제목 설정
  ● _gfn_setLeaveGuard  (자동 실행)  : 새로고침(F5 · Ctrl+R) · 창 닫기 시 변경사항 확인
+ ● _gfn_setHelpKey     (자동 실행)  : F1 키 → 현재 업무 화면 도움말 (브라우저 도움말 열림 차단)
 */
 
 /**
@@ -217,43 +219,137 @@ pForm.gfn_isProfileUser = function(sProfileCd)
 
 
 /**
- * @description     화면 제목(div_com.sta_title) 옆에 프로그램ID 표시
- *                  - 프로파일 PGM_ID_SHOW_USER_LIST 에 포함된 사용자만 표시 (기본 ADMIN)
+ * @description     화면 제목(div_com.sta_title) 옆에 도움말 아이콘 + [ 프로그램ID ] 표시
+ *                  - 도움말 아이콘 : 제목 바로 오른쪽, 윗첨자처럼 작게 (14px, 모든 사용자)
+ *                                    도움말 미등록 화면은 흐리게 · 클릭 안 됨 (gds_menu.HELP_YN)
+ *                  - [ 프로그램ID ] : 도움말 아이콘 오른쪽 작은 글씨, 프로파일 PGM_ID_SHOW_USER_LIST 사용자만 (기본 ADMIN)
  *                  - 프로그램ID : 화면 파일명 (formurl "com::COM12010M.xfdl" → COM12010M), 없으면 Form id
+ *                  - F1 키 대상 화면으로 등록 (화면 열림 · 탭 활성화 시)
  *                  - 화면 fn_init 에서 1회 호출
  * @param           {objForm : nexacro.Form}   업무 화면 : this
  * @return          없음
  * @example         this.gfn_showProgramId(this);
  * @since           2026-11-29
+ *                  2026-11-29 도움말 아이콘 추가, 프로그램ID 표기 [ ID ] · 글씨 작게
  */
 pForm.gfn_showProgramId = function(objForm)
 {
     if (!objForm || !objForm.div_com || !objForm.div_com.form) return;
 
     var objDivForm = objForm.div_com.form;
-    if (!objDivForm.sta_title || objDivForm.sta_pgmId) return;
+    if (!objDivForm.sta_title || objDivForm.btn_help) return;
 
-    if (!this.gfn_isProfileUser("PGM_ID_SHOW_USER_LIST")) return;
+    var sPgmId = this._gfn_getProgramId(objForm);
+    var objTitle = objDivForm.sta_title;
+    var nTop     = nexacro.toNumber(objTitle.top, 2);
 
-    // 프로그램ID : 화면 파일명 우선, 없으면 Form id
-    var sPgmId = objForm.name;
+    // 1) 도움말 아이콘 (제목 오른쪽 위, 윗첨자처럼 작게)
+    var objBtn = new Button();
+    objBtn.init("btn_help", "sta_title:3", nTop + 1, 14, 14);
+    objDivForm.addChild("btn_help", objBtn);
+    objBtn.set_text("?");
+    objBtn.set_cssclass("btn_WF_help");
+    objBtn.set_tooltiptext("Help (F1)");
+    objBtn.set_enable(this._gfn_hasHelp(objForm));
+    objBtn.addEventHandler("onclick", function() { objForm.gfn_openHelp(objForm); }, objForm);
+    objBtn.show();
+
+    // 2) [ 프로그램ID ] (프로파일 사용자만)
+    if (this.gfn_isProfileUser("PGM_ID_SHOW_USER_LIST"))
+    {
+        var objSta = new Static();
+        objSta.init("sta_pgmId", "btn_help:6", nTop, 120, objTitle.height);
+        objDivForm.addChild("sta_pgmId", objSta);
+
+        objSta.set_text("[ " + sPgmId + " ]");
+        objSta.set_cssclass("font_WF_pgmId");
+        objSta.set_verticalAlign("middle");
+        objSta.set_fittocontents("width");
+        objSta.show();
+    }
+
+    // 3) F1 키 대상 화면 : 화면 열림 · 탭 활성화 시 등록
+    if (typeof window != "undefined") window._besHelpForm = objForm;
+
+    var objFrame = objForm.getOwnerFrame();
+    if (objFrame)
+    {
+        objFrame.addEventHandler("onactivate", function() { if (typeof window != "undefined") window._besHelpForm = objForm; }, objForm);
+    }
+};
+
+/**
+ * @description     화면 도움말 팝업(SYS90010P) 열기
+ *                  - 도움말 아이콘 클릭 · F1 키
+ *                  - 도움말 미등록 화면 : NM-ALT-10160 (등록된 도움말이 없습니다.)
+ * @param           {objForm : nexacro.Form} 업무 화면 (생략 시 this)
+ * @example         this.gfn_openHelp(this);
+ * @since           2026-11-29
+ */
+pForm.gfn_openHelp = function(objForm)
+{
+    objForm = objForm || this;
+
+    if (!this._gfn_hasHelp(objForm))
+    {
+        this.gfn_msgBox("NM-ALT-10160");   // 등록된 도움말이 없습니다.
+        return;
+    }
+
+    var sPgmId = this._gfn_getProgramId(objForm);
+
+    // 화면 제목 (메뉴명)
+    var sTitle = "";
+    try { sTitle = objForm.div_com.form.sta_title.text; } catch (e) {}
+
+    var objParent = objForm.getOwnerFrame() || nexacro.getApplication().mainframe;
+
+    var objCF = new ChildFrame();
+    objCF.init("popHelp_" + (new Date()).getTime(), 0, 0, 620, 460, null, null, "sys::SYS90010P.xfdl");
+    objCF.set_openalign("center middle");
+    objCF.set_showtitlebar(false);
+    objCF.set_showstatusbar(false);
+    objCF.set_resizable(false);
+    objCF.set_dragmovetype("all");
+    objCF.showModal(objParent, { pProgramId : sPgmId, pTitle : sTitle }, objForm);
+};
+
+/**
+ * @description     화면의 프로그램ID (내부) : formurl 파일명, 없으면 Form id
+ * @param           {objForm : nexacro.Form} 업무 화면
+ * @return          {String} 프로그램ID
+ */
+pForm._gfn_getProgramId = function(objForm)
+{
+    var sPgmId   = objForm.name;
     var objFrame = objForm.getOwnerFrame();
 
     if (objFrame && !this.gfn_isNull(objFrame.formurl))
     {
         sPgmId = String(objFrame.formurl).replace(/^.*::/, "").replace(/^.*\//, "").replace(/\.xfdl$/i, "");
     }
+    return sPgmId;
+};
 
-    // 제목 오른쪽에 회색 작은 글씨로 표시
-    var objSta = new Static();
-    objSta.init("sta_pgmId", "sta_title:8", objDivForm.sta_title.top, 120, objDivForm.sta_title.height);
-    objDivForm.addChild("sta_pgmId", objSta);
+/**
+ * @description     도움말 등록 여부 (내부) : 로그인 메뉴정보 gds_menu.HELP_YN
+ *                  - 메뉴에 없는 화면(팝업 등)은 등록 안 됨으로 처리
+ * @param           {objForm : nexacro.Form} 업무 화면
+ * @return          {Boolean}
+ */
+pForm._gfn_hasHelp = function(objForm)
+{
+    var objMenu = nexacro.getApplication().gds_menu;
+    if (!objMenu || objMenu.getColIndex("HELP_YN") < 0) return false;
 
-    objSta.set_text(sPgmId);
-    objSta.set_cssclass("font_WF_titleCnt");
-    objSta.set_verticalAlign("middle");
-    objSta.set_fittocontents("width");
-    objSta.show();
+    var sPgmId = this._gfn_getProgramId(objForm);
+
+    for (var i = 0; i < objMenu.rowcount; i++)
+    {
+        var sUrl = String(objMenu.getColumn(i, "CHILD_PAGE_ULR") || "").replace(/^.*::/, "").replace(/\.xfdl$/i, "");
+        if (sUrl == sPgmId) return objMenu.getColumn(i, "HELP_YN") == "Y";
+    }
+    return false;
 };
 
 
@@ -513,3 +609,28 @@ function _gfn_isDsChanged(objDs)
     });
 })();
 
+
+/**
+ * @description     F1 키 → 현재 업무 화면 도움말 (라이브러리 로드 시 1회 자동 실행)
+ *                  - 브라우저 기본 F1(도움말 페이지 열기) 차단
+ *                  - 대상 화면 : gfn_showProgramId 에서 등록한 마지막 활성 화면 (window._besHelpForm)
+ * @since           2026-11-29
+ */
+(function _gfn_setHelpKey()
+{
+    if (typeof window == "undefined" || window._besHelpKey) return;
+    window._besHelpKey = true;
+
+    window.addEventListener("keydown", function(e)
+    {
+        if (!(e.key == "F1" || e.keyCode == 112)) return;
+
+        e.preventDefault();
+        e.stopPropagation();
+
+        var objForm = window._besHelpForm;
+        if (!objForm || !objForm.getOwnerFrame || !objForm.getOwnerFrame()) return;   // 닫힌 화면
+
+        objForm.gfn_openHelp(objForm);
+    }, true);
+})();

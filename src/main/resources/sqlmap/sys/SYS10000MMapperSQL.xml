@@ -9,6 +9,7 @@
     2026.11.02  Built1  최초 생성
     2026.11.16  Built1  loginPassword 삭제 (비밀번호 검증 WAS 이관), 바인딩 변수 대문자 적용
     2026.11.28  Built1  namespace 프로그램ID(SYS10000M) 변경 : 공통 DAO 사용, 로그인 유지 토큰 SQL 추가
+    2026.11.29  Built1  메뉴 조회에 도움말 등록 여부(HELP_YN) 추가 : sys_help (화면 제목 옆 도움말 아이콘)
     =====================================================================================
 -->
 
@@ -116,6 +117,11 @@
               ,cm.btn_print_yn
               ,cm.btn_batch_yn
               ,cm.remark
+              <!-- 2026.11.29 : 도움말 등록 여부 (화면 제목 옆 도움말 아이콘 활성화) -->
+              ,case when exists (select 1
+                                   from sys_help sh
+                                  where sh.program_id = regexp_replace(cm.child_page_ulr, '^.*::|\.xfdl$', ''))
+                    then 'Y' else 'N' end as help_yn
           from com_menu cm
          where 1=1
 

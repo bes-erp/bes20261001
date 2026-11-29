@@ -2,7 +2,7 @@
 **☆ [공통] 매일 작업한 내용을 기록하고 push 바랍니다.**
 **☆ [공통] 최근 작업한 내용이 위로 배치, 금일 이후로 작성합니다.**
 
-**☆ [2026-11-29 : dims1111] 좌측 메뉴 · 상단 언어 선택 디자인, 로그인 화면 개선, 보안 점검 조치, 실행 환경 구분(local/dev/prod), 오류 페이지 **
+**☆ [2026-11-29 : dims1111] 좌측 메뉴 · 상단 언어 선택 디자인, 로그인 화면 개선, 보안 점검 조치, 실행 환경 구분(local/dev/prod), 오류 페이지, 코드등록, 화면 도움말 **
  1. 좌측 메뉴 디자인 (Form_Left · Form_Mdi · bes_LF_css)
   - 그룹(2레벨) 화살표 › / ⌄ 굵게, 글자 굵게 #2E4B78, 행 높이 30, 점(o) 컬럼 삭제
   - 열린 그룹 + 하위 메뉴 흰 바탕, 그룹 행 왼쪽 남색 4px 바
@@ -30,18 +30,43 @@
   - 공통 오류 페이지 webapp\error\ (404.html, 50x.html, error.html) : nginx(error_page) · web.xml(error-page) 같이 사용
   - index.jsp → /bes-ui/ 이동, 넥사크로 통신 · DB · 시간초과 오류 문구 → 공통 메시지 변환 (libDataSet._gfn_mapTranError)
   - 라이브러리 목록 v0.2 Document Control 0.3 ~ 0.9 갱신
+ 8. 코드등록 화면 (COM10010M) 신규
+  - 위 : 코드유형 목록 (4행 고정, 비고 오른쪽까지 채움), 아래 : 선택 코드유형의 코드 목록 (하단까지 채움)
+  - 검색 영역 안 조회 · 초기화, 목록마다 엑셀업로드 · 엑셀다운로드 · 행추가 · 행삭제 (엑셀은 추후 구현)
+  - 코드유형 · 코드 한 번에 저장 (CommonService.saveAll), 신규 코드유형에도 코드 추가 가능
+  - 코드유형 · 코드 신규 행만 입력 · 자동 대문자, 하위 코드 있는 코드유형 삭제 불가 (NM-ALT-10150)
+  - 코드 변경 중 코드유형 이동 · 행추가 시 확인 (NM-CNF-10060 : 변경사항이 존재합니다. 계속하시겠습니까?)
+  - 서버 : COM10010MController, COM10010MMapperSQL.xml (jdbcType 표기 없이 작성)
+ 9. 화면 도움말 신규
+  - 화면 제목 옆 도움말 아이콘(윗첨자) + [ 프로그램ID ] 작은 글씨 (gfn_showProgramId, 미등록 화면은 흐리게)
+  - 아이콘 클릭 · F1 → 도움말 팝업 SYS90010P (화면 설명 · 사용 순서 · 주의 사항, 언어별 · 없으면 국어)
+  - 도움말등록 화면 SYS19010M 신규 (메뉴 화면 목록 + 내용 입력, 미리보기, 저장 시 메뉴정보 HELP_YN 갱신)
+  - 테이블 bsys.sys_help 신규 (140.sys_help.pdc), 로그인 메뉴 조회에 HELP_YN 추가 (SYS10000MMapperSQL)
+  - 메시지 NM-ALT-10160 (등록된 도움말이 없습니다.), 완성 화면 6개 도움말 등록 (도움말 등록.sql)
+ 10. 공통 · 기타 수정
+  - 로그인 성공 후 비밀번호 입력값 삭제 : 저장할 때마다 브라우저 비밀번호 저장 팝업이 뜨던 문제 (SYS10000M)
+  - 그리드 필수 항목 메시지 닫은 뒤 해당 셀로 이동 : gfn_gridFocusCell 추가, gfn_gridCheckRequired 수정 (libGrid)
+  - 오류 문구 변환 범위 축소 : DB 연결 실패만 NM-ERR-10010, 중복키 등은 원문 표시 (libDataSet._gfn_mapTranError)
+  - MyBatis null 처리 : sql-mapper-config.xml jdbcTypeForNull = NULL (Mapper 에 jdbcType 지정 불필요)
+  - 900.보안 · 취약점 · 속도점검 PPT 조치 결과 갱신 (19개 중 13개 조치), 910 PPT 에 오류 페이지 설정 추가
+  - 라이브러리 목록 v0.2 Document Control 1.0 ~ 1.2, 메시지 등록 v1.3 ~ 1.4 갱신
 
 **※ [2026-11-29] 서버(회사 PC)에서 작업할 목록**
  1. 실행 옵션 · DB 접속정보 (pull 후 바로 기동 안 될 수 있음)
   - 이클립스 Tomcat VM arguments 끝에 -Dbes.env=local 추가
   - config\database\database-local.properties 작성 (sample 복사, Git 에 올리지 않음)
   - 기존 database.properties, database.properties.sample 삭제
- 2. 데이터베이스
-  - 메시지 등록 : NM-ERR-10000(통신), NM-ERR-10010(DB), NM-ERR-10020(시간 초과), JM-ERR-10000(세션 없음) 확인
+ 2. 데이터베이스 (순서 지킴 : sys_help 테이블이 없으면 로그인 실패)
+  - 테이블 생성 : bes-db\300.table\sys\140.sys_help.pdc (오라클 환경은 -orcl)
+  - 도움말 등록 : bes-db\300.table\sys\100.데이터 등록\도움말 등록.sql 실행
+  - 메시지 등록 : 메시지 등록.sql 실행 (NM-ALT-10150, 10160, NM-CNF-10060 포함)
+  - 메시지 확인 : NM-ERR-10000(통신), NM-ERR-10010(DB), NM-ERR-10020(시간 초과), JM-ERR-10000(세션 없음)
  3. nginx
   - bes-config\nginx\ 의 nginx.conf, bes_locations.conf, bes_security_headers.conf, bes_https.conf → nginx conf 폴더 복사 후 reload
  4. 넥사크로 · 이클립스
   - Studio 열린 탭 모두 닫은 후 Generate, Maven Update Project, Tomcat 재시작
+  - 신규 화면 Studio 프로젝트에 보이는지 확인 : com\COM10010M, sys\SYS19010M, sys\SYS90010P
+  - 확인 : 코드등록 저장, 도움말 아이콘 · F1 (브라우저 도움말이 같이 열리지 않는지), 도움말등록 저장 · 미리보기
  5. 파일 정리 (미사용)
   - webapp\common\error.jsp, bes-ui\_resource_\_icon_\ (png 6개)
   - COM12000MService.java · com\service\impl, sqlmap\cbo\CBO10000MMapperSQL.xml
