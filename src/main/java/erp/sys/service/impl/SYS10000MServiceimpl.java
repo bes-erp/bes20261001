@@ -33,8 +33,6 @@ public class SYS10000MServiceimpl implements SYS10000MService {
     /** SQL ID 접두어 (SYS10000MMapperSQL.xml namespace) */
     private static final String NS = "SYS10000M.";
 
-    /** 로그인 결과코드 : 성공 · 실패 */
-    private static final String RESULT_SUCCESS = "S";
     private static final String RESULT_FAIL    = "F";
 
     /** 메시지번호 (로그인 전이라 언어 변환은 컨트롤러에서 처리) */

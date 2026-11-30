@@ -51,6 +51,44 @@ values
       ,'시스템 등록 데이터', sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
 
+-- COM11030M : 메뉴등록
+merge into sys_help sh
+using (select 'COM11030M' program_id, 'KO' lang_cd from dual) src
+   on (sh.program_id = src.program_id and sh.lang_cd = src.lang_cd)
+when matched then update set
+       sh.help_desc   = '메뉴(좌측 · 상단 메뉴)를 등록하고, 화면별 공통 버튼 사용여부를 설정합니다.' || chr(10) ||
+                         '변경한 메뉴는 다음 로그인부터 메뉴에 적용됩니다.'
+      ,sh.help_step   = '1. 메뉴(코드 · 메뉴명 · 페이지URL 일부) · 사용여부 입력 후 조회 (Enter 가능)' || chr(10) ||
+                         '2. 행추가 : 메뉴ID · 메뉴명 · 상위메뉴코드 · 하위메뉴코드 · 레벨 · 순서 입력' || chr(10) ||
+                         '3. 페이지URL : {업무}::{프로그램ID}.xfdl (예: com::COM11030M.xfdl, 1 · 2레벨은 비움)' || chr(10) ||
+                         '4. 버튼(조회 ~ 처리) 체크로 화면 상단 · 목록 버튼 사용여부 설정' || chr(10) ||
+                         '5. 저장 후 다시 로그인하여 메뉴 확인'
+      ,sh.help_note   = '- 메뉴ID · 상위메뉴코드 · 하위메뉴코드는 신규 행에서만 입력 (자동 대문자, 저장 후 변경 불가)' || chr(10) ||
+                         '- 번호 규칙 : 메뉴ID 1레벨 업무 x 10000 / 2레벨 + n x 1000 / 3레벨 + m x 10' || chr(10) ||
+                         '- 하위메뉴코드 : 3레벨은 {2레벨코드}_10{메뉴ID 끝 3자리} (예: COM_ATH_10030)' || chr(10) ||
+                         '- 하위 메뉴가 있는 메뉴는 삭제할 수 없음 (하위 메뉴를 먼저 삭제)' || chr(10) ||
+                         '- 하위메뉴코드 셀 더블클릭 : 값 복사'
+      ,sh.update_date = sysdate
+      ,sh.update_by   = 'ADMIN'
+when not matched then insert
+      (program_id, lang_cd, help_desc, help_step, help_note, remark, create_date, create_by, update_date, update_by)
+values
+      ('COM11030M', 'KO'
+      ,'메뉴(좌측 · 상단 메뉴)를 등록하고, 화면별 공통 버튼 사용여부를 설정합니다.' || chr(10) ||
+       '변경한 메뉴는 다음 로그인부터 메뉴에 적용됩니다.'
+      ,'1. 메뉴(코드 · 메뉴명 · 페이지URL 일부) · 사용여부 입력 후 조회 (Enter 가능)' || chr(10) ||
+       '2. 행추가 : 메뉴ID · 메뉴명 · 상위메뉴코드 · 하위메뉴코드 · 레벨 · 순서 입력' || chr(10) ||
+       '3. 페이지URL : {업무}::{프로그램ID}.xfdl (예: com::COM11030M.xfdl, 1 · 2레벨은 비움)' || chr(10) ||
+       '4. 버튼(조회 ~ 처리) 체크로 화면 상단 · 목록 버튼 사용여부 설정' || chr(10) ||
+       '5. 저장 후 다시 로그인하여 메뉴 확인'
+      ,'- 메뉴ID · 상위메뉴코드 · 하위메뉴코드는 신규 행에서만 입력 (자동 대문자, 저장 후 변경 불가)' || chr(10) ||
+       '- 번호 규칙 : 메뉴ID 1레벨 업무 x 10000 / 2레벨 + n x 1000 / 3레벨 + m x 10' || chr(10) ||
+       '- 하위메뉴코드 : 3레벨은 {2레벨코드}_10{메뉴ID 끝 3자리} (예: COM_ATH_10030)' || chr(10) ||
+       '- 하위 메뉴가 있는 메뉴는 삭제할 수 없음 (하위 메뉴를 먼저 삭제)' || chr(10) ||
+       '- 하위메뉴코드 셀 더블클릭 : 값 복사'
+      ,'시스템 등록 데이터', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
 -- COM12010M : 메시지등록
 merge into sys_help sh
 using (select 'COM12010M' program_id, 'KO' lang_cd from dual) src

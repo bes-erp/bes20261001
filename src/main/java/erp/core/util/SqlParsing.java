@@ -1210,7 +1210,8 @@ public class SqlParsing implements MessageFormattingStrategy {
         return out.toString();
     }
 
-    /** 해석된 PL/SQL 호출문 */
+    /** 해석된 PL/SQL 호출문 (escape · callKeyword 는 해석 결과 보관용 : 2026.11.30 미사용 경고 제외) */
+    @SuppressWarnings("unused")
     private static final class PlsqlCall {
         boolean escape;        // { } 로 감싼 JDBC 호출 구문
         boolean returnBind;    // ? = call (함수 반환값)
