@@ -432,6 +432,46 @@ values
       ('NM-ALT-10160', 'A', '등록된 도움말이 없습니다.', 'There is no registered help.', '没有已登记的帮助。', '登録されたヘルプがありません。', '기', '시스템 등록 데이터 / 사용: libUtil.gfn_openHelp, SYS90010P (도움말 팝업)', sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
 
+-- NM-ALT-10170 : 시작일자가 종료일자보다 늦을 수 없습니다.
+merge into sys_message sm
+using (select 'NM-ALT-10170' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'A'
+      ,sm.message_text_ko = '시작일자가 종료일자보다 늦을 수 없습니다.'
+      ,sm.message_text_en = 'The start date cannot be later than the end date.'
+      ,sm.message_text_zh = '开始日期不能晚于结束日期。'
+      ,sm.message_text_ja = '開始日は終了日より後にできません。'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: SYS12010M (조회기간 검증)'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('NM-ALT-10170', 'A', '시작일자가 종료일자보다 늦을 수 없습니다.', 'The start date cannot be later than the end date.', '开始日期不能晚于结束日期。', '開始日は終了日より後にできません。', '기', '시스템 등록 데이터 / 사용: SYS12010M (조회기간 검증)', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- NM-ALT-10180 : 조회 기간은 최대 {1}일까지 지정할 수 있습니다.
+merge into sys_message sm
+using (select 'NM-ALT-10180' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'A'
+      ,sm.message_text_ko = '조회 기간은 최대 {1}일까지 지정할 수 있습니다.'
+      ,sm.message_text_en = 'The search period can be up to {1} days.'
+      ,sm.message_text_zh = '查询期间最多可指定{1}天。'
+      ,sm.message_text_ja = '照会期間は最大{1}日まで指定できます。'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: SYS12010M (조회기간 검증, {1} 최대 일수)'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('NM-ALT-10180', 'A', '조회 기간은 최대 {1}일까지 지정할 수 있습니다.', 'The search period can be up to {1} days.', '查询期间最多可指定{1}天。', '照会期間は最大{1}日まで指定できます。', '기', '시스템 등록 데이터 / 사용: SYS12010M (조회기간 검증, {1} 최대 일수)', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
 -- NM-INF-10000 : 개발 예정입니다.
 merge into sys_message sm
 using (select 'NM-INF-10000' message_num from dual) src
@@ -933,6 +973,26 @@ when not matched then insert
       (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
 values
       ('JM-ALT-10100', 'A', '동일한 메시지가 이미 등록되어 있습니다. {1}', 'The same message is already registered. {1}', '已登记相同的消息。{1}', '同じメッセージが既に登録されています。{1}', '기', '시스템 등록 데이터 / 사용: TPL10000MServiceimpl (템플릿 패턴 C 업무 검증, {1} 메시지)', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- JM-ALT-10110 : 조회 기간이 올바르지 않습니다. (최대 {1}일)
+merge into sys_message sm
+using (select 'JM-ALT-10110' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'A'
+      ,sm.message_text_ko = '조회 기간이 올바르지 않습니다. (최대 {1}일)'
+      ,sm.message_text_en = 'The search period is invalid. (Up to {1} days)'
+      ,sm.message_text_zh = '查询期间不正确。（最多{1}天）'
+      ,sm.message_text_ja = '照会期間が正しくありません。（最大{1}日）'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: SYS12010MController (조회기간 서버 검증, {1} 최대 일수)'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('JM-ALT-10110', 'A', '조회 기간이 올바르지 않습니다. (최대 {1}일)', 'The search period is invalid. (Up to {1} days)', '查询期间不正确。（最多{1}天）', '照会期間が正しくありません。（最大{1}日）', '기', '시스템 등록 데이터 / 사용: SYS12010MController (조회기간 서버 검증, {1} 최대 일수)', sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
 
 -- JM-ERR-10000 : 로그인 세션이 존재하지 않습니다. 다시 로그인해 주세요.

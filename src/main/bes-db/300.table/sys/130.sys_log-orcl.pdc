@@ -1,4 +1,11 @@
 -- ------------------------------------------------------------------------------------------------
+-- [시스템관리] 로그 (bsys.sys_log)
+--   기록 : SysLogAspect → LOG10000M.insertLog (화면), sys_log_pkg.write_log_p (배치)
+--   조회 : 로그정보조회 SYS12010M (sys/SYS12010M/selectLogList.do, 백업 포함 시 sys_log_bak union all)
+--   수정 이력
+--     2026.11.30  Built1  로그정보조회(SYS12010M) 연계 : 테이블 설명 · 화면 조회 SQL 추가 (컬럼 · 인덱스 변경 없음)
+--                         기존 DB 는 테이블을 다시 만들지 말고 맨 아래 [기존 DB 반영] 문장만 실행
+-- ------------------------------------------------------------------------------------------------
 conn system/manager@orcl;
 -- ------------------------------------------------------------------------------------------------
 
@@ -60,7 +67,7 @@ create table bsys.sys_log
 ) tablespace bes_data;
 
 -- 테이블 설명
-comment on table  bsys.sys_log                          is '[시스템관리] 로그 (화면 · 배치 처리 이력, 프로파일 SYS_LOG_BACKUP_DAYS 지나면 sys_log_bak 으로 이동)';
+comment on table  bsys.sys_log                          is '[시스템관리] 로그 (화면 · 배치 처리 이력, 프로파일 SYS_LOG_BACKUP_DAYS 지나면 sys_log_bak 으로 이동, 조회 화면 SYS12010M)';
 comment on column bsys.sys_log.log_id                     is '로그ID (시퀀스 bsys.sys_log_s)';
 comment on column bsys.sys_log.log_type_cd                is '로그구분 (SCREEN : 화면, BATCH : 배치)';
 comment on column bsys.sys_log.user_id                    is '사용자ID (화면 : 세션 사용자, 배치 자동 실행 : BATCH)';
@@ -90,7 +97,7 @@ comment on column bsys.sys_log.update_by                  is '수정자';
 -- primary 인덱스
 alter table bsys.sys_log add constraint sys_log_pk primary key (log_id) using index tablespace bes_index;
 
--- normal 인덱스
+-- normal 인덱스 (로그정보조회 SYS12010M : 조회기간 필수 → ix01, 사용자ID 조건 → ix02, 프로그램ID 조건 → ix03)
 create index bsys.sys_log_ix01 on bsys.sys_log (start_date) tablespace bes_index;
 create index bsys.sys_log_ix02 on bsys.sys_log (user_id, start_date) tablespace bes_index;
 create index bsys.sys_log_ix03 on bsys.sys_log (program_id, start_date) tablespace bes_index;
@@ -122,3 +129,51 @@ select sl.*
 -- where start_date < sysdate - (select to_number(profile_value) from sys_profile where profile_cd = 'SYS_LOG_BACKUP_DAYS');
 --delete from sys_log where start_date < sysdate - (select to_number(profile_value) from sys_profile where profile_cd = 'SYS_LOG_BACKUP_DAYS');
 --commit;
+
+
+-- ------------------------------------------------------------------------------------------------
+-- 로그정보조회(SYS12010M) 화면 조회 SQL (sqlmap\sys\SYS12010MMapperSQL.xml selectLogList 와 같은 조건)
+--   조회기간 : 시작일자 00:00 ~ 종료일자 24:00 (최대 31일), 백업 포함 시 sys_log_bak union all
+-- ------------------------------------------------------------------------------------------------
+select lg.log_id, lg.log_div
+      ,to_char(lg.start_date, 'YYYY-MM-DD HH24:MI:SS') as start_date
+      ,lg.log_type_cd, lg.user_id, cu.user_name, lg.program_id, lg.method_nm, lg.action_cd
+      ,lg.result_cd, lg.elapsed_ms, lg.insert_cnt, lg.update_cnt, lg.delete_cnt, lg.process_cnt
+      ,lg.client_ip, lg.svc_url, lg.error_msg
+  from (select 'LOG' as log_div
+              ,sl.log_id, sl.log_type_cd, sl.user_id, sl.program_id, sl.method_nm, sl.action_cd, sl.svc_url
+              ,sl.start_date, sl.end_date, sl.elapsed_ms, sl.result_cd, sl.error_msg
+              ,sl.insert_cnt, sl.update_cnt, sl.delete_cnt, sl.process_cnt
+              ,sl.client_ip, sl.client_info, sl.remark
+          from sys_log sl
+         where sl.start_date >= trunc(sysdate)
+           and sl.start_date <  trunc(sysdate) + 1
+        union all
+        select 'BAK' as log_div
+              ,sl.log_id, sl.log_type_cd, sl.user_id, sl.program_id, sl.method_nm, sl.action_cd, sl.svc_url
+              ,sl.start_date, sl.end_date, sl.elapsed_ms, sl.result_cd, sl.error_msg
+              ,sl.insert_cnt, sl.update_cnt, sl.delete_cnt, sl.process_cnt
+              ,sl.client_ip, sl.client_info, sl.remark
+          from sys_log_bak sl
+         where sl.start_date >= trunc(sysdate)
+           and sl.start_date <  trunc(sysdate) + 1
+       ) lg
+  left outer join com_user cu
+    on cu.user_id = lg.user_id
+ order by lg.start_date desc, lg.log_id desc
+;
+
+-- 실패 로그 (최근 7일)
+select sl.log_id, to_char(sl.start_date, 'YYYY-MM-DD HH24:MI:SS') as start_date
+      ,sl.user_id, sl.program_id, sl.method_nm, sl.action_cd, sl.error_msg
+  from sys_log sl
+ where sl.start_date >= trunc(sysdate) - 6
+   and sl.result_cd   = 'F'
+ order by sl.start_date desc
+;
+
+
+-- ------------------------------------------------------------------------------------------------
+-- [기존 DB 반영] 2026.11.30 : 테이블 설명 변경 (system 계정으로 실행, 데이터 · 인덱스 영향 없음)
+-- ------------------------------------------------------------------------------------------------
+--comment on table  bsys.sys_log                          is '[시스템관리] 로그 (화면 · 배치 처리 이력, 프로파일 SYS_LOG_BACKUP_DAYS 지나면 sys_log_bak 으로 이동, 조회 화면 SYS12010M)';

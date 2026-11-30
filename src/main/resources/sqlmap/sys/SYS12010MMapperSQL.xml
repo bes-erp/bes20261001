@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+                     "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!--
+    로그정보조회(SYS12010M) SQL : bsys.sys_log (운영), bsys.sys_log_bak (백업)
+    - 조회기간(FROM_DATE ~ TO_DATE, yyyyMMdd) 은 필수 : 시작일시(start_date) 인덱스(ix01 · ix02 · ix03) 사용
+    - BACKUP_YN = 'Y' : 백업 로그(sys_log_bak) 함께 조회 (SYS_LOG_BACKUP_DAYS 지난 로그)
+    - 프로그램명 : 메뉴(com_menu) 화면 파일명 기준 (com::COM10010M.xfdl → COM10010M), 배치 · 미등록 화면은 공백
+    2026.11.30  Built1  최초 생성
+-->
+<mapper namespace="SYS12010M">
+
+    <!-- 공통 조회조건 (운영 · 백업 동일) -->
+    <sql id="logWhere">
+           and sl.start_date >= to_date(#{FROM_DATE}, 'YYYYMMDD')
+           and sl.start_date &lt;  to_date(#{TO_DATE}, 'YYYYMMDD') + 1
+        <if test='LOG_TYPE_CD != null and LOG_TYPE_CD != ""'>
+           and sl.log_type_cd = #{LOG_TYPE_CD}
+        </if>
+        <if test='ACTION_CD != null and ACTION_CD != ""'>
+           and sl.action_cd   = #{ACTION_CD}
+        </if>
+        <if test='RESULT_CD != null and RESULT_CD != ""'>
+           and sl.result_cd   = #{RESULT_CD}
+        </if>
+        <!-- 사용자ID 앞부분 일치 (대문자) -->
+        <if test='USER_TXT != null and USER_TXT != ""'>
+           and sl.user_id like upper(trim(#{USER_TXT})) || '%'
+        </if>
+        <!-- 프로그램ID · 메소드명 포함 -->
+        <if test='PROGRAM_TXT != null and PROGRAM_TXT != ""'>
+           and (upper(sl.program_id) like '%' || upper(trim(#{PROGRAM_TXT})) || '%'
+             or upper(sl.method_nm)  like '%' || upper(trim(#{PROGRAM_TXT})) || '%')
+        </if>
+    </sql>
+
+    <!-- 로그 목록 조회 : 최근 순 -->
+    <select id="selectLogList" parameterType="map" resultType="map">
+        select /* SYS12010M.selectLogList */
+               lg.log_id                                                          as "LOG_ID"
+              ,lg.log_div                                                         as "LOG_DIV"
+              ,decode(lg.log_div, 'BAK', '백업', '운영')                           as "LOG_DIV_NM"
+              ,to_char(lg.start_date, 'YYYY-MM-DD HH24:MI:SS')                    as "START_DATE"
+              ,to_char(lg.end_date,   'YYYY-MM-DD HH24:MI:SS')                    as "END_DATE"
+              ,lg.log_type_cd                                                     as "LOG_TYPE_CD"
+              ,decode(lg.log_type_cd, 'SCREEN', '화면', 'BATCH', '배치', lg.log_type_cd) as "LOG_TYPE_NM"
+              ,lg.user_id                                                         as "USER_ID"
+              ,cu.user_name                                                       as "USER_NAME"
+              ,lg.program_id                                                      as "PROGRAM_ID"
+              ,pg.menu_nm                                                         as "PROGRAM_NM"
+              ,lg.method_nm                                                       as "METHOD_NM"
+              ,lg.action_cd                                                       as "ACTION_CD"
+              ,lg.result_cd                                                       as "RESULT_CD"
+              ,decode(lg.result_cd, 'S', '성공', 'F', '실패', lg.result_cd)        as "RESULT_NM"
+              ,lg.elapsed_ms                                                      as "ELAPSED_MS"
+              ,lg.insert_cnt                                                      as "INSERT_CNT"
+              ,lg.update_cnt                                                      as "UPDATE_CNT"
+              ,lg.delete_cnt                                                      as "DELETE_CNT"
+              ,lg.process_cnt                                                     as "PROCESS_CNT"
+              ,lg.client_ip                                                       as "CLIENT_IP"
+              ,lg.svc_url                                                         as "SVC_URL"
+              ,lg.error_msg                                                       as "ERROR_MSG"
+              ,lg.client_info                                                     as "CLIENT_INFO"
+              ,lg.remark                                                          as "REMARK"
+          from (select 'LOG' as log_div
+                      ,sl.log_id, sl.log_type_cd, sl.user_id, sl.program_id, sl.method_nm, sl.action_cd, sl.svc_url
+                      ,sl.start_date, sl.end_date, sl.elapsed_ms, sl.result_cd, sl.error_msg
+                      ,sl.insert_cnt, sl.update_cnt, sl.delete_cnt, sl.process_cnt
+                      ,sl.client_ip, sl.client_info, sl.remark
+                  from sys_log sl
+                 where 1=1
+                <include refid="logWhere"/>
+        <if test='BACKUP_YN == "Y"'>
+                union all
+                select 'BAK' as log_div
+                      ,sl.log_id, sl.log_type_cd, sl.user_id, sl.program_id, sl.method_nm, sl.action_cd, sl.svc_url
+                      ,sl.start_date, sl.end_date, sl.elapsed_ms, sl.result_cd, sl.error_msg
+                      ,sl.insert_cnt, sl.update_cnt, sl.delete_cnt, sl.process_cnt
+                      ,sl.client_ip, sl.client_info, sl.remark
+                  from sys_log_bak sl
+                 where 1=1
+                <include refid="logWhere"/>
+        </if>
+               ) lg
+          left outer join com_user cu
+            on cu.user_id = lg.user_id
+          left outer join (select regexp_replace(cm.child_page_ulr, '^.*::|\.xfdl$', '') as program_id
+                                 ,max(cm.child_menu_nm)                                   as menu_nm
+                             from com_menu cm
+                            where cm.child_page_ulr like '%::%.xfdl'
+                            group by regexp_replace(cm.child_page_ulr, '^.*::|\.xfdl$', '')) pg
+            on pg.program_id = lg.program_id
+         order by lg.start_date desc, lg.log_id desc
+    </select>
+
+</mapper>

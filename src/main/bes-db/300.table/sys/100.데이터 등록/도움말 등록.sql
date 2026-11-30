@@ -125,6 +125,38 @@ values
       ,'시스템 등록 데이터', sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
 
+-- SYS12010M : 로그정보조회
+merge into sys_help sh
+using (select 'SYS12010M' program_id, 'KO' lang_cd from dual) src
+   on (sh.program_id = src.program_id and sh.lang_cd = src.lang_cd)
+when matched then update set
+       sh.help_desc   = '화면 · 배치 처리 로그(sys_log)를 조회합니다.' || chr(10) ||
+                         '누가 · 언제 · 어떤 화면에서 어떤 작업을 했는지, 처리 결과와 소요 시간, 오류 내용을 확인합니다.'
+      ,sh.help_step   = '1. 조회기간(필수, 최대 31일)과 로그구분 · 작업구분 · 결과 · 사용자ID · 프로그램 조건 입력 후 조회' || chr(10) ||
+                         '2. 보관 기간이 지나 백업된 로그는 [백업 포함] 체크 후 조회' || chr(10) ||
+                         '3. 목록에서 행 선택 : 아래 로그 상세에 오류 메시지 · 서비스 URL · 브라우저 정보 표시' || chr(10) ||
+                         '4. 셀 더블클릭 : 값 복사'
+      ,sh.help_note   = '- 조회(SELECT) 로그는 프로파일 SYS_LOG_SELECT_YN = Y 일 때만 기록됨' || chr(10) ||
+                         '- SYS_LOG_BACKUP_DAYS(일) 지난 로그는 백업으로 이동, SYS_LOG_BAK_DELETE_DAYS(일) 지나면 삭제' || chr(10) ||
+                         '- 결과 실패(F) 행은 붉은색으로 표시'
+      ,sh.update_date = sysdate
+      ,sh.update_by   = 'ADMIN'
+when not matched then insert
+      (program_id, lang_cd, help_desc, help_step, help_note, remark, create_date, create_by, update_date, update_by)
+values
+      ('SYS12010M', 'KO'
+      ,'화면 · 배치 처리 로그(sys_log)를 조회합니다.' || chr(10) ||
+       '누가 · 언제 · 어떤 화면에서 어떤 작업을 했는지, 처리 결과와 소요 시간, 오류 내용을 확인합니다.'
+      ,'1. 조회기간(필수, 최대 31일)과 로그구분 · 작업구분 · 결과 · 사용자ID · 프로그램 조건 입력 후 조회' || chr(10) ||
+       '2. 보관 기간이 지나 백업된 로그는 [백업 포함] 체크 후 조회' || chr(10) ||
+       '3. 목록에서 행 선택 : 아래 로그 상세에 오류 메시지 · 서비스 URL · 브라우저 정보 표시' || chr(10) ||
+       '4. 셀 더블클릭 : 값 복사'
+      ,'- 조회(SELECT) 로그는 프로파일 SYS_LOG_SELECT_YN = Y 일 때만 기록됨' || chr(10) ||
+       '- SYS_LOG_BACKUP_DAYS(일) 지난 로그는 백업으로 이동, SYS_LOG_BAK_DELETE_DAYS(일) 지나면 삭제' || chr(10) ||
+       '- 결과 실패(F) 행은 붉은색으로 표시'
+      ,'시스템 등록 데이터', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
 -- SYS19010M : 도움말등록
 merge into sys_help sh
 using (select 'SYS19010M' program_id, 'KO' lang_cd from dual) src

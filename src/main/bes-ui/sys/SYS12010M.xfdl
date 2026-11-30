@@ -1,0 +1,599 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<FDL version="2.1">
+  <Form id="SYS12010M" width="1007" height="720" titletext="로그정보조회" onload="fn_init">
+    <Layouts>
+      <Layout height="720" mobileorientation="landscape" width="1007">
+        <Static id="sta_margin_left" taborder="0" text="10" left="0" top="0" width="10" height="720" background="aqua" textAlign="center" visible="false"/>
+        <Static id="sta_margin_top" taborder="1" text="10" left="0" top="0" width="1007" height="10" background="aqua" textAlign="center" visible="false"/>
+        <Static id="sta_margin_right" taborder="2" text="10" left="997" top="0" width="10" height="720" background="aqua" textAlign="center" visible="false"/>
+        <Static id="sta_margin_bottom" taborder="3" text="10" left="0" top="710" width="1007" height="10" background="aqua" textAlign="center" visible="false"/>
+        <Div id="div_com" taborder="4" text="28" left="10" top="sta_margin_top:0" height="28" right="10">
+          <Layouts>
+            <Layout>
+              <Static id="sta_title" taborder="0" text="로그정보조회" left="35" top="2" width="229" height="24" cssclass="font_WF_title" fittocontents="width"/>
+              <Button id="btn_pageTitle" taborder="1" left="0" top="2" width="24" height="24" onclick="nfn_searchOpen_onclick" cssclass="btn_WF_pageTitle"/>
+            </Layout>
+          </Layouts>
+        </Div>
+        <Div id="div_search" taborder="5" left="10" top="div_com:5" height="80" background="#EEF2F9" right="10" formscrolltype="none" formscrollbartype="none" text="" border="1px solid #D5DEEA">
+          <Layouts>
+            <Layout>
+              <Static id="sta_marginTop" taborder="20" text="11" background="aqua" textAlign="center" visible="false" height="11" left="0" top="0" right="0"/>
+              <Static id="sta_marginBottom" taborder="21" text="11" background="aqua" textAlign="center" visible="false" left="0" right="0" height="11" top="69"/>
+              <Static id="sta_margin_left" taborder="22" text="10" left="0" top="0" width="10" background="aqua" textAlign="center" visible="false" bottom="0"/>
+              <Static id="sta_period" taborder="0" text="*조회기간" left="sta_margin_left:0" top="11" width="80" height="24" verticalAlign="middle" textAlign="right" cssclass="font_WF"/>
+              <Calendar id="cal_from" taborder="1" left="sta_period:5" top="11" width="120" height="24" dateformat="yyyy-MM-dd" editformat="yyyy-MM-dd" cssclass="font_WF"/>
+              <Static id="sta_tilde" taborder="2" text="~" left="cal_from:0" top="11" width="16" height="24" verticalAlign="middle" textAlign="center" cssclass="font_WF"/>
+              <Calendar id="cal_to" taborder="3" left="sta_tilde:0" top="11" width="120" height="24" dateformat="yyyy-MM-dd" editformat="yyyy-MM-dd" cssclass="font_WF"/>
+              <Static id="sta_log_type_cd" taborder="4" text="로그구분" left="cal_to:10" top="11" width="80" height="24" verticalAlign="middle" textAlign="right" cssclass="font_WF"/>
+              <Combo id="cbo_log_type_cd" taborder="5" left="sta_log_type_cd:5" top="11" width="110" height="24" innerdataset="ds_cbo_log_type_cd" codecolumn="CODE" datacolumn="CODE_NM" cssclass="font_WF" index="0" text=""/>
+              <Static id="sta_action_cd" taborder="6" text="작업구분" left="cbo_log_type_cd:10" top="11" width="80" height="24" verticalAlign="middle" textAlign="right" cssclass="font_WF"/>
+              <Combo id="cbo_action_cd" taborder="7" left="sta_action_cd:5" top="11" width="110" height="24" innerdataset="ds_cbo_action_cd" codecolumn="CODE" datacolumn="CODE_NM" cssclass="font_WF" index="0" text=""/>
+              <Static id="sta_result_cd" taborder="8" text="결과" left="sta_margin_left:0" top="46" width="80" height="24" verticalAlign="middle" textAlign="right" cssclass="font_WF"/>
+              <Combo id="cbo_result_cd" taborder="9" left="sta_result_cd:5" top="46" width="120" height="24" innerdataset="ds_cbo_result_cd" codecolumn="CODE" datacolumn="CODE_NM" cssclass="font_WF" index="0" text=""/>
+              <Static id="sta_user_txt" taborder="10" text="사용자ID" left="cal_to:10" top="46" width="80" height="24" verticalAlign="middle" textAlign="right" cssclass="font_WF"/>
+              <Edit id="edt_user_txt" taborder="11" left="sta_user_txt:5" top="46" width="110" height="24" maxlength="50" inputmode="upper" cssclass="font_WF" onkeyup="fn_search_onkeyup"/>
+              <Static id="sta_program_txt" taborder="12" text="프로그램" left="cbo_log_type_cd:10" top="46" width="80" height="24" verticalAlign="middle" textAlign="right" cssclass="font_WF"/>
+              <Edit id="edt_program_txt" taborder="13" left="sta_program_txt:5" top="46" width="110" height="24" maxlength="200" cssclass="font_WF" onkeyup="fn_search_onkeyup"/>
+              <CheckBox id="chk_backup_yn" taborder="14" text="백업 포함" left="edt_program_txt:15" top="46" width="100" height="24" truevalue="Y" falsevalue="N" value="N" cssclass="font_WF" tooltiptext="보관 기간(SYS_LOG_BACKUP_DAYS)이 지나 백업으로 옮겨진 로그도 함께 조회"/>
+              <Button id="btn_searchClear" taborder="16" text="초기화" top="11" height="24" width="68" right="4" tooltiptext="초기화" onclick="fn_searchClear" cssclass="btn_WF_searchClear"/>
+              <Button id="btn_search" taborder="15" text="조회" top="11" height="24" width="68" right="btn_searchClear:2" tooltiptext="조회" onclick="fn_search" cssclass="btn_WF_search"/>
+            </Layout>
+          </Layouts>
+        </Div>
+        <Div id="div_title" taborder="6" text="32" left="10" top="div_search:5" height="32" right="10">
+          <Layouts>
+            <Layout>
+              <Button id="btn_gridTitle" taborder="0" left="0" top="4" width="24" height="24" cssclass="btn_WF_gridTitle"/>
+              <Static id="sta_gridTitle" taborder="1" text="로그 목록" left="btn_gridTitle:5" top="4" width="68" height="24" cssclass="font_WF_listTitle" fittocontents="width" verticalAlign="middle"/>
+              <Static id="sta_titleCnt" taborder="2" text="| 0건" left="sta_gridTitle:4" top="4" width="40" height="24" cssclass="font_WF_titleCnt" fittocontents="width" verticalAlign="middle"/>
+              <Button id="btn_excel_down" taborder="3" text="엑셀다운로드" top="4" width="100" height="24" right="4" tooltiptext="엑셀다운로드" onclick="fn_excel_down" cssclass="btn_WF_excelDown"/>
+            </Layout>
+          </Layouts>
+        </Div>
+        <Grid id="grd_log" taborder="7" left="10" top="div_title:0" right="10" bottom="197" binddataset="ds_log" selecttype="row" autofittype="none" oncelldblclick="fn_grd_oncelldblclick" cssclass="font_WF_grid">
+          <Formats>
+            <Format id="default">
+              <Columns>
+                <Column size="44"/>
+                <Column size="140"/>
+                <Column size="50"/>
+                <Column size="60"/>
+                <Column size="90"/>
+                <Column size="90"/>
+                <Column size="100"/>
+                <Column size="120"/>
+                <Column size="140"/>
+                <Column size="70"/>
+                <Column size="50"/>
+                <Column size="70"/>
+                <Column size="50"/>
+                <Column size="50"/>
+                <Column size="50"/>
+                <Column size="50"/>
+                <Column size="110"/>
+                <Column size="80"/>
+              </Columns>
+              <Rows>
+                <Row size="28" band="head"/>
+                <Row size="28"/>
+              </Rows>
+              <Band id="head">
+                <Cell text="No"/>
+                <Cell col="1" text="시작일시"/>
+                <Cell col="2" text="보관"/>
+                <Cell col="3" text="로그구분"/>
+                <Cell col="4" text="사용자ID"/>
+                <Cell col="5" text="사용자명"/>
+                <Cell col="6" text="프로그램ID"/>
+                <Cell col="7" text="프로그램명"/>
+                <Cell col="8" text="메소드"/>
+                <Cell col="9" text="작업구분"/>
+                <Cell col="10" text="결과"/>
+                <Cell col="11" text="소요(ms)"/>
+                <Cell col="12" text="신규"/>
+                <Cell col="13" text="수정"/>
+                <Cell col="14" text="삭제"/>
+                <Cell col="15" text="처리"/>
+                <Cell col="16" text="접속IP"/>
+                <Cell col="17" text="로그ID"/>
+              </Band>
+              <Band id="body">
+                <Cell text="expr:currow+1" textAlign="center"/>
+                <Cell col="1" text="bind:START_DATE" textAlign="center"/>
+                <Cell col="2" text="bind:LOG_DIV_NM" textAlign="center"/>
+                <Cell col="3" text="bind:LOG_TYPE_NM" textAlign="center"/>
+                <Cell col="4" text="bind:USER_ID" textAlign="left"/>
+                <Cell col="5" text="bind:USER_NAME" textAlign="left"/>
+                <Cell col="6" text="bind:PROGRAM_ID" textAlign="left"/>
+                <Cell col="7" text="bind:PROGRAM_NM" textAlign="left"/>
+                <Cell col="8" text="bind:METHOD_NM" textAlign="left"/>
+                <Cell col="9" text="bind:ACTION_CD" textAlign="center"/>
+                <Cell col="10" text="bind:RESULT_NM" textAlign="center" color="expr:RESULT_CD == 'F' ? '#D64545' : ''"/>
+                <Cell col="11" text="bind:ELAPSED_MS" displaytype="number" textAlign="right"/>
+                <Cell col="12" text="bind:INSERT_CNT" displaytype="number" textAlign="right"/>
+                <Cell col="13" text="bind:UPDATE_CNT" displaytype="number" textAlign="right"/>
+                <Cell col="14" text="bind:DELETE_CNT" displaytype="number" textAlign="right"/>
+                <Cell col="15" text="bind:PROCESS_CNT" displaytype="number" textAlign="right"/>
+                <Cell col="16" text="bind:CLIENT_IP" textAlign="left"/>
+                <Cell col="17" text="bind:LOG_ID" textAlign="right"/>
+              </Band>
+            </Format>
+          </Formats>
+        </Grid>
+        <Div id="div_titleDetail" taborder="8" text="32" left="10" bottom="160" height="32" right="10">
+          <Layouts>
+            <Layout>
+              <Button id="btn_gridTitle" taborder="0" left="0" top="4" width="24" height="24" cssclass="btn_WF_gridTitle"/>
+              <Static id="sta_gridTitle" taborder="1" text="로그 상세" left="btn_gridTitle:5" top="4" width="68" height="24" cssclass="font_WF_listTitle" fittocontents="width" verticalAlign="middle"/>
+              <Static id="sta_selLog" taborder="2" text="" left="sta_gridTitle:8" top="4" width="300" height="24" cssclass="font_WF_titleCnt" fittocontents="width" verticalAlign="middle"/>
+            </Layout>
+          </Layouts>
+        </Div>
+        <Div id="div_detail" taborder="9" left="10" right="10" bottom="10" height="150" formscrolltype="none" formscrollbartype="none" text="" border="1px solid #D5DEEA">
+          <Layouts>
+            <Layout>
+              <Static id="sta_error_msg" taborder="0" text="오류 메시지" left="10" top="8" width="200" height="22" verticalAlign="middle" cssclass="font_WF_listTitle"/>
+              <TextArea id="txa_error_msg" taborder="1" left="10" top="sta_error_msg:2" width="55%" bottom="10" readonly="true" wordWrap="char" cssclass="font_WF"/>
+              <Static id="sta_svc_url" taborder="2" text="서비스 URL" left="txa_error_msg:10" top="8" width="200" height="22" verticalAlign="middle" cssclass="font_WF_listTitle"/>
+              <Edit id="edt_svc_url" taborder="3" left="txa_error_msg:10" top="sta_svc_url:2" right="10" height="24" readonly="true" cssclass="font_WF"/>
+              <Static id="sta_client_info" taborder="4" text="브라우저 정보" left="txa_error_msg:10" top="edt_svc_url:6" width="200" height="22" verticalAlign="middle" cssclass="font_WF_listTitle"/>
+              <TextArea id="txa_client_info" taborder="5" left="txa_error_msg:10" top="sta_client_info:2" right="10" bottom="10" readonly="true" wordWrap="char" cssclass="font_WF"/>
+            </Layout>
+          </Layouts>
+        </Div>
+      </Layout>
+    </Layouts>
+    <Script type="xscript5.1"><![CDATA[/***************************************************************************************
+ * 프로젝트        : Built1 Enterprise System 구축 프로젝트
+ * 업무구분        : 시스템관리
+ * 파일명          : SYS12010M.xfdl
+ * 작성자          : Built1
+ * 작성일          : 2026-11-30
+ *
+ * 화면            : 로그정보조회
+ * 설명            : 화면 · 배치 처리 로그(sys_log) 조회, 백업 로그(sys_log_bak) 포함 조회
+ *                   (조회 전용 화면 : 저장 · 행추가 · 행삭제 없음)
+ *---------------------------------------------------------------------------------------
+ * 변경일            변경자            변경내역
+ *---------------------------------------------------------------------------------------
+ * 2026-11-30        Built1            최초작성 (표준 템플릿 TPL10000M 기준, 서버 sys/SYS12010M : 공통 서비스 패턴 A)
+ * 2026-11-30        Built1            하단 배치 수정 : 그리드 · 로그 상세 위치를 하단 기준 고정값으로 변경 (뒤에 선언된 컴포넌트 참조 시 위치 깨짐)
+ ***************************************************************************************/
+
+
+/***************************************************************************************
+ * 1. 폼 변수
+ *    폼 전체에서 사용할 변수 선언 (예 : this.fv_변수명)
+ ***************************************************************************************/
+
+// 서버 URL 접두어 : [업무구분ID]/[프로그램ID]/ (SYS12010MController)
+this.fv_svcUrl = "svcUrl::sys/SYS12010M/";
+
+// 최대 조회 기간 (일) : 서버 SYS12010MController.MAX_SEARCH_DAYS 와 같은 값
+this.fv_maxDays = 31;
+
+
+/***************************************************************************************
+ * 2. 폼 오픈
+ *    화면을 열 때 공통코드 조회, 조회조건 초기화, 필수 항목 표시 등 초기 처리
+ ***************************************************************************************/
+/**
+ * @description  화면 초기화
+ *               - 화면 제목 옆 프로그램ID 표시, 조회조건 기본값(오늘), 목록 건수 0건, 필수 항목 * 붉은색 표시
+ *               - 오늘 로그를 바로 조회
+ * @event        Form : onload
+ * @param        {obj     : nexacro.Form} 현재 화면
+ * @param        {e       : nexacro.LoadEventInfo} 로드 이벤트 정보
+ * @see          gfn_showProgramId, gfn_searchClear, gfn_setRowCount, gfn_gridFitCol, gfn_essential
+ */
+this.fn_init = function(obj:Form, e:nexacro.LoadEventInfo)
+{
+    // 화면 제목 옆 프로그램ID 표시 (프로파일 PGM_ID_SHOW_USER_LIST 사용자만)
+    this.gfn_showProgramId(this);
+
+    // 조회조건 기본값 : 콤보 전체, 조회기간 오늘 ~ 오늘 (서버 일자)
+    this.gfn_searchClear(this.div_search);
+    this.div_search.form.chk_backup_yn.set_value("N");
+
+    // 목록 건수 초기화
+    this.gfn_setRowCount(this.ds_log, this.div_title.form.sta_titleCnt);
+
+    // 그리드 컬럼을 화면 폭에 맞춤 (No 고정, 화면이 좁으면 가로 스크롤)
+    this.gfn_gridFitCol(this.grd_log, [0]);
+
+    // 필수항목 * 붉은색 표기
+    this.gfn_essential(this);
+
+    // 오늘 로그 조회
+    this.fn_search();
+};
+
+
+/***************************************************************************************
+ * 3. 공통 버튼
+ *    조회, 조회초기화
+ ***************************************************************************************/
+/**
+ * @description  조회
+ *               - 조회기간 검증 (필수, 시작 <= 종료, 최대 fv_maxDays 일)
+ *               - 결과는 ds_log 로 받고 fn_callBack("selectLogList") 에서 후처리
+ * @event        div_search.btn_search : onclick
+ * @param        {obj     : nexacro.Button} 클릭한 버튼
+ * @param        {e       : nexacro.ClickEventInfo} 클릭 이벤트 정보
+ * @see          fn_validateSearch, gfn_transaction
+ */
+this.fn_search = function(obj:nexacro.Button, e:nexacro.ClickEventInfo)
+{
+    var objSearch = this.div_search.form;
+
+    // 조회기간 검증
+    if (!this.fn_validateSearch()) return;
+
+    // 조회조건 Dataset 초기화
+    this.ds_search.clearData();
+
+    var nRow = this.ds_search.addRow();
+
+    // 조회조건 설정
+    this.ds_search.setColumn(nRow, "FROM_DATE"  , objSearch.cal_from.value);
+    this.ds_search.setColumn(nRow, "TO_DATE"    , objSearch.cal_to.value);
+    this.ds_search.setColumn(nRow, "LOG_TYPE_CD", objSearch.cbo_log_type_cd.value);
+    this.ds_search.setColumn(nRow, "ACTION_CD"  , objSearch.cbo_action_cd.value);
+    this.ds_search.setColumn(nRow, "RESULT_CD"  , objSearch.cbo_result_cd.value);
+    this.ds_search.setColumn(nRow, "USER_TXT"   , objSearch.edt_user_txt.value);
+    this.ds_search.setColumn(nRow, "PROGRAM_TXT", objSearch.edt_program_txt.value);
+    this.ds_search.setColumn(nRow, "BACKUP_YN"  , objSearch.chk_backup_yn.value == "Y" ? "Y" : "N");
+
+    // Transaction 설정
+    var sSvcID        = "selectLogList";
+    var sSvcURL       = this.fv_svcUrl + "selectLogList.do";
+    var sInDatasets   = "inSearch=ds_search";
+    var sOutDatasets  = "ds_log=outSelectLogList";
+    var sArgument     = ""; // 사용자 ID 는 서버 세션에서 조회
+    var sCallbackFunc = "fn_callBack";
+
+    // 로그 목록 조회
+    this.gfn_transaction(sSvcID, sSvcURL, sInDatasets, sOutDatasets, sArgument, sCallbackFunc);
+};
+
+
+/**
+ * @description  조회초기화
+ *               - 조회조건 초기화 : 콤보 전체, 조회기간 오늘 ~ 오늘, 입력값 · 백업 포함 해제
+ * @event        div_search.btn_searchClear : onclick
+ * @param        {obj     : nexacro.Button} 클릭한 버튼
+ * @param        {e       : nexacro.ClickEventInfo} 클릭 이벤트 정보
+ * @see          gfn_searchClear
+ */
+this.fn_searchClear = function(obj, e)
+{
+    this.gfn_searchClear(this.div_search);
+    this.div_search.form.chk_backup_yn.set_value("N");
+};
+
+
+/***************************************************************************************
+ * 4. 추가 공통 버튼
+ *    엑셀다운로드
+ ***************************************************************************************/
+/**
+ * @description  엑셀다운로드
+ * @event        div_title.btn_excel_down : onclick
+ * @param        {obj     : nexacro.Button} 클릭한 버튼
+ * @param        {e       : nexacro.ClickEventInfo} 클릭 이벤트 정보
+ */
+this.fn_excel_down = function(obj:nexacro.Button, e:nexacro.ClickEventInfo)
+{
+    // 엑셀다운로드 기능 추후 구현
+    this.gfn_msgBox("NM-INF-10010");   // 엑셀다운로드 기능 연결 후 테스트할 예정입니다.
+};
+
+
+/***************************************************************************************
+ * 5. 콜백
+ *    조회 등 서버 처리 결과를 서비스 ID(sSvcID) 별로 후처리
+ ***************************************************************************************/
+/**
+ * @description  트랜잭션 콜백
+ *               - 오류 : 서버 오류 메시지 표시
+ *               - selectLogList : 건수 갱신 + 결과 없음 안내 (NM-ALT-10030), 첫 행 상세 표시
+ * @event        gfn_transaction 완료
+ * @param        {sSvcID  : String} 서비스 ID
+ * @param        {nErrCd  : Number} 오류 코드 (0 이상 정상, 음수 오류)
+ * @param        {sErrMsg : String} 오류 메시지
+ * @see          gfn_gridSearchAfter
+ */
+this.fn_callBack = function(sSvcID, nErrCd, sErrMsg)
+{
+    if (nErrCd < 0)
+    {
+        this.gfn_msgBox("NM-ERR-10030", [sErrMsg]);   // 처리 중 오류가 발생했습니다. {1}
+        return;
+    }
+
+    switch (sSvcID)
+    {
+        // 로그 목록 조회
+        case "selectLogList":
+
+            // 목록 건수 갱신 + 조회 결과 없음 안내
+            this.gfn_gridSearchAfter(this.grd_log, this.div_title.form.sta_titleCnt);
+
+            // 상세 영역 제목 (선택 로그)
+            this.fn_setDetailTitle();
+            break;
+    }
+};
+
+
+/***************************************************************************************
+ * 6. 팝업 호출 및 콜백
+ ***************************************************************************************/
+
+
+/***************************************************************************************
+ * 7. 기타 함수
+ *    화면 전용 처리 함수 (검증, 계산, 값 변환 등)
+ ***************************************************************************************/
+/**
+ * @description  조회기간 검증
+ *               - 시작 · 종료일자 필수 (NM-ALT-10010)
+ *               - 시작일자 <= 종료일자 (NM-ALT-10170)
+ *               - 최대 fv_maxDays 일 (NM-ALT-10180)
+ * @return       {Boolean} true : 통과, false : 오류 있음
+ */
+this.fn_validateSearch = function()
+{
+    var objSearch = this.div_search.form;
+    var sFrom     = objSearch.cal_from.value;
+    var sTo       = objSearch.cal_to.value;
+
+    if (this.gfn_isNull(sFrom) || this.gfn_isNull(sTo))
+    {
+        this.gfn_msgBox("NM-ALT-10010", ["조회기간"]);   // {1} 항목은 필수입니다.
+        (this.gfn_isNull(sFrom) ? objSearch.cal_from : objSearch.cal_to).setFocus();
+        return false;
+    }
+
+    sFrom = String(sFrom).substr(0, 8);
+    sTo   = String(sTo).substr(0, 8);
+
+    if (sFrom > sTo)
+    {
+        this.gfn_msgBox("NM-ALT-10170");   // 시작일자가 종료일자보다 늦을 수 없습니다.
+        objSearch.cal_from.setFocus();
+        return false;
+    }
+
+    if (this.fn_dayDiff(sFrom, sTo) + 1 > this.fv_maxDays)
+    {
+        this.gfn_msgBox("NM-ALT-10180", [this.fv_maxDays]);   // 조회 기간은 최대 {1}일까지 지정할 수 있습니다.
+        objSearch.cal_from.setFocus();
+        return false;
+    }
+
+    return true;
+};
+
+
+/**
+ * @description  두 일자(yyyyMMdd) 사이 일수
+ * @param        {sFrom : String} 시작일자
+ * @param        {sTo   : String} 종료일자
+ * @return       {Number} 종료일자 - 시작일자 (일)
+ */
+this.fn_dayDiff = function(sFrom, sTo)
+{
+    var dFrom = new Date(parseInt(sFrom.substr(0, 4), 10), parseInt(sFrom.substr(4, 2), 10) - 1, parseInt(sFrom.substr(6, 2), 10));
+    var dTo   = new Date(parseInt(sTo.substr(0, 4), 10),   parseInt(sTo.substr(4, 2), 10) - 1,   parseInt(sTo.substr(6, 2), 10));
+
+    return Math.round((dTo.getTime() - dFrom.getTime()) / 86400000);
+};
+
+
+/**
+ * @description  상세 영역 제목 : 선택한 로그의 시작일시 · 프로그램ID · 메소드
+ */
+this.fn_setDetailTitle = function()
+{
+    var nRow = this.ds_log.rowposition;
+    var sText = "";
+
+    if (nRow >= 0)
+    {
+        sText = "| " + this.ds_log.getColumn(nRow, "START_DATE")
+              + "  " + (this.ds_log.getColumn(nRow, "PROGRAM_ID") || "")
+              + "."  + (this.ds_log.getColumn(nRow, "METHOD_NM")  || "");
+    }
+
+    this.div_titleDetail.form.sta_selLog.set_text(sText);
+};
+
+
+/***************************************************************************************
+ * 8. 이벤트
+ *    화면 컴포넌트별 이벤트 처리
+ ***************************************************************************************/
+/**
+ * @description  조회조건 입력 후 Enter : 조회
+ * @event        div_search.edt_user_txt, edt_program_txt : onkeyup
+ * @param        {obj     : nexacro.Edit} 이벤트가 발생한 입력란
+ * @param        {e       : nexacro.KeyEventInfo} 키 이벤트 정보
+ */
+this.fn_search_onkeyup = function(obj, e)
+{
+    if (e.keycode == 13) this.fn_search();
+};
+
+
+/**
+ * @description  로그 행 이동 : 상세 영역 제목 갱신 (오류 메시지 · 서비스 URL · 브라우저 정보는 Bind 로 표시)
+ * @event        ds_log : onrowposchanged
+ * @param        {obj     : nexacro.NormalDataset} 로그 Dataset
+ * @param        {e       : nexacro.DSRowPosChangeEventInfo} 행 이동 이벤트 정보
+ */
+this.ds_log_onrowposchanged = function(obj, e)
+{
+    this.fn_setDetailTitle();
+};
+
+
+/**
+ * @description  그리드 셀 더블클릭 : 셀 값 복사 (셀 아래 풍선 도움말 5초)
+ * @event        grd_log : oncelldblclick
+ * @param        {obj     : nexacro.Grid} 이벤트가 발생한 그리드
+ * @param        {e       : nexacro.GridClickEventInfo} 그리드 이벤트 정보
+ * @see          gfn_gridCopyCell
+ */
+this.fn_grd_oncelldblclick = function(obj, e)
+{
+    this.gfn_gridCopyCell(obj, e);
+};
+
+]]></Script>
+    <Objects>
+      <Dataset id="ds_search">
+        <ColumnInfo>
+          <Column id="FROM_DATE" type="STRING" size="8"/>
+          <Column id="TO_DATE" type="STRING" size="8"/>
+          <Column id="LOG_TYPE_CD" type="STRING" size="10"/>
+          <Column id="ACTION_CD" type="STRING" size="20"/>
+          <Column id="RESULT_CD" type="STRING" size="1"/>
+          <Column id="USER_TXT" type="STRING" size="50"/>
+          <Column id="PROGRAM_TXT" type="STRING" size="200"/>
+          <Column id="BACKUP_YN" type="STRING" size="1"/>
+        </ColumnInfo>
+        <Rows>
+          <Row/>
+        </Rows>
+      </Dataset>
+      <Dataset id="ds_log" onrowposchanged="ds_log_onrowposchanged">
+        <ColumnInfo>
+          <Column id="LOG_ID" type="BIGDECIMAL" size="15"/>
+          <Column id="LOG_DIV" type="STRING" size="3"/>
+          <Column id="LOG_DIV_NM" type="STRING" size="10"/>
+          <Column id="START_DATE" type="STRING" size="19"/>
+          <Column id="END_DATE" type="STRING" size="19"/>
+          <Column id="LOG_TYPE_CD" type="STRING" size="10"/>
+          <Column id="LOG_TYPE_NM" type="STRING" size="20"/>
+          <Column id="USER_ID" type="STRING" size="50"/>
+          <Column id="USER_NAME" type="STRING" size="50"/>
+          <Column id="PROGRAM_ID" type="STRING" size="50"/>
+          <Column id="PROGRAM_NM" type="STRING" size="200"/>
+          <Column id="METHOD_NM" type="STRING" size="200"/>
+          <Column id="ACTION_CD" type="STRING" size="20"/>
+          <Column id="RESULT_CD" type="STRING" size="1"/>
+          <Column id="RESULT_NM" type="STRING" size="10"/>
+          <Column id="ELAPSED_MS" type="BIGDECIMAL" size="15"/>
+          <Column id="INSERT_CNT" type="BIGDECIMAL" size="15"/>
+          <Column id="UPDATE_CNT" type="BIGDECIMAL" size="15"/>
+          <Column id="DELETE_CNT" type="BIGDECIMAL" size="15"/>
+          <Column id="PROCESS_CNT" type="BIGDECIMAL" size="15"/>
+          <Column id="CLIENT_IP" type="STRING" size="50"/>
+          <Column id="SVC_URL" type="STRING" size="500"/>
+          <Column id="ERROR_MSG" type="STRING" size="4000"/>
+          <Column id="CLIENT_INFO" type="STRING" size="500"/>
+          <Column id="REMARK" type="STRING" size="4000"/>
+        </ColumnInfo>
+      </Dataset>
+      <Dataset id="ds_cbo_log_type_cd">
+        <ColumnInfo>
+          <Column id="CODE" type="STRING" size="10"/>
+          <Column id="CODE_NM" type="STRING" size="50"/>
+        </ColumnInfo>
+        <Rows>
+          <Row>
+            <Col id="CODE"/>
+            <Col id="CODE_NM">전체</Col>
+          </Row>
+          <Row>
+            <Col id="CODE">SCREEN</Col>
+            <Col id="CODE_NM">화면</Col>
+          </Row>
+          <Row>
+            <Col id="CODE">BATCH</Col>
+            <Col id="CODE_NM">배치</Col>
+          </Row>
+        </Rows>
+      </Dataset>
+      <Dataset id="ds_cbo_action_cd">
+        <ColumnInfo>
+          <Column id="CODE" type="STRING" size="20"/>
+          <Column id="CODE_NM" type="STRING" size="50"/>
+        </ColumnInfo>
+        <Rows>
+          <Row>
+            <Col id="CODE"/>
+            <Col id="CODE_NM">전체</Col>
+          </Row>
+          <Row>
+            <Col id="CODE">SELECT</Col>
+            <Col id="CODE_NM">SELECT</Col>
+          </Row>
+          <Row>
+            <Col id="CODE">SAVE</Col>
+            <Col id="CODE_NM">SAVE</Col>
+          </Row>
+          <Row>
+            <Col id="CODE">DELETE</Col>
+            <Col id="CODE_NM">DELETE</Col>
+          </Row>
+          <Row>
+            <Col id="CODE">EXCEL</Col>
+            <Col id="CODE_NM">EXCEL</Col>
+          </Row>
+          <Row>
+            <Col id="CODE">PRINT</Col>
+            <Col id="CODE_NM">PRINT</Col>
+          </Row>
+          <Row>
+            <Col id="CODE">OPEN</Col>
+            <Col id="CODE_NM">OPEN</Col>
+          </Row>
+          <Row>
+            <Col id="CODE">LOGIN</Col>
+            <Col id="CODE_NM">LOGIN</Col>
+          </Row>
+          <Row>
+            <Col id="CODE">LOGOUT</Col>
+            <Col id="CODE_NM">LOGOUT</Col>
+          </Row>
+          <Row>
+            <Col id="CODE">EXECUTE</Col>
+            <Col id="CODE_NM">EXECUTE</Col>
+          </Row>
+          <Row>
+            <Col id="CODE">ETC</Col>
+            <Col id="CODE_NM">ETC</Col>
+          </Row>
+        </Rows>
+      </Dataset>
+      <Dataset id="ds_cbo_result_cd">
+        <ColumnInfo>
+          <Column id="CODE" type="STRING" size="1"/>
+          <Column id="CODE_NM" type="STRING" size="50"/>
+        </ColumnInfo>
+        <Rows>
+          <Row>
+            <Col id="CODE"/>
+            <Col id="CODE_NM">전체</Col>
+          </Row>
+          <Row>
+            <Col id="CODE">S</Col>
+            <Col id="CODE_NM">성공</Col>
+          </Row>
+          <Row>
+            <Col id="CODE">F</Col>
+            <Col id="CODE_NM">실패</Col>
+          </Row>
+        </Rows>
+      </Dataset>
+    </Objects>
+    <Bind>
+      <BindItem id="item0" compid="div_detail.form.txa_error_msg" propid="value" datasetid="ds_log" columnid="ERROR_MSG"/>
+      <BindItem id="item1" compid="div_detail.form.edt_svc_url" propid="value" datasetid="ds_log" columnid="SVC_URL"/>
+      <BindItem id="item2" compid="div_detail.form.txa_client_info" propid="value" datasetid="ds_log" columnid="CLIENT_INFO"/>
+    </Bind>
+  </Form>
+</FDL>
