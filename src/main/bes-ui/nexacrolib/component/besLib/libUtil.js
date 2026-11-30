@@ -14,6 +14,9 @@
  ● this.gfn_isProfileUser          : 로그인 사용자가 프로파일 사용자 목록(쉼표 구분, * 전체)에 포함되는지 확인
  ● this.gfn_showProgramId          : 화면 제목 옆 도움말 아이콘(윗첨자) + [ 프로그램ID ] 표시 (프로그램ID 는 프로파일 PGM_ID_SHOW_USER_LIST 사용자만)
  ● this.gfn_openHelp               : 화면 도움말 팝업(SYS90010P) 열기 (도움말 아이콘 클릭 · F1)
+ ● this.gfn_isFavorite             : 메뉴코드가 즐겨찾기(gds_fav)에 있는지 확인
+ ● this.gfn_toggleFavorite         : 즐겨찾기 추가 · 해제 (서버 저장 → gds_fav · 화면 제목 아이콘 · 왼쪽 즐겨찾기 탭 갱신)
+ ● this.gfn_refreshFavorite        : gds_fav 기준으로 열린 화면 제목 아이콘 · 왼쪽 즐겨찾기 탭 다시 표시
  ● this.gfn_isFormChanged           : 화면(폼)에 저장하지 않은 변경사항이 있는지 확인 (체크박스만 변경 · 조회조건 제외)
  ● this.gfn_isWorkChanged           : 열려 있는 업무 탭 전체 중 변경사항이 있는 화면이 있는지 확인
  ● this.gfn_msgConfirm              : 확인(예 · 아니오) 메시지 표시 후 [예] 선택 시 함수 실행 (메시지 미등록 시 기본 문구)
@@ -254,6 +257,9 @@ pForm.gfn_showProgramId = function(objForm)
     objBtn.addEventHandler("onclick", function() { objForm.gfn_openHelp(objForm); }, objForm);
     objBtn.show();
 
+    // 1-1) 화면 제목 아이콘(btn_pageTitle) : 즐겨찾기 추가 · 해제 (2026-11-30, 메뉴에 등록된 화면만)
+    this._gfn_initFavButton(objForm, sPgmId);
+
     // 2) [ 프로그램ID ] (프로파일 사용자만)
     if (this.gfn_isProfileUser("PGM_ID_SHOW_USER_LIST"))
     {
@@ -313,6 +319,179 @@ pForm.gfn_openHelp = function(objForm)
     objCF.set_dragmovetype("all");
     objCF.showModal(objParent, { pProgramId : sPgmId, pTitle : sTitle }, objForm);
 };
+
+/**
+ * @description     화면 제목 아이콘(div_com.btn_pageTitle) 을 즐겨찾기 버튼으로 설정 (gfn_showProgramId 에서 호출)
+ *                  - 메뉴(gds_menu)에 등록된 화면만 : 아이콘 오른쪽 아래가 별 (민트 : 미등록, 노랑 : 즐겨찾기)
+ *                  - 클릭 : 즐겨찾기 추가 · 해제 (gfn_toggleFavorite)
+ *                  - 메뉴에 없는 화면(팝업 · 템플릿 직접 실행 등)은 기존 아이콘 그대로
+ * @param           {objForm : nexacro.Form} 업무 화면
+ * @param           {sPgmId  : String}       프로그램ID
+ */
+pForm._gfn_initFavButton = function(objForm, sPgmId)
+{
+    var objBtn = objForm.div_com.form.btn_pageTitle;
+    if (!objBtn) return;
+
+    var sMenuCd = this._gfn_getMenuCd(sPgmId);
+    if (this.gfn_isNull(sMenuCd)) return;
+
+    objBtn._besMenuCd = sMenuCd;
+    objBtn.set_cursor("pointer");
+
+    // 화면 xfdl 에 연결된 기존 onclick(미사용 함수) 제거 후 즐겨찾기 연결
+    try { objBtn.onclick.clear(); } catch (e) {}
+    objBtn.addEventHandler("onclick", function(obj, e)
+    {
+        objForm.gfn_toggleFavorite(obj._besMenuCd, !objForm.gfn_isFavorite(obj._besMenuCd));
+    }, objForm);
+
+    this._gfn_setFavButton(objBtn);
+};
+
+
+/**
+ * @description     즐겨찾기 버튼 표시 : 즐겨찾기 여부에 따라 아이콘 · 안내 문구 변경
+ * @param           {objBtn : nexacro.Button} 화면 제목 아이콘 (_besMenuCd 설정된 버튼)
+ */
+pForm._gfn_setFavButton = function(objBtn)
+{
+    if (!objBtn || this.gfn_isNull(objBtn._besMenuCd)) return;
+
+    var bFav = this.gfn_isFavorite(objBtn._besMenuCd);
+
+    objBtn.set_cssclass(bFav ? "btn_WF_pageTitleFavOn" : "btn_WF_pageTitleFav");
+    objBtn.set_tooltiptext(bFav ? "즐겨찾기 해제" : "즐겨찾기 추가");
+};
+
+
+/**
+ * @description     프로그램ID → 메뉴코드 (gds_menu 화면 경로 기준, 없으면 "")
+ * @param           {sPgmId : String} 프로그램ID (예 : SYS12010M)
+ * @return          {String} 메뉴코드 (예 : SYS_LOG_10010)
+ */
+pForm._gfn_getMenuCd = function(sPgmId)
+{
+    var objMenu = nexacro.getApplication().gds_menu;
+    if (!objMenu || this.gfn_isNull(sPgmId)) return "";
+
+    for (var i = 0; i < objMenu.rowcount; i++)
+    {
+        var sUrl = String(objMenu.getColumn(i, "CHILD_PAGE_ULR") || "").replace(/^.*::/, "").replace(/\.xfdl$/i, "");
+        if (sUrl == sPgmId) return String(objMenu.getColumn(i, "CHILD_MENU_CD") || "");
+    }
+    return "";
+};
+
+
+/**
+ * @description     메뉴코드가 즐겨찾기(gds_fav)에 있는지 확인
+ * @param           {sMenuCd : String} 메뉴코드
+ * @return          {Boolean}
+ * @example         this.gfn_isFavorite("SYS_LOG_10010");
+ */
+pForm.gfn_isFavorite = function(sMenuCd)
+{
+    var objFav = nexacro.getApplication().gds_fav;
+    if (!objFav || this.gfn_isNull(sMenuCd)) return false;
+
+    return objFav.findRow("MENU_CD", sMenuCd) >= 0;
+};
+
+
+/**
+ * @description     즐겨찾기 추가 · 해제
+ *                  - 서버 저장 (sys/SYS00000M/saveFavorite.do) 후 최신 목록을 gds_fav 에 반영
+ *                  - 열린 업무 화면 제목 아이콘 · 왼쪽 즐겨찾기 탭 다시 표시 (gfn_refreshFavorite)
+ *                  - 저장 중 중복 클릭 무시
+ * @param           {sMenuCd : String}  메뉴코드
+ * @param           {bAdd    : Boolean} true : 추가, false : 해제
+ * @example         this.gfn_toggleFavorite("SYS_LOG_10010", true);
+ */
+pForm.gfn_toggleFavorite = function(sMenuCd, bAdd)
+{
+    if (this.gfn_isNull(sMenuCd) || this._gfv_favSaving) return;
+
+    // 입력 · 결과용 임시 Dataset (호출한 화면에 1회 생성)
+    var objIn  = this._gfn_getTempDs("ds_besFavIn",  ["MENU_CD", "FAV_YN"]);
+    var objOut = this._gfn_getTempDs("ds_besFavOut", ["MENU_CD", "MENU_NM", "PAGE_URL", "PROGRAM_ID", "SORT_SEQ"]);
+
+    objIn.clearData();
+    var nRow = objIn.addRow();
+    objIn.setColumn(nRow, "MENU_CD", sMenuCd);
+    objIn.setColumn(nRow, "FAV_YN" , bAdd ? "Y" : "N");
+
+    this._gfv_favSaving = true;
+
+    this.gfn_transaction("saveFavorite", "svcUrl::sys/SYS00000M/saveFavorite.do", "inFav=ds_besFavIn", "ds_besFavOut=outSelectFavoriteList", "",
+        function(sSvcID, nErrCd, sErrMsg)
+        {
+            this._gfv_favSaving = false;
+
+            if (nErrCd < 0)
+            {
+                this.gfn_msgBox("NM-ERR-10030", [sErrMsg]);   // 처리 중 오류가 발생했습니다. {1}
+                return;
+            }
+
+            var objFav = nexacro.getApplication().gds_fav;
+            if (objFav) objFav.copyData(objOut);
+
+            this.gfn_refreshFavorite();
+        });
+};
+
+
+/**
+ * @description     즐겨찾기 다시 표시 (gds_fav 기준)
+ *                  - 열린 업무 화면(FrameSetWork) 의 제목 아이콘
+ *                  - 왼쪽 즐겨찾기 탭 (Form_Left.fn_refreshFavorite)
+ */
+pForm.gfn_refreshFavorite = function()
+{
+    var objHFrame = null;
+    try { objHFrame = nexacro.getApplication().mainframe.VFrameSetMain.VFrameSetWork.HFrameSetWork; } catch (e) {}
+    if (!objHFrame) return;
+
+    // 1) 열린 업무 화면 제목 아이콘
+    try
+    {
+        var objFrames = objHFrame.VFrameSetContent.FrameSetWork.frames;
+
+        for (var i = 0; i < objFrames.length; i++)
+        {
+            var objWork = objFrames[i] && objFrames[i].form;
+            if (objWork && objWork.div_com && objWork.div_com.form) this._gfn_setFavButton(objWork.div_com.form.btn_pageTitle);
+        }
+    }
+    catch (e) {}
+
+    // 2) 왼쪽 즐겨찾기 탭
+    var objLeft = objHFrame.LeftFrame;
+    if (objLeft && objLeft.form && objLeft.form.fn_refreshFavorite) objLeft.form.fn_refreshFavorite();
+};
+
+
+/**
+ * @description     현재 화면에 임시 Dataset 생성 (이미 있으면 그대로 사용, 컬럼은 문자형)
+ * @param           {sDsId    : String} Dataset ID
+ * @param           {arrCol   : Array}  컬럼 ID 목록
+ * @return          {nexacro.NormalDataset}
+ */
+pForm._gfn_getTempDs = function(sDsId, arrCol)
+{
+    var objDs = this.objects[sDsId];
+
+    if (!objDs)
+    {
+        objDs = new Dataset(sDsId, this);
+        this.addChild(sDsId, objDs);
+
+        for (var i = 0; i < arrCol.length; i++) objDs.addColumn(arrCol[i], "STRING", 256);
+    }
+    return objDs;
+};
+
 
 /**
  * @description     화면의 프로그램ID (내부) : formurl 파일명, 없으면 Form id

@@ -27,6 +27,15 @@
         <Column id="UPDATE_BY" type="STRING" size="256"/>
       </ColumnInfo>
     </Dataset>
+    <Dataset id="gds_fav">
+      <ColumnInfo>
+        <Column id="MENU_CD" type="STRING" size="256"/>
+        <Column id="MENU_NM" type="STRING" size="256"/>
+        <Column id="PAGE_URL" type="STRING" size="256"/>
+        <Column id="PROGRAM_ID" type="STRING" size="256"/>
+        <Column id="SORT_SEQ" type="STRING" size="256"/>
+      </ColumnInfo>
+    </Dataset>
     <Dataset id="gds_message">
       <ColumnInfo>
         <Column id="MESSAGE_NUM" type="STRING" size="256"/>

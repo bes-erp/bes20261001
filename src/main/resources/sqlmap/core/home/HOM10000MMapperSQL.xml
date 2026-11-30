@@ -7,6 +7,7 @@
     - 조회 일수 : 프로파일 HOME_DAYS (미등록 · 오류 시 7)
     - 로그인 · 로그인 결과는 SYS10000M, 화면 열기 로그는 LOG10000M 로 기록되므로 화면 사용량에서 제외
     2026.11.29  Built1  최초 생성
+    2026.11.30  Built1  화면별 사용량 TOP 10 → TOP 7
 -->
 <mapper namespace="HOM10000M">
 
@@ -52,7 +53,7 @@
          order by d.log_day
     </select>
 
-    <!-- 화면별 사용량 TOP 10 : 화면열기 + 저장 건수 -->
+    <!-- 화면별 사용량 TOP 7 : 화면열기 + 저장 건수 (화면 Form_Work.fv_topCnt 와 같은 값) -->
     <select id="selectProgramTopList" parameterType="map" resultType="map">
         select /* HOM10000M.selectProgramTopList */
                t.program_id
@@ -68,7 +69,7 @@
                  group by sl.program_id
                 having count(case when sl.action_cd in ('OPEN', 'SAVE', 'DELETE') then 1 end) &gt; 0
                  order by count(case when sl.action_cd in ('OPEN', 'SAVE', 'DELETE') then 1 end) desc, sl.program_id) t
-         where rownum &lt;= 10
+         where rownum &lt;= 7
     </select>
 
     <!-- 최근 오류 10건 (관리자만 조회) -->

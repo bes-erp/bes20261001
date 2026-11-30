@@ -34,13 +34,14 @@
           <Column id="HAS_ACTIVE_YN" type="STRING" size="1"/>
         </ColumnInfo>
       </Dataset>
-      <!-- 즐겨찾기 목록 (TODO : 즐겨찾기 테이블 생성 후 조회 결과 바인딩) -->
+      <!-- 즐겨찾기 목록 (sys/SYS00000M/selectFavoriteList.do, 전역 gds_fav 와 같은 내용) -->
       <Dataset id="ds_fav">
         <ColumnInfo>
           <Column id="MENU_CD" type="STRING" size="256"/>
           <Column id="MENU_NM" type="STRING" size="256"/>
           <Column id="PAGE_URL" type="STRING" size="256"/>
-          <Column id="SORT_SEQ" type="INT" size="256"/>
+          <Column id="PROGRAM_ID" type="STRING" size="256"/>
+          <Column id="SORT_SEQ" type="STRING" size="256"/>
         </ColumnInfo>
       </Dataset>
     </Objects>
@@ -91,6 +92,10 @@
  *                                     행 높이 26 → 30
  * 2026-11-29        Built1            시안 4 적용 : 오른쪽 점 표시 열 삭제, 열린 그룹 + 하위 메뉴 흰 바탕 (그룹 줄 왼쪽 남색 바),
  *                                     현재 화면 남색 보통 글자 + 오른쪽 위 붉은 삼각형, 접힌 그룹 안에 현재 화면이 있으면 그룹 줄에 붉은 삼각형
+ * 2026-11-30        Built1            즐겨찾기 연결 (sys_favorite, sys/SYS00000M)
+ *                                     - 로그인 후 fn_init 에서 즐겨찾기 조회 → ds_fav · 전역 gds_fav
+ *                                     - 즐겨찾기 탭 : gds_fav 기준 표시 (fn_refreshFavorite, 화면 제목 아이콘으로 추가 · 해제 시 공통함수가 호출)
+ *                                     - 목록 왼쪽 아이콘 클릭 : 즐겨찾기 해제, 메뉴명 클릭 : 화면 열기
  ***************************************************************************************/
 
 
@@ -135,6 +140,9 @@ this.fn_init = function(obj, e)
 
     if (!dsMenu || dsMenu.rowcount == 0) return;
 
+    // 즐겨찾기 조회 (로그인 후 1회, 전역 gds_fav 에도 보관)
+    this.fn_loadFavorite();
+
     // 첫 번째 1레벨 메뉴 기준으로 왼쪽 메뉴 구성
     for (var i = 0; i < dsMenu.rowcount; i++)
     {
@@ -157,13 +165,49 @@ this.fn_init = function(obj, e)
  ***************************************************************************************/
 
 /**
- * @description     즐겨찾기 목록 조회
- *                  - TODO : 즐겨찾기 테이블 생성 후 Transaction 연결
- *                           예) svcUrl::sys/SYS00000M/selectFavoriteList.do -> ds_fav
+ * @description     즐겨찾기 목록 조회 (로그인 사용자)
+ *                  - sys/SYS00000M/selectFavoriteList.do → ds_fav, 전역 gds_fav 에 복사 (화면 제목 아이콘 상태에 사용)
  */
 this.fn_loadFavorite = function()
 {
-    // 테이블 생성 전 : 빈 목록 표시
+    this.gfn_transaction("selectFavoriteList", "svcUrl::sys/SYS00000M/selectFavoriteList.do", "", "ds_fav=outSelectFavoriteList", "", "fn_callBack");
+};
+
+
+/**
+ * @description     트랜잭션 콜백
+ *                  - selectFavoriteList : 전역 gds_fav 갱신, 열린 화면 제목 아이콘 · 빈 목록 안내 표시
+ */
+this.fn_callBack = function(sSvcID, nErrCd, sErrMsg)
+{
+    if (nErrCd < 0)
+    {
+        trace("[즐겨찾기] 조회 오류 : " + sErrMsg);   // 즐겨찾기 오류로 업무 사용을 막지 않음 (빈 목록 표시)
+        this.fn_setFavEmpty();
+        return;
+    }
+
+    switch (sSvcID)
+    {
+        case "selectFavoriteList":
+            var objFav = nexacro.getApplication().gds_fav;
+            if (objFav) objFav.copyData(this.ds_fav);
+
+            this.gfn_refreshFavorite();
+            break;
+    }
+};
+
+
+/**
+ * @description     즐겨찾기 탭 다시 표시 (전역 gds_fav 기준)
+ *                  - 공통함수 gfn_refreshFavorite 에서 호출 (화면 제목 아이콘으로 추가 · 해제 후)
+ */
+this.fn_refreshFavorite = function()
+{
+    var objFav = nexacro.getApplication().gds_fav;
+    if (objFav) this.ds_fav.copyData(objFav);
+
     this.fn_setFavEmpty();
 };
 
@@ -385,7 +429,7 @@ this.fn_selectTab = function(sTab)
     this.divMenu.set_visible(bMenu && !this.fv_fold);
     this.divFav.set_visible(!bMenu && !this.fv_fold);
 
-    if (!bMenu) this.fn_loadFavorite();
+    if (!bMenu) this.fn_refreshFavorite();
 };
 
 /**
@@ -476,11 +520,19 @@ this.divMenu_grdMenu_oncellclick = function(obj, e)
 };
 
 /**
- * @description     즐겨찾기 클릭 : 업무 화면 열기
+ * @description     즐겨찾기 클릭
+ *                  - 왼쪽 아이콘(첫 번째 칸) : 즐겨찾기 해제
+ *                  - 메뉴명 : 업무 화면 열기
  */
 this.divFav_grdFav_oncellclick = function(obj, e)
 {
     if (e.row < 0 || e.row >= this.ds_fav.rowcount) return;
+
+    if (e.cell == 0)
+    {
+        this.gfn_toggleFavorite(this.ds_fav.getColumn(e.row, "MENU_CD"), false);
+        return;
+    }
 
     this.fn_openMenu(this.ds_fav.getColumn(e.row, "MENU_CD"),
                      this.ds_fav.getColumn(e.row, "MENU_NM"),
@@ -561,7 +613,7 @@ this.div_rail_btn_railFav_onclick  = function(obj, e) { this.fn_applyFold(false)
                       <Cell col="1"/>
                     </Band>
                     <Band id="body">
-                      <Cell displaytype="imagecontrol" text="theme://bes_image/main/ico_fav_on.png" cssclass="favIcon"/>
+                      <Cell displaytype="imagecontrol" text="theme://bes_image/main/ico_fav_on.png" cssclass="favIcon" tooltiptext="즐겨찾기 해제" cursor="pointer"/>
                       <Cell col="1" text="bind:MENU_NM" cssclass="favText"/>
                     </Band>
                   </Format>

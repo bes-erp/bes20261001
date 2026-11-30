@@ -1,0 +1,65 @@
+﻿-- ------------------------------------------------------------------------------------------------
+conn system/manager@bes;
+-- ------------------------------------------------------------------------------------------------
+-- [시스템관리] 즐겨찾기 (bsys.sys_favorite)
+--   사용 : 화면 제목 아이콘 클릭 추가 · 해제 (libUtil gfn_toggleFavorite), 왼쪽 즐겨찾기 탭 (Form_Left)
+--   서버 : sys/SYS00000M (selectFavoriteList.do, saveFavorite.do)
+--   수정 이력
+--     2026.11.30  Built1  최초 생성
+-- ------------------------------------------------------------------------------------------------
+
+-- 테이블 삭제
+drop table bsys.sys_favorite cascade constraints;
+
+-- 테이블 생성
+create table bsys.sys_favorite
+(
+     user_id                 varchar2(50)   not null
+    ,menu_cd                 varchar2(30)   not null
+    ,sort_seq                number         default 0
+    ,remark                  varchar2(4000)
+    ,create_date             date           default sysdate
+    ,create_by               varchar2(50)   default 'ADMIN'
+    ,update_date             date           default sysdate
+    ,update_by               varchar2(50)   default 'ADMIN'
+) tablespace bes_data;
+
+-- 테이블 설명
+comment on table  bsys.sys_favorite                     is '[시스템관리] 즐겨찾기 (사용자별 메뉴)';
+comment on column bsys.sys_favorite.user_id             is '사용자ID';
+comment on column bsys.sys_favorite.menu_cd             is '메뉴코드 (bcom.com_menu.child_menu_cd)';
+comment on column bsys.sys_favorite.sort_seq            is '정렬순서 (추가한 순서, 사용자별 1부터)';
+comment on column bsys.sys_favorite.remark              is '비고';
+
+comment on column bsys.sys_favorite.create_date         is '생성일시 (즐겨찾기 추가일시)';
+comment on column bsys.sys_favorite.create_by           is '생성자';
+comment on column bsys.sys_favorite.update_date         is '수정일시';
+comment on column bsys.sys_favorite.update_by           is '수정자';
+
+
+-- primary 인덱스 : 사용자별 같은 메뉴는 1건
+alter table bsys.sys_favorite add constraint sys_favorite_pk primary key (user_id, menu_cd) using index tablespace bes_index;
+
+
+-- 권한부여
+--grant all on bsys.sys_favorite to bcom;
+--grant all on bsys.sys_favorite to bhrm;
+
+-- 시노님 생성
+--create or replace synonym bcom.sys_favorite for bsys.sys_favorite;
+--create or replace synonym bhrm.sys_favorite for bsys.sys_favorite;
+
+
+-- ----------------------------------------------------------------------------
+conn bsys/bsys@bes;
+-- ----------------------------------------------------------------------------
+-- 데이터 조회
+select sf.*
+      ,cm.child_menu_nm
+      ,cm.child_page_ulr
+  from sys_favorite sf
+  left outer join com_menu cm
+    on cm.child_menu_cd = sf.menu_cd
+ where 1=1
+ order by sf.user_id, sf.sort_seq, sf.create_date
+;

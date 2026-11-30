@@ -2,6 +2,55 @@
 **☆ [공통] 매일 작업한 내용을 기록하고 push 바랍니다.**
 **☆ [공통] 최근 작업한 내용이 위로 배치, 금일 이후로 작성합니다.**
 
+**☆ [2026-11-30 : sdaeunn] 로그정보조회 · 즐겨찾기 신규, 도움말 팝업 디자인 변경, 홈 TOP 7, 사용자정보 뷰 · nginx 프록시 경로 정리 **
+ 1. 로그정보조회 화면 (SYS12010M) 신규
+  - 조회조건 : 조회기간(필수, 기본 오늘 - 3일 ~ 오늘, 최대 31일), 로그구분 · 작업구분 · 결과 · 사용자ID · 프로그램, 백업 데이터 포함
+  - 목록 7행 고정 (머리글 + 7행 + 가로 스크롤바 16), 실패 행 붉은색, 셀 더블클릭 복사, 아래 로그 상세 (오류 메시지 · 서비스 URL · 브라우저 정보)
+  - 백업 데이터 포함 체크 시 sys_log_bak 함께 조회 (union all), 조회조건 간격 축소 (여백 8 · 줄 간격 4 · 높이 68)
+  - 서버 : SYS12010MController (조회기간 서버 검증), SYS12010MMapperSQL.xml (공통 서비스 패턴 A)
+  - 메시지 NM-ALT-10170 · 10180, JM-ALT-10110 추가 (메시지 등록.sql), 도움말 등록 (도움말 등록.sql)
+  - 130.sys_log.pdc : 수정 이력 · 테이블 설명 · 화면 조회 SQL 추가 (컬럼 · 인덱스 변경 없음, 기존 DB 는 맨 아래 [기존 DB 반영] 만 실행)
+  - 기능 설계서 [BES] SYS12010M.로그정보조회_20261130_v1.0.pptx 신규
+ 2. 즐겨찾기 (SYS00000M) 신규
+  - 화면 제목 아이콘 오른쪽 아래 별 : 민트(즐겨찾기 전) → 노랑(즐겨찾기 후), 클릭 시 추가 · 해제 (메뉴에 등록된 화면만)
+  - 왼쪽 즐겨찾기 탭 : 로그인 후 조회, 왼쪽 아이콘 클릭 해제 · 메뉴명 클릭 화면 열기, 추가한 순서
+  - 공통함수 : gfn_isFavorite, gfn_toggleFavorite, gfn_refreshFavorite (libUtil), 전역 Dataset gds_fav (appvariables.xml)
+  - 서버 : SYS00000MController (selectFavoriteList.do, saveFavorite.do), SYS00000MMapperSQL.xml
+  - 테이블 bsys.sys_favorite 신규 (150.sys_favorite.pdc, PK user_id + menu_cd)
+  - 아이콘 : _resource_\_images_\btn_WF_pageTitleFav.png / btn_WF_pageTitleFavOn.png, CSS btn_WF_pageTitleFav / FavOn (bes_WF_css)
+ 3. 도움말 팝업 (SYS90010P) 디자인 변경 : 시안 E 간결형
+  - 카드 없이 항목 제목 + 구분선, 주의 사항 주황 강조 박스, 사용 순서 번호 배지
+  - 순서 : 화면 설명 → 주의 사항 → 사용 순서, 폭 680, 높이 내용에 맞춤 (300 ~ 640), 넘치면 본문 스크롤 1개
+  - 내용 잘림 해소 : 높이를 브라우저에 실제로 그려 측정 (fittocontents 는 자동 줄바꿈 미반영)
+  - 도움말등록 (SYS19010M) : 도움말 내용 영역 겹침 수정 (위에서부터 배치, 세로 스크롤)
+ 4. 홈 화면 (Form_Work) : 화면별 사용량 TOP 10 → TOP 7 (fv_topCnt, HOM10000M.selectProgramTopList 7건)
+ 5. 사용자정보 뷰 (com_user_info_v) : 고정값(TEST01 · ADMIN) → com_user 기준
+  - com_user 에 등록된 사용자 모두 로그인 가능 (기존 : ADMIN 외 "사용자정보가 등록되지 않았습니다")
+  - 인사 정보(사원 · 부서 · 직급)는 인사 테이블 생성 후 연결 (현재 빈 값), create or replace view 로 변경
+ 6. nginx · 설정 정리
+  - bes_locations.conf : /bes/ → Tomcat /built1/ 로 전달 (Context Root built1), favicon · 크롬 /.well-known/ 요청 로그 제외, 미사용 /css · /images · /html 삭제
+  - nginx.conf · bes_https.conf · pom.xml 주석 경로 E: → D:
+  - database.properties Git 추적 제외 (git rm --cached)
+ 7. 문서
+  - 프로그램 명세서 0.7 (SYS12010M), 0.9 (즐겨찾기 SYS00000M), DB 오브젝트 목록 v1.4 (sys_favorite)
+  - 디자인 시안 v0.3 : 확정 요약 + 도움말 팝업 · 즐겨찾기 아이콘 · 로그정보조회 조회조건 (110 · 120 · 130 폴더)
+
+**※ [2026-11-30] 서버(회사 PC)에서 작업할 목록**
+ 1. 데이터베이스 (순서 지킴 : sys_favorite 테이블이 없으면 즐겨찾기 조회 오류)
+  - 뷰 재생성 : bes-db\400.view\com\110.com_user_info_v.pdc (오라클 환경은 -orcl)
+  - 테이블 생성 : bes-db\300.table\sys\150.sys_favorite.pdc
+  - 메시지 등록.sql 실행 (NM-ALT-10170, NM-ALT-10180, JM-ALT-10110 포함), 도움말 등록.sql 실행 (SYS12010M)
+  - sys_log 테이블 설명 변경 : 130.sys_log.pdc 맨 아래 [기존 DB 반영] 문장만 실행 (테이블 다시 만들지 않음)
+ 2. nginx
+  - bes-config\nginx\ 의 nginx.conf, bes_locations.conf, bes_https.conf → nginx conf 폴더 복사
+  - nginx start.bat 은 관리자 권한으로 실행 (SYSTEM 으로 실행 중이면 reload 가 적용되지 않음), bat 안의 nginx 경로 확인
+ 3. 넥사크로 · 이클립스
+  - Servers → Tomcat → Modules 의 Path 가 /built1 인지 확인 (아니면 Edit 으로 변경 후 재시작)
+  - Maven Update Project (pom.xml 라이브러리 버전 변경 반영), Studio Generate, Tomcat 재시작, 브라우저 Ctrl+F5
+  - 확인 : 로그정보조회 조회 · 백업 데이터 포함, 화면 제목 아이콘 즐겨찾기 추가 · 해제 · 왼쪽 즐겨찾기 탭, 도움말 팝업, 홈 TOP 7, MOON 등 추가 사용자 로그인
+ 4. 보안
+  - DB 계정(bsys) 비밀번호 변경 권장 (예전 접속정보가 Git 이력에 남아 있음) → 각자 database-local.properties 갱신
+
 **☆ [2026-11-30 : dlwmsnw] 메뉴등록(COM11030M) 개발, 메뉴 · 도움말 데이터 등록, 보안 점검 07 라이브러리 패치 업그레이드, 설치 매뉴얼 버전 갱신 **
  1. 메뉴등록 화면 (COM11030M) 신규
   - 화면 : bes-ui\com\COM11030M.xfdl (조회 · 저장 · 행추가 · 행삭제, 화면별 공통 버튼 사용여부 체크)

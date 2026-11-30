@@ -64,7 +64,7 @@
         <Div id="div_top" taborder="5" left="18" top="26" width="300" height="114" cssclass="besHomeCard" formscrolltype="none" formscrollbartype="none" text="">
           <Layouts>
             <Layout>
-              <Static id="sta_title" taborder="0" text="화면별 사용량 TOP 10" left="16" top="12" width="120" height="22" cssclass="besHomeTitle" fittocontents="width" verticalAlign="middle"/>
+              <Static id="sta_title" taborder="0" text="화면별 사용량 TOP 7" left="16" top="12" width="120" height="22" cssclass="besHomeTitle" fittocontents="width" verticalAlign="middle"/>
               <Static id="sta_sub" taborder="1" text="최근 7일 · 막대 클릭 시 화면 열기" left="sta_title:8" top="12" width="200" height="22" cssclass="besHomeSub" fittocontents="width" verticalAlign="middle"/>
               <Button id="btn_refresh" taborder="2" text="⟳" top="12" right="14" width="22" height="22" cssclass="besHomeRefresh" tooltiptext="새로고침" onclick="fn_refresh_onclick"/>
               <Static id="sta_legend" taborder="4" text="" left="0" right="0" bottom="10" height="18" cssclass="besHomeSmall" usedecorate="true" textAlign="center" verticalAlign="middle"/>
@@ -316,7 +316,7 @@
  *
  * 화면            : 홈
  * 설명            : 로그인 후 기본 화면 (상단 로고 · 홈 탭 클릭 시 표시)
- *                   요약 카드, 일자별 사용 추이, 화면별 사용량 TOP 10, 화면 수정요청, 최근 오류, 공지사항, 자주 쓰는 화면
+ *                   요약 카드, 일자별 사용 추이, 화면별 사용량 TOP 7, 화면 수정요청, 최근 오류, 공지사항, 자주 쓰는 화면
  *                   - 실제 데이터 : sys_log (home/HOM10000M/selectHomeData.do)
  *                   - 예시 데이터 : 화면 수정요청 · 공지사항 · 수정요청 카드 (테이블 생성 전, ds_request · ds_notice)
  *---------------------------------------------------------------------------------------
@@ -327,6 +327,7 @@
  * 2026-11-29        Built1            홈 대시보드 (BES_홈화면_시안) : 카드 7종 · 영역별 새로고침 · 그래프(Graphics) · 화면 열기
  * 2026-11-29        Built1            홈 바탕색 #F7F9FD → 흰색(#FFFFFF)
  * 2026-11-29        Built1            스크롤 없이 화면 높이에 맞춤 : 배치 표준(여백 16 · 간격 12 · 요약 104 · 줄 비율 40:31:29 · 최소 높이), 막대 · 공지 · 자주 쓰는 화면 높이 자동
+ * 2026-11-30        Built1            화면별 사용량 TOP 10 → TOP 7 (fv_topCnt, 서버 HOM10000M.selectProgramTopList 도 7건), 행 높이 최대 22 → 26
  ***************************************************************************************/
 
 
@@ -336,6 +337,9 @@
 
 // 서버 URL (홈 집계 조회)
 this.fv_svcUrl  = "svcUrl::home/HOM10000M/selectHomeData.do";
+
+// 화면별 사용량 표시 개수 (서버 HOM10000M.selectProgramTopList 와 같은 값)
+this.fv_topCnt = 7;
 
 // 카드 배치 표준 (스크롤 없이 화면 높이에 맞춤)
 //  - 위 · 아래 · 좌우 여백 16, 카드 간격 12, 요약 카드 높이 104 고정
@@ -632,7 +636,8 @@ this.fn_drawDaily = function()
 };
 
 /**
- * @description  화면별 사용량 TOP 10 : 가로 막대 (화면열기 + 저장), 행 클릭 시 화면 열기
+ * @description  화면별 사용량 TOP fv_topCnt(7) : 가로 막대 (화면열기 + 저장), 행 클릭 시 화면 열기
+ *               - 행 높이 : 카드 높이를 fv_topCnt 줄로 나눔 (16 ~ 26)
  */
 this.fn_drawTop = function()
 {
@@ -640,13 +645,13 @@ this.fn_drawTop = function()
     this.fn_removeDyn(objF, "dyn_");
 
     var ds   = this.ds_top;
-    var nCnt = Math.min(ds.rowcount, 10);
+    var nCnt = Math.min(ds.rowcount, this.fv_topCnt);
     objF.sta_empty.set_visible(nCnt == 0);
     if (nCnt == 0) return;
 
     var nW     = this.div_top.getOffsetWidth();
     var nLabel = 200, nValW = 40, nPad = 16;
-    var nRowH  = Math.max(16, Math.min(22, Math.floor((this.div_top.getOffsetHeight() - 46 - 34) / 10)));
+    var nRowH  = Math.max(16, Math.min(26, Math.floor((this.div_top.getOffsetHeight() - 46 - 34) / this.fv_topCnt)));
     var nTrack = Math.max(40, nW - nPad * 2 - nLabel - nValW - 6);
     var nMax   = 1;
     for (var r = 0; r < nCnt; r++)

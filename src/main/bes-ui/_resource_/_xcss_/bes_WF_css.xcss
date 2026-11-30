@@ -21,6 +21,7 @@
  * 2026-11-29  Built1  그리드 셀 짧은 알림 → 풍선 도움말 : sta_WF_cellTip 변경, sta_WF_cellTipTailUp / Down 추가 (5초 표시)
  * 2026-11-29  Built1  홈 화면(Form_Work) 클래스 추가 : besHome* (카드 · 제목 · 요약 숫자 · 막대 · 자주 쓰는 화면 · 상태 셀)
  * 2026-11-29  Built1  화면 도움말 아이콘(btn_WF_help, 제목 옆 윗첨자 14px) · 프로그램ID 작은 글씨(font_WF_pgmId) 추가
+ * 2026-11-30  Built1  화면 제목 아이콘 즐겨찾기 : btn_WF_pageTitleFav (오른쪽 아래 민트 별) / btn_WF_pageTitleFavOn (노란 별), 이미지 imagerc::
  ***************************************************************************************/
 
 /* =========================================================
@@ -588,6 +589,36 @@
 {
     background : transparent;    
     -nexa-icon : url('theme://bes_image/pageTitle/btn_WF_pageTitle.png');
+    -nexa-padding : 0px;
+    -nexa-edge : url('theme://bes_comp/none.png');
+}
+
+/* 2026-11-30 :: 화면 제목 아이콘 즐겨찾기 (메뉴에 등록된 화면, libUtil._gfn_setFavButton)
+   - btn_WF_pageTitleFav   : 즐겨찾기 전 (오른쪽 아래 민트 별)
+   - btn_WF_pageTitleFavOn : 즐겨찾기 후 (오른쪽 아래 노란 별)
+   - 이미지 : _resource_\_images_ (원본 bes-image\page & grid\page title) */
+.Button.btn_WF_pageTitleFav,
+.Button.btn_WF_pageTitleFav[status=mouseover],
+.Button.btn_WF_pageTitleFav[status=focused],
+.Button.btn_WF_pageTitleFav[status=disabled],
+.Button.btn_WF_pageTitleFav[userstatus=pushed],
+.Button.btn_WF_pageTitleFav[userstatus=selected]
+{
+    background : transparent;
+    -nexa-icon : url('imagerc::btn_WF_pageTitleFav.png');
+    -nexa-padding : 0px;
+    -nexa-edge : url('theme://bes_comp/none.png');
+}
+
+.Button.btn_WF_pageTitleFavOn,
+.Button.btn_WF_pageTitleFavOn[status=mouseover],
+.Button.btn_WF_pageTitleFavOn[status=focused],
+.Button.btn_WF_pageTitleFavOn[status=disabled],
+.Button.btn_WF_pageTitleFavOn[userstatus=pushed],
+.Button.btn_WF_pageTitleFavOn[userstatus=selected]
+{
+    background : transparent;
+    -nexa-icon : url('imagerc::btn_WF_pageTitleFavOn.png');
     -nexa-padding : 0px;
     -nexa-edge : url('theme://bes_comp/none.png');
 }

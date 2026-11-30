@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+                     "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!--
+    즐겨찾기(SYS00000M) SQL : bsys.sys_favorite
+    - #{USER_ID} : 세션 사용자 ID (화면에서 보내지 않음)
+    - 메뉴명 · 화면 경로는 메뉴(com_menu) 기준, 사용하지 않는 메뉴(user_yn = 'N')는 목록에서 제외
+    2026.11.30  Built1  최초 생성
+-->
+<mapper namespace="SYS00000M">
+
+    <!-- 즐겨찾기 목록 : 추가한 순서 -->
+    <select id="selectFavoriteList" parameterType="map" resultType="map">
+        select /* SYS00000M.selectFavoriteList */
+               sf.menu_cd                                                     as "MENU_CD"
+              ,cm.child_menu_nm                                               as "MENU_NM"
+              ,cm.child_page_ulr                                              as "PAGE_URL"
+              ,regexp_replace(cm.child_page_ulr, '^.*::|\.xfdl$', '')         as "PROGRAM_ID"
+              ,sf.sort_seq                                                    as "SORT_SEQ"
+          from sys_favorite sf
+          join com_menu cm
+            on cm.child_menu_cd = sf.menu_cd
+         where sf.user_id = #{USER_ID}
+           and nvl(cm.user_yn, 'Y') = 'Y'
+           and cm.child_page_ulr is not null
+         order by sf.sort_seq, sf.create_date
+    </select>
+
+    <!-- 즐겨찾기 추가 : 이미 있으면 그대로, 없으면 마지막 순서로 추가 (메뉴에 없는 코드는 추가하지 않음) -->
+    <insert id="mergeFavorite" parameterType="map">
+        merge /* SYS00000M.mergeFavorite */ into sys_favorite sf
+        using (select #{USER_ID}                                               as user_id
+                     ,#{MENU_CD}                                               as menu_cd
+                     ,(select nvl(max(x.sort_seq), 0) + 1
+                         from sys_favorite x
+                        where x.user_id = #{USER_ID})                          as next_seq
+                 from dual
+                where exists (select 1 from com_menu cm where cm.child_menu_cd = #{MENU_CD})) src
+           on (sf.user_id = src.user_id and sf.menu_cd = src.menu_cd)
+        when not matched then insert
+              (user_id, menu_cd, sort_seq, create_date, create_by, update_date, update_by)
+        values
+              (src.user_id, src.menu_cd, src.next_seq, sysdate, src.user_id, sysdate, src.user_id)
+    </insert>
+
+    <!-- 즐겨찾기 해제 -->
+    <delete id="deleteFavorite" parameterType="map">
+        delete /* SYS00000M.deleteFavorite */ from sys_favorite
+         where user_id = #{USER_ID}
+           and menu_cd = #{MENU_CD}
+    </delete>
+
+</mapper>
