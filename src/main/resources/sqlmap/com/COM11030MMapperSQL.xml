@@ -1,0 +1,139 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+                     "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!--
+    메뉴등록(COM11030M) SQL : bcom.com_menu (bsys 시노님 com_menu)
+    - 공통 저장(saveList) : insertMenu / updateMenu / deleteMenu
+    - #{USER_ID} : 세션 사용자 ID 자동 설정 (화면에서 보내지 않음)
+    - 메뉴ID · 상위메뉴코드 · 하위메뉴코드는 신규 행에서만 입력 (수정 불가)
+    2026.11.30  Built1  최초 생성
+-->
+<mapper namespace="COM11030M">
+
+    <!-- 메뉴 목록 조회 : 메뉴코드 · 메뉴명 · 페이지URL 일부, 사용여부 -->
+    <select id="selectMenuList" parameterType="map" resultType="map">
+        select /* COM11030M.selectMenuList */
+               'N'                                           as "CHK"
+              ,cm.menu_id                                    as "MENU_ID"
+              ,cm.parent_menu_cd                             as "PARENT_MENU_CD"
+              ,cm.child_menu_cd                              as "CHILD_MENU_CD"
+              ,cm.child_menu_nm                              as "CHILD_MENU_NM"
+              ,cm.child_page_ulr                             as "CHILD_PAGE_ULR"
+              ,cm.child_menu_level                           as "CHILD_MENU_LEVEL"
+              ,cm.child_menu_seq                             as "CHILD_MENU_SEQ"
+              ,cm.user_yn                                    as "USER_YN"
+              ,cm.btn_search_yn                              as "BTN_SEARCH_YN"
+              ,cm.btn_search_init_yn                         as "BTN_SEARCH_INIT_YN"
+              ,cm.btn_save_yn                                as "BTN_SAVE_YN"
+              ,cm.btn_add_row_yn                             as "BTN_ADD_ROW_YN"
+              ,cm.btn_del_row_yn                             as "BTN_DEL_ROW_YN"
+              ,cm.btn_excel_down_yn                          as "BTN_EXCEL_DOWN_YN"
+              ,cm.btn_excel_up_yn                            as "BTN_EXCEL_UP_YN"
+              ,cm.btn_print_yn                               as "BTN_PRINT_YN"
+              ,cm.btn_batch_yn                               as "BTN_BATCH_YN"
+              ,cm.remark                                     as "REMARK"
+              ,(select count(*)
+                  from com_menu sub
+                 where sub.parent_menu_cd = cm.child_menu_cd) as "CHILD_CNT"
+              ,to_char(cm.update_date, 'YYYY-MM-DD HH24:MI') as "UPDATE_DATE"
+              ,cm.update_by                                  as "UPDATE_BY"
+          from com_menu cm
+         where 1=1
+        <if test='MENU_TXT != null and MENU_TXT != ""'>
+           and (   upper(cm.child_menu_cd)  like '%' || upper(#{MENU_TXT}) || '%'
+                or upper(cm.parent_menu_cd) like '%' || upper(#{MENU_TXT}) || '%'
+                or cm.child_menu_nm         like '%' || #{MENU_TXT} || '%'
+                or upper(cm.child_page_ulr) like '%' || upper(#{MENU_TXT}) || '%')
+        </if>
+        <if test='USE_YN == "Y" or USE_YN == "N"'>
+           and cm.user_yn = #{USE_YN}
+        </if>
+         order by cm.child_menu_seq
+                 ,cm.menu_id
+    </select>
+
+    <!-- 메뉴 등록 : 메뉴코드는 대문자 · 공백 제거, 버튼 여부는 비어 있으면 테이블 기본값과 같게 -->
+    <insert id="insertMenu" parameterType="map">
+        insert /* COM11030M.insertMenu */ into com_menu (
+             menu_id
+            ,parent_menu_cd
+            ,child_menu_cd
+            ,child_menu_nm
+            ,child_page_ulr
+            ,child_menu_level
+            ,child_menu_seq
+            ,user_yn
+            ,btn_search_yn
+            ,btn_search_init_yn
+            ,btn_save_yn
+            ,btn_add_row_yn
+            ,btn_del_row_yn
+            ,btn_excel_down_yn
+            ,btn_excel_up_yn
+            ,btn_print_yn
+            ,btn_batch_yn
+            ,remark
+            ,create_date
+            ,create_by
+            ,update_date
+            ,update_by
+        ) values (
+             #{MENU_ID}
+            ,upper(trim(#{PARENT_MENU_CD}))
+            ,upper(trim(#{CHILD_MENU_CD}))
+            ,#{CHILD_MENU_NM}
+            ,trim(#{CHILD_PAGE_ULR})
+            ,#{CHILD_MENU_LEVEL}
+            ,#{CHILD_MENU_SEQ}
+            ,nvl(#{USER_YN}           , 'Y')
+            ,nvl(#{BTN_SEARCH_YN}     , 'Y')
+            ,nvl(#{BTN_SEARCH_INIT_YN}, 'Y')
+            ,nvl(#{BTN_SAVE_YN}       , 'Y')
+            ,nvl(#{BTN_ADD_ROW_YN}    , 'Y')
+            ,nvl(#{BTN_DEL_ROW_YN}    , 'Y')
+            ,nvl(#{BTN_EXCEL_DOWN_YN} , 'Y')
+            ,nvl(#{BTN_EXCEL_UP_YN}   , 'N')
+            ,nvl(#{BTN_PRINT_YN}      , 'N')
+            ,nvl(#{BTN_BATCH_YN}      , 'N')
+            ,#{REMARK}
+            ,sysdate
+            ,#{USER_ID}
+            ,sysdate
+            ,#{USER_ID}
+        )
+    </insert>
+
+    <!-- 메뉴 수정 : 메뉴ID(키) · 상위메뉴코드 · 하위메뉴코드는 수정 불가 -->
+    <update id="updateMenu" parameterType="map">
+        update /* COM11030M.updateMenu */ com_menu
+           set child_menu_nm      = #{CHILD_MENU_NM}
+              ,child_page_ulr     = trim(#{CHILD_PAGE_ULR})
+              ,child_menu_level   = #{CHILD_MENU_LEVEL}
+              ,child_menu_seq     = #{CHILD_MENU_SEQ}
+              ,user_yn            = nvl(#{USER_YN}           , 'Y')
+              ,btn_search_yn      = nvl(#{BTN_SEARCH_YN}     , 'N')
+              ,btn_search_init_yn = nvl(#{BTN_SEARCH_INIT_YN}, 'N')
+              ,btn_save_yn        = nvl(#{BTN_SAVE_YN}       , 'N')
+              ,btn_add_row_yn     = nvl(#{BTN_ADD_ROW_YN}    , 'N')
+              ,btn_del_row_yn     = nvl(#{BTN_DEL_ROW_YN}    , 'N')
+              ,btn_excel_down_yn  = nvl(#{BTN_EXCEL_DOWN_YN} , 'N')
+              ,btn_excel_up_yn    = nvl(#{BTN_EXCEL_UP_YN}   , 'N')
+              ,btn_print_yn       = nvl(#{BTN_PRINT_YN}      , 'N')
+              ,btn_batch_yn       = nvl(#{BTN_BATCH_YN}      , 'N')
+              ,remark             = #{REMARK}
+              ,update_date        = sysdate
+              ,update_by          = #{USER_ID}
+         where menu_id            = #{MENU_ID}
+    </update>
+
+    <!-- 메뉴 삭제 : 하위 메뉴가 있으면 삭제하지 않음 (화면에서도 확인) -->
+    <delete id="deleteMenu" parameterType="map">
+        delete /* COM11030M.deleteMenu */ from com_menu cm
+         where cm.menu_id = #{MENU_ID}
+           and not exists (select 1
+                             from com_menu sub
+                            where sub.parent_menu_cd = cm.child_menu_cd)
+    </delete>
+
+</mapper>

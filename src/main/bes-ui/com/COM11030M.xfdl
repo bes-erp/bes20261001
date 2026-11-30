@@ -1,0 +1,513 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<FDL version="2.1">
+  <Form id="COM11030M" width="1007" height="720" titletext="메뉴등록" onload="fn_init">
+    <Layouts>
+      <Layout height="720" mobileorientation="landscape" width="1007">
+        <Static id="sta_margin_left" taborder="0" text="10" left="0" top="0" width="10" height="720" background="aqua" textAlign="center" visible="false"/>
+        <Static id="sta_margin_top" taborder="1" text="10" left="0" top="0" width="1007" height="10" background="aqua" textAlign="center" visible="false"/>
+        <Static id="sta_margin_right" taborder="2" text="10" left="997" top="0" width="10" height="720" background="aqua" textAlign="center" visible="false"/>
+        <Static id="sta_margin_bottom" taborder="3" text="10" left="0" top="710" width="1007" height="10" background="aqua" textAlign="center" visible="false"/>
+        <Div id="div_com" taborder="4" text="28" left="10" top="sta_margin_top:0" height="28" right="10">
+          <Layouts>
+            <Layout>
+              <Static id="sta_title" taborder="0" text="메뉴등록" left="35" top="2" width="229" height="24" cssclass="font_WF_title" fittocontents="width"/>
+              <Button id="btn_pageTitle" taborder="1" left="0" top="2" width="24" height="24" cssclass="btn_WF_pageTitle"/>
+              <Button id="btn_save" taborder="2" top="2" height="24" right="4" width="68" onclick="fn_save" tooltiptext="저장" cssclass="btn_WF_save" text="저장"/>
+            </Layout>
+          </Layouts>
+        </Div>
+        <Div id="div_search" taborder="5" left="10" top="div_com:5" height="46" background="#EEF2F9" right="10" formscrolltype="none" formscrollbartype="none" text="" border="1px solid #D5DEEA">
+          <Layouts>
+            <Layout>
+              <Static id="sta_marginTop" taborder="8" text="11" background="aqua" textAlign="center" visible="false" height="11" left="0" top="0" right="0"/>
+              <Static id="sta_marginBottom" taborder="9" text="11" background="aqua" textAlign="center" visible="false" left="0" right="0" height="11" top="35"/>
+              <Static id="sta_margin_left" taborder="4" text="10" left="0" top="0" width="10" background="aqua" textAlign="center" visible="false" bottom="0"/>
+              <Static id="sta_menu_txt" text="메뉴" left="sta_margin_left:0" top="11" width="100" height="24" verticalAlign="middle" taborder="0" textAlign="right" cssclass="font_WF"/>
+              <Edit id="edt_menu_txt" left="sta_menu_txt:5" top="sta_marginTop:0" width="200" taborder="1" maxlength="200" cssclass="font_WF" bottom="sta_marginBottom:0" onkeyup="fn_search_onkeyup" tooltiptext="메뉴코드 · 메뉴명 · 페이지URL 일부"/>
+              <Static id="sta_use_yn" text="사용여부" left="edt_menu_txt:10" top="11" width="100" height="24" verticalAlign="middle" taborder="2" textAlign="right" cssclass="font_WF"/>
+              <Combo id="cbo_use_yn" taborder="3" left="sta_use_yn:5" top="sta_marginTop:0" width="110" bottom="sta_marginBottom:0" innerdataset="ds_cbo_use_yn" codecolumn="CODE" datacolumn="CODE_NM" cssclass="font_WF" text=""/>
+              <Button text="초기화" id="btn_searchClear" taborder="7" top="11" height="24" tooltiptext="초기화" width="68" onclick="fn_searchClear" cssclass="btn_WF_searchClear" right="4"/>
+              <Button text="조회" id="btn_search" taborder="6" top="11" width="68" height="24" tooltiptext="조회" onclick="fn_search" right="btn_searchClear:2" cssclass="btn_WF_search"/>
+            </Layout>
+          </Layouts>
+        </Div>
+        <Div id="div_title" taborder="6" text="30" left="10" top="div_search:5" height="32" right="10">
+          <Layouts>
+            <Layout>
+              <Button id="btn_gridTitle" taborder="1" left="0" top="4" width="24" height="24" cssclass="btn_WF_gridTitle"/>
+              <Static id="sta_gridTitle" taborder="0" text="메뉴 목록" left="btn_gridTitle:5" top="4" width="68" height="24" cssclass="font_WF_listTitle" fittocontents="width" verticalAlign="middle"/>
+              <Button text="행삭제" id="btn_delRow" taborder="3" top="4" width="68" height="24" tooltiptext="행삭제" right="4" onclick="fn_del_row" cssclass="btn_WF_delRow"/>
+              <Button id="btn_addRow" taborder="2" top="4" width="68" height="24" tooltiptext="행추가" right="btn_delRow:2" onclick="fn_add_row" cssclass="btn_WF_addRow" text="행추가"/>
+              <Button text="엑셀다운로드" id="btn_excel_down" taborder="4" top="4" width="100" height="24" tooltiptext="엑셀다운로드" right="btn_addRow:2" onclick="fn_excel_down" cssclass="btn_WF_excelDown"/>
+              <Static id="sta_titleCnt" taborder="5" text="| 0건" left="sta_gridTitle:4" top="4" width="40" height="24" cssclass="font_WF_titleCnt" fittocontents="width" verticalAlign="middle"/>
+            </Layout>
+          </Layouts>
+        </Div>
+        <Grid id="grd_menu" left="10" top="div_title:0" right="10" bottom="10" taborder="7" binddataset="ds_menu" selecttype="row" autoenter="select" autofittype="none" onheadclick="fn_grd_onheadclick" cssclass="font_WF_grid" oncelldblclick="fn_grd_oncelldblclick">
+          <Formats>
+            <Format id="default">
+              <Columns>
+                <Column size="44" band="left"/>
+                <Column size="42" band="left"/>
+                <Column size="80" band="left"/>
+                <Column size="160" band="left"/>
+                <Column size="130"/>
+                <Column size="140"/>
+                <Column size="190"/>
+                <Column size="50"/>
+                <Column size="70"/>
+                <Column size="50"/>
+                <Column size="54"/>
+                <Column size="54"/>
+                <Column size="54"/>
+                <Column size="54"/>
+                <Column size="54"/>
+                <Column size="54"/>
+                <Column size="54"/>
+                <Column size="54"/>
+                <Column size="54"/>
+                <Column size="250"/>
+                <Column size="50"/>
+                <Column size="130"/>
+                <Column size="80"/>
+              </Columns>
+              <Rows>
+                <Row size="36" band="head"/>
+                <Row size="28"/>
+              </Rows>
+              <Band id="head">
+                <Cell text="No"/>
+                <Cell col="1" text="0" edittype="checkbox" displaytype="checkboxcontrol" checkboxtruevalue="Y" checkboxfalsevalue="N"/>
+                <Cell col="2" text="*메뉴ID"/>
+                <Cell col="3" text="*메뉴명"/>
+                <Cell col="4" text="*상위메뉴코드"/>
+                <Cell col="5" text="*하위메뉴코드"/>
+                <Cell col="6" text="페이지URL"/>
+                <Cell col="7" text="*레벨"/>
+                <Cell col="8" text="*순서"/>
+                <Cell col="9" text="사용"/>
+                <Cell col="10" text="조회"/>
+                <Cell col="11" text="초기화"/>
+                <Cell col="12" text="저장"/>
+                <Cell col="13" text="행추가"/>
+                <Cell col="14" text="행삭제"/>
+                <Cell col="15" text="엑셀&#13;&#10;다운"/>
+                <Cell col="16" text="엑셀&#13;&#10;업로드"/>
+                <Cell col="17" text="출력"/>
+                <Cell col="18" text="처리"/>
+                <Cell col="19" text="비고"/>
+                <Cell col="20" text="하위&#13;&#10;메뉴"/>
+                <Cell col="21" text="수정일시"/>
+                <Cell col="22" text="수정자"/>
+              </Band>
+              <Band id="body">
+                <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNewNo' : ''" text="expr:currow+1" edittype="none" textAlign="center"/>
+                <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="1" text="bind:CHK" displaytype="checkboxcontrol" edittype="checkbox" textAlign="center" checkboxtruevalue="Y" checkboxfalsevalue="N"/>
+                <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="2" text="bind:MENU_ID" edittype="expr:dataset.getRowType(currow)==2?'text':'none'" editinputtype="digit" textAlign="right"/>
+                <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="3" text="bind:CHILD_MENU_NM" edittype="text" textAlign="left"/>
+                <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="4" text="bind:PARENT_MENU_CD" edittype="expr:dataset.getRowType(currow)==2?'text':'none'" textAlign="left"/>
+                <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="5" text="bind:CHILD_MENU_CD" edittype="expr:dataset.getRowType(currow)==2?'text':'none'" textAlign="left"/>
+                <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="6" text="bind:CHILD_PAGE_ULR" edittype="text" textAlign="left"/>
+                <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="7" text="bind:CHILD_MENU_LEVEL" edittype="text" editinputtype="digit" textAlign="center"/>
+                <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="8" text="bind:CHILD_MENU_SEQ" edittype="text" editinputtype="digit" textAlign="right"/>
+                <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="9" text="bind:USER_YN" displaytype="checkboxcontrol" edittype="checkbox" textAlign="center" checkboxtruevalue="Y" checkboxfalsevalue="N"/>
+                <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="10" text="bind:BTN_SEARCH_YN" displaytype="checkboxcontrol" edittype="checkbox" textAlign="center" checkboxtruevalue="Y" checkboxfalsevalue="N"/>
+                <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="11" text="bind:BTN_SEARCH_INIT_YN" displaytype="checkboxcontrol" edittype="checkbox" textAlign="center" checkboxtruevalue="Y" checkboxfalsevalue="N"/>
+                <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="12" text="bind:BTN_SAVE_YN" displaytype="checkboxcontrol" edittype="checkbox" textAlign="center" checkboxtruevalue="Y" checkboxfalsevalue="N"/>
+                <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="13" text="bind:BTN_ADD_ROW_YN" displaytype="checkboxcontrol" edittype="checkbox" textAlign="center" checkboxtruevalue="Y" checkboxfalsevalue="N"/>
+                <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="14" text="bind:BTN_DEL_ROW_YN" displaytype="checkboxcontrol" edittype="checkbox" textAlign="center" checkboxtruevalue="Y" checkboxfalsevalue="N"/>
+                <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="15" text="bind:BTN_EXCEL_DOWN_YN" displaytype="checkboxcontrol" edittype="checkbox" textAlign="center" checkboxtruevalue="Y" checkboxfalsevalue="N"/>
+                <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="16" text="bind:BTN_EXCEL_UP_YN" displaytype="checkboxcontrol" edittype="checkbox" textAlign="center" checkboxtruevalue="Y" checkboxfalsevalue="N"/>
+                <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="17" text="bind:BTN_PRINT_YN" displaytype="checkboxcontrol" edittype="checkbox" textAlign="center" checkboxtruevalue="Y" checkboxfalsevalue="N"/>
+                <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="18" text="bind:BTN_BATCH_YN" displaytype="checkboxcontrol" edittype="checkbox" textAlign="center" checkboxtruevalue="Y" checkboxfalsevalue="N"/>
+                <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="19" text="bind:REMARK" edittype="text" textAlign="left"/>
+                <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="20" text="bind:CHILD_CNT" edittype="none" textAlign="center"/>
+                <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="21" text="bind:UPDATE_DATE" edittype="none" textAlign="center"/>
+                <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="22" text="bind:UPDATE_BY" edittype="none" textAlign="center"/>
+              </Band>
+            </Format>
+          </Formats>
+        </Grid>
+      </Layout>
+    </Layouts>
+    <Script type="xscript5.1"><![CDATA[/***************************************************************************************
+ * 프로젝트        : Built1 Enterprise System 구축 프로젝트
+ * 업무구분        : 공통관리
+ * 파일명          : COM11030M.xfdl
+ * 작성자          : Built1
+ * 작성일          : 2026-11-30
+ *
+ * 화면            : 메뉴등록
+ * 설명            : 메뉴(com_menu) 조회 및 등록 · 수정 · 삭제, 화면별 공통 버튼 사용여부 설정
+ *                   (변경한 메뉴는 다음 로그인부터 좌측 · 상단 메뉴에 적용)
+ *                   번호 규칙 (메뉴.xlsx · 메뉴.sql 머리 주석 참고)
+ *                     메뉴ID      : 1레벨 업무 x 10000 / 2레벨 + n x 1000 / 3레벨 + m x 10
+ *                     하위메뉴코드 : 1레벨 {업무}_TOP / 2레벨 {업무}_{약어3} / 3레벨 {2레벨코드}_10{메뉴ID 끝 3자리}
+ *                     페이지URL   : {업무}::{프로그램ID}.xfdl (예: com::COM11030M.xfdl)
+ *---------------------------------------------------------------------------------------
+ * 변경일            변경자            변경내역
+ *---------------------------------------------------------------------------------------
+ * 2026-11-30        Built1            최초작성 (표준 템플릿 TPL10000M · SYS11010M 기준, 서버 com/COM11030M : 공통 서비스 패턴 A)
+ ***************************************************************************************/
+
+
+/***************************************************************************************
+ * 1. 폼 변수
+ ***************************************************************************************/
+
+// 서버 URL 접두어 : [업무구분ID]/[프로그램ID]/ (COM11030MController)
+this.fv_svcUrl = "svcUrl::com/COM11030M/";
+
+
+/***************************************************************************************
+ * 2. 폼 오픈
+ ***************************************************************************************/
+/**
+ * @description  화면 초기화
+ *               - 화면 제목 옆 프로그램ID 표시, 사용여부 콤보(전체 포함), 목록 건수 0건, 필수 항목 * 표시
+ * @event        Form : onload
+ * @param        {obj     : nexacro.Form} 현재 화면
+ * @param        {e       : nexacro.LoadEventInfo} 로드 이벤트 정보
+ * @see          gfn_showProgramId, gfn_getCode, gfn_setRowCount, gfn_essential
+ */
+this.fn_init = function(obj:Form, e:nexacro.LoadEventInfo)
+{
+    // 화면 제목 옆 프로그램ID 표시 (프로파일 PGM_ID_SHOW_USER_LIST 사용자만)
+    this.gfn_showProgramId(this);
+
+    // 조회조건 공통코드
+    this.gfn_getCode(this, "ds_cbo_use_yn", "YN_CD", "", "Y");   // 사용여부 (전체 포함)
+
+    // 목록 건수 초기화
+    this.gfn_setRowCount(this.ds_menu, this.div_title.form.sta_titleCnt);
+
+    // 필수항목 * 붉은색 표기
+    this.gfn_essential(this);
+};
+
+
+/***************************************************************************************
+ * 3. 공통 버튼
+ ***************************************************************************************/
+/**
+ * @description  조회
+ *               - 조회조건(메뉴코드 · 메뉴명 · 페이지URL 일부, 사용여부)으로 서버 조회
+ *               - 결과는 ds_menu 로 받고 fn_callBack("selectMenuList") 에서 후처리
+ * @event        div_search.btn_search : onclick
+ * @see          gfn_transaction
+ */
+this.fn_search = function(obj:nexacro.Button, e:nexacro.ClickEventInfo)
+{
+    var objForm = this.div_search.form;
+
+    // 조회조건 Dataset 초기화
+    this.ds_search.clearData();
+
+    var nRow = this.ds_search.addRow();
+
+    // 조회조건 설정
+    this.ds_search.setColumn(nRow, "MENU_TXT", objForm.edt_menu_txt.value);
+    this.ds_search.setColumn(nRow, "USE_YN"  , objForm.cbo_use_yn.value);
+
+    // Transaction 설정
+    var sSvcID        = "selectMenuList";
+    var sSvcURL       = this.fv_svcUrl + "selectMenuList.do";
+    var sInDatasets   = "inSearch=ds_search";
+    var sOutDatasets  = "ds_menu=outSelectMenuList";
+    var sArgument     = ""; // 사용자 ID 는 서버 세션에서 조회
+    var sCallbackFunc = "fn_callBack";
+
+    // 메뉴 목록 조회
+    this.gfn_transaction(sSvcID, sSvcURL, sInDatasets, sOutDatasets, sArgument, sCallbackFunc);
+};
+
+
+/**
+ * @description  조회초기화
+ * @event        div_search.btn_searchClear : onclick
+ * @see          gfn_searchClear
+ */
+this.fn_searchClear = function(obj, e)
+{
+    this.gfn_searchClear(this.div_search);
+};
+
+
+/**
+ * @description  저장
+ *               - 저장할 변경 데이터 확인 (체크박스만 변경된 행 제외, 없으면 NM-ALT-10020 안내)
+ *               - 필수 항목 · 상위메뉴 · 중복 · 하위 메뉴 삭제 검증 후 신규 · 수정 · 삭제 행 저장 (ds_menu:U)
+ *               - 저장 완료 후 fn_callBack("saveMenu") 에서 재조회
+ * @event        div_com.btn_save : onclick
+ * @see          gfn_checkSaveData, fn_validate, gfn_transaction
+ */
+this.fn_save = function(obj:nexacro.Button, e:nexacro.ClickEventInfo)
+{
+    // 저장할 변경 데이터 확인 (체크박스만 변경된 행 제외, 없으면 안내 메시지)
+    if (!this.gfn_checkSaveData(this.ds_menu)) return;
+
+    // 필수 항목 · 업무 규칙 검증
+    if (!this.fn_validate()) return;
+
+    var sSvcID        = "saveMenu";
+    var sSvcURL       = this.fv_svcUrl + "saveMenu.do";
+    var sInDatasets   = "inMenu=ds_menu:U";
+    var sOutDatasets  = "";
+    var sArgument     = ""; // 사용자 ID 는 서버 세션에서 조회
+    var sCallbackFunc = "fn_callBack";
+
+    this.gfn_transaction(sSvcID, sSvcURL, sInDatasets, sOutDatasets, sArgument, sCallbackFunc);
+};
+
+
+/***************************************************************************************
+ * 4. 추가 공통 버튼
+ ***************************************************************************************/
+/**
+ * @description  행추가
+ *               - 그리드 첫 행 추가 후 기본값 설정 (3레벨, 사용 Y, 버튼 : 조회 ~ 엑셀다운로드 Y / 엑셀업로드 · 출력 · 처리 N)
+ * @event        div_title.btn_addRow : onclick
+ * @see          gfn_gridAddRow
+ */
+this.fn_add_row = function(obj, e)
+{
+    this.gfn_gridAddRow(this.grd_menu, this.div_title.form.sta_titleCnt);
+
+    var nRow = this.ds_menu.rowposition;
+    if (nRow < 0) return;
+
+    // 기본값 (com_menu 테이블 기본값과 같음)
+    var arrY = ["USER_YN", "BTN_SEARCH_YN", "BTN_SEARCH_INIT_YN", "BTN_SAVE_YN", "BTN_ADD_ROW_YN", "BTN_DEL_ROW_YN", "BTN_EXCEL_DOWN_YN"];
+    var arrN = ["BTN_EXCEL_UP_YN", "BTN_PRINT_YN", "BTN_BATCH_YN"];
+
+    for (var i = 0; i < arrY.length; i++) this.ds_menu.setColumn(nRow, arrY[i], "Y");
+    for (var j = 0; j < arrN.length; j++) this.ds_menu.setColumn(nRow, arrN[j], "N");
+
+    this.ds_menu.setColumn(nRow, "CHILD_MENU_LEVEL", 3);
+    this.ds_menu.setColumn(nRow, "CHILD_CNT"       , 0);
+};
+
+
+/**
+ * @description  행삭제
+ *               - 그리드에서 체크된 행 삭제 (저장 시 서버 반영), 목록 건수 갱신
+ * @event        div_title.btn_delRow : onclick
+ * @see          gfn_gridDelRow
+ */
+this.fn_del_row = function(obj, e)
+{
+    this.gfn_gridDelRow(this.grd_menu, this.div_title.form.sta_titleCnt);
+};
+
+
+/**
+ * @description  엑셀다운로드
+ * @event        div_title.btn_excel_down : onclick
+ */
+this.fn_excel_down = function(obj:nexacro.Button, e:nexacro.ClickEventInfo)
+{
+    // 엑셀다운로드 기능 추후 구현
+    this.gfn_msgBox("NM-INF-10010");   // 엑셀다운로드 기능 연결 후 테스트할 예정입니다.
+};
+
+
+/***************************************************************************************
+ * 5. 콜백
+ ***************************************************************************************/
+/**
+ * @description  트랜잭션 콜백
+ *               - selectMenuList : 헤더 체크박스 초기화 + 건수 갱신 + 결과 없음 안내 (NM-ALT-10030)
+ *               - saveMenu : 저장 완료 안내 후 재조회
+ * @param        {sSvcID  : String} 서비스 ID
+ * @param        {nErrCd  : Number} 오류 코드 (0 이상 정상, 음수 오류)
+ * @param        {sErrMsg : String} 오류 메시지
+ * @see          gfn_gridSearchAfter
+ */
+this.fn_callBack = function(sSvcID, nErrCd, sErrMsg)
+{
+    if (nErrCd < 0)
+    {
+        this.gfn_msgBox("NM-ERR-10030", [sErrMsg]);   // 처리 중 오류가 발생했습니다. {1}
+        return;
+    }
+
+    switch (sSvcID)
+    {
+        // 메뉴 목록 조회
+        case "selectMenuList":
+            this.gfn_gridSearchAfter(this.grd_menu, this.div_title.form.sta_titleCnt);
+            break;
+
+        // 메뉴 저장
+        case "saveMenu":
+            this.gfn_msgBox("NM-ALT-10000");   // 정상적으로 저장 되었습니다.
+            this.fn_search();
+            break;
+    }
+};
+
+
+/***************************************************************************************
+ * 6. 팝업 호출 및 콜백
+ ***************************************************************************************/
+
+
+/***************************************************************************************
+ * 7. 기타 함수
+ ***************************************************************************************/
+/**
+ * @description  저장 전 검증
+ *               1. 필수 항목 (메뉴ID, 메뉴명, 상위메뉴코드, 하위메뉴코드, 레벨, 순서)  → NM-ALT-10010
+ *               2. 상위메뉴코드 = 하위메뉴코드                                       → NM-ALT-10110
+ *               3. 신규 행의 메뉴ID · 상위+하위메뉴코드 중복 (화면 목록 기준)         → NM-ALT-10120
+ *               4. 하위 메뉴가 있는 메뉴 삭제                                         → JM-ERR-10070
+ * @return       {Boolean} true : 통과, false : 오류 있음
+ * @see          gfn_gridCheckRequired, gfn_gridFocusCell
+ */
+this.fn_validate = function()
+{
+    var objDs  = this.ds_menu;
+    var objGrd = this.grd_menu;
+
+    // 1. 필수 항목
+    var arrRequired = ["MENU_ID", "CHILD_MENU_NM", "PARENT_MENU_CD", "CHILD_MENU_CD", "CHILD_MENU_LEVEL", "CHILD_MENU_SEQ"];
+    if (!this.gfn_gridCheckRequired(objGrd, arrRequired)) return false;
+
+    // 2 · 3. 신규 · 수정 행 검증
+    for (var i = 0; i < objDs.rowcount; i++)
+    {
+        var nType = objDs.getRowType(i);
+        if (nType != Dataset.ROWTYPE_INSERT && nType != Dataset.ROWTYPE_UPDATE) continue;
+
+        var sParent = String(objDs.getColumn(i, "PARENT_MENU_CD") || "").toUpperCase().trim();
+        var sChild  = String(objDs.getColumn(i, "CHILD_MENU_CD")  || "").toUpperCase().trim();
+
+        // 2. 자기 자신을 상위 메뉴로 지정
+        if (sParent == sChild)
+        {
+            this.gfn_msgBox("NM-ALT-10110", [i + 1]);   // {1}행의 메뉴 코드는 자기 자신을 상위 메뉴로 지정할 수 없습니다.
+            this.gfn_gridFocusCell(objGrd, i, objGrd.getBindCellIndex("body", "PARENT_MENU_CD"));
+            return false;
+        }
+
+        if (nType != Dataset.ROWTYPE_INSERT) continue;
+
+        // 3. 신규 행 중복 확인 (다른 행과 비교)
+        var nMenuId = objDs.getColumn(i, "MENU_ID");
+        for (var k = 0; k < objDs.rowcount; k++)
+        {
+            if (k == i) continue;
+
+            if (objDs.getColumn(k, "MENU_ID") == nMenuId)
+            {
+                this.gfn_msgBox("NM-ALT-10120", ["메뉴ID", nMenuId]);   // 중복된 {1}입니다. {2}
+                this.gfn_gridFocusCell(objGrd, i, objGrd.getBindCellIndex("body", "MENU_ID"));
+                return false;
+            }
+
+            var sParentK = String(objDs.getColumn(k, "PARENT_MENU_CD") || "").toUpperCase().trim();
+            var sChildK  = String(objDs.getColumn(k, "CHILD_MENU_CD")  || "").toUpperCase().trim();
+            if (sParentK == sParent && sChildK == sChild)
+            {
+                this.gfn_msgBox("NM-ALT-10120", ["하위메뉴코드", sParent + " / " + sChild]);   // 중복된 {1}입니다. {2}
+                this.gfn_gridFocusCell(objGrd, i, objGrd.getBindCellIndex("body", "CHILD_MENU_CD"));
+                return false;
+            }
+        }
+    }
+
+    // 4. 하위 메뉴가 있는 메뉴는 삭제 불가 (하위 메뉴를 먼저 삭제)
+    for (var d = 0; d < objDs.getDeletedRowCount(); d++)
+    {
+        var nChildCnt = nexacro.toNumber(objDs.getDeletedColumn(d, "CHILD_CNT"), 0);
+        if (nChildCnt > 0)
+        {
+            this.gfn_msgBox("JM-ERR-10070");   // 참조 데이터가 존재하여 삭제할 수 없습니다.
+            return false;
+        }
+    }
+
+    return true;
+};
+
+
+/***************************************************************************************
+ * 8. 이벤트
+ ***************************************************************************************/
+/**
+ * @description  조회조건 Enter : 조회
+ * @event        div_search.edt_menu_txt : onkeyup
+ */
+this.fn_search_onkeyup = function(obj, e)
+{
+    if (e.keycode == 13) this.fn_search();
+};
+
+
+/**
+ * @description  그리드 헤더 체크박스 클릭 : 전체 선택 / 해제
+ * @event        grd_menu : onheadclick
+ * @see          gfn_gridCheckAll
+ */
+this.fn_grd_onheadclick = function(obj, e)
+{
+    this.gfn_gridCheckAll(obj, e);
+};
+
+
+/**
+ * @description  그리드 셀 더블클릭 : 하위메뉴코드 복사 (셀 아래 풍선 도움말 5초)
+ * @event        grd_menu : oncelldblclick
+ * @see          gfn_gridCopyCell
+ */
+this.fn_grd_oncelldblclick = function(obj, e)
+{
+    this.gfn_gridCopyCell(obj, e, "CHILD_MENU_CD");
+};
+
+]]></Script>
+    <Objects>
+      <Dataset id="ds_search">
+        <ColumnInfo>
+          <Column id="MENU_TXT" type="STRING" size="200"/>
+          <Column id="USE_YN" type="STRING" size="10"/>
+        </ColumnInfo>
+        <Rows>
+          <Row/>
+        </Rows>
+      </Dataset>
+      <Dataset id="ds_menu">
+        <ColumnInfo>
+          <Column id="CHK" type="STRING" size="1"/>
+          <Column id="MENU_ID" type="INT" size="12"/>
+          <Column id="PARENT_MENU_CD" type="STRING" size="30"/>
+          <Column id="CHILD_MENU_CD" type="STRING" size="30"/>
+          <Column id="CHILD_MENU_NM" type="STRING" size="200"/>
+          <Column id="CHILD_PAGE_ULR" type="STRING" size="100"/>
+          <Column id="CHILD_MENU_LEVEL" type="INT" size="3"/>
+          <Column id="CHILD_MENU_SEQ" type="INT" size="10"/>
+          <Column id="USER_YN" type="STRING" size="1"/>
+          <Column id="BTN_SEARCH_YN" type="STRING" size="1"/>
+          <Column id="BTN_SEARCH_INIT_YN" type="STRING" size="1"/>
+          <Column id="BTN_SAVE_YN" type="STRING" size="1"/>
+          <Column id="BTN_ADD_ROW_YN" type="STRING" size="1"/>
+          <Column id="BTN_DEL_ROW_YN" type="STRING" size="1"/>
+          <Column id="BTN_EXCEL_DOWN_YN" type="STRING" size="1"/>
+          <Column id="BTN_EXCEL_UP_YN" type="STRING" size="1"/>
+          <Column id="BTN_PRINT_YN" type="STRING" size="1"/>
+          <Column id="BTN_BATCH_YN" type="STRING" size="1"/>
+          <Column id="REMARK" type="STRING" size="4000"/>
+          <Column id="CHILD_CNT" type="INT" size="10"/>
+          <Column id="UPDATE_DATE" type="STRING" size="20"/>
+          <Column id="UPDATE_BY" type="STRING" size="50"/>
+        </ColumnInfo>
+      </Dataset>
+      <Dataset id="ds_cbo_use_yn">
+        <ColumnInfo>
+          <Column id="CODE" type="STRING" size="30"/>
+          <Column id="CODE_NM" type="STRING" size="100"/>
+        </ColumnInfo>
+      </Dataset>
+    </Objects>
+  </Form>
+</FDL>
