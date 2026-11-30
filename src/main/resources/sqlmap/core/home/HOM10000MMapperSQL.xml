@@ -7,7 +7,7 @@
     - 조회 일수 : 프로파일 HOME_DAYS (미등록 · 오류 시 7)
     - 로그인 · 로그인 결과는 SYS10000M, 화면 열기 로그는 LOG10000M 로 기록되므로 화면 사용량에서 제외
     2026.11.29  Built1  최초 생성
-    2026.11.30  Built1  화면별 사용량 TOP 10 → TOP 7
+    2026.11.30  Built1  화면별 사용량 TOP 10 → TOP 7, 즐겨찾기 저장(SYS00000M) 제외
 -->
 <mapper namespace="HOM10000M">
 
@@ -65,7 +65,7 @@
                   from sys_log sl
                  where sl.log_type_cd = 'SCREEN'
                    and sl.start_date &gt;= trunc(sysdate) - (<include refid="homeDays"/> - 1)
-                   and sl.program_id not in ('SYS10000M', 'LOG10000M', 'HOM10000M')
+                   and sl.program_id not in ('SYS10000M', 'LOG10000M', 'HOM10000M', 'SYS00000M')   -- SYS00000M : 즐겨찾기 저장 (화면 아님)
                  group by sl.program_id
                 having count(case when sl.action_cd in ('OPEN', 'SAVE', 'DELETE') then 1 end) &gt; 0
                  order by count(case when sl.action_cd in ('OPEN', 'SAVE', 'DELETE') then 1 end) desc, sl.program_id) t

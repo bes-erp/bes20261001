@@ -328,6 +328,8 @@
  * 2026-11-29        Built1            홈 바탕색 #F7F9FD → 흰색(#FFFFFF)
  * 2026-11-29        Built1            스크롤 없이 화면 높이에 맞춤 : 배치 표준(여백 16 · 간격 12 · 요약 104 · 줄 비율 40:31:29 · 최소 높이), 막대 · 공지 · 자주 쓰는 화면 높이 자동
  * 2026-11-30        Built1            화면별 사용량 TOP 10 → TOP 7 (fv_topCnt, 서버 HOM10000M.selectProgramTopList 도 7건), 행 높이 최대 22 → 26
+ * 2026-11-30        Built1            요약 카드 숫자 · 단위(건 · 명) 겹침 수정 (fn_placeUnit : 숫자 실제 폭 뒤에 단위 배치)
+ * 2026-11-30        Built1            그래프 색 통일 : 화면열기 #5BB8AE (청록) · 저장 #8EA6CF → #E8A33D (주황), 화면별 사용량 막대 · 범례 · 일자별 추이 모두 fv_series 기준 (fn_seriesColor)
  ***************************************************************************************/
 
 
@@ -357,7 +359,7 @@ this.fv_rowMin   = [200, 150, 120];
 this.fv_series  = [
     { col : "LOGIN_CNT", nm : "로그인",   color : "#4E6A99" },
     { col : "OPEN_CNT",  nm : "화면열기", color : "#5BB8AE" },
-    { col : "SAVE_CNT",  nm : "저장",     color : "#8EA6CF" },
+    { col : "SAVE_CNT",  nm : "저장",     color : "#E8A33D" },
     { col : "ERROR_CNT", nm : "오류",     color : "#D64545" }
 ];
 
@@ -527,8 +529,39 @@ this.fn_setKpi = function(objDiv, nToday, nYesterday, sUnit, bLowGood, sTail)
     var sClr  = nDiff == 0 ? "#8A94A6" : (bGood ? "#1E7B45" : "#B23A3A");
 
     objF.sta_value.set_text(this.fn_comma(nToday));
+    this.fn_placeUnit(objF);
     objF.sta_delta.set_text("<fc v='" + sClr + "'><b v='true'>" + sMark + Math.abs(nDiff) + "</b></fc> 어제 "
                             + this.fn_comma(nYesterday) + sUnit + (sTail || ""));
+};
+
+/**
+ * @description  요약 카드 단위(명 · 건) 위치 : 숫자 실제 폭 바로 뒤 (숫자가 길어져도 겹치지 않음)
+ *               - fittocontents 로 바뀐 숫자 폭이 단위의 상대 위치(sta_value:4)에 반영되지 않아 직접 계산
+ * @param        {objF : nexacro.Form} 요약 카드 Div 의 form
+ */
+this.fn_placeUnit = function(objF)
+{
+    if (!objF || !objF.sta_value || !objF.sta_unit) return;
+
+    var nW = this.gfn_getTextWidth(objF.sta_value.text, "bold 30px BESFont, 'Malgun Gothic', Arial");
+    if (nW <= 0) nW = String(objF.sta_value.text || "").length * 18;
+
+    objF.sta_value.set_width(nW + 2);
+    objF.sta_unit.set_left(objF.sta_value.getOffsetLeft() + nW + 6);
+};
+
+/**
+ * @description  그래프 항목 색 (fv_series 기준, 막대 · 꺾은선 · 범례 공통)
+ * @param        {sCol : String} OPEN_CNT, SAVE_CNT ...
+ * @return       {String} 색상
+ */
+this.fn_seriesColor = function(sCol)
+{
+    for (var i = 0; i < this.fv_series.length; i++)
+    {
+        if (this.fv_series[i].col == sCol) return this.fv_series[i].color;
+    }
+    return "#8A94A6";
 };
 
 /**
@@ -542,7 +575,9 @@ this.fn_drawLegend = function()
         arr.push("<fc v='" + this.fv_series[i].color + "'><b v='true'>━</b></fc> " + this.fv_series[i].nm);
     }
     this.div_daily.form.sta_legend.set_text(arr.join("     "));
-    this.div_top.form.sta_legend.set_text("<fc v='#8EA6CF'><b v='true'>━</b></fc> 화면열기     <fc v='#4E6A99'><b v='true'>━</b></fc> 저장");
+    // 화면별 사용량 : 막대와 같은 색 (fv_series 화면열기 · 저장)
+    this.div_top.form.sta_legend.set_text("<fc v='" + this.fn_seriesColor("OPEN_CNT") + "'><b v='true'>━</b></fc> 화면열기     <fc v='"
+                                          + this.fn_seriesColor("SAVE_CNT") + "'><b v='true'>━</b></fc> 저장");
 };
 
 /**
@@ -679,8 +714,8 @@ this.fn_drawTop = function()
         var nBarT = nTop + Math.floor((nRowH - 2 - 10) / 2);
         this.fn_addStatic(objF, "dyn_bg" + r, nX, nBarT, nTrack, 10, "", "besHomeBarBg");
         var nOw = Math.round(nTrack * nOpen / nMax), nSw = Math.round(nTrack * nSave / nMax);
-        if (nOw > 0) this.fn_addStatic(objF, "dyn_o" + r, nX, nBarT, nOw, 10, "", "besHomeBarOpen");
-        if (nSw > 0) this.fn_addStatic(objF, "dyn_s" + r, nX + nOw, nBarT, nSw, 10, "", "besHomeBarSave");
+        if (nOw > 0) this.fn_addStatic(objF, "dyn_o" + r, nX, nBarT, nOw, 10, "", "besHomeBarOpen").set_background(this.fn_seriesColor("OPEN_CNT"));
+        if (nSw > 0) this.fn_addStatic(objF, "dyn_s" + r, nX + nOw, nBarT, nSw, 10, "", "besHomeBarSave").set_background(this.fn_seriesColor("SAVE_CNT"));
 
         var objVal = this.fn_addStatic(objF, "dyn_v" + r, nW - nPad - nValW, nTop, nValW, nRowH - 2, this.fn_comma(nOpen + nSave), "besHomeSmall");
         objVal.set_textAlign("right");
@@ -714,6 +749,7 @@ this.fn_drawRequest = function()
 
     var objF = this.div_kpiRequest.form;
     objF.sta_value.set_text(String(nOpen));
+    this.fn_placeUnit(objF);
     objF.sta_delta.set_text("<fc v='#B7791F'><b v='true'>▲ 1</b></fc> 전체 " + ds.rowcount + "건 (예시)");
 };
 
