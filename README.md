@@ -2,6 +2,37 @@
 **☆ [공통] 매일 작업한 내용을 기록하고 push 바랍니다.**
 **☆ [공통] 최근 작업한 내용이 위로 배치, 금일 이후로 작성합니다.**
 
+**☆ [2026-11-30 : dlwmsnw] 메뉴등록(COM11030M) 개발, 메뉴 · 도움말 데이터 등록, 보안 점검 07 라이브러리 패치 업그레이드, 설치 매뉴얼 버전 갱신 **
+ 1. 메뉴등록 화면 (COM11030M) 신규
+  - 화면 : bes-ui\com\COM11030M.xfdl (조회 · 저장 · 행추가 · 행삭제, 화면별 공통 버튼 사용여부 체크)
+  - 서버 : COM11030MController (CommonService.saveList), sqlmap\com\COM11030MMapperSQL.xml
+  - 서비스 URL : com/COM11030M/selectMenuList.do · saveMenu.do (기존 COM11020M · com/menu/* 대체)
+  - 메뉴ID · 상위메뉴코드 · 하위메뉴코드는 신규 행에서만 입력 (자동 대문자), 하위 메뉴가 있는 메뉴 삭제 불가 (JM-ERR-10070)
+ 2. 메뉴 데이터 (bes-db\300.table\com\100.데이터 등록)
+  - 메뉴.sql : 메뉴 23건 merge 등록문 추가 (미등록 메뉴만 등록, 반복 실행 가능), 번호 규칙 주석
+  - 메뉴.xlsx : 표지 · Document Control 추가 (1.1)
+  - 번호 규칙 : 메뉴ID 1레벨 업무 x 10000 / 2레벨 + n x 1000 / 3레벨 + m x 10, 하위메뉴코드 3레벨 {2레벨코드}_10{메뉴ID 끝 3자리}, 페이지URL {업무}::{프로그램ID}.xfdl
+ 3. 도움말 : 도움말 등록.sql 에 COM11030M(메뉴등록) 추가
+ 4. 보안 점검 07 라이브러리 패치 업그레이드 (pom.xml, Java 8 · Spring 5 호환 범위)
+  - Spring 5.3.37 → 5.3.39 (5.3.x 마지막 공개 패치, spring-framework-bom 으로 전자정부 spring-* 통일)
+  - MyBatis 3.5.13 → 3.5.19, mybatis-spring 2.1.1 → 2.1.2
+  - log4j2 2.23.1 → 2.24.3 (log4j-bom 으로 전자정부 log4j-slf4j-impl 까지 통일)
+  - ojdbc8 19.18.0.0 → 19.25.0.0, commons-dbcp2 2.9.0 → 2.13.0, lombok 1.18.34 → 1.18.36
+  - pom 경고 정리 : spring-test 버전(BOM 관리), project.build.sourceEncoding UTF-8, finalName ${project.artifactId}-${project.version}
+  - 미사용 필드 경고 정리 : SqlParsing.PlsqlCall, SYS10000MServiceimpl
+ 5. 문서
+  - 140.프로그램 명세서 0.8 : COM11030M 프로그램 · 서비스 목록 갱신
+  - 900.보안, 취약점, 속도점검 : 07 라이브러리 버전 조치 결과, V1 부분조치, 01 개요 수치 (낮음 2 · 부분조치 2 · 미조치 4)
+  - 설치 매뉴얼 라이브러리 버전 갱신 : 100.소프트웨어 구성, 130.넥사크로 UI Adapter 설정, 140.프로젝트 환경 전환
+
+**※ [2026-11-30] 서버(회사 PC)에서 작업할 목록**
+ 1. 이클립스 : pull 후 Maven Update Project (Force Update), Tomcat 재시작
+  - 확인 : Tomcat 기동 로그에 spring-*-5.3.39 · mybatis-3.5.19 · log4j-core-2.24.3, 로그인 · 조회 · 저장 · p6spy SQL 로그
+ 2. 데이터베이스 (bsys 계정)
+  - 메뉴.sql 실행 (COM_ATH_10030 메뉴등록 확인)
+  - 도움말 등록.sql 실행 (COM11030M 도움말)
+ 3. 넥사크로 : Studio 프로젝트에 com\COM11030M 이 보이는지 확인 (안 보이면 Add Existing), Generate 후 로그인해서 메뉴등록 화면 확인
+
 **☆ [2026-11-29 : dims1111] 좌측 메뉴 · 상단 언어 선택 디자인, 로그인 화면 개선, 보안 점검 조치, 실행 환경 구분(local/dev/prod), 오류 페이지, 코드등록, 화면 도움말 **
  1. 좌측 메뉴 디자인 (Form_Left · Form_Mdi · bes_LF_css)
   - 그룹(2레벨) 화살표 › / ⌄ 굵게, 글자 굵게 #2E4B78, 행 높이 30, 점(o) 컬럼 삭제
