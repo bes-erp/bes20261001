@@ -17,7 +17,13 @@
 	</licenses>
 
 	<properties>
-		<spring.maven.artifact.version>5.3.37</spring.maven.artifact.version>
+		<!-- 2026.11.30 :: 소스 · 리소스 인코딩 명시 (Eclipse "no explicit encoding" 경고 제거, 빌드 PC 기본 인코딩 영향 없음) -->
+		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+		<project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
+		<!-- 2026.11.30 :: 5.3.37 → 5.3.39 (5.3.x 마지막 공개 패치, 보안 점검 07) : 아래 dependencyManagement 의 spring-framework-bom 으로 전자정부가 가져오는 Spring 전체에 적용 -->
+		<spring.maven.artifact.version>5.3.39</spring.maven.artifact.version>
+		<!-- 2026.11.30 :: log4j2 버전 (아래 log4j-bom 으로 전자정부가 가져오는 log4j-slf4j-impl 등도 같은 버전으로 통일) -->
+		<log4j.version>2.24.3</log4j.version>
 		<org.egovframe.rte.version>4.3.0</org.egovframe.rte.version>
 		
 		<!-- Eclipse(m2e-wtp) 전용: Update Project 시 Context Root를 built1로 고정 -->
@@ -60,6 +66,26 @@
 	    </repository>
 
     </repositories>
+
+	<!-- 2026.11.30 :: Spring 버전 통일 (전자정부 실행환경 4.3.0 이 가져오는 spring-* 를 같은 패치 버전으로) -->
+	<dependencyManagement>
+		<dependencies>
+			<dependency>
+				<groupId>org.springframework</groupId>
+				<artifactId>spring-framework-bom</artifactId>
+				<version>${spring.maven.artifact.version}</version>
+				<type>pom</type>
+				<scope>import</scope>
+			</dependency>
+			<dependency>
+				<groupId>org.apache.logging.log4j</groupId>
+				<artifactId>log4j-bom</artifactId>
+				<version>${log4j.version}</version>
+				<type>pom</type>
+				<scope>import</scope>
+			</dependency>
+		</dependencies>
+	</dependencyManagement>
 
 	<dependencies>
 		<!-- 표준프레임워크 실행환경 -->
@@ -135,7 +161,7 @@
 		<dependency>
 			<groupId>org.projectlombok</groupId>
 			<artifactId>lombok</artifactId>
-			<version>1.18.34</version>
+			<version>1.18.36</version>
 			<scope>provided</scope>
 		</dependency>
 		<!-- https://mvnrepository.com/artifact/org.seleniumhq.selenium/selenium-java -->
@@ -149,7 +175,6 @@
 		<dependency>
 			<groupId>org.springframework</groupId>
 			<artifactId>spring-test</artifactId>
-			<version>${spring.maven.artifact.version}</version>
 			<scope>test</scope>
 		</dependency>
 		
@@ -178,6 +203,7 @@
 	    </dependency>
 	    
 	    <!--
+	        2026.11.30 :: 보안 점검 07 패치 업그레이드 : ojdbc8 19.18 → 19.25, commons-dbcp2 2.9.0 → 2.13.0, mybatis 3.5.13 → 3.5.19, mybatis-spring 2.1.1 → 2.1.2 (모두 Java 8 · Spring 5 호환 범위)
 	        2026.10.01 :: 오라클 접속을 위한 라이브러리 추가
 	        ojdbc8
 	        commons-dbcp2
@@ -188,31 +214,32 @@
 	    <dependency>
 		    <groupId>com.oracle.database.jdbc</groupId>
 		    <artifactId>ojdbc8</artifactId>
-		    <version>19.18.0.0</version>
+		    <version>19.25.0.0</version>
 	    </dependency>
 	
 	    <!-- DBCP2 커넥션풀 -->
 	    <dependency>
 		    <groupId>org.apache.commons</groupId>
 		    <artifactId>commons-dbcp2</artifactId>
-		    <version>2.9.0</version>
+		    <version>2.13.0</version>
 	    </dependency>
 	
 	    <!-- MyBatis -->
 	    <dependency>
 		    <groupId>org.mybatis</groupId>
 		    <artifactId>mybatis</artifactId>
-		    <version>3.5.13</version>
+		    <version>3.5.19</version>
 	    </dependency>
 	
 	    <!-- MyBatis Spring -->
 	    <dependency>
 		    <groupId>org.mybatis</groupId>
 		    <artifactId>mybatis-spring</artifactId>
-		    <version>2.1.1</version>
+		    <version>2.1.2</version>
 	    </dependency>
 	    
 	    <!--
+	        2026.11.30 :: 보안 점검 07 패치 업그레이드 : log4j2 2.23.1 → 2.24.3
 	        2026.10.01 :: 로그 출력을 위한 라이브러리 추가
 	        log4j-api
 	        log4j-core
@@ -222,19 +249,19 @@
 	    <dependency>
 	        <groupId>org.apache.logging.log4j</groupId>
 	        <artifactId>log4j-api</artifactId>
-	        <version>2.23.1</version>
+	        <!-- 버전 : log4j-bom (${log4j.version}) -->
 	    </dependency>
 
 	    <dependency>
 	        <groupId>org.apache.logging.log4j</groupId>
 	        <artifactId>log4j-core</artifactId>
-	        <version>2.23.1</version>
+	        <!-- 버전 : log4j-bom (${log4j.version}) -->
 	    </dependency>
 	
 	    <dependency>
 	        <groupId>org.apache.logging.log4j</groupId>
 	        <artifactId>log4j-slf4j2-impl</artifactId>
-	        <version>2.23.1</version>
+	        <!-- 버전 : log4j-bom (${log4j.version}) -->
 	    </dependency>
 	    
 	    <!--
@@ -254,7 +281,7 @@
 	<build>
 		<defaultGoal>install</defaultGoal>
 		<directory>${basedir}/target</directory>
-		<finalName>${artifactId}-${version}</finalName>
+		<finalName>${project.artifactId}-${project.version}</finalName>
         <pluginManagement>
             <plugins>
                 <plugin>
