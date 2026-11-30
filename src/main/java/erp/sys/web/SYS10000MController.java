@@ -19,6 +19,7 @@ import com.nexacro.uiadapter.spring.core.annotation.ParamDataSet;
 import com.nexacro.uiadapter.spring.core.data.NexacroResult;
 
 import erp.core.log.SysLogAspect;
+import erp.core.util.ClientIp;
 import erp.core.util.ServerEnv;
 import erp.core.util.SessionConst;
 import erp.sys.service.SYS10000MService;
@@ -170,7 +171,7 @@ public class SYS10000MController {
         String sNewToken = null;
 
         if ("Y".equals(sSaveYn) && service.isTokenUser(sUserId)) {
-            sNewToken = service.issueToken(sUserId, request.getRemoteAddr(), request.getHeader("User-Agent"));
+            sNewToken = service.issueToken(sUserId, ClientIp.get(request), request.getHeader("User-Agent"));
         } else {
             service.deleteToken(sUserId);
         }

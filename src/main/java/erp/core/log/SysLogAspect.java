@@ -14,6 +14,7 @@ import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
 
 import erp.core.log.service.LOG10000MService;
+import erp.core.util.ClientIp;
 import erp.core.util.SessionUserInfo;
 import lombok.extern.slf4j.Slf4j;
 
@@ -113,7 +114,7 @@ public class SysLogAspect {
         logMap.put("INSERT_CNT",  request.getAttribute(ATTR_INSERT_CNT));
         logMap.put("UPDATE_CNT",  request.getAttribute(ATTR_UPDATE_CNT));
         logMap.put("DELETE_CNT",  request.getAttribute(ATTR_DELETE_CNT));
-        logMap.put("CLIENT_IP",   cut(request.getRemoteAddr(), 50));
+        logMap.put("CLIENT_IP",   cut(ClientIp.get(request), 50));          // 2026.11.30 : nginx 를 거친 실제 접속 IP
         logMap.put("CLIENT_INFO", cut(request.getHeader("User-Agent"), 500));
 
         logService.insertLog(logMap);

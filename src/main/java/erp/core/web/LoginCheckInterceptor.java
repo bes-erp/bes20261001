@@ -14,6 +14,7 @@ import com.nexacro.java.xapi.data.VariableList;
 import com.nexacro.java.xapi.tx.HttpPlatformResponse;
 import com.nexacro.java.xapi.tx.PlatformType;
 
+import erp.core.util.ClientIp;
 import erp.core.util.MessageFinder;
 import erp.core.util.SessionUserInfo;
 import lombok.extern.slf4j.Slf4j;
@@ -61,7 +62,7 @@ public class LoginCheckInterceptor implements HandlerInterceptor {
         }
 
         // 3. 세션 없음 : 넥사크로 오류 응답 후 중단 (Controller 미실행)
-        log.warn("## [ LOGIN CHECK ] 세션 없음 : {} ({})", sPath, request.getRemoteAddr());
+        log.warn("## [ LOGIN CHECK ] 세션 없음 : {} ({})", sPath, ClientIp.get(request));
 
         PlatformData platformData = new PlatformData();
         VariableList variableList = platformData.getVariableList();

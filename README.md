@@ -2,6 +2,43 @@
 **☆ [공통] 매일 작업한 내용을 기록하고 push 바랍니다.**
 **☆ [공통] 최근 작업한 내용이 위로 배치, 금일 이후로 작성합니다.**
 
+**☆ [2026-11-30 : dims1111] 프로파일 서버초기화대상여부(init_yn), 프로그램ID 미표시 · 그리드 가로 스크롤 수정, SQL 별칭 정리, 접속IP 기록 개선 **
+ 1. 프로파일 서버초기화대상여부 (sys_profile.init_yn) 추가
+  - 원인 : 로그인 시 프로파일 조회(SYS10000M.selectProfileList)가 MDI_TAB_MAX_CNT 만 조회 → 프로그램ID · 메시지번호 표시, 홈 설정 미적용
+  - init_yn (Y/N, 기본 N) : Y 인 프로파일만 로그인 시 화면(gds_profile)으로 전달, 서버 전용(LOGIN_TOKEN_* · SYS_LOG_*)은 N
+  - Y : MDI_TAB_MAX_CNT, PGM_ID_SHOW_USER_LIST, MSG_NUM_SHOW_USER_LIST, HOME_DAYS, HOME_ADMIN_USER_LIST
+  - 110.sys_profile.pdc · -orcl.pdc (컬럼 · 설명, 기존 테이블용 alter 주석), 프로파일 등록.sql · .xlsx (1.7)
+  - 프로파일등록 (SYS11010M) : "서버초기화" 체크박스 컬럼 추가 (넓이 고정), SYS11010MMapperSQL.xml 조회 · 등록 · 수정 반영 (빈 값은 N)
+  - 화면에서 새 프로파일을 쓰면 프로파일등록에서 서버초기화 체크 (쿼리 수정 불필요, 다음 로그인부터 적용)
+ 2. 그리드 가로 스크롤 수정 (공통 gfn_gridFitCol, libGrid.js)
+  - 원인 : 조회 전 컬럼 넓이를 맞춘 뒤 조회로 세로 스크롤바가 생기면 그 폭만큼 넘침, 모니터 배율(125% 등) 반올림 차이
+  - 세로 스크롤바 폭을 항상 빼고 여유 4px (코드등록 코드유형 목록, 프로파일등록, 도움말등록 적용)
+ 3. SQL 매퍼 별칭 정리 : as "컬럼" (따옴표 별칭) 제외
+  - 컬럼명과 같으면 별칭 삭제 (sm.message_num), 계산식 · 다른 이름은 소문자 별칭 (as upd_date, as chk)
+  - COM10010M, COM12010M, HOM10000M, SYS11010M, SYS19010M, SYS90010P, TPL10000M (Oracle 은 대문자 컬럼명으로 반환 → 화면 영향 없음)
+  - ※ SYS12010M (로그정보조회) 은 작성자 확인 후 정리
+ 4. 접속IP 기록 개선 (로그정보조회 접속IP 가 127.0.0.1 · 0:0:0:0:0:0:0:1 로 섞여 나오던 문제)
+  - 원인 : request.getRemoteAddr() 는 nginx 주소, nginx proxy_pass localhost 가 IPv4 · IPv6 로 번갈아 접속
+  - 공통 erp.core.util.ClientIp 신규 : nginx 가 보내는 X-Real-IP · X-Forwarded-For 사용 (같은 PC nginx 요청만 신뢰), IPv6 루프백 → 127.0.0.1
+  - 적용 : SysLogAspect (sys_log), SYS10000MController (sys_token), LoginCheckInterceptor (세션 없음 로그)
+  - bes_locations.conf : proxy_pass localhost:8080 → 127.0.0.1:8080
+ 5. 문서
+  - DB 오브젝트 목록 v1.3 (sys_profile.init_yn), 프로파일 등록.xlsx 1.7
+  - 문서 수정 시 기존 파일은 그대로 두고 _날짜_v다음버전 새 파일로 저장
+
+**※ [2026-11-30 : dims1111] 서버(회사 PC)에서 작업할 목록**
+ 1. 데이터베이스 (순서 지킴 : init_yn 컬럼이 없으면 로그인 실패)
+  - 컬럼 추가 : 110.sys_profile.pdc 의 [기존 테이블 변경] alter · comment 문장 실행
+    alter table bsys.sys_profile add (init_yn varchar2(1) default 'N' not null);
+  - 프로파일 등록.sql 실행 (init_yn Y/N 지정, 운영 중 바꾼 프로파일값은 유지)
+ 2. nginx
+  - bes-config\nginx\bes_locations.conf → nginx conf 폴더 복사 후 alias · root 경로를 각 PC 드라이브(D: / E:)에 맞게 확인
+  - nginx start.bat 관리자 권한으로 실행 (nginx -t 검사 → 기존 nginx 강제 종료 → 시작)
+ 3. 이클립스 · 넥사크로
+  - 실행 옵션 -Dbes.env=local (앞의 - 빠지면 Tomcat 기동 실패), config\database\database-local.properties 작성
+  - 이클립스 Refresh(F5), Tomcat 재시작, Studio 열린 탭 닫고 Refresh → Generate (SYS11010M), 브라우저 Ctrl+F5 후 재로그인
+  - 확인 : 화면 제목 [ 프로그램ID ] 표시 (ADMIN), 프로파일등록 서버초기화 컬럼, 코드등록 코드유형 목록 가로 스크롤 없음, 로그정보조회 접속IP 127.0.0.1 하나로 표시
+
 **☆ [2026-11-30 : sdaeunn] 로그정보조회 · 즐겨찾기 신규, 도움말 팝업 디자인 변경, 홈 TOP 7, 사용자정보 뷰 · nginx 프록시 경로 정리 **
  1. 로그정보조회 화면 (SYS12010M) 신규
   - 조회조건 : 조회기간(필수, 기본 오늘 - 3일 ~ 오늘, 최대 31일), 로그구분 · 작업구분 · 결과 · 사용자ID · 프로그램, 백업 데이터 포함
