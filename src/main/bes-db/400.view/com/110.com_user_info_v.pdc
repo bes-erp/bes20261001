@@ -6,7 +6,7 @@ conn system/manager@bes;
 drop view bcom.com_user_info_v;
 
 -- 뷰 생성
-create or replace view bcom.com_user_info_v as
+create view bcom.com_user_info_v as
 select
      /* =======================================================================
       * Package Name     : com_user_info_v

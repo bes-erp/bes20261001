@@ -53,6 +53,7 @@
                 <Column size="200"/>
                 <Column size="180"/>
                 <Column size="150"/>
+                <Column size="90"/>
                 <Column size="420"/>
                 <Column size="140"/>
                 <Column size="90"/>
@@ -67,9 +68,10 @@
                 <Cell col="2" text="*프로파일ID"/>
                 <Cell col="3" text="*프로파일명"/>
                 <Cell col="4" text="*프로파일값"/>
-                <Cell col="5" text="비고"/>
-                <Cell col="6" text="수정일시"/>
-                <Cell col="7" text="수정자"/>
+                <Cell col="5" text="서버초기화" tooltiptext="서버초기화대상여부 : 체크하면 로그인 시 화면으로 전달 (다음 로그인부터 적용)"/>
+                <Cell col="6" text="비고"/>
+                <Cell col="7" text="수정일시"/>
+                <Cell col="8" text="수정자"/>
               </Band>
               <Band id="body">
                 <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNewNo' : ''" text="expr:currow+1" edittype="none" textAlign="center"/>
@@ -77,9 +79,10 @@
                 <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="2" text="bind:PROFILE_CD" edittype="expr:dataset.getRowType(currow)==2?'text':'none'" textAlign="left"/>
                 <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="3" text="bind:PROFILE_NAME" edittype="text" textAlign="left"/>
                 <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="4" text="bind:PROFILE_VALUE" edittype="text" textAlign="left"/>
-                <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="5" text="bind:REMARK" edittype="text" textAlign="left"/>
-                <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="6" text="bind:UPDATE_DATE" edittype="none" textAlign="center"/>
-                <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="7" text="bind:UPDATE_BY" edittype="none" textAlign="center"/>
+                <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="5" text="bind:INIT_YN" displaytype="checkboxcontrol" edittype="checkbox" textAlign="center" checkboxtruevalue="Y" checkboxfalsevalue="N"/>
+                <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="6" text="bind:REMARK" edittype="text" textAlign="left"/>
+                <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="7" text="bind:UPDATE_DATE" edittype="none" textAlign="center"/>
+                <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="8" text="bind:UPDATE_BY" edittype="none" textAlign="center"/>
               </Band>
             </Format>
           </Formats>
@@ -102,6 +105,7 @@
  * 2026-11-29        Built1            최초작성 (표준 템플릿 TPL10000M 기준, 서버 sys/SYS11010M : 공통 서비스 패턴 A)
  * 2026-11-29        Built1            그리드 컬럼 넓이 맞추기 : gfn_gridFitCol (No · 체크박스 고정, 나머지 컬럼 비율로 늘어남)
  * 2026-11-29        Built1            셀 복사 알림 : 풍선 도움말(5초) - 공통 gfn_gridCopyCell 변경
+ * 2026-11-30        Built1            서버초기화대상여부(INIT_YN) 컬럼 추가 (체크박스, 넓이 고정) : Y 는 로그인 시 화면(gds_profile)으로 전달
  ***************************************************************************************/
 
 
@@ -134,8 +138,8 @@ this.fn_init = function(obj:Form, e:nexacro.LoadEventInfo)
     // 목록 건수 초기화
     this.gfn_setRowCount(this.ds_profile, this.div_title.form.sta_titleCnt);
 
-    // 그리드 컬럼을 화면 폭에 맞춤 (No · 체크박스 넓이 고정)
-    this.gfn_gridFitCol(this.grd_profile);
+    // 그리드 컬럼을 화면 폭에 맞춤 (No · 체크박스 · 서버초기화 넓이 고정)
+    this.gfn_gridFitCol(this.grd_profile, [0, 1, 5]);
 
     // 필수항목 * 붉은색 표기
     this.gfn_essential(this);
@@ -378,6 +382,7 @@ this.fn_grd_oncelldblclick = function(obj, e)
           <Column id="PROFILE_CD" type="STRING" size="30"/>
           <Column id="PROFILE_NAME" type="STRING" size="50"/>
           <Column id="PROFILE_VALUE" type="STRING" size="1000"/>
+          <Column id="INIT_YN" type="STRING" size="1"/>
           <Column id="REMARK" type="STRING" size="4000"/>
           <Column id="UPDATE_DATE" type="STRING" size="20"/>
           <Column id="UPDATE_BY" type="STRING" size="50"/>

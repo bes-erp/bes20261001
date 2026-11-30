@@ -13,13 +13,13 @@
     ************************************************************* -->
     <select id="selectHelp" resultType="map">
         select /* SYS90010P.selectHelp */
-               t.program_id     as "PROGRAM_ID"
-              ,t.lang_cd        as "LANG_CD"
-              ,t.help_desc      as "HELP_DESC"
-              ,t.help_step      as "HELP_STEP"
-              ,t.help_note      as "HELP_NOTE"
-              ,t.upd_date       as "UPD_DATE"
-              ,t.upd_by         as "UPD_BY"
+               t.program_id
+              ,t.lang_cd
+              ,t.help_desc
+              ,t.help_step
+              ,t.help_note
+              ,t.upd_date
+              ,t.upd_by
           from (select sh.program_id
                       ,sh.lang_cd
                       ,sh.help_desc

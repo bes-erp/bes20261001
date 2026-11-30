@@ -15,16 +15,16 @@
     ************************************************************* -->
     <select id="selectHelpList" resultType="map">
         select /* SYS19010M.selectHelpList */
-               'N'                                                          as "CHK"
-              ,p.program_id                                                 as "PROGRAM_ID"
-              ,p.menu_nm                                                    as "MENU_NM"
-              ,nvl(#{LANG_CD}, 'KO')                                        as "LANG_CD"
-              ,case when sh.program_id is null then 'N' else 'Y' end        as "HELP_YN"
-              ,sh.help_desc                                                 as "HELP_DESC"
-              ,sh.help_step                                                 as "HELP_STEP"
-              ,sh.help_note                                                 as "HELP_NOTE"
-              ,to_char(nvl(sh.update_date, sh.create_date), 'yyyy-mm-dd')   as "UPD_DATE"
-              ,nvl(sh.update_by, sh.create_by)                              as "UPD_BY"
+               'N'                                                          as chk
+              ,p.program_id
+              ,p.menu_nm
+              ,nvl(#{LANG_CD}, 'KO')                                        as lang_cd
+              ,case when sh.program_id is null then 'N' else 'Y' end        as help_yn
+              ,sh.help_desc
+              ,sh.help_step
+              ,sh.help_note
+              ,to_char(nvl(sh.update_date, sh.create_date), 'yyyy-mm-dd')   as upd_date
+              ,nvl(sh.update_by, sh.create_by)                              as upd_by
           from (select regexp_replace(cm.child_page_ulr, '^.*::|\.xfdl$', '') as program_id
                       ,max(cm.child_menu_nm)                                   as menu_nm
                       ,min(cm.child_menu_seq)                                  as menu_seq

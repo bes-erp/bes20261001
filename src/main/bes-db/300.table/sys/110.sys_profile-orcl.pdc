@@ -11,6 +11,7 @@ create table bsys.sys_profile
      profile_cd              varchar2(30)   not null
     ,profile_name            varchar2(50)   not null
     ,profile_value           varchar2(1000) not null
+    ,init_yn                 varchar2(1)    default 'N' not null
     ,remark                  varchar2(4000)
     ,create_date             date           default sysdate
     ,create_by               varchar2(50)   default 'ADMIN'
@@ -23,12 +24,21 @@ comment on table  bsys.sys_profile                      is '[공통관리] 프�
 comment on column bsys.sys_profile.profile_cd           is '프로파일ID';
 comment on column bsys.sys_profile.profile_name         is '프로파일명';
 comment on column bsys.sys_profile.profile_value        is '프로파일값';
+comment on column bsys.sys_profile.init_yn              is '서버초기화대상여부';
 comment on column bsys.sys_profile.remark               is '비고';
 
 comment on column bsys.sys_profile.create_date          is '생성일시';
 comment on column bsys.sys_profile.create_by            is '생성자';
 comment on column bsys.sys_profile.update_date          is '수정일시';
 comment on column bsys.sys_profile.update_by            is '수정자';
+
+
+-- ------------------------------------------------------------------------------------------------
+-- 2026.11.30 :: 기존 테이블 변경 (테이블을 다시 만들지 않고 컬럼만 추가할 때 실행)
+--   init_yn : 서버초기화대상여부 (Y : 로그인 시 화면(gds_profile)으로 전달, N : 서버 전용)
+-- ------------------------------------------------------------------------------------------------
+-- alter table bsys.sys_profile add (init_yn varchar2(1) default 'N' not null);
+-- comment on column bsys.sys_profile.init_yn is '서버초기화대상여부';
 
 
 -- primary 인덱스

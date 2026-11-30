@@ -464,15 +464,19 @@ pForm.gfn_gridFitCol = function(objGrid, arrFixedCol)
     }
     if (nFlex <= 0) return;
 
-    // 사용 가능한 폭 : 그리드 폭 - 고정 컬럼 - 세로 스크롤바 - 테두리
+    // 사용 가능한 폭 : 그리드 폭 - 고정 컬럼 - 세로 스크롤바 - 테두리 · 여유
+    // 2026-11-30 : 세로 스크롤바 폭을 항상 뺌 (조회 전 맞춘 뒤 조회로 세로 스크롤바가 생기면 가로 스크롤이 생기던 문제)
+    //              여유 2px 추가 (모니터 배율 125% · 150% 등에서 픽셀 반올림으로 1~2px 넘치는 문제)
     var nScroll = 0;
     try
     {
-        if (objGrid.vscrollbar && objGrid.vscrollbar.visible) nScroll = objGrid.vscrollbar.getOffsetWidth();
+        if (objGrid.vscrollbar) nScroll = objGrid.vscrollbar.getOffsetWidth() || 0;
+        if (nScroll <= 0)       nScroll = parseInt(objGrid.scrollbarsize, 10) || 0;
     }
     catch (e) { nScroll = 0; }
+    if (nScroll <= 0) nScroll = 17;     // 스크롤바가 아직 만들어지지 않은 경우 기본 폭
 
-    var nAvail = objGrid.getOffsetWidth() - nFixed - nScroll - 2;
+    var nAvail = objGrid.getOffsetWidth() - nFixed - nScroll - 4;
 
     // 좁으면 처음 넓이, 넓으면 비율대로 늘림 (마지막 컬럼에 나머지 픽셀)
     var nUsed = 0;

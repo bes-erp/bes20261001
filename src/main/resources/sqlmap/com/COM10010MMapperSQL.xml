@@ -32,15 +32,15 @@
     ************************************************************* -->
     <select id="selectCodeTypeList" resultType="map">
         select /* COM10010M.selectCodeTypeList */
-               'N'                                  as "CHK"
-              ,cct.code_type                        as "CODE_TYPE"
-              ,cct.code_type_nm                     as "CODE_TYPE_NM"
-              ,cct.code_type_nm_s                   as "CODE_TYPE_NM_S"
-              ,cct.create_type_cd                   as "CREATE_TYPE_CD"
-              ,to_char(cct.start_date, 'yyyymmdd')  as "START_DATE"
-              ,to_char(cct.end_date, 'yyyymmdd')    as "END_DATE"
-              ,cct.remark                           as "REMARK"
-              ,(select count(*) from com_code cc where cc.code_type = cct.code_type) as "CODE_CNT"
+               'N'                                  as chk
+              ,cct.code_type
+              ,cct.code_type_nm
+              ,cct.code_type_nm_s
+              ,cct.create_type_cd
+              ,to_char(cct.start_date, 'yyyymmdd')  as start_date
+              ,to_char(cct.end_date, 'yyyymmdd')    as end_date
+              ,cct.remark
+              ,(select count(*) from com_code cc where cc.code_type = cct.code_type) as code_cnt
           from com_code_type cct
          where 1=1
 
@@ -68,30 +68,30 @@
     ************************************************************* -->
     <select id="selectCodeList" resultType="map">
         select /* COM10010M.selectCodeList */
-               'N'                                  as "CHK"
-              ,cc.code_type                         as "CODE_TYPE"
-              ,cc.code                              as "CODE"
-              ,cc.code_nm                           as "CODE_NM"
-              ,cc.code_nm_s                         as "CODE_NM_S"
-              ,cc.sort_order                        as "SORT_ORDER"
-              ,to_char(cc.start_date, 'yyyymmdd')   as "START_DATE"
-              ,to_char(cc.end_date, 'yyyymmdd')     as "END_DATE"
-              ,cc.attr_chr1                         as "ATTR_CHR1"
-              ,cc.attr_chr2                         as "ATTR_CHR2"
-              ,cc.attr_chr3                         as "ATTR_CHR3"
-              ,cc.attr_chr4                         as "ATTR_CHR4"
-              ,cc.attr_chr5                         as "ATTR_CHR5"
-              ,cc.attr_num1                         as "ATTR_NUM1"
-              ,cc.attr_num2                         as "ATTR_NUM2"
-              ,cc.attr_num3                         as "ATTR_NUM3"
-              ,cc.attr_num4                         as "ATTR_NUM4"
-              ,cc.attr_num5                         as "ATTR_NUM5"
-              ,to_char(cc.attr_date1, 'yyyymmdd')   as "ATTR_DATE1"
-              ,to_char(cc.attr_date2, 'yyyymmdd')   as "ATTR_DATE2"
-              ,to_char(cc.attr_date3, 'yyyymmdd')   as "ATTR_DATE3"
-              ,to_char(cc.attr_date4, 'yyyymmdd')   as "ATTR_DATE4"
-              ,to_char(cc.attr_date5, 'yyyymmdd')   as "ATTR_DATE5"
-              ,cc.remark                            as "REMARK"
+               'N'                                  as chk
+              ,cc.code_type
+              ,cc.code
+              ,cc.code_nm
+              ,cc.code_nm_s
+              ,cc.sort_order
+              ,to_char(cc.start_date, 'yyyymmdd')   as start_date
+              ,to_char(cc.end_date, 'yyyymmdd')     as end_date
+              ,cc.attr_chr1
+              ,cc.attr_chr2
+              ,cc.attr_chr3
+              ,cc.attr_chr4
+              ,cc.attr_chr5
+              ,cc.attr_num1
+              ,cc.attr_num2
+              ,cc.attr_num3
+              ,cc.attr_num4
+              ,cc.attr_num5
+              ,to_char(cc.attr_date1, 'yyyymmdd')   as attr_date1
+              ,to_char(cc.attr_date2, 'yyyymmdd')   as attr_date2
+              ,to_char(cc.attr_date3, 'yyyymmdd')   as attr_date3
+              ,to_char(cc.attr_date4, 'yyyymmdd')   as attr_date4
+              ,to_char(cc.attr_date5, 'yyyymmdd')   as attr_date5
+              ,cc.remark
           from com_code cc
          where cc.code_type = #{CODE_TYPE}
 

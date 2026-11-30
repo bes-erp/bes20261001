@@ -80,7 +80,11 @@
 
     <!-- =========================================================
          시스템 프로파일 조회 (로그인 시 1회, 넥사크로 gds_profile 적재용)
-         현재는 MDI 탭 최대 개수만 조회
+         서버초기화대상여부(init_yn) = 'Y' 인 프로파일만 조회
+         2026-11-30 : MDI_TAB_MAX_CNT 만 조회하여 프로그램ID · 메시지번호 표시, 홈 설정이 동작하지 않던 문제 수정
+         2026-11-30 : 조회 대상을 코드 목록 대신 sys_profile.init_yn 으로 관리
+                      화면에서 gfn_getProfile · gfn_isProfileUser 로 새 프로파일을 쓰면 프로파일등록(SYS11010M)에서 Y 로 지정
+                      (LOGIN_TOKEN_* · SYS_LOG_* 등 서버 전용 프로파일은 N : 화면으로 보내지 않음)
     ========================================================== -->
     <select id="selectProfileList" resultType="map">
         select /* SYS10000M.selectProfileList */
@@ -89,7 +93,7 @@
               ,sp.profile_value
           from sys_profile sp
          where 1=1
-           and sp.profile_cd = 'MDI_TAB_MAX_CNT'
+           and sp.init_yn = 'Y'
          order by sp.profile_cd
     </select>
 

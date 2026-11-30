@@ -19,16 +19,16 @@
     ************************************************************* -->
     <select id="selectMessageList" resultType="map">
         select /* TPL10000M.selectMessageList */
-               'N'                          as "CHK"
-              ,substr(sm.message_num, 1, 2) as "MESSAGE_CLASS_CD"
-              ,sm.message_type_cd           as "MESSAGE_TYPE_CD"
-              ,sm.message_num               as "MESSAGE_NUM"
-              ,sm.message_text_ko           as "MESSAGE_TEXT_KO"
-              ,sm.message_text_en           as "MESSAGE_TEXT_EN"
-              ,sm.message_text_zh           as "MESSAGE_TEXT_ZH"
-              ,sm.message_text_ja           as "MESSAGE_TEXT_JA"
-              ,sm.message_text_ot           as "MESSAGE_TEXT_OT"
-              ,sm.remark                    as "REMARK"
+               'N'                          as chk
+              ,substr(sm.message_num, 1, 2) as message_class_cd
+              ,sm.message_type_cd
+              ,sm.message_num
+              ,sm.message_text_ko
+              ,sm.message_text_en
+              ,sm.message_text_zh
+              ,sm.message_text_ja
+              ,sm.message_text_ot
+              ,sm.remark
           from sys_message sm
          where 1=1
 
