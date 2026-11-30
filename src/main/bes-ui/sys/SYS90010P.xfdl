@@ -1,6 +1,6 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <FDL version="2.1">
-  <Form id="SYS90010P" width="620" height="460" titletext="도움말 팝업" cssclass="frm_POP_msgBox" onload="fn_init" onkeydown="SYS90010P_onkeydown">
+  <Form id="SYS90010P" width="680" height="460" titletext="도움말 팝업" cssclass="frm_POP_msgBox" onload="fn_init" onkeydown="SYS90010P_onkeydown">
     <Objects>
       <Dataset id="ds_search">
         <ColumnInfo>
@@ -42,6 +42,12 @@
  * 변경일            변경자            변경내역
  *---------------------------------------------------------------------------------------
  * 2026-11-29        Built1            최초작성
+ * 2026-11-30        Built1            디자인 변경 (시안 B) : 항목별 카드(화면 설명 · 사용 순서 · 주의 사항), 사용 순서 번호 배지, 주의 사항 주황 강조
+ *                                     팝업 높이 자동 (내용에 맞춤, 최소 fv_minHeight ~ 최대 fv_maxHeight, 넘으면 본문 세로 스크롤)
+ *                                     내용 잘림 해소 : 자동 줄바꿈 줄 수를 글자 폭으로 계산하여 높이 지정 (fittocontents 는 자동 줄바꿈 미반영)
+ * 2026-11-30        Built1            디자인 재변경 (시안 E 간결형) : 카드 제거, 항목 제목 + 구분선, 주의 사항만 주황 강조 박스, 폭 680
+ *                                     순서 : 화면 설명 → 주의 사항 → 사용 순서 (주의 사항이 먼저 보이도록), 스크롤은 본문 전체에 1개 (넘칠 때만)
+ *                                     높이 계산 : 글자 수 추정 대신 브라우저에 같은 글꼴 · 폭으로 그려서 실제 높이 측정 (빈 줄 · 불필요한 스크롤 해소)
  ***************************************************************************************/
 
 /***************************************************************************************
@@ -63,6 +69,29 @@ this.fv_text =
 
 this.fv_lang = "KO";
 
+// 팝업 크기 : 폭 고정, 높이는 내용에 맞춤 (최소 · 최대), 머리글 · 하단 영역 높이
+this.fv_width     = 680;
+this.fv_minHeight = 300;
+this.fv_maxHeight = 640;
+this.fv_headH     = 46;     // 머리글 (div_body top)
+this.fv_footH     = 55;     // 하단 버튼 영역 (div_body bottom)
+
+// 본문 배치 (div_body 안) : 좌우 · 위 여백, 항목 간격, 항목 제목 높이, 스크롤바 자리
+this.fv_padX      = 26;
+this.fv_padTop    = 20;
+this.fv_blockGap  = 18;
+this.fv_secH      = 20;
+this.fv_scrollW   = 10;
+
+// 본문 글꼴 (sta_POP_helpText 와 같게) : 높이 측정용
+this.fv_font      = "13px BESFont, 'Malgun Gothic', Arial";
+this.fv_fontBold  = "bold 13px BESFont, 'Malgun Gothic', Arial";
+this.fv_lineH     = 1.65;
+
+// 동적으로 만든 컴포넌트 ID (다시 그릴 때 삭제), 높이 측정용 숨김 요소
+this.fv_compIds   = [];
+this.fv_measureEl = null;
+
 /***************************************************************************************
  * 2. FORM LOAD
  ***************************************************************************************/
@@ -73,6 +102,10 @@ this.fv_lang = "KO";
 this.fn_init = function(obj:nexacro.Form, e:nexacro.LoadEventInfo)
 {
     var objFrame   = this.parent;
+
+    // 팝업 폭 (가운데 위치 유지)
+    this.fn_setPopupWidth(this.fv_width);
+
     var sProgramId = this.gfn_isNull(objFrame.pProgramId) ? "" : String(objFrame.pProgramId);
     var sTitle     = this.gfn_isNull(objFrame.pTitle)     ? "" : String(objFrame.pTitle);
 
@@ -88,7 +121,6 @@ this.fn_init = function(obj:nexacro.Form, e:nexacro.LoadEventInfo)
     this.sta_pgmId.set_text(this.gfn_isProfileUser("PGM_ID_SHOW_USER_LIST") ? "[ " + sProgramId + " ]" : "");
     this.btn_ok.set_text(objText["close"]);
     this.sta_update.set_text("");
-    this.div_body.form.sta_body.set_text("");
 
     this.btn_ok.setFocus();
 
@@ -108,6 +140,9 @@ this.fn_init = function(obj:nexacro.Form, e:nexacro.LoadEventInfo)
  */
 this.fn_close = function(obj, e)
 {
+    // 높이 측정용 숨김 요소 정리
+    try { if (this.fv_measureEl && this.fv_measureEl.parentNode) this.fv_measureEl.parentNode.removeChild(this.fv_measureEl); } catch (ex) {}
+
     this.close();
 };
 
@@ -132,13 +167,14 @@ this.fn_callBack = function(sSvcID, nErrCd, sErrMsg)
     }
 
     var objText = this.fv_text[this.fv_lang];
-    var arrBody = [];
 
-    this.fn_addSection(arrBody, objText["desc"], this.ds_help.getColumn(0, "HELP_DESC"));
-    this.fn_addSection(arrBody, objText["step"], this.ds_help.getColumn(0, "HELP_STEP"));
-    this.fn_addSection(arrBody, objText["note"], this.ds_help.getColumn(0, "HELP_NOTE"));
+    // 본문 그리기 → 팝업 높이 맞춤 (최대 높이를 넘으면 스크롤바 자리를 비우고 다시 그림)
+    var nBodyH = this.fn_drawBody(false);
+    var nMaxBody = this.fn_getMaxHeight() - this.fv_headH - this.fv_footH;
 
-    this.div_body.form.sta_body.set_text(arrBody.join("\n\n"));
+    if (nBodyH > nMaxBody) nBodyH = this.fn_drawBody(true);
+
+    this.fn_resizePopup(this.fv_headH + nBodyH + this.fv_footH);
 
     // 수정일 · 수정자
     var sUpd = this.ds_help.getColumn(0, "UPD_DATE") || "";
@@ -150,27 +186,315 @@ this.fn_callBack = function(sSvcID, nErrCd, sErrMsg)
  * 6. 기타 함수
  ***************************************************************************************/
 /**
- * @description  도움말 항목 추가 : 남색 굵은 제목 + 내용 (내용이 없으면 항목 생략)
- * @param        {arrBody : Array}  내용 배열
- * @param        {sTitle  : String} 항목 제목
- * @param        {sText   : String} 항목 내용
+ * @description  본문 그리기 (div_body 안에 동적 생성) : 화면 설명 → 주의 사항 → 사용 순서
+ *               - 화면 설명 : 제목 + 구분선, 문단
+ *               - 주의 사항 : 주황 강조 박스 (왼쪽 굵은 선), 글머리 기호 + 문장
+ *               - 사용 순서 : 제목 + 구분선, 번호 배지 + 문장
+ *               - 내용이 없는 항목은 생략
+ * @param        {bScroll : Boolean} true : 세로 스크롤바 자리만큼 폭을 줄임
+ * @return       {Number} 본문(div_body) 에 필요한 높이
  */
-this.fn_addSection = function(arrBody, sTitle, sText)
+this.fn_drawBody = function(bScroll)
 {
-    if (this.gfn_isNull(sText)) return;
+    var objText = this.fv_text[this.fv_lang];
 
-    arrBody.push("<b v='true'><fc v='#2E4B78'>" + sTitle + "</fc></b>\n" + this.fn_escape(String(sText)));
+    this.fn_clearBody();
+
+    var nLeft = this.fv_padX;
+    var nW    = this.div_body.getOffsetWidth() - (this.fv_padX * 2) - (bScroll ? this.fv_scrollW : 0);
+    var nY    = this.fv_padTop;
+
+    nY = this.fn_drawDesc(objText["desc"], this.ds_help.getColumn(0, "HELP_DESC"), nLeft, nY, nW);
+    nY = this.fn_drawNote(objText["note"], this.ds_help.getColumn(0, "HELP_NOTE"), nLeft, nY, nW);
+    nY = this.fn_drawStep(objText["step"], this.ds_help.getColumn(0, "HELP_STEP"), nLeft, nY, nW);
+
+    // 마지막 항목 아래 여백 (스크롤 끝까지 내렸을 때) : 항목 간격은 이미 더해져 있음
+    this.fn_addComp("sta_endMargin", 0, nY, 10, 2, "", "");
+
+    this.div_body.form.resetScroll();
+
+    return nY + 2;
 };
+
 
 /**
- * @description  꾸밈 글자(usedecorate) 특수문자 변환
- * @param        {sText : String}
- * @return       {String}
+ * @description  항목 제목 + 오른쪽 구분선
+ * @return       {Number} 제목 아래 내용 시작 위치
  */
-this.fn_escape = function(sText)
+this.fn_drawSection = function(sKey, sTitle, nLeft, nTop, nW)
 {
-    return sText.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    var nTitleW = Math.max(40, this.gfn_getTextWidth(sTitle, this.fv_fontBold) + 4);
+
+    this.fn_addComp("sta_sec_" + sKey,  nLeft, nTop, nTitleW, this.fv_secH, sTitle, "sta_POP_helpSec");
+    this.fn_addComp("sta_line_" + sKey, nLeft + nTitleW + 10, nTop + Math.round(this.fv_secH / 2), Math.max(0, nW - nTitleW - 10), 1, "", "sta_POP_helpLine");
+
+    return nTop + this.fv_secH + 8;
 };
+
+
+/**
+ * @description  화면 설명 : 제목 + 구분선, 문단 (줄바꿈 그대로)
+ * @return       {Number} 다음 항목 위치
+ */
+this.fn_drawDesc = function(sTitle, sText, nLeft, nTop, nW)
+{
+    if (this.gfn_isNull(sText)) return nTop;
+
+    var nY = this.fn_drawSection("desc", sTitle, nLeft, nTop, nW);
+
+    nY = this.fn_addText("desc", nLeft, nY, nW, String(sText).replace(/\r/g, ""));
+
+    return nY + this.fv_blockGap;
+};
+
+
+/**
+ * @description  주의 사항 : 주황 강조 박스, 제목 + 글머리 기호 문장 ("- 내용" · "• 내용")
+ * @return       {Number} 다음 항목 위치
+ */
+this.fn_drawNote = function(sTitle, sText, nLeft, nTop, nW)
+{
+    if (this.gfn_isNull(sText)) return nTop;
+
+    var arrLine = String(sText).replace(/\r/g, "").split("\n");
+    var nPadL   = 15;     // 왼쪽 굵은 선(3px) + 여백
+    var nPadR   = 14;
+    var nInnerX = nLeft + nPadL;
+    var nInnerW = nW - nPadL - nPadR;
+
+    // 박스 (높이는 내용 계산 후 지정)
+    var objBox = this.fn_addComp("sta_noteBox", nLeft, nTop, nW, 40, "", "sta_POP_helpCallout");
+
+    this.fn_addComp("sta_sec_note", nInnerX, nTop + 9, nInnerW, this.fv_secH, sTitle, "sta_POP_helpSecNote");
+
+    var nY = nTop + 9 + this.fv_secH + 4;
+
+    for (var i = 0; i < arrLine.length; i++)
+    {
+        if (String(arrLine[i]).trim() == "") continue;
+
+        var sBody = String(arrLine[i]).replace(/^\s*[-•·*]\s*/, "");
+
+        this.fn_addComp("sta_bullet_" + i, nInnerX, nY, 10, 21, "•", "sta_POP_helpBullet");
+        nY = this.fn_addText("note_" + i, nInnerX + 14, nY, nInnerW - 14, sBody) + 2;
+    }
+
+    var nBoxH = (nY + 8) - nTop;
+    objBox.set_height(nBoxH);
+
+    return nTop + nBoxH + this.fv_blockGap;
+};
+
+
+/**
+ * @description  사용 순서 : 제목 + 구분선, 번호 배지 + 문장 ("1. 내용" · "1) 내용", 번호가 없으면 이어지는 문장)
+ * @return       {Number} 다음 항목 위치
+ */
+this.fn_drawStep = function(sTitle, sText, nLeft, nTop, nW)
+{
+    if (this.gfn_isNull(sText)) return nTop;
+
+    var arrLine = String(sText).replace(/\r/g, "").split("\n");
+    var nY      = this.fn_drawSection("step", sTitle, nLeft, nTop, nW);
+    var nTextX  = nLeft + 30;
+    var nTextW  = nW - 30;
+
+    for (var i = 0; i < arrLine.length; i++)
+    {
+        if (String(arrLine[i]).trim() == "") continue;
+
+        var arrMatch = String(arrLine[i]).match(/^\s*(\d+)\s*[\.\)]\s*(.*)$/);
+        var sBody    = arrMatch ? arrMatch[2] : String(arrLine[i]).trim();
+
+        if (arrMatch) this.fn_addComp("sta_num_" + i, nLeft, nY + 2, 19, 19, arrMatch[1], "sta_POP_helpNum");
+
+        nY = this.fn_addText("step_" + i, nTextX, nY, nTextW, sBody) + 6;
+    }
+
+    return nY - 6 + this.fv_blockGap;
+};
+
+
+/**
+ * @description  본문 문장 추가 : 실제 표시 높이로 지정
+ * @return       {Number} 다음 문장 위치
+ */
+this.fn_addText = function(sKey, nLeft, nTop, nWidth, sText)
+{
+    var nH     = this.fn_measureHeight(sText, nWidth);
+    var objSta = this.fn_addComp("sta_txt_" + sKey, nLeft, nTop, nWidth, nH, sText, "sta_POP_helpText");
+
+    objSta.set_wordWrap("char");
+    objSta.set_verticalAlign("top");
+
+    return nTop + nH;
+};
+
+
+/**
+ * @description  문장이 폭 nWidth 에서 차지하는 높이 측정
+ *               - 브라우저에 보이지 않는 요소를 만들어 같은 글꼴 · 줄 높이 · 글자 단위 줄바꿈(wordWrap char)으로 그린 뒤 높이 사용
+ *               - 측정할 수 없는 환경 : 글자 폭 합으로 줄 수 추정 (fn_countLines)
+ * @return       {Number} 높이 (px)
+ */
+this.fn_measureHeight = function(sText, nWidth)
+{
+    var nLinePx = Math.ceil(13 * this.fv_lineH);
+    var s       = String(sText || "");
+
+    try
+    {
+        if (!this.fv_measureEl)
+        {
+            var el = document.createElement("div");
+            el.style.cssText = "position:absolute;left:-10000px;top:0;visibility:hidden;white-space:pre-wrap;word-break:break-all;overflow-wrap:anywhere;margin:0;padding:0;border:0;";
+            document.body.appendChild(el);
+            this.fv_measureEl = el;
+        }
+
+        var objEl = this.fv_measureEl;
+        objEl.style.font       = this.fv_font;
+        objEl.style.lineHeight = String(this.fv_lineH);
+        objEl.style.width      = nWidth + "px";
+        objEl.textContent      = (s == "") ? " " : s;
+
+        var nH = objEl.getBoundingClientRect().height;
+        if (nH > 0) return Math.max(nLinePx, Math.ceil(nH) + 1);
+    }
+    catch (e) {}
+
+    // 대체 : 줄별 글자 폭 합으로 줄 수 추정
+    var arrLine = s.split("\n");
+    var nLines  = 0;
+    for (var i = 0; i < arrLine.length; i++) nLines += this.fn_countLines(arrLine[i], nWidth);
+
+    return Math.max(1, nLines) * nLinePx;
+};
+
+
+/**
+ * @description  (대체용) 한 줄이 폭 nWidth 안에서 몇 줄로 표시되는지 글자 폭으로 추정
+ * @return       {Number} 줄 수 (최소 1)
+ */
+this.fn_countLines = function(sText, nWidth)
+{
+    var s = String(sText || "");
+    if (s == "") return 1;
+
+    var nLines = 1;
+    var nCur   = 0;
+
+    for (var i = 0; i < s.length; i++)
+    {
+        var c  = s.charAt(i);
+        var nW = this.gfn_getTextWidth(c, this.fv_font);
+
+        if (nW <= 0) nW = (c.charCodeAt(0) > 255) ? 13 : 7;
+
+        if (nCur + nW > nWidth && nCur > 0) { nLines++; nCur = nW; }
+        else                                { nCur += nW; }
+    }
+
+    return nLines;
+};
+
+
+/**
+ * @description  div_body 안에 Static 생성 (ID 기록 → fn_clearBody 에서 삭제)
+ * @return       {nexacro.Static}
+ */
+this.fn_addComp = function(sId, nLeft, nTop, nWidth, nHeight, sText, sCss)
+{
+    var objForm = this.div_body.form;
+    var objSta  = new Static(sId, nLeft, nTop, nWidth, nHeight, null, null, null, null, null, null, objForm);
+
+    objForm.addChild(sId, objSta);
+
+    objSta.set_text(sText);
+    if (!this.gfn_isNull(sCss)) objSta.set_cssclass(sCss);
+    if (sCss == "sta_POP_helpNum" || sCss == "sta_POP_helpBullet") objSta.set_textAlign("center");
+
+    objSta.show();
+
+    this.fv_compIds.push(sId);
+
+    return objSta;
+};
+
+
+/**
+ * @description  동적으로 만든 본문 컴포넌트 삭제
+ */
+this.fn_clearBody = function()
+{
+    var objForm = this.div_body.form;
+
+    for (var i = 0; i < this.fv_compIds.length; i++)
+    {
+        var objComp = objForm.removeChild(this.fv_compIds[i]);
+        if (objComp) objComp.destroy();
+    }
+
+    this.fv_compIds = [];
+};
+
+
+/**
+ * @description  팝업 폭 변경 (가운데 위치 유지)
+ * @param        {nWidth : Number} 폭
+ */
+this.fn_setPopupWidth = function(nWidth)
+{
+    var objFrame = this.parent;
+    if (!objFrame || !objFrame.set_width) return;
+
+    var nOld = objFrame.getOffsetWidth();
+    if (!nOld || nOld == nWidth) return;
+
+    objFrame.set_left(Math.max(0, objFrame.getOffsetLeft() + Math.round((nOld - nWidth) / 2)));
+    objFrame.set_width(nWidth);
+};
+
+
+/**
+ * @description  팝업 최대 높이 : fv_maxHeight 와 메인 화면 높이 - 40 중 작은 값
+ * @return       {Number}
+ */
+this.fn_getMaxHeight = function()
+{
+    var nMax = this.fv_maxHeight;
+
+    try
+    {
+        var nMain = nexacro.getApplication().mainframe.getOffsetHeight();
+        if (nMain > 0) nMax = Math.min(nMax, nMain - 40);
+    }
+    catch (e) {}
+
+    return Math.max(nMax, this.fv_minHeight);
+};
+
+
+/**
+ * @description  팝업 높이 변경 (가운데 위치 유지)
+ * @param        {nHeight : Number} 원하는 높이 (최소 · 최대 높이로 보정)
+ */
+this.fn_resizePopup = function(nHeight)
+{
+    var objFrame = this.parent;
+    if (!objFrame || !objFrame.set_height) return;
+
+    var nNew = Math.max(this.fv_minHeight, Math.min(nHeight, this.fn_getMaxHeight()));
+    var nOld = objFrame.getOffsetHeight();
+
+    if (nNew == nOld) return;
+
+    var nTop = objFrame.getOffsetTop() + Math.round((nOld - nNew) / 2);
+
+    objFrame.set_top(Math.max(0, nTop));
+    objFrame.set_height(nNew);
+};
+
 
 /***************************************************************************************
  * 7. 이벤트
@@ -185,22 +509,20 @@ this.SYS90010P_onkeydown = function(obj:nexacro.Form, e:nexacro.KeyEventInfo)
 };
 ]]></Script>
     <Layouts>
-      <Layout height="460" width="620">
+      <Layout height="460" width="680">
         <Static id="sta_frame" taborder="0" left="0" top="0" right="0" bottom="0" cssclass="sta_POP_msgFrame"/>
         <Static id="sta_head" taborder="1" left="1" top="1" right="1" height="44" cssclass="sta_POP_helpHead"/>
-        <Static id="sta_foot" taborder="2" left="1" top="406" right="1" bottom="1" cssclass="sta_POP_msgFoot"/>
+        <Static id="sta_foot" taborder="2" left="1" right="1" bottom="1" height="53" cssclass="sta_POP_msgFoot"/>
         <Static id="sta_icon" taborder="3" left="19" top="12" width="20" height="20" text="?" textAlign="center" verticalAlign="middle" cssclass="sta_POP_helpIcon"/>
         <Static id="sta_title" taborder="4" left="47" top="10" width="300" height="24" text="" verticalAlign="middle" cssclass="sta_POP_helpTitle" fittocontents="width"/>
         <Static id="sta_pgmId" taborder="5" left="sta_title:8" top="10" width="120" height="24" text="" verticalAlign="middle" cssclass="font_WF_pgmId" fittocontents="width"/>
         <Div id="div_body" taborder="6" left="1" top="46" right="1" bottom="55" formscrolltype="vertical" formscrollbartype="auto" text="">
           <Layouts>
-            <Layout>
-              <Static id="sta_body" taborder="0" left="22" top="14" right="22" height="40" text="" textAlign="left" verticalAlign="top" wordWrap="char" usedecorate="true" fittocontents="height" cssclass="sta_POP_helpText"/>
-            </Layout>
+            <Layout/>
           </Layouts>
         </Div>
-        <Static id="sta_update" taborder="7" left="20" top="418" width="300" height="30" text="" verticalAlign="middle" cssclass="sta_POP_msgNum"/>
-        <Button id="btn_ok" taborder="8" top="418" right="16" width="80" height="30" text="" cssclass="btn_POP_yes" onclick="fn_close"/>
+        <Static id="sta_update" taborder="7" left="20" bottom="12" width="300" height="30" text="" verticalAlign="middle" cssclass="sta_POP_msgNum"/>
+        <Button id="btn_ok" taborder="8" bottom="12" right="16" width="80" height="30" text="" cssclass="btn_POP_yes" onclick="fn_close"/>
         <Button id="btn_close" taborder="9" top="10" right="13" width="24" height="24" text="×" cssclass="btn_POP_msgClose" onclick="fn_close"/>
       </Layout>
     </Layouts>

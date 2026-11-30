@@ -2,91 +2,48 @@
 conn system/manager@bes;
 -- ----------------------------------------------------------------------------
 
--- 뷰 삭제
-drop view bcom.com_user_info_v;
+-- 뷰 생성 (create or replace : 기존 권한 유지, 데이터 영향 없음)
+--drop view bcom.com_user_info_v;
 
--- 뷰 생성
-create view bcom.com_user_info_v as
+create or replace view bcom.com_user_info_v
+as
 select
      /* =======================================================================
       * Package Name     : com_user_info_v
-      * Description      : [공통관리] 사용자 정보 뷰
+      * Description      : [공통관리] 사용자 정보 뷰 (로그인 세션정보 : SYS10000M.selectLoginUserInfo)
       * Author           : Built1
       * Created Date     : 2026-11-01
       * Update History
       * -----------------------------------------------------------------------
       * 작성일자           작성자        내용
       * -----------------------------------------------------------------------
-      * 2026-11-01         Built1        최초작성
+      * 2026-11-01         Built1        최초작성 (임시 : TEST01 · ADMIN 고정값)
+      * 2026-11-30         Built1        사용자(com_user) 기준으로 변경 : 등록된 모든 사용자 로그인 가능
+      *                                  사원 · 회사 · 부서 · 직급 등 인사 정보는 인사 테이블 생성 후 연결 (현재 빈 값)
+      *                                  회사는 단일 회사 기본값(BT1 빌트원)
       * =======================================================================
       */
-/*
-       cuiv.user_id                              as user_id
-      ,cuiv.user_nm                              as user_nm
-      ,cuiv.emp_id                               as emp_id
-      ,cuiv.emp_num                              as emp_num
-      ,cuiv.company_cd                           as company_cd
-      ,cuiv.company_nm                           as company_nm
-      ,cuiv.dept_cd                              as dept_cd
-      ,cuiv.dept_nm                              as dept_nm
-      ,cuiv.grade_cd                             as grade_cd
-      ,cuiv.grade_nm                             as grade_nm
-      ,cuiv.job_cd                               as job_cd
-      ,cuiv.job_nm                               as job_nm
-      ,cuiv.position_cd                          as position_cd
-      ,cuiv.position_nm                          as position_nm
-      ,cuiv.hire_date                            as hire_date
-      ,cuiv.retire_date                          as retire_date
-      ,cuiv.supervisor_emp_nm                    as supervisor_emp_nm
-      ,cuiv.supervisor_emp_id                    as supervisor_emp_id
-      ,cuiv.supervisor_emp_nm                    as supervisor_emp_nm
- */
-       'TEST01'                                  as user_id
-      ,'테스트사용자'                            as user_nm
-      ,20260001                                  as emp_id
-      ,'20260001'                                as emp_num
-      ,'다은수진'                                as emp_nm
+       cu.user_id                                as user_id
+      ,cu.user_name                              as user_nm
+      ,cast(null as number)                      as emp_id
+      ,cast(null as varchar2(30))                as emp_num
+      ,cu.user_name                              as emp_nm
       ,'BT1'                                     as company_cd
       ,'빌트원'                                  as company_nm
-      ,'20123'                                   as dept_cd
-      ,'ERP2팀'                                  as dept_nm
-      ,'G200'                                    as grade_cd
-      ,'대리'                                    as grade_nm
-      ,'J200'                                    as job_cd
-      ,'시스템개발'                              as job_nm
-      ,null                                      as position_cd
-      ,null                                      as position_nm
-      ,'2020-01-01'                              as hire_date
-      ,null                                      as retire_date
-      ,20001000                                  as supervisor_emp_id
-      ,'20001000'                                as supervisor_emp_num
-      ,'상위관리자'                              as supervisor_emp_nm
-  from dual cuiv
- where 1=1
- 
- union all
-
-select 'ADMIN'                                   as user_id
-      ,'시스템관리자'                            as user_nm
-      ,20000001                                  as emp_id
-      ,'20000001'                                as emp_num
-      ,'강정기'                                  as emp_nm
-      ,'BT1'                                     as company_cd
-      ,'빌트원'                                  as company_nm
-      ,'20123'                                   as dept_cd
-      ,'ERP2팀'                                  as dept_nm
-      ,null                                      as grade_cd
-      ,'이사'                                    as grade_nm
-      ,null                                      as job_cd
-      ,null                                      as job_nm
-      ,null                                      as position_cd
-      ,null                                      as position_nm
-      ,null                                      as hire_date
-      ,null                                      as retire_date
-      ,null                                      as supervisor_emp_id
-      ,null                                      as supervisor_emp_num
-      ,null                                      as supervisor_emp_nm
-  from dual
+      ,cast(null as varchar2(30))                as dept_cd
+      ,cast(null as varchar2(100))               as dept_nm
+      ,cast(null as varchar2(30))                as grade_cd
+      ,cast(null as varchar2(100))               as grade_nm
+      ,cast(null as varchar2(30))                as job_cd
+      ,cast(null as varchar2(100))               as job_nm
+      ,cast(null as varchar2(30))                as position_cd
+      ,cast(null as varchar2(100))               as position_nm
+      ,cast(null as varchar2(10))                as hire_date
+      ,cast(null as varchar2(10))                as retire_date
+      ,cast(null as number)                      as supervisor_emp_id
+      ,cast(null as varchar2(30))                as supervisor_emp_num
+      ,cast(null as varchar2(100))               as supervisor_emp_nm
+  from bcom.com_user cu
  where 1=1
 ;
 
@@ -106,4 +63,5 @@ conn bsys/bsys@bes;
 select cuiv.*
   from com_user_info_v cuiv
  where 1=1
+ order by cuiv.user_id
 ;

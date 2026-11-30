@@ -15,29 +15,29 @@
             </Layout>
           </Layouts>
         </Div>
-        <Div id="div_search" taborder="5" left="10" top="div_com:5" height="80" background="#EEF2F9" right="10" formscrolltype="none" formscrollbartype="none" text="" border="1px solid #D5DEEA">
+        <Div id="div_search" taborder="5" left="10" top="div_com:5" height="68" background="#EEF2F9" right="10" formscrolltype="none" formscrollbartype="none" text="" border="1px solid #D5DEEA">
           <Layouts>
             <Layout>
-              <Static id="sta_marginTop" taborder="20" text="11" background="aqua" textAlign="center" visible="false" height="11" left="0" top="0" right="0"/>
-              <Static id="sta_marginBottom" taborder="21" text="11" background="aqua" textAlign="center" visible="false" left="0" right="0" height="11" top="69"/>
+              <Static id="sta_marginTop" taborder="20" text="8" background="aqua" textAlign="center" visible="false" height="8" left="0" top="0" right="0"/>
+              <Static id="sta_marginBottom" taborder="21" text="8" background="aqua" textAlign="center" visible="false" left="0" right="0" height="8" top="60"/>
               <Static id="sta_margin_left" taborder="22" text="10" left="0" top="0" width="10" background="aqua" textAlign="center" visible="false" bottom="0"/>
-              <Static id="sta_period" taborder="0" text="*조회기간" left="sta_margin_left:0" top="11" width="80" height="24" verticalAlign="middle" textAlign="right" cssclass="font_WF"/>
-              <Calendar id="cal_from" taborder="1" left="sta_period:5" top="11" width="120" height="24" dateformat="yyyy-MM-dd" editformat="yyyy-MM-dd" cssclass="font_WF"/>
-              <Static id="sta_tilde" taborder="2" text="~" left="cal_from:0" top="11" width="16" height="24" verticalAlign="middle" textAlign="center" cssclass="font_WF"/>
-              <Calendar id="cal_to" taborder="3" left="sta_tilde:0" top="11" width="120" height="24" dateformat="yyyy-MM-dd" editformat="yyyy-MM-dd" cssclass="font_WF"/>
-              <Static id="sta_log_type_cd" taborder="4" text="로그구분" left="cal_to:10" top="11" width="80" height="24" verticalAlign="middle" textAlign="right" cssclass="font_WF"/>
-              <Combo id="cbo_log_type_cd" taborder="5" left="sta_log_type_cd:5" top="11" width="110" height="24" innerdataset="ds_cbo_log_type_cd" codecolumn="CODE" datacolumn="CODE_NM" cssclass="font_WF" index="0" text=""/>
-              <Static id="sta_action_cd" taborder="6" text="작업구분" left="cbo_log_type_cd:10" top="11" width="80" height="24" verticalAlign="middle" textAlign="right" cssclass="font_WF"/>
-              <Combo id="cbo_action_cd" taborder="7" left="sta_action_cd:5" top="11" width="110" height="24" innerdataset="ds_cbo_action_cd" codecolumn="CODE" datacolumn="CODE_NM" cssclass="font_WF" index="0" text=""/>
-              <Static id="sta_result_cd" taborder="8" text="결과" left="sta_margin_left:0" top="46" width="80" height="24" verticalAlign="middle" textAlign="right" cssclass="font_WF"/>
-              <Combo id="cbo_result_cd" taborder="9" left="sta_result_cd:5" top="46" width="120" height="24" innerdataset="ds_cbo_result_cd" codecolumn="CODE" datacolumn="CODE_NM" cssclass="font_WF" index="0" text=""/>
-              <Static id="sta_user_txt" taborder="10" text="사용자ID" left="cal_to:10" top="46" width="80" height="24" verticalAlign="middle" textAlign="right" cssclass="font_WF"/>
-              <Edit id="edt_user_txt" taborder="11" left="sta_user_txt:5" top="46" width="110" height="24" maxlength="50" inputmode="upper" cssclass="font_WF" onkeyup="fn_search_onkeyup"/>
-              <Static id="sta_program_txt" taborder="12" text="프로그램" left="cbo_log_type_cd:10" top="46" width="80" height="24" verticalAlign="middle" textAlign="right" cssclass="font_WF"/>
-              <Edit id="edt_program_txt" taborder="13" left="sta_program_txt:5" top="46" width="110" height="24" maxlength="200" cssclass="font_WF" onkeyup="fn_search_onkeyup"/>
-              <CheckBox id="chk_backup_yn" taborder="14" text="백업 포함" left="edt_program_txt:15" top="46" width="100" height="24" truevalue="Y" falsevalue="N" value="N" cssclass="font_WF" tooltiptext="보관 기간(SYS_LOG_BACKUP_DAYS)이 지나 백업으로 옮겨진 로그도 함께 조회"/>
-              <Button id="btn_searchClear" taborder="16" text="초기화" top="11" height="24" width="68" right="4" tooltiptext="초기화" onclick="fn_searchClear" cssclass="btn_WF_searchClear"/>
-              <Button id="btn_search" taborder="15" text="조회" top="11" height="24" width="68" right="btn_searchClear:2" tooltiptext="조회" onclick="fn_search" cssclass="btn_WF_search"/>
+              <Static id="sta_period" taborder="0" text="*조회기간" left="sta_margin_left:0" top="8" width="80" height="24" verticalAlign="middle" textAlign="right" cssclass="font_WF"/>
+              <Calendar id="cal_from" taborder="1" left="sta_period:5" top="8" width="120" height="24" dateformat="yyyy-MM-dd" editformat="yyyy-MM-dd" cssclass="font_WF"/>
+              <Static id="sta_tilde" taborder="2" text="~" left="cal_from:0" top="8" width="16" height="24" verticalAlign="middle" textAlign="center" cssclass="font_WF"/>
+              <Calendar id="cal_to" taborder="3" left="sta_tilde:0" top="8" width="120" height="24" dateformat="yyyy-MM-dd" editformat="yyyy-MM-dd" cssclass="font_WF"/>
+              <Static id="sta_log_type_cd" taborder="4" text="로그구분" left="cal_to:10" top="8" width="80" height="24" verticalAlign="middle" textAlign="right" cssclass="font_WF"/>
+              <Combo id="cbo_log_type_cd" taborder="5" left="sta_log_type_cd:5" top="8" width="110" height="24" innerdataset="ds_cbo_log_type_cd" codecolumn="CODE" datacolumn="CODE_NM" cssclass="font_WF" index="0" text=""/>
+              <Static id="sta_action_cd" taborder="6" text="작업구분" left="cbo_log_type_cd:10" top="8" width="80" height="24" verticalAlign="middle" textAlign="right" cssclass="font_WF"/>
+              <Combo id="cbo_action_cd" taborder="7" left="sta_action_cd:5" top="8" width="110" height="24" innerdataset="ds_cbo_action_cd" codecolumn="CODE" datacolumn="CODE_NM" cssclass="font_WF" index="0" text=""/>
+              <Static id="sta_result_cd" taborder="8" text="결과" left="sta_margin_left:0" top="36" width="80" height="24" verticalAlign="middle" textAlign="right" cssclass="font_WF"/>
+              <Combo id="cbo_result_cd" taborder="9" left="sta_result_cd:5" top="36" width="120" height="24" innerdataset="ds_cbo_result_cd" codecolumn="CODE" datacolumn="CODE_NM" cssclass="font_WF" index="0" text=""/>
+              <Static id="sta_user_txt" taborder="10" text="사용자ID" left="cal_to:10" top="36" width="80" height="24" verticalAlign="middle" textAlign="right" cssclass="font_WF"/>
+              <Edit id="edt_user_txt" taborder="11" left="sta_user_txt:5" top="36" width="110" height="24" maxlength="50" inputmode="upper" cssclass="font_WF" onkeyup="fn_search_onkeyup"/>
+              <Static id="sta_program_txt" taborder="12" text="프로그램" left="cbo_log_type_cd:10" top="36" width="80" height="24" verticalAlign="middle" textAlign="right" cssclass="font_WF"/>
+              <Edit id="edt_program_txt" taborder="13" left="sta_program_txt:5" top="36" width="110" height="24" maxlength="200" cssclass="font_WF" onkeyup="fn_search_onkeyup"/>
+              <CheckBox id="chk_backup_yn" taborder="14" text="백업 데이터 포함" left="edt_program_txt:15" top="36" width="130" height="24" truevalue="Y" falsevalue="N" value="N" cssclass="font_WF" tooltiptext="보관 기간(프로파일 SYS_LOG_BACKUP_DAYS, 기본 30일)이 지나 백업으로 옮겨진 로그도 함께 조회"/>
+              <Button id="btn_searchClear" taborder="16" text="초기화" top="8" height="24" width="68" right="4" tooltiptext="초기화" onclick="fn_searchClear" cssclass="btn_WF_searchClear"/>
+              <Button id="btn_search" taborder="15" text="조회" top="8" height="24" width="68" right="btn_searchClear:2" tooltiptext="조회" onclick="fn_search" cssclass="btn_WF_search"/>
             </Layout>
           </Layouts>
         </Div>
@@ -51,7 +51,7 @@
             </Layout>
           </Layouts>
         </Div>
-        <Grid id="grd_log" taborder="7" left="10" top="div_title:0" right="10" bottom="197" binddataset="ds_log" selecttype="row" autofittype="none" oncelldblclick="fn_grd_oncelldblclick" cssclass="font_WF_grid">
+        <Grid id="grd_log" taborder="7" left="10" top="div_title:0" right="10" height="242" scrollbarsize="16" binddataset="ds_log" selecttype="row" autofittype="none" oncelldblclick="fn_grd_oncelldblclick" cssclass="font_WF_grid">
           <Formats>
             <Format id="default">
               <Columns>
@@ -121,7 +121,7 @@
             </Format>
           </Formats>
         </Grid>
-        <Div id="div_titleDetail" taborder="8" text="32" left="10" bottom="160" height="32" right="10">
+        <Div id="div_titleDetail" taborder="8" text="32" left="10" top="grd_log:5" height="32" right="10">
           <Layouts>
             <Layout>
               <Button id="btn_gridTitle" taborder="0" left="0" top="4" width="24" height="24" cssclass="btn_WF_gridTitle"/>
@@ -130,7 +130,7 @@
             </Layout>
           </Layouts>
         </Div>
-        <Div id="div_detail" taborder="9" left="10" right="10" bottom="10" height="150" formscrolltype="none" formscrollbartype="none" text="" border="1px solid #D5DEEA">
+        <Div id="div_detail" taborder="9" left="10" top="div_titleDetail:0" right="10" bottom="10" formscrolltype="none" formscrollbartype="none" text="" border="1px solid #D5DEEA">
           <Layouts>
             <Layout>
               <Static id="sta_error_msg" taborder="0" text="오류 메시지" left="10" top="8" width="200" height="22" verticalAlign="middle" cssclass="font_WF_listTitle"/>
@@ -159,6 +159,9 @@
  *---------------------------------------------------------------------------------------
  * 2026-11-30        Built1            최초작성 (표준 템플릿 TPL10000M 기준, 서버 sys/SYS12010M : 공통 서비스 패턴 A)
  * 2026-11-30        Built1            하단 배치 수정 : 그리드 · 로그 상세 위치를 하단 기준 고정값으로 변경 (뒤에 선언된 컴포넌트 참조 시 위치 깨짐)
+ * 2026-11-30        Built1            조회조건 간격 축소 (위아래 여백 8, 두 줄 간격 4, 높이 68), 백업 포함 → 백업 데이터 포함
+ * 2026-11-30        Built1            로그 목록 7행 고정 (머리글 + 7행 + 가로 스크롤바 16 : 마지막 행이 스크롤바에 가리지 않음), 로그 상세가 나머지 높이 사용
+ * 2026-11-30        Built1            조회기간 기본값 : 오늘 - 3일 ~ 오늘 (화면 오픈 · 초기화, fv_defaultDays)
  ***************************************************************************************/
 
 
@@ -173,6 +176,9 @@ this.fv_svcUrl = "svcUrl::sys/SYS12010M/";
 // 최대 조회 기간 (일) : 서버 SYS12010MController.MAX_SEARCH_DAYS 와 같은 값
 this.fv_maxDays = 31;
 
+// 기본 조회기간 : 오늘 - fv_defaultDays 일 ~ 오늘
+this.fv_defaultDays = 3;
+
 
 /***************************************************************************************
  * 2. 폼 오픈
@@ -180,8 +186,8 @@ this.fv_maxDays = 31;
  ***************************************************************************************/
 /**
  * @description  화면 초기화
- *               - 화면 제목 옆 프로그램ID 표시, 조회조건 기본값(오늘), 목록 건수 0건, 필수 항목 * 붉은색 표시
- *               - 오늘 로그를 바로 조회
+ *               - 화면 제목 옆 프로그램ID 표시, 조회조건 기본값(오늘 - 3일 ~ 오늘), 목록 건수 0건, 필수 항목 * 붉은색 표시
+ *               - 기본 조회기간 로그를 바로 조회
  * @event        Form : onload
  * @param        {obj     : nexacro.Form} 현재 화면
  * @param        {e       : nexacro.LoadEventInfo} 로드 이벤트 정보
@@ -192,9 +198,8 @@ this.fn_init = function(obj:Form, e:nexacro.LoadEventInfo)
     // 화면 제목 옆 프로그램ID 표시 (프로파일 PGM_ID_SHOW_USER_LIST 사용자만)
     this.gfn_showProgramId(this);
 
-    // 조회조건 기본값 : 콤보 전체, 조회기간 오늘 ~ 오늘 (서버 일자)
-    this.gfn_searchClear(this.div_search);
-    this.div_search.form.chk_backup_yn.set_value("N");
+    // 조회조건 기본값 : 콤보 전체, 조회기간 오늘 - fv_defaultDays ~ 오늘 (서버 일자)
+    this.fn_setDefaultSearch();
 
     // 목록 건수 초기화
     this.gfn_setRowCount(this.ds_log, this.div_title.form.sta_titleCnt);
@@ -260,7 +265,7 @@ this.fn_search = function(obj:nexacro.Button, e:nexacro.ClickEventInfo)
 
 /**
  * @description  조회초기화
- *               - 조회조건 초기화 : 콤보 전체, 조회기간 오늘 ~ 오늘, 입력값 · 백업 포함 해제
+ *               - 조회조건 초기화 : 콤보 전체, 조회기간 오늘 - 3일 ~ 오늘, 입력값 · 백업 데이터 포함 해제
  * @event        div_search.btn_searchClear : onclick
  * @param        {obj     : nexacro.Button} 클릭한 버튼
  * @param        {e       : nexacro.ClickEventInfo} 클릭 이벤트 정보
@@ -268,8 +273,7 @@ this.fn_search = function(obj:nexacro.Button, e:nexacro.ClickEventInfo)
  */
 this.fn_searchClear = function(obj, e)
 {
-    this.gfn_searchClear(this.div_search);
-    this.div_search.form.chk_backup_yn.set_value("N");
+    this.fn_setDefaultSearch();
 };
 
 
@@ -374,6 +378,41 @@ this.fn_validateSearch = function()
     }
 
     return true;
+};
+
+
+/**
+ * @description  조회조건 기본값
+ *               - 공통 초기화(콤보 첫 항목, 입력값 지움, 달력 오늘) 후 시작일자만 오늘 - fv_defaultDays 일
+ *               - 백업 데이터 포함 해제
+ * @see          gfn_searchClear
+ */
+this.fn_setDefaultSearch = function()
+{
+    var objSearch = this.div_search.form;
+
+    this.gfn_searchClear(this.div_search);
+
+    var sToday = objSearch.cal_to.value;
+    if (!this.gfn_isNull(sToday)) objSearch.cal_from.set_value(this.fn_addDays(String(sToday).substr(0, 8), -this.fv_defaultDays));
+
+    objSearch.chk_backup_yn.set_value("N");
+};
+
+
+/**
+ * @description  일자(yyyyMMdd) 에 일수 더하기
+ * @param        {sYmd  : String} 기준일자
+ * @param        {nDays : Number} 더할 일수 (음수 : 이전)
+ * @return       {String} yyyyMMdd
+ */
+this.fn_addDays = function(sYmd, nDays)
+{
+    var d = new Date(parseInt(sYmd.substr(0, 4), 10), parseInt(sYmd.substr(4, 2), 10) - 1, parseInt(sYmd.substr(6, 2), 10) + nDays);
+    var m = d.getMonth() + 1;
+    var n = d.getDate();
+
+    return String(d.getFullYear()) + (m < 10 ? "0" : "") + m + (n < 10 ? "0" : "") + n;
 };
 
 
