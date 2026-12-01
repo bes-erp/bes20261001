@@ -330,6 +330,7 @@
  * 2026-11-30        Built1            화면별 사용량 TOP 10 → TOP 7 (fv_topCnt, 서버 HOM10000M.selectProgramTopList 도 7건), 행 높이 최대 22 → 26
  * 2026-11-30        Built1            요약 카드 숫자 · 단위(건 · 명) 겹침 수정 (fn_placeUnit : 숫자 실제 폭 뒤에 단위 배치)
  * 2026-11-30        Built1            그래프 색 통일 : 화면열기 #5BB8AE (청록) · 저장 #8EA6CF → #E8A33D (주황), 화면별 사용량 막대 · 범례 · 일자별 추이 모두 fv_series 기준 (fn_seriesColor)
+ * 2026-12-01        Built1            카드 순서 변경 : 공지사항 · 자주 쓰는 화면을 일자별 추이 · 화면별 사용량 위로, 자주 쓰는 화면 카드 낮을 때 글자 겹침 수정
  ***************************************************************************************/
 
 
@@ -486,17 +487,18 @@ this.fn_layout = function()
     }
     nY += oH.kpi + nG;
 
+    // 순서 : 요약 → 공지사항 · 자주 쓰는 화면 → 일자별 추이 · 화면별 사용량 → 수정요청 · 최근 오류
+    this.div_notice.move(nM, nY, nHw, oH.bottom);
+    this.div_fav.move(nM + nHw + nG, nY, nW - nHw - nG, oH.bottom);
+    nY += oH.bottom + nG;
+
     this.div_daily.move(nM, nY, nHw, oH.chart);
     this.div_top.move(nM + nHw + nG, nY, nW - nHw - nG, oH.chart);
     nY += oH.chart + nG;
 
     this.div_request.move(nM, nY, nHw, oH.table);
     this.div_error.move(nM + nHw + nG, nY, nW - nHw - nG, oH.table);
-    nY += oH.table + nG;
-
-    this.div_notice.move(nM, nY, nHw, oH.bottom);
-    this.div_fav.move(nM + nHw + nG, nY, nW - nHw - nG, oH.bottom);
-    nY += oH.bottom;
+    nY += oH.table;
 
     // 아래 여백 (최소 높이로 스크롤될 때만 의미 있음)
     this.sta_bottomSpace.move(nM, nY, 10, nM);
@@ -829,9 +831,14 @@ this.fn_drawFav = function()
         objCard.addEventHandler("onclick", this.fn_program_onclick, this);
         objCard.show();
 
-        var arrTxt = [[this.fn_getProgramNm(sPgm), "besHomeFavName", 10, 20],
+        // 카드가 낮으면(72 미만) 프로그램ID · 횟수를 한 줄로 (세 줄이 겹치지 않도록)
+        var sCnt   = "최근 " + this.fv_days + "일 " + this.fn_comma(ds.getColumn(r, "OPEN_CNT")) + "회";
+        var arrTxt = (nCh >= 72)
+                   ? [[this.fn_getProgramNm(sPgm), "besHomeFavName", 10, 20],
                       [sPgm, "besHomeSmall", 31, 16],
-                      ["최근 " + this.fv_days + "일 " + this.fn_comma(ds.getColumn(r, "OPEN_CNT")) + "회", "besHomeMore", nCh - 26, 18]];
+                      [sCnt, "besHomeMore", nCh - 26, 18]]
+                   : [[this.fn_getProgramNm(sPgm), "besHomeFavName", 8, 20],
+                      [sPgm + " · " + sCnt, "besHomeMore", nCh - 26, 18]];
         for (var t = 0; t < arrTxt.length; t++)
         {
             var objT = new nexacro.Static("sta_t" + t, 10, arrTxt[t][2], null, arrTxt[t][3], 8, null, null, null, null, null, objCard.form);

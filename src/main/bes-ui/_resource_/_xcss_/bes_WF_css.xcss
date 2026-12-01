@@ -23,6 +23,7 @@
  * 2026-11-29  Built1  화면 도움말 아이콘(btn_WF_help, 제목 옆 윗첨자 14px) · 프로그램ID 작은 글씨(font_WF_pgmId) 추가
  * 2026-11-30  Built1  화면 제목 아이콘 즐겨찾기 : btn_WF_pageTitleFav (오른쪽 아래 민트 별) / btn_WF_pageTitleFavOn (노란 별), 이미지 imagerc::
  * 2026-11-30  Built1  홈 화면별 사용량 막대 색 : 화면열기 #8EA6CF → #5BB8AE (청록), 저장 #4E6A99 → #E8A33D (주황)
+ * 2026-12-01  Built1  즐겨찾기 아이콘 이미지 위치 변경 : imagerc:: → theme://bes_image/pageTitle/
  ***************************************************************************************/
 
 /* =========================================================
@@ -597,7 +598,7 @@
 /* 2026-11-30 :: 화면 제목 아이콘 즐겨찾기 (메뉴에 등록된 화면, libUtil._gfn_setFavButton)
    - btn_WF_pageTitleFav   : 즐겨찾기 전 (오른쪽 아래 민트 별)
    - btn_WF_pageTitleFavOn : 즐겨찾기 후 (오른쪽 아래 노란 별)
-   - 이미지 : _resource_\_images_ (원본 bes-image\page & grid\page title) */
+   - 이미지 : 테마 bes_image\pageTitle (원본 bes-image\page & grid\page title) */
 .Button.btn_WF_pageTitleFav,
 .Button.btn_WF_pageTitleFav[status=mouseover],
 .Button.btn_WF_pageTitleFav[status=focused],
@@ -606,7 +607,7 @@
 .Button.btn_WF_pageTitleFav[userstatus=selected]
 {
     background : transparent;
-    -nexa-icon : url('imagerc::btn_WF_pageTitleFav.png');
+    -nexa-icon : url('theme://bes_image/pageTitle/btn_WF_pageTitleFav.png');
     -nexa-padding : 0px;
     -nexa-edge : url('theme://bes_comp/none.png');
 }
@@ -619,7 +620,7 @@
 .Button.btn_WF_pageTitleFavOn[userstatus=selected]
 {
     background : transparent;
-    -nexa-icon : url('imagerc::btn_WF_pageTitleFavOn.png');
+    -nexa-icon : url('theme://bes_image/pageTitle/btn_WF_pageTitleFavOn.png');
     -nexa-padding : 0px;
     -nexa-edge : url('theme://bes_comp/none.png');
 }

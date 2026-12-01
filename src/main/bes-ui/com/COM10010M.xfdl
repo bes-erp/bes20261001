@@ -10,7 +10,7 @@
         <Div id="div_com" taborder="4" text="28" left="10" top="sta_margin_top:0" height="28" right="10">
           <Layouts>
             <Layout>
-              <Static id="sta_title" taborder="0" text="코드등록" left="35" top="2" width="229" height="24" cssclass="font_WF_title" fittocontents="width"/>
+              <Static id="sta_title" taborder="0" text="코드등록" left="29" top="2" width="229" height="24" cssclass="font_WF_title" fittocontents="width"/>
               <Button id="btn_pageTitle" taborder="1" left="0" top="2" width="24" height="24" onclick="nfn_searchOpen_onclick" cssclass="btn_WF_pageTitle"/>
               <Button id="btn_save" taborder="2" top="2" height="24" right="4" width="68" onclick="fn_save" tooltiptext="저장" cssclass="btn_WF_save" text="저장"/>
             </Layout>
@@ -79,12 +79,12 @@
                 <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNewNo' : ''" text="expr:currow+1" edittype="none" textAlign="center"/>
                 <Cell col="1" text="bind:CHK" displaytype="checkboxcontrol" edittype="checkbox" textAlign="center" checkboxtruevalue="Y" checkboxfalsevalue="N" cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''"/>
                 <Cell col="2" text="bind:CODE_TYPE" edittype="expr:dataset.getRowType(currow)==2?'text':'none'" textAlign="left" editinputtype="english" editinputmode="upper" cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''"/>
-                <Cell col="3" text="bind:CODE_TYPE_NM" edittype="text" textAlign="left" cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''"/>
-                <Cell col="4" text="bind:CODE_TYPE_NM_S" edittype="text" textAlign="left" cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''"/>
-                <Cell col="5" text="bind:CREATE_TYPE_CD" displaytype="combocontrol" edittype="combo" combodataset="ds_grd_create_type_cd" combocodecol="CODE" combodatacol="CODE_NM" textAlign="center" cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''"/>
-                <Cell col="6" text="bind:START_DATE" displaytype="date" edittype="date" textAlign="center" calendardateformat="yyyy-MM-dd" calendardisplaynulltype="none" cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''"/>
-                <Cell col="7" text="bind:END_DATE" displaytype="date" edittype="date" textAlign="center" calendardateformat="yyyy-MM-dd" calendardisplaynulltype="none" cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''"/>
-                <Cell col="8" text="bind:REMARK" edittype="text" textAlign="left" cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''"/>
+                <Cell col="3" text="bind:CODE_TYPE_NM" edittype="expr:dataset.getRowType(currow)!=2&amp;&amp;dataset.getOrgColumn(currow,'CREATE_TYPE_CD')=='S'?'none':'text'" textAlign="left" cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''"/>
+                <Cell col="4" text="bind:CODE_TYPE_NM_S" edittype="expr:dataset.getRowType(currow)!=2&amp;&amp;dataset.getOrgColumn(currow,'CREATE_TYPE_CD')=='S'?'none':'text'" textAlign="left" cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''"/>
+                <Cell col="5" text="bind:CREATE_TYPE_CD" displaytype="combotext" edittype="expr:dataset.getRowType(currow)!=2&amp;&amp;dataset.getOrgColumn(currow,'CREATE_TYPE_CD')=='S'?'none':'combo'" combodataset="ds_grd_create_type_cd" combocodecol="CODE" combodatacol="CODE_NM" textAlign="center" cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''"/>
+                <Cell col="6" text="bind:START_DATE" displaytype="date" edittype="expr:dataset.getRowType(currow)!=2&amp;&amp;dataset.getOrgColumn(currow,'CREATE_TYPE_CD')=='S'?'none':'date'" textAlign="center" calendardateformat="yyyy-MM-dd" calendardisplaynulltype="none" cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''"/>
+                <Cell col="7" text="bind:END_DATE" displaytype="date" edittype="expr:dataset.getRowType(currow)!=2&amp;&amp;dataset.getOrgColumn(currow,'CREATE_TYPE_CD')=='S'?'none':'date'" textAlign="center" calendardateformat="yyyy-MM-dd" calendardisplaynulltype="none" cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''"/>
+                <Cell col="8" text="bind:REMARK" edittype="expr:dataset.getRowType(currow)!=2&amp;&amp;dataset.getOrgColumn(currow,'CREATE_TYPE_CD')=='S'?'none':'text'" textAlign="left" cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''"/>
               </Band>
             </Format>
           </Formats>
@@ -209,6 +209,10 @@
  * 2026-11-29        Built1            최초작성 (템플릿 TPL10000M 기준, 시안 A : 위 / 아래)
  * 2026-11-29        Built1            신규 코드유형 · 코드 대문자 입력, 날짜 컬럼 넓이 110, 코드유형 비고 오른쪽까지 채움 (gfn_gridFitCol)
  * 2026-11-29        Built1            저장 전 코드유형에도 코드 추가 가능 (한 번에 저장), 코드 변경 취소 확인 NM-CNF-10060
+ * 2026-12-01        Built1            생성유형 시스템(S) 코드유형 · 코드 수정 · 삭제 불가 (행삭제 · 코드 행추가 NM-ALT-10190, 서버 JM-ALT-10120)
+ * 2026-12-01        Built1            생성유형 셀 : 평소 텍스트로 표시, 편집할 때만 콤보 (displaytype combotext)
+ * 2026-12-01        Built1            신규 행은 생성유형을 시스템으로 골라도 편집 가능 (저장된 시스템 행만 잠금)
+ * 2026-12-01        Built1            화면 제목 글자 위치를 목록 제목과 맞춤 (sta_title left 35 → 29)
  ***************************************************************************************/
 
 
@@ -227,6 +231,9 @@ this.fv_pending    = "";      // 확인 후 처리 : search(조회) · move(행 
 
 // 저장 후 다시 선택할 코드유형
 this.fv_keepType   = "";
+
+// 생성유형 시스템 : 이 생성유형의 코드유형 · 코드는 수정 · 삭제 불가 (그리드 셀 edittype expr 도 'S' 사용)
+this.fv_sysType    = "S";
 
 // 코드유형 조회 중 (조회 결과 적재 때 자동 행 이동으로 코드가 두 번 조회되지 않도록)
 this.fv_loading    = false;
@@ -376,6 +383,7 @@ this.fn_addType = function()
 
 /**
  * @description  코드유형 행삭제
+ *               - 생성유형 시스템 코드유형은 삭제 불가 (NM-ALT-10190)
  *               - 하위 코드가 있는 코드유형은 삭제 불가 (NM-ALT-10150)
  *               - 선택 중인 코드유형을 지우면 이동한 행의 코드 조회, 아니면 코드 목록 유지
  * @event        div_titleType.btn_delRow : onclick
@@ -387,6 +395,11 @@ this.fn_del_row_type = function(obj, e)
 
     for (var i = 0; i < objDs.rowcount; i++)
     {
+        if (objDs.getColumn(i, "CHK") == "Y" && this.fn_isSysType(i))
+        {
+            this.gfn_msgBox("NM-ALT-10190", [objDs.getColumn(i, "CODE_TYPE")]);   // {1} 코드유형은 시스템 생성유형이라 수정 · 삭제할 수 없습니다.
+            return;
+        }
         if (objDs.getColumn(i, "CHK") == "Y" && nexacro.toNumber(objDs.getColumn(i, "CODE_CNT"), 0) > 0)
         {
             this.gfn_msgBox("NM-ALT-10150", [objDs.getColumn(i, "CODE_TYPE")]);   // {1} 코드유형은 하위 코드가 있어 삭제할 수 없습니다.
@@ -408,6 +421,7 @@ this.fn_del_row_type = function(obj, e)
  * @description  코드 행추가
  *               - 코드유형이 없거나, 신규 코드유형의 코드유형 값이 비어 있으면 안내 (NM-ALT-10010) 후 해당 셀로 이동
  *               - 신규(저장 전) 코드유형에도 추가 가능 → 저장 시 코드유형 · 코드를 한 번에 저장
+ *               - 생성유형 시스템 코드유형에는 추가 불가 (NM-ALT-10190)
  * @event        div_titleCode.btn_addRow : onclick
  * @see          gfn_gridAddRow, gfn_gridFocusCell
  */
@@ -427,6 +441,12 @@ this.fn_add_row_code = function(obj, e)
         return;
     }
 
+    if (this.fn_isSysType(nTypeRow))
+    {
+        this.gfn_msgBox("NM-ALT-10190", [sCodeType]);   // {1} 코드유형은 시스템 생성유형이라 수정 · 삭제할 수 없습니다.
+        return;
+    }
+
     this.gfn_gridAddRow(this.grd_code, this.div_titleCode.form.sta_titleCnt);
 
     var nRow = this.ds_code.rowposition;
@@ -437,11 +457,19 @@ this.fn_add_row_code = function(obj, e)
 
 /**
  * @description  코드 행삭제
+ *               - 생성유형 시스템 코드유형의 코드는 삭제 불가 (NM-ALT-10190)
  * @event        div_titleCode.btn_delRow : onclick
  * @see          gfn_gridDelRow
  */
 this.fn_del_row_code = function(obj, e)
 {
+    var nTypeRow = this.ds_codeType.rowposition;
+    if (this.fn_isSysType(nTypeRow))
+    {
+        this.gfn_msgBox("NM-ALT-10190", [this.ds_codeType.getColumn(nTypeRow, "CODE_TYPE")]);   // {1} 코드유형은 시스템 생성유형이라 수정 · 삭제할 수 없습니다.
+        return;
+    }
+
     this.gfn_gridDelRow(this.grd_code, this.div_titleCode.form.sta_titleCnt);
 };
 
@@ -585,10 +613,14 @@ this.fn_searchCodeType = function()
 /**
  * @description  선택한 코드유형의 코드 목록 조회
  *               - 신규(저장 전) 코드유형은 서버 조회 없이 빈 목록
+ *               - 생성유형 시스템 코드유형이면 코드 그리드 읽기 전용
  * @param        {nRow : Number} 코드유형 행
  */
 this.fn_searchCode = function(nRow)
 {
+    // 생성유형 시스템 코드유형이면 코드 목록 편집 불가
+    this.grd_code.set_readonly(this.fn_isSysType(nRow));
+
     this.ds_code.clearData();
     this.gfn_setRowCount(this.ds_code, this.div_titleCode.form.sta_titleCnt);
 
@@ -686,6 +718,21 @@ this.fn_checkDup = function(objGrid, sColumn)
         objMap[sKey] = i;
     }
     return true;
+};
+
+
+/**
+ * @description  생성유형 시스템 코드유형 여부 (저장된 값 기준, 신규 행은 false)
+ *               - 화면에서 생성유형을 바꿔도 저장 전에는 잠금 상태가 바뀌지 않음
+ * @param        {nRow : Number} 코드유형 행
+ * @return       {Boolean}
+ */
+this.fn_isSysType = function(nRow)
+{
+    if (nRow < 0 || nRow >= this.ds_codeType.rowcount) return false;
+    if (this.ds_codeType.getRowType(nRow) == Dataset.ROWTYPE_INSERT) return false;
+
+    return this.ds_codeType.getOrgColumn(nRow, "CREATE_TYPE_CD") == this.fv_sysType;
 };
 
 

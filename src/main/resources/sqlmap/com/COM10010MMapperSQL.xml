@@ -6,6 +6,7 @@
      코드등록 (COM10010M) : 코드유형(com_code_type) · 코드(com_code)
      2026.11.29  Built1  최초 생성
      2026.11.29  Built1  신규 코드유형 · 코드 대문자 저장, jdbcType 표기 삭제 (sql-mapper-config jdbcTypeForNull)
+     2026.12.01  Built1  생성유형 시스템(S) 코드유형 · 코드 수정 · 삭제 불가 (selectSysCodeTypeList + 수정 · 삭제 SQL 조건)
 ************************************************************* -->
 <mapper namespace="COM10010M">
 
@@ -105,6 +106,22 @@
     </select>
 
     <!-- =========================================================
+         생성유형 시스템(S) 코드유형 조회 : 저장 전 확인 (시스템 코드유형 · 코드는 수정 · 삭제 불가)
+         - CODE_TYPE_LIST : 저장할 코드유형 · 코드의 코드유형 목록
+    ========================================================= -->
+    <select id="selectSysCodeTypeList" parameterType="map" resultType="string">
+        select /* COM10010M.selectSysCodeTypeList */
+               cct.code_type
+          from com_code_type cct
+         where cct.create_type_cd = 'S'
+           and cct.code_type in
+        <foreach collection="CODE_TYPE_LIST" item="item" open="(" separator="," close=")">
+               upper(trim(#{item}))
+        </foreach>
+         order by cct.code_type
+    </select>
+
+    <!-- =========================================================
          코드유형 등록 · 수정 · 삭제
     ========================================================= -->
     <insert id="insertCodeType" parameterType="map">
@@ -146,12 +163,14 @@
               ,update_date     = sysdate
               ,update_by       = #{USER_ID}
          where code_type       = #{CODE_TYPE}
+           and create_type_cd &lt;&gt; 'S'
     </update>
 
     <!-- 하위 코드가 있으면 삭제하지 않음 (화면에서도 확인) -->
     <delete id="deleteCodeType" parameterType="map">
         delete /* COM10010M.deleteCodeType */ from com_code_type cct
          where cct.code_type = #{CODE_TYPE}
+           and cct.create_type_cd &lt;&gt; 'S'
            and not exists (select 1 from com_code cc where cc.code_type = cct.code_type)
     </delete>
 
@@ -223,12 +242,14 @@
               ,update_by   = #{USER_ID}
          where code_type   = #{CODE_TYPE}
            and code        = #{CODE}
+           and not exists (select 1 from com_code_type cct where cct.code_type = com_code.code_type and cct.create_type_cd = 'S')
     </update>
 
     <delete id="deleteCode" parameterType="map">
         delete /* COM10010M.deleteCode */ from com_code
          where code_type = #{CODE_TYPE}
            and code      = #{CODE}
+           and not exists (select 1 from com_code_type cct where cct.code_type = com_code.code_type and cct.create_type_cd = 'S')
     </delete>
 
 </mapper>

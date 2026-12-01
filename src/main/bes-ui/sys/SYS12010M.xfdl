@@ -10,7 +10,7 @@
         <Div id="div_com" taborder="4" text="28" left="10" top="sta_margin_top:0" height="28" right="10">
           <Layouts>
             <Layout>
-              <Static id="sta_title" taborder="0" text="로그정보조회" left="35" top="2" width="229" height="24" cssclass="font_WF_title" fittocontents="width"/>
+              <Static id="sta_title" taborder="0" text="로그정보조회" left="29" top="2" width="229" height="24" cssclass="font_WF_title" fittocontents="width"/>
               <Button id="btn_pageTitle" taborder="1" left="0" top="2" width="24" height="24" onclick="nfn_searchOpen_onclick" cssclass="btn_WF_pageTitle"/>
             </Layout>
           </Layouts>
@@ -109,7 +109,7 @@
                 <Cell col="7" text="bind:PROGRAM_NM" textAlign="left"/>
                 <Cell col="8" text="bind:METHOD_NM" textAlign="left"/>
                 <Cell col="9" text="bind:ACTION_CD" textAlign="center"/>
-                <Cell col="10" displaytype="imagecontrol" text="expr:RESULT_CD == 'F' ? 'imagerc::ico_result_F.png' : (RESULT_CD == 'S' ? 'imagerc::ico_result_S.png' : '')" textAlign="center" tooltiptext="bind:RESULT_NM"/>
+                <Cell col="10" displaytype="imagecontrol" text="expr:RESULT_CD == 'F' ? 'theme://bes_image/gridData/grd_fail.png' : (RESULT_CD == 'S' ? 'theme://bes_image/gridData/grd_success.png' : '')" textAlign="center" tooltiptext="bind:RESULT_NM"/>
                 <Cell col="11" text="bind:ELAPSED_MS" displaytype="number" textAlign="right"/>
                 <Cell col="12" text="bind:INSERT_CNT" displaytype="number" textAlign="right"/>
                 <Cell col="13" text="bind:UPDATE_CNT" displaytype="number" textAlign="right"/>
@@ -163,6 +163,8 @@
  * 2026-11-30        Built1            로그 목록 7행 고정 (머리글 + 7행 + 가로 스크롤바 16 : 마지막 행이 스크롤바에 가리지 않음), 로그 상세가 나머지 높이 사용
  * 2026-11-30        Built1            조회기간 기본값 : 오늘 - 3일 ~ 오늘 (화면 오픈 · 초기화, fv_defaultDays)
  * 2026-11-30        Built1            로그 목록 높이 자동 (fn_fitGridHeight : 가로 스크롤바 있을 때만 +16, 8번째 행 반쯤 보이던 문제), 결과 글자 → 아이콘 (성공 초록 체크 · 실패 빨간 X, 마우스 오버 시 성공/실패)
+ * 2026-12-01        Built1            화면 제목 글자 위치를 목록 제목과 맞춤 (sta_title left 35 → 29)
+ * 2026-12-01        Built1            결과 아이콘 이름 · 위치 변경 : imagerc::ico_result_F/S → theme://bes_image/gridData/grd_fail · grd_success
  ***************************************************************************************/
 
 

@@ -472,6 +472,26 @@ values
       ('NM-ALT-10180', 'A', '조회 기간은 최대 {1}일까지 지정할 수 있습니다.', 'The search period can be up to {1} days.', '查询期间最多可指定{1}天。', '照会期間は最大{1}日まで指定できます。', '기', '시스템 등록 데이터 / 사용: SYS12010M (조회기간 검증, {1} 최대 일수)', sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
 
+-- NM-ALT-10190 : {1} 코드유형은 시스템 생성유형이라 수정 · 삭제할 수 없습니다.
+merge into sys_message sm
+using (select 'NM-ALT-10190' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'A'
+      ,sm.message_text_ko = '{1} 코드유형은 시스템 생성유형이라 수정 · 삭제할 수 없습니다.'
+      ,sm.message_text_en = 'Code type {1} is a system type and cannot be modified or deleted.'
+      ,sm.message_text_zh = '代码类型{1}为系统生成类型，无法修改或删除。'
+      ,sm.message_text_ja = 'コードタイプ{1}はシステム生成タイプのため、変更・削除できません。'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: COM10010M ({1} 코드유형)'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('NM-ALT-10190', 'A', '{1} 코드유형은 시스템 생성유형이라 수정 · 삭제할 수 없습니다.', 'Code type {1} is a system type and cannot be modified or deleted.', '代码类型{1}为系统生成类型，无法修改或删除。', 'コードタイプ{1}はシステム生成タイプのため、変更・削除できません。', '기', '시스템 등록 데이터 / 사용: COM10010M ({1} 코드유형)', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
 -- NM-INF-10000 : 개발 예정입니다.
 merge into sys_message sm
 using (select 'NM-INF-10000' message_num from dual) src
@@ -993,6 +1013,26 @@ when not matched then insert
       (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
 values
       ('JM-ALT-10110', 'A', '조회 기간이 올바르지 않습니다. (최대 {1}일)', 'The search period is invalid. (Up to {1} days)', '查询期间不正确。（最多{1}天）', '照会期間が正しくありません。（最大{1}日）', '기', '시스템 등록 데이터 / 사용: SYS12010MController (조회기간 서버 검증, {1} 최대 일수)', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- JM-ALT-10120 : {1} 코드유형은 시스템 생성유형이라 수정 · 삭제할 수 없습니다.
+merge into sys_message sm
+using (select 'JM-ALT-10120' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'A'
+      ,sm.message_text_ko = '{1} 코드유형은 시스템 생성유형이라 수정 · 삭제할 수 없습니다.'
+      ,sm.message_text_en = 'Code type {1} is a system type and cannot be modified or deleted.'
+      ,sm.message_text_zh = '代码类型{1}为系统生成类型，无法修改或删除。'
+      ,sm.message_text_ja = 'コードタイプ{1}はシステム生成タイプのため、変更・削除できません。'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: COM10010MController ({1} 코드유형)'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('JM-ALT-10120', 'A', '{1} 코드유형은 시스템 생성유형이라 수정 · 삭제할 수 없습니다.', 'Code type {1} is a system type and cannot be modified or deleted.', '代码类型{1}为系统生成类型，无法修改或删除。', 'コードタイプ{1}はシステム生成タイプのため、変更・削除できません。', '기', '시스템 등록 데이터 / 사용: COM10010MController ({1} 코드유형)', sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
 
 -- JM-ERR-10000 : 로그인 세션이 존재하지 않습니다. 다시 로그인해 주세요.
