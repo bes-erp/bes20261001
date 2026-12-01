@@ -10,6 +10,7 @@
     2026.11.16  Built1  loginPassword 삭제 (비밀번호 검증 WAS 이관), 바인딩 변수 대문자 적용
     2026.11.28  Built1  namespace 프로그램ID(SYS10000M) 변경 : 공통 DAO 사용, 로그인 유지 토큰 SQL 추가
     2026.11.29  Built1  메뉴 조회에 도움말 등록 여부(HELP_YN) 추가 : sys_help (화면 제목 옆 도움말 아이콘)
+    2026.12.01  Built1  마이페이지 : 비밀번호 변경(updatePassword), 사용자정보 조회 · 수정(selectMyInfo · updateMyInfo) 추가
     =====================================================================================
 -->
 
@@ -199,5 +200,46 @@
           from sys_token st
          where st.expire_date &lt; sysdate
     </delete>
+
+    <!-- =========================================================
+         비밀번호 변경 (마이페이지 SYS90020P)
+         PASSWORD : WAS 에서 만든 해시 (PasswordHasher.encode, 원문 비밀번호는 받지 않음)
+    ========================================================== -->
+    <update id="updatePassword" parameterType="map">
+        update /* SYS10000M.updatePassword */
+               com_user cu
+           set cu.password            = #{PASSWORD}
+              ,cu.last_pw_change_date = sysdate
+              ,cu.update_date         = sysdate
+              ,cu.update_by           = #{USER_ID}
+         where cu.user_id = #{USER_ID}
+    </update>
+
+    <!-- =========================================================
+         본인 사용자정보 조회 (마이페이지 SYS90030P)
+    ========================================================== -->
+    <select id="selectMyInfo" parameterType="map" resultType="map">
+        select /* SYS10000M.selectMyInfo */
+               cu.user_id
+              ,cu.user_name
+              ,cu.email_address
+              ,cu.mobile_number
+          from com_user cu
+         where cu.user_id = #{USER_ID}
+    </select>
+
+    <!-- =========================================================
+         본인 사용자정보 수정 (마이페이지 SYS90030P) : 사용자명, 이메일, 전화번호
+    ========================================================== -->
+    <update id="updateMyInfo" parameterType="map">
+        update /* SYS10000M.updateMyInfo */
+               com_user cu
+           set cu.user_name     = #{USER_NAME}
+              ,cu.email_address = #{EMAIL_ADDRESS}
+              ,cu.mobile_number = #{MOBILE_NUMBER}
+              ,cu.update_date   = sysdate
+              ,cu.update_by     = #{USER_ID}
+         where cu.user_id = #{USER_ID}
+    </update>
 
 </mapper>
