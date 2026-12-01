@@ -8,6 +8,7 @@
         <Static id="stc_code_type" taborder="23" text="*코드유형" left="160" top="33" width="92" height="14" textAlign="right" cssclass="txt_WF_Essential"/>
         <Edit id="edt_code_type" taborder="22" left="257" top="30" width="160" height="20" inputmode="upper"/>
         <Button id="btn_alert" taborder="2" text="alert test" right="20" top="20" width="120" height="30" onclick="btn_alert_onclick"/>
+        <Button id="btn_excel_up" taborder="35" text="엑셀업로드" right="20" top="51" width="100" height="24" tooltiptext="엑셀업로드" onclick="fn_excel_up" cssclass="btn_WF_excelUp"/>
         <!-- 코드유형 그리드: 왼쪽 절반 / 높이는 화면의 35% -->
         <Grid id="grd_code_type" taborder="1" left="20" top="75" right="50%" height="35%" binddataset="ds_code_type">
           <Formats>
@@ -273,6 +274,7 @@
  * 변경일            변경자            변경내역
  *---------------------------------------------------------------------------------------
  *                   Built1            최초작성
+ * 2026-12-01        Built1            엑셀업로드 버튼 추가 (btn_excel_up, alert test 아래) : onclick fn_excel_up 연결 (기능은 추후 구현)
  ***************************************************************************************/
 
 
@@ -532,6 +534,19 @@ this.btn_alert_onclick = function(obj:nexacro.Button,e:nexacro.ClickEventInfo)
 {
 	//alert("sssssss => " + this.gfn_getDate('yyyy-mm-dd'));
 	alert(this.ds_cbo_repeat_cd3.getColumn(this.cbo_repeat_cd3.index, "CODE") + "-" + this.ds_cbo_repeat_cd3.getColumn(this.cbo_repeat_cd3.index, "CODE_NM"));
+};
+
+
+/**
+ * @description  엑셀업로드
+ *               - 엑셀 파일의 데이터를 그리드에 업로드
+ * @event        btn_excel_up : onclick
+ * @param        {obj     : nexacro.Button} 클릭한 버튼
+ * @param        {e       : nexacro.ClickEventInfo} 클릭 이벤트 정보
+ */
+this.fn_excel_up = function(obj:nexacro.Button, e:nexacro.ClickEventInfo)
+{
+    // TODO : 화면에 맞게 구현
 };
 
 

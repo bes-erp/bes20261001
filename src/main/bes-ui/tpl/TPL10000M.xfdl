@@ -44,6 +44,7 @@
               <Button text="행삭제" id="btn_delRow" taborder="3" top="4" width="68" height="24" tooltiptext="행삭제" right="4" onclick="fn_del_row" cssclass="btn_WF_delRow"/>
               <Button id="btn_addRow" taborder="2" top="4" width="68" height="24" tooltiptext="행추가" right="btn_delRow:2" onclick="fn_add_row" cssclass="btn_WF_addRow" text="행추가"/>
               <Button text="엑셀다운로드" id="btn_excel_down" taborder="4" top="4" width="100" height="24" tooltiptext="엑셀다운로드" right="btn_addRow:2" onclick="fn_excel_down" cssclass="btn_WF_excelDown"/>
+              <Button text="엑셀업로드" id="btn_excel_up" taborder="7" top="4" width="100" height="24" tooltiptext="엑셀업로드" right="btn_excel_down:2" cssclass="btn_WF_excelUp"/>
               <Static id="sta_titleCnt" taborder="5" text="| 1,000건" left="sta_gridTitle:4" top="4" width="70" height="24" cssclass="font_WF_titleCnt" fittocontents="width" verticalAlign="middle"/>
             </Layout>
           </Layouts>
@@ -127,6 +128,7 @@
  * 2026-11-29        Built1            화면 제목 옆 프로그램ID 표시 : gfn_showProgramId (프로파일 PGM_ID_SHOW_USER_LIST)
  * 2026-11-29        Built1            셀 복사 알림 : 짧은 알림(1초) → 풍선 도움말(5초, 글자 폭에 맞춤) - 공통 gfn_gridCopyCell 변경
  * 2026-12-01        Built1            화면 제목 글자 위치를 목록 제목과 맞춤 (sta_title left 35 → 29)
+ * 2026-12-01        Built1            엑셀업로드 버튼 추가 (btn_excel_up, 엑셀다운로드 왼쪽, 기능 연결 전)
  ***************************************************************************************/
 
 

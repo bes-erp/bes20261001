@@ -40,6 +40,7 @@
               <Button text="행삭제" id="btn_delRow" taborder="3" top="4" width="68" height="24" tooltiptext="행삭제" right="4" onclick="fn_del_row" cssclass="btn_WF_delRow"/>
               <Button id="btn_addRow" taborder="2" top="4" width="68" height="24" tooltiptext="행추가" right="btn_delRow:2" onclick="fn_add_row" cssclass="btn_WF_addRow" text="행추가"/>
               <Button text="엑셀다운로드" id="btn_excel_down" taborder="4" top="4" width="100" height="24" tooltiptext="엑셀다운로드" right="btn_addRow:2" onclick="fn_excel_down" cssclass="btn_WF_excelDown"/>
+              <Button text="엑셀업로드" id="btn_excel_up" taborder="7" top="4" width="100" height="24" tooltiptext="엑셀업로드" right="btn_excel_down:2" onclick="fn_excel_up" cssclass="btn_WF_excelUp"/>
               <Static id="sta_titleCnt" taborder="5" text="| 1,000건" left="sta_gridTitle:4" top="4" width="70" height="24" cssclass="font_WF_titleCnt" fittocontents="width" verticalAlign="middle"/>
             </Layout>
           </Layouts>
@@ -107,6 +108,7 @@
  * 2026-11-29        Built1            셀 복사 알림 : 풍선 도움말(5초) - 공통 gfn_gridCopyCell 변경
  * 2026-11-30        Built1            서버초기화대상여부(INIT_YN) 컬럼 추가 (체크박스, 넓이 고정) : Y 는 로그인 시 화면(gds_profile)으로 전달
  * 2026-12-01        Built1            화면 제목 글자 위치를 목록 제목과 맞춤 (sta_title left 35 → 29)
+ * 2026-12-01        Built1            엑셀업로드 버튼 추가 (btn_excel_up, 엑셀다운로드 왼쪽) : onclick fn_excel_up 연결 (기능은 추후 구현)
  ***************************************************************************************/
 
 
@@ -229,7 +231,7 @@ this.fn_save = function(obj:nexacro.Button, e:nexacro.ClickEventInfo)
 
 /***************************************************************************************
  * 4. 추가 공통 버튼
- *    행추가, 행삭제, 엑셀다운로드
+ *    행추가, 행삭제, 엑셀다운로드, 엑셀업로드
  ***************************************************************************************/
 /**
  * @description  행추가
@@ -269,6 +271,19 @@ this.fn_excel_down = function(obj:nexacro.Button, e:nexacro.ClickEventInfo)
 {
     // 엑셀다운로드 기능 추후 구현
     this.gfn_msgBox("NM-INF-10010");   // 엑셀다운로드 기능 연결 후 테스트할 예정입니다.
+};
+
+
+/**
+ * @description  엑셀업로드
+ *               - 엑셀 파일의 데이터를 그리드에 업로드
+ * @event        div_title.btn_excel_up : onclick
+ * @param        {obj     : nexacro.Button} 클릭한 버튼
+ * @param        {e       : nexacro.ClickEventInfo} 클릭 이벤트 정보
+ */
+this.fn_excel_up = function(obj:nexacro.Button, e:nexacro.ClickEventInfo)
+{
+    // TODO : 화면에 맞게 구현
 };
 
 
