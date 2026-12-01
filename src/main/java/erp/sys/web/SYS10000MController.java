@@ -22,7 +22,9 @@ import erp.core.log.SysLogAspect;
 import erp.core.util.ClientIp;
 import erp.core.util.ServerEnv;
 import erp.core.util.SessionConst;
+import erp.core.util.SessionUserInfo;
 import erp.sys.service.SYS10000MService;
+import erp.sys.service.impl.SYS10000MServiceimpl;
 import erp.sys.vo.SYS10000MVO;
 import lombok.extern.slf4j.Slf4j;
 import static erp.core.util.MessageFinder.*;
@@ -47,6 +49,8 @@ import static erp.core.util.MessageFinder.*;
  * 2026.11.29        Built1             한글 메시지 → 메시지번호(JM) 적용, 로그인 유지 허용 사용자 확인(checkTokenUser.do) 추가
  * 2026.11.29        Built1             로그인 로그 : 사용자ID · 실패 결과를 요청 속성으로 전달 (SysLogAspect → sys_log)
  * 2026.11.29        Built1             로그인 결과(outLogin)에 실행 환경(SERVER_ENV) 추가
+ * 2026.12.01        Built1             마이페이지 : 비밀번호 변경(changePassword.do, 변경 후 세션 종료),
+ *                                      사용자정보 조회 · 수정(selectMyInfo.do · updateMyInfo.do) 추가
  */
 @Slf4j
 @Controller
@@ -272,6 +276,115 @@ public class SYS10000MController {
         }
 
         return new NexacroResult();
+    }
+
+    /**
+     * @methodName          : changePassword
+     * @author              : Built1
+     * @date                : 2026.12.01
+     * @description         : 비밀번호 변경 (마이페이지 → SYS90020P)
+     *                        - 대상 사용자는 항상 세션 사용자 (화면에서 사용자ID 를 받지 않음)
+     *                        - 현재 비밀번호 확인 → 새 비밀번호 저장 → 로그인 유지 토큰 삭제 → 세션 종료 (화면은 로그인으로 전환)
+     *                        - 실패 시 ErrorCode -1 · ErrorMsg (언어별 메시지)
+     * @param paramMap      : inPassword (CURRENT_PASSWORD, NEW_PASSWORD)
+     * @param request       : HTTP 요청정보
+     * @return              : 처리 결과
+     * @throws Exception
+     */
+    @RequestMapping(value = "changePassword.do")
+    public NexacroResult changePassword(@ParamDataSet(name = "inPassword") Map<String, Object> paramMap
+                                       ,HttpServletRequest request) throws Exception {
+
+        NexacroResult result = new NexacroResult();
+
+        Map<String, Object> reqMap = (paramMap == null) ? Collections.emptyMap() : paramMap;
+
+        String sUserId = SessionUserInfo.getLoginUserRequired().getUserId();
+
+        // 비밀번호는 로그에 기록하지 않음
+        String sMsgNum = service.changePassword(sUserId
+                                               ,toStr(reqMap.get("CURRENT_PASSWORD"))
+                                               ,toStr(reqMap.get("NEW_PASSWORD")));
+
+        if (sMsgNum != null) {
+            result.setErrorCode(-1);
+            result.setErrorMsg(getMessage(sMsgNum, SYS10000MServiceimpl.PASSWORD_MIN_LENGTH));
+            return result;
+        }
+
+        // 변경 완료 : 세션 종료 (새 비밀번호로 다시 로그인)
+        HttpSession session = request.getSession(false);
+
+        if (session != null) {
+            session.invalidate();
+        }
+
+        return result;
+    }
+
+    /**
+     * @methodName          : selectMyInfo
+     * @author              : Built1
+     * @date                : 2026.12.01
+     * @description         : 본인 사용자정보 조회 (마이페이지 → SYS90030P)
+     * @return              : outSelectMyInfo (USER_ID, USER_NAME, EMAIL_ADDRESS, MOBILE_NUMBER)
+     * @throws Exception
+     */
+    @RequestMapping(value = "selectMyInfo.do")
+    public NexacroResult selectMyInfo() throws Exception {
+
+        NexacroResult result = new NexacroResult();
+
+        String sUserId = SessionUserInfo.getLoginUserRequired().getUserId();
+
+        Map<String, Object> myInfoMap = service.selectMyInfo(sUserId);
+
+        result.addDataSet("outSelectMyInfo", myInfoMap == null ? Collections.emptyList() : Collections.singletonList(myInfoMap));
+
+        return result;
+    }
+
+    /**
+     * @methodName          : updateMyInfo
+     * @author              : Built1
+     * @date                : 2026.12.01
+     * @description         : 본인 사용자정보 수정 (마이페이지 → SYS90030P)
+     *                        - 수정 항목 : 사용자명, 이메일, 전화번호 (대상은 항상 세션 사용자)
+     *                        - 수정 후 세션 사용자명 갱신, 화면 gds_user_info 갱신용 outSelectUserInfo 반환
+     * @param paramMap      : inMyInfo (USER_NAME, EMAIL_ADDRESS, MOBILE_NUMBER)
+     * @param session       : HTTP 세션
+     * @return              : outSelectUserInfo
+     * @throws Exception
+     */
+    @RequestMapping(value = "updateMyInfo.do")
+    public NexacroResult updateMyInfo(@ParamDataSet(name = "inMyInfo") Map<String, Object> paramMap
+                                     ,HttpSession session) throws Exception {
+
+        NexacroResult result = new NexacroResult();
+
+        Map<String, Object> reqMap = (paramMap == null) ? Collections.emptyMap() : paramMap;
+
+        SYS10000MVO sessionUserVO = SessionUserInfo.getLoginUserRequired();
+
+        // 사용자명 필수 (화면 검증과 별개로 서버에서도 확인)
+        String sUserName = reqMap.get("USER_NAME") == null ? "" : String.valueOf(reqMap.get("USER_NAME")).trim();
+
+        if (isBlank(sUserName)) {
+            result.setErrorCode(-1);
+            result.setErrorMsg(getMessage("JM-ERR-10060"));   // 필수 항목을 입력하시기 바랍니다.
+            return result;
+        }
+
+        service.updateMyInfo(sessionUserVO.getUserId(), reqMap);
+
+        // 세션 사용자명 갱신 (사용자정보 뷰 : USER_NM · EMP_NM = com_user.user_name)
+        sessionUserVO.setUserNm(sUserName);
+        sessionUserVO.setEmpNm(sUserName);
+        session.setAttribute(SessionConst.LOGIN_USER, sessionUserVO);
+
+        result.addDataSet("outSelectUserInfo", Collections.singletonList(toUserInfoMap(sessionUserVO)));   // gds_user_info
+
+        return result;
     }
 
     /**

@@ -24,6 +24,7 @@ import lombok.extern.slf4j.Slf4j;
  * 2026.11.16  Built1  비밀번호 검증 WAS 이관 (PL/SQL login_password_p 사용 중지), Map 키 대문자 규칙 적용
  * 2026.11.28  Built1  공통 DAO(CommonDao) 적용 (SYS10000MMapper 미사용), 로그인 유지 토큰 추가
  * 2026.11.29  Built1  한글 메시지 → 메시지번호(JM) 반환 (컨트롤러에서 언어별 변환), 로그인 유지 허용 사용자(프로파일) 추가
+ * 2026.12.01  Built1  마이페이지 : 비밀번호 변경(changePassword), 사용자정보 조회 · 수정(selectMyInfo · updateMyInfo) 추가
  * </pre>
  */
 @Slf4j
@@ -40,6 +41,15 @@ public class SYS10000MServiceimpl implements SYS10000MService {
     private static final String MSG_TOKEN_FAIL  = "JM-ALT-10060";   // 저장된 로그인 정보가 만료되었습니다. 비밀번호를 입력해 주세요.
     private static final String MSG_USER_END    = "JM-ALT-10070";   // 종료된 사용자 계정입니다.
     private static final String MSG_USER_LOCK   = "JM-ALT-10080";   // 사용자 계정이 잠겼습니다. 관리자에게 문의해 주세요.
+
+    /** 마이페이지 비밀번호 변경 메시지번호 */
+    private static final String MSG_REQUIRED    = "JM-ERR-10060";   // 필수 항목을 입력하시기 바랍니다.
+    private static final String MSG_PW_CURRENT  = "JM-ALT-10120";   // 현재 비밀번호가 올바르지 않습니다.
+    private static final String MSG_PW_LENGTH   = "JM-ALT-10130";   // 비밀번호는 {1}자 이상이어야 합니다.
+    private static final String MSG_PW_SAME     = "JM-ALT-10140";   // 새 비밀번호는 현재 비밀번호와 다르게 입력해야 합니다.
+
+    /** 비밀번호 최소 길이 (DB bcom.com_user_pkg.change_password_p 와 같은 기준) */
+    public static final int PASSWORD_MIN_LENGTH = 8;
 
     /** 로그인 유지 허용 사용자 프로파일 : 쉼표 구분, * 전체, 빈 값 사용 안 함 */
     private static final String PROFILE_TOKEN_USER = "LOGIN_TOKEN_USER_LIST";
@@ -197,6 +207,58 @@ public class SYS10000MServiceimpl implements SYS10000MService {
         return allDataMap;
     }
 
+    @Override
+    @Transactional
+    public String changePassword(String userId, String currentPassword, String newPassword) throws Exception {
+
+        // 1. 입력값 확인 (화면 검증과 별개로 서버에서도 확인)
+        if (isEmpty(userId) || isEmpty(currentPassword) || isEmpty(newPassword)) return MSG_REQUIRED;
+        if (newPassword.length() < PASSWORD_MIN_LENGTH)                           return MSG_PW_LENGTH;
+
+        // 2. 현재 비밀번호 확인
+        Map<String, Object> user = commonDao.selectOne(NS + "selectLoginPassword", userId);
+
+        if (user == null || !PasswordHasher.verify(currentPassword, (String) user.get("PASSWORD"))) {
+            log.debug("## [ CHANGE PW ] 현재 비밀번호 불일치 : {}", userId);
+            return MSG_PW_CURRENT;
+        }
+
+        // 3. 새 비밀번호가 현재 비밀번호와 같으면 변경 불가
+        if (newPassword.equals(currentPassword)) return MSG_PW_SAME;
+
+        // 4. 새 비밀번호 저장 (PBKDF2-SHA256 해시, 최종비밀번호변경일자 갱신)
+        Map<String, Object> paramMap = param("USER_ID", userId);
+        paramMap.put("PASSWORD", PasswordHasher.encode(newPassword));
+
+        commonDao.update(NS + "updatePassword", paramMap);
+
+        // 5. 로그인 유지 토큰 삭제 (다른 PC · 브라우저의 자동 로그인도 해제)
+        commonDao.delete(NS + "deleteToken", param("USER_ID", userId));
+
+        log.info("## [ CHANGE PW ] 비밀번호 변경 완료 : {}", userId);
+
+        return null;
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Map<String, Object> selectMyInfo(String userId) {
+        return commonDao.selectOne(NS + "selectMyInfo", param("USER_ID", userId));
+    }
+
+    @Override
+    @Transactional
+    public int updateMyInfo(String userId, Map<String, Object> paramMap) {
+
+        // 수정 대상은 항상 세션 사용자 (화면에서 받은 USER_ID 는 사용하지 않음)
+        Map<String, Object> updateMap = param("USER_ID", userId);
+        updateMap.put("USER_NAME",     trim(paramMap.get("USER_NAME")));
+        updateMap.put("EMAIL_ADDRESS", trim(paramMap.get("EMAIL_ADDRESS")));
+        updateMap.put("MOBILE_NUMBER", trim(paramMap.get("MOBILE_NUMBER")));
+
+        return commonDao.update(NS + "updateMyInfo", updateMap);
+    }
+
     // 계정 상태 확인 (사용 종료 · 잠김), 정상이면 null
     private Map<String, Object> checkUserState(Map<String, Object> user) {
         if (!"Y".equals(user.get("USER_YN"))) return result(RESULT_FAIL, MSG_USER_END);    // 종료된 사용자 계정입니다.
@@ -249,6 +311,16 @@ public class SYS10000MServiceimpl implements SYS10000MService {
         Map<String, Object> map = new HashMap<>();
         map.put(key, value);
         return map;
+    }
+
+    // 빈 값 여부
+    private boolean isEmpty(String str) {
+        return str == null || str.isEmpty();
+    }
+
+    // 앞뒤 공백 제거 (null 은 null)
+    private String trim(Object obj) {
+        return obj == null ? null : String.valueOf(obj).trim();
     }
 
     // 문자열 길이 제한 (DB 컬럼 크기)

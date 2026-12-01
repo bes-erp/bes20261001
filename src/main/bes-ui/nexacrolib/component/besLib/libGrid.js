@@ -17,6 +17,7 @@
  ● this.gfn_gridCheckReset 			: 그리드 헤더 체크박스 초기화 함수
  ● this.gfn_gridCopyCell 			: 그리드 셀 더블클릭 값 복사 + 셀 아래 풍선 도움말 5초 표시 (oncelldblclick 에 연결)
  ● this.gfn_gridFitCol            : 그리드 컬럼을 화면 폭에 맞춤 (No · 체크박스 등 지정 컬럼은 넓이 고정, 화면 크기 변경 시 자동)
+ ● this.gfn_gridAlign             : 그리드 공통 정렬 (ID 컬럼 : 쉼표 없이 가운데, 넓이 고정 컬럼 : 가운데) - gfn_gridFitCol 에서 자동 호출
 */
 
 
@@ -428,6 +429,7 @@ pForm._gfn_cellTipTimer = function(obj, e)
  * @example         this.gfn_gridFitCol(this.grd_profile);            // No · 체크박스 고정
  *                  this.gfn_gridFitCol(this.grd_list, [0, 1, 2]);    // 앞 3개 컬럼 고정
  * @since           2026-11-29
+ * @history         2026-12-01 : 처음 1회 공통 정렬(gfn_gridAlign) 적용 (ID 컬럼 쉼표 제거 · 가운데, 넓이 고정 컬럼 가운데)
  */
 pForm.gfn_gridFitCol = function(objGrid, arrFixedCol)
 {
@@ -446,6 +448,9 @@ pForm.gfn_gridFitCol = function(objGrid, arrFixedCol)
         }
         objGrid._gfv_fitBase  = arrBase;
         objGrid._gfv_fitFixed = arrFixedCol || [0, 1];
+
+        // 공통 정렬 (2026-12-01) : ID 컬럼 쉼표 제거 · 가운데, 넓이 고정 컬럼 가운데
+        this.gfn_gridAlign(objGrid, objGrid._gfv_fitFixed);
 
         // 그리드 크기 변경 시 다시 맞춤
         objGrid.addEventHandler("onsize", function(obj, e) { this.gfn_gridFitCol(obj); }, this);
@@ -490,5 +495,72 @@ pForm.gfn_gridFitCol = function(objGrid, arrFixedCol)
             nUsed += nSize;
         }
         objGrid.setFormatColProperty(i, "size", nSize);
+    }
+};
+
+
+/**
+ * @description     그리드 공통 정렬 (2026-12-01 공통 적용)
+ *                  - ID 컬럼        : 숫자 표시(쉼표) 제거 + 가운데 정렬
+ *                    · 판단 기준 : 바인드 컬럼명이 _ID 로 끝나거나(USER_ID, EMP_ID ...) 헤더 글자가 ID 로 끝남(프로파일ID ...)
+ *                  - 넓이 고정 컬럼 : 가운데 정렬 (gfn_gridFitCol 의 고정 컬럼 : No · 체크박스 · 일자 · 여부 등)
+ *                  - Body 셀만 변경 (헤더는 그대로), 그리드 포맷에 직접 지정한 다른 속성은 유지
+ *                  - gfn_gridFitCol 처음 호출 시 자동 실행 (따로 호출할 필요 없음)
+ * @param           {objGrid     : nexacro.Grid} 대상 그리드
+ * @param           {arrFixedCol : Array       } 넓이 고정 컬럼 인덱스 (생략 시 [0, 1] : No, 체크박스)
+ * @return          없음
+ * @example         this.gfn_gridAlign(this.grd_list, [0, 1, 5]);
+ * @since           2026-12-01
+ */
+pForm.gfn_gridAlign = function(objGrid, arrFixedCol)
+{
+    if (!objGrid) return;
+
+    var arrFixed = arrFixedCol || [0, 1];
+
+    // 헤더 글자 (컬럼 인덱스별, 앞의 * 필수 표시 · 꾸밈 태그 제거)
+    var objHead  = {};
+    var nHeadCnt = objGrid.getCellCount("head");
+
+    for (var i = 0; i < nHeadCnt; i++)
+    {
+        var nHeadCol = parseInt(objGrid.getCellProperty("head", i, "col"), 10) || 0;
+        var sHead    = String(objGrid.getCellProperty("head", i, "text") || "");
+
+        sHead = sHead.replace(/<[^>]*>/g, "").replace(/^\s*\*/, "").trim();
+
+        if (!objHead.hasOwnProperty(nHeadCol)) objHead[nHeadCol] = sHead;
+    }
+
+    var nBodyCnt = objGrid.getCellCount("body");
+
+    for (var i = 0; i < nBodyCnt; i++)
+    {
+        var nCol  = parseInt(objGrid.getCellProperty("body", i, "col"), 10) || 0;
+        var sText = String(objGrid.getCellProperty("body", i, "text") || "");
+        var sBind = (sText.indexOf("bind:") == 0) ? sText.substr(5).trim() : "";
+        var sHead = objHead[nCol] || "";
+
+        // 1. ID 컬럼 : 쉼표 제거 + 가운데
+        var bId = /(^|_)ID$/i.test(sBind) || /ID$/i.test(sHead);
+
+        if (bId)
+        {
+            var sDisplay = String(objGrid.getCellProperty("body", i, "displaytype") || "");
+
+            if (sDisplay == "number" || sDisplay == "currency")
+            {
+                objGrid.setCellProperty("body", i, "displaytype", "normal");
+            }
+
+            objGrid.setCellProperty("body", i, "textAlign", "center");
+            continue;
+        }
+
+        // 2. 넓이 고정 컬럼 : 가운데
+        if (arrFixed.indexOf(nCol) >= 0)
+        {
+            objGrid.setCellProperty("body", i, "textAlign", "center");
+        }
     }
 };
