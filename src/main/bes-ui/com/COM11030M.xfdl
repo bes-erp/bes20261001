@@ -10,7 +10,7 @@
         <Div id="div_com" taborder="4" text="28" left="10" top="sta_margin_top:0" height="28" right="10">
           <Layouts>
             <Layout>
-              <Static id="sta_title" taborder="0" text="메뉴등록" left="35" top="2" width="229" height="24" cssclass="font_WF_title" fittocontents="width"/>
+              <Static id="sta_title" taborder="0" text="메뉴등록" left="29" top="2" width="229" height="24" cssclass="font_WF_title" fittocontents="width"/>
               <Button id="btn_pageTitle" taborder="1" left="0" top="2" width="24" height="24" cssclass="btn_WF_pageTitle"/>
               <Button id="btn_save" taborder="2" top="2" height="24" right="4" width="68" onclick="fn_save" tooltiptext="저장" cssclass="btn_WF_save" text="저장"/>
             </Layout>
