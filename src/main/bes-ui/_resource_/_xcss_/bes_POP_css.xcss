@@ -18,6 +18,7 @@
  *                      클릭 상태는 [userstatus=pushed] 만 사용 ([status=pushed] 는 넥사크로 미지원)
  *                      버튼 상태(오버·포커스·클릭) 마다 -nexa-edge : none 지정 (테마 기본 버튼 이미지가 덮어써 글자가 안 보이던 문제)
  * 2026-11-29  Built1  도움말 팝업(SYS90010P) : 머리글 · 아이콘 · 제목 · 내용 (sta_POP_help*)
+ * 2026-12-01  Built1  비밀번호 변경 팝업(SYS90020P) 비밀번호 보기 버튼 : btn_POP_pwShow / btn_POP_pwHide (로그인 화면과 같은 눈 아이콘)
  * 2026-11-30  Built1  도움말 팝업 시안 E (간결형) : 항목 제목 · 구분선 · 주의 사항 강조 박스 · 번호 배지 · 글머리 기호 (sta_POP_helpSec*, sta_POP_helpLine, sta_POP_helpCallout, sta_POP_helpNum, sta_POP_helpBullet)
  ***************************************************************************************/
 
@@ -353,6 +354,34 @@
 {
     color : #D0663F;
     font : bold 13px/1.65 "BESFont", "Malgun Gothic", "Arial";
+}
+
+/* 비밀번호 보기 버튼 (눈 뜬 아이콘) : 비밀번호가 ●●● 로 가려진 상태 (로그인 besLoginPwShow 와 같은 이미지) */
+.Button.btn_POP_pwShow,
+.Button.btn_POP_pwShow[status=mouseover],
+.Button.btn_POP_pwShow[status=focused],
+.Button.btn_POP_pwShow[userstatus=pushed]
+{
+    background : transparent;
+    -nexa-icon : URL('theme://bes_image/login/login_eye.png');
+    -nexa-padding : 0px;
+    -nexa-border : 0px none;
+    -nexa-edge : none;
+    cursor : pointer;
+}
+
+/* 비밀번호 숨기기 버튼 (눈 감은 아이콘) : 비밀번호가 보이는 상태 */
+.Button.btn_POP_pwHide,
+.Button.btn_POP_pwHide[status=mouseover],
+.Button.btn_POP_pwHide[status=focused],
+.Button.btn_POP_pwHide[userstatus=pushed]
+{
+    background : transparent;
+    -nexa-icon : URL('theme://bes_image/login/login_eye_off.png');
+    -nexa-padding : 0px;
+    -nexa-border : 0px none;
+    -nexa-edge : none;
+    cursor : pointer;
 }
 ]]></CSSData>
 </XCSS>

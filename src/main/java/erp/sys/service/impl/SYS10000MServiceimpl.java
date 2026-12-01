@@ -24,6 +24,8 @@ import lombok.extern.slf4j.Slf4j;
  * 2026.11.16  Built1  비밀번호 검증 WAS 이관 (PL/SQL login_password_p 사용 중지), Map 키 대문자 규칙 적용
  * 2026.11.28  Built1  공통 DAO(CommonDao) 적용 (SYS10000MMapper 미사용), 로그인 유지 토큰 추가
  * 2026.11.29  Built1  한글 메시지 → 메시지번호(JM) 반환 (컨트롤러에서 언어별 변환), 로그인 유지 허용 사용자(프로파일) 추가
+ * 2026.12.01  Built1  비밀번호 규칙 : 8자 이상 + 특수문자 포함
+ * 2026.12.01  Built1  비밀번호 정책 : 영문 · 숫자 포함, 사용자ID 포함 불가, 같은 문자 연속 불가 추가 (JM-ALT-10150 · 10160)
  * 2026.12.01  Built1  마이페이지 : 비밀번호 변경(changePassword), 사용자정보 조회 · 수정(selectMyInfo · updateMyInfo) 추가
  * </pre>
  */
@@ -45,11 +47,19 @@ public class SYS10000MServiceimpl implements SYS10000MService {
     /** 마이페이지 비밀번호 변경 메시지번호 */
     private static final String MSG_REQUIRED    = "JM-ERR-10060";   // 필수 항목을 입력하시기 바랍니다.
     private static final String MSG_PW_CURRENT  = "JM-ALT-10120";   // 현재 비밀번호가 올바르지 않습니다.
-    private static final String MSG_PW_LENGTH   = "JM-ALT-10130";   // 비밀번호는 {1}자 이상이어야 합니다.
+    private static final String MSG_PW_LENGTH   = "JM-ALT-10130";   // 비밀번호는 {1}자 이상이며 영문 · 숫자 · 특수문자를 각각 1자 이상 포함해야 합니다.
     private static final String MSG_PW_SAME     = "JM-ALT-10140";   // 새 비밀번호는 현재 비밀번호와 다르게 입력해야 합니다.
+    private static final String MSG_PW_USER_ID  = "JM-ALT-10150";   // 사용자ID가 포함된 비밀번호는 사용할 수 없습니다.
+    private static final String MSG_PW_REPEAT   = "JM-ALT-10160";   // 같은 문자가 연속된 비밀번호는 사용할 수 없습니다.
 
     /** 비밀번호 최소 길이 (DB bcom.com_user_pkg.change_password_p 와 같은 기준) */
     public static final int PASSWORD_MIN_LENGTH = 8;
+
+    /** 비밀번호 특수문자 (키보드 기호 1개 이상 포함, 화면 SYS90020P.fv_specialChar 와 같은 기준) */
+    private static final java.util.regex.Pattern PASSWORD_SPECIAL = java.util.regex.Pattern.compile("[!-/:-@\\[-`{-~]");
+    private static final java.util.regex.Pattern PASSWORD_LETTER  = java.util.regex.Pattern.compile("[A-Za-z]");
+    private static final java.util.regex.Pattern PASSWORD_DIGIT   = java.util.regex.Pattern.compile("[0-9]");
+    private static final java.util.regex.Pattern PASSWORD_REPEAT  = java.util.regex.Pattern.compile("(.)\\1");   // 같은 문자 2번 연속
 
     /** 로그인 유지 허용 사용자 프로파일 : 쉼표 구분, * 전체, 빈 값 사용 안 함 */
     private static final String PROFILE_TOKEN_USER = "LOGIN_TOKEN_USER_LIST";
@@ -213,7 +223,13 @@ public class SYS10000MServiceimpl implements SYS10000MService {
 
         // 1. 입력값 확인 (화면 검증과 별개로 서버에서도 확인)
         if (isEmpty(userId) || isEmpty(currentPassword) || isEmpty(newPassword)) return MSG_REQUIRED;
-        if (newPassword.length() < PASSWORD_MIN_LENGTH)                           return MSG_PW_LENGTH;
+        if (newPassword.length() < PASSWORD_MIN_LENGTH
+         || !PASSWORD_LETTER.matcher(newPassword).find()
+         || !PASSWORD_DIGIT.matcher(newPassword).find()
+         || !PASSWORD_SPECIAL.matcher(newPassword).find())                        return MSG_PW_LENGTH;    // 8자 이상 + 영문 · 숫자 · 특수문자
+        if (newPassword.toUpperCase().contains(userId.toUpperCase()))            return MSG_PW_USER_ID;   // 사용자ID 포함 불가
+        if (PASSWORD_REPEAT.matcher(newPassword).find())                          return MSG_PW_REPEAT;    // 같은 문자 연속 불가
+        // 대소문자 구분 : 해시 비교(PasswordHasher.verify)가 대소문자를 구분 / 로그인 5회 실패 잠금 : login_result_p
 
         // 2. 현재 비밀번호 확인
         Map<String, Object> user = commonDao.selectOne(NS + "selectLoginPassword", userId);

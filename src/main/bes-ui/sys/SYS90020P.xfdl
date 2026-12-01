@@ -1,6 +1,6 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <FDL version="2.1">
-  <Form id="SYS90020P" width="420" height="290" titletext="비밀번호 변경" cssclass="frm_POP_msgBox" onload="fn_init" onkeydown="SYS90020P_onkeydown">
+  <Form id="SYS90020P" width="420" height="300" titletext="비밀번호 변경" cssclass="frm_POP_msgBox" onload="fn_init" onkeydown="SYS90020P_onkeydown">
     <Objects>
       <Dataset id="ds_password">
         <ColumnInfo>
@@ -24,13 +24,20 @@
  *                   - 호출 : 상단 사용자정보 팝업(Form_Top) → [비밀번호 변경]
  *                   - 서버 : sys/SYS10000M/changePassword.do (현재 비밀번호 확인 → 새 비밀번호 저장 → 세션 종료)
  *                   - 변경 완료 시 close("CHANGED") → Form_Top 에서 안내 후 로그인 화면으로 전환
- *                   - 비밀번호 규칙 : 8자 이상 (서버 SYS10000MServiceimpl.PASSWORD_MIN_LENGTH 와 같게 유지)
+ *                   - 비밀번호 규칙 : 8자 이상, 영문 · 숫자 · 특수문자 각 1자 이상, 사용자ID 포함 불가, 같은 문자 연속 불가
+ *                                     (서버 SYS10000MServiceimpl 와 같게 유지)
  *---------------------------------------------------------------------------------------
  * 변경일            변경자            변경내역
  *---------------------------------------------------------------------------------------
  * 2026-12-01        Built1            최초작성
  * 2026-12-01        Built1            필수 항목 * 붉은색 표시 (현재 비밀번호 · 새 비밀번호 · 새 비밀번호 확인, 공통 LIB gfn_essential)
  * 2026-12-01        Built1            새 비밀번호 · 새 비밀번호 확인 입력 점(●) 색상 : 필수 * 와 같은 붉은색 (#D64545)
+ * 2026-12-01        Built1            비밀번호 보기(눈 아이콘) 버튼 3개 추가 : 누르고 있는 동안만 표시 (로그인 화면과 같은 방식, fn_setPasswordView)
+ * 2026-12-01        Built1            브라우저(크롬 등) 비밀번호 저장 안내 차단 : 웹에서는 password 입력칸 대신 일반 입력칸 + 글자 가림(-webkit-text-security) (fn_setMask)
+ *                                     넥사크로 런타임(NRE) 또는 가림 적용이 안 되는 환경은 기존 password 속성 사용
+ * 2026-12-01        Built1            비밀번호 규칙 : 8자 이상 + 특수문자 포함 (fv_specialChar)
+ * 2026-12-01        Built1            비밀번호 정책 적용 : 8자 이상, 영문 · 숫자 · 특수문자 각 1자 이상, 사용자ID 포함 불가, 같은 문자 연속 불가
+ *                                     (대소문자 구분, 로그인 5회 실패 잠금은 서버 · DB 에서 처리), 안내 문구 2줄 · 팝업 높이 300
  ***************************************************************************************/
 
 /***************************************************************************************
@@ -43,11 +50,17 @@ this.fv_svcUrl = "svcUrl::sys/SYS10000M/";
 // 비밀번호 최소 길이 (서버와 같은 기준)
 this.fv_minLength = 8;
 
+// 특수문자 (키보드 기호 : ! " # $ % & ' ( ) * + , - . / : ; < = > ? @ [ \ ] ^ _ ` { | } ~)
+this.fv_specialChar = /[!-\/:-@\[-`{-~]/;
+this.fv_letter      = /[A-Za-z]/;
+this.fv_digit       = /[0-9]/;
+this.fv_repeatChar  = /(.)\1/;      // 같은 문자 2번 연속 (aa, 11, !!)
+
 // 화면 문구 (언어별)
 this.fv_text =
 {
-    "KO" : { "title" : "비밀번호 변경",   "cur" : "현재 비밀번호",    "new" : "새 비밀번호",  "cfm" : "새 비밀번호 확인",     "hint" : "비밀번호는 8자 이상 입력해 주세요.", "ok" : "변경",   "close" : "닫기" },
-    "EN" : { "title" : "Change Password", "cur" : "Current password", "new" : "New password", "cfm" : "Confirm new password", "hint" : "Enter at least 8 characters.",        "ok" : "Change", "close" : "Close" }
+    "KO" : { "title" : "비밀번호 변경",   "cur" : "현재 비밀번호",    "new" : "새 비밀번호",  "cfm" : "새 비밀번호 확인",     "hint" : "8자 이상, 영문 · 숫자 · 특수문자(!@#$ 등) 포함\n같은 문자 연속 · 사용자ID 포함 불가", "ok" : "변경",   "close" : "닫기" },
+    "EN" : { "title" : "Change Password", "cur" : "Current password", "new" : "New password", "cfm" : "Confirm new password", "hint" : "8+ chars with letter, number, special char.\nNo repeated chars or user ID.",        "ok" : "Change", "close" : "Close" }
 };
 
 this.fv_lang = "KO";
@@ -80,6 +93,11 @@ this.fn_init = function(obj:nexacro.Form, e:nexacro.LoadEventInfo)
     // 필수 항목 * 붉은색 (공통 LIB)
     this.gfn_essential(this);
 
+    // 비밀번호 입력칸 가림 : 브라우저 비밀번호 저장 안내가 뜨지 않도록 (웹)
+    this.fn_setMask(this.edt_curPw, true);
+    this.fn_setMask(this.edt_newPw, true);
+    this.fn_setMask(this.edt_cfmPw, true);
+
     this.edt_curPw.setFocus();
 };
 
@@ -104,10 +122,26 @@ this.btn_ok_onclick = function(obj, e)
     if (sNewPw == "") { this.fn_alert("NM-ALT-10010", [objText["new"]], this.edt_newPw); return; }   // {1} 항목은 필수입니다.
     if (sCfmPw == "") { this.fn_alert("NM-ALT-10010", [objText["cfm"]], this.edt_cfmPw); return; }   // {1} 항목은 필수입니다.
 
-    // 2. 길이
-    if (sNewPw.length < this.fv_minLength)
+    // 2. 길이 · 영문 · 숫자 · 특수문자
+    if (sNewPw.length < this.fv_minLength
+     || !this.fv_letter.test(sNewPw) || !this.fv_digit.test(sNewPw) || !this.fv_specialChar.test(sNewPw))
     {
-        this.fn_alert("NM-ALT-10200", [this.fv_minLength], this.edt_newPw);   // 비밀번호는 {1}자 이상 입력해 주세요.
+        this.fn_alert("NM-ALT-10200", [this.fv_minLength], this.edt_newPw);   // 비밀번호는 {1}자 이상이며 영문 · 숫자 · 특수문자를 각각 1자 이상 포함하여 입력해 주세요.
+        return;
+    }
+
+    // 2-1. 사용자ID 포함 불가 (대소문자 무시)
+    var sUserId = String(this.gUserId || "").toUpperCase();
+    if (sUserId != "" && sNewPw.toUpperCase().indexOf(sUserId) >= 0)
+    {
+        this.fn_alert("NM-ALT-10240", null, this.edt_newPw);   // 비밀번호에 사용자ID를 포함할 수 없습니다.
+        return;
+    }
+
+    // 2-2. 같은 문자 연속 불가
+    if (this.fv_repeatChar.test(sNewPw))
+    {
+        this.fn_alert("NM-ALT-10250", null, this.edt_newPw);   // 같은 문자를 연속으로 입력할 수 없습니다.
         return;
     }
 
@@ -209,6 +243,92 @@ this.fn_alertCallback = function(sMessageNum, sReturn)
 };
 
 /**
+ * @description  비밀번호 보기 / 숨기기 (로그인 화면 fn_setPasswordView 와 같은 방식)
+ *               - bView true  : 입력한 비밀번호를 글자로 표시, 아이콘 눈 감음(btn_POP_pwHide)
+ *               - bView false : ●●● 로 표시, 아이콘 눈 뜸(btn_POP_pwShow)
+ * @param        {objBtn : nexacro.Button} 눈 아이콘 버튼 (btn_curPwView · btn_newPwView · btn_cfmPwView)
+ * @param        {bView  : Boolean}        보기 여부
+ */
+this.fn_setPasswordView = function(objBtn, bView)
+{
+    var objEdit = this.fn_getPwEdit(objBtn);
+    if (!objEdit) return;
+
+    this.fn_setMask(objEdit, !bView);
+    objBtn.set_cssclass(bView ? "btn_POP_pwHide" : "btn_POP_pwShow");
+};
+
+/**
+ * @description  비밀번호 입력칸 가림 설정
+ *               - 웹 브라우저 : password 입력칸(type=password)을 쓰면 변경 후 크롬 등에서 "비밀번호를 저장하시겠습니까?" 가 뜸
+ *                 → 일반 입력칸으로 두고 글자만 ● 로 가림 (-webkit-text-security, 크롬 · 엣지 · 웨일 등)
+ *               - 넥사크로 런타임(NRE) 또는 입력 요소를 찾지 못하면 password 속성 사용 (기존 방식)
+ * @param        {objEdit : nexacro.Edit} 비밀번호 입력칸
+ * @param        {bMask   : Boolean}      true : ● 로 가림, false : 글자 표시
+ */
+this.fn_setMask = function(objEdit, bMask)
+{
+    if (!objEdit) return;
+
+    if (nexacro._Browser != "Runtime")
+    {
+        try
+        {
+            objEdit.set_password(false);
+
+            var objInput = objEdit._input_element ? objEdit._input_element.handle : null;
+
+            if (objInput && objInput.style)
+            {
+                objInput.style.webkitTextSecurity = bMask ? "disc" : "none";
+                objInput.setAttribute("autocomplete", "off");
+                return;
+            }
+        }
+        catch (e) {}
+    }
+
+    // 런타임 · 가림 적용 불가 : password 속성
+    objEdit.set_password(bMask);
+};
+
+/**
+ * @description  눈 아이콘 버튼과 짝인 비밀번호 입력칸 (btn_curPwView → edt_curPw)
+ */
+this.fn_getPwEdit = function(objBtn)
+{
+    var sEditId = "edt_" + String(objBtn.id).replace("btn_", "").replace("View", "");
+    return this[sEditId];
+};
+
+/**
+ * @description  눈 아이콘 : 마우스를 누르고 있는 동안만 비밀번호 표시
+ */
+this.fn_pwView_onlbuttondown = function(obj, e)
+{
+    this.fn_setPasswordView(obj, true);
+};
+
+/**
+ * @description  눈 아이콘 : 마우스를 떼면 다시 ●●● 로 표시하고 입력칸으로 포커스 이동
+ */
+this.fn_pwView_onlbuttonup = function(obj, e)
+{
+    this.fn_setPasswordView(obj, false);
+
+    var objEdit = this.fn_getPwEdit(obj);
+    if (objEdit) objEdit.setFocus();
+};
+
+/**
+ * @description  눈 아이콘 : 누른 채로 버튼 밖으로 벗어나면 다시 ●●● 로 표시
+ */
+this.fn_pwView_onmouseleave = function(obj, e)
+{
+    this.fn_setPasswordView(obj, false);
+};
+
+/**
  * @description  키 입력 : Enter 다음 칸 · 마지막 칸이면 변경, Esc 닫기
  */
 this.SYS90020P_onkeydown = function(obj:nexacro.Form, e:nexacro.KeyEventInfo)
@@ -225,21 +345,24 @@ this.SYS90020P_onkeydown = function(obj:nexacro.Form, e:nexacro.KeyEventInfo)
 };
 ]]></Script>
     <Layouts>
-      <Layout height="290" width="420">
+      <Layout height="300" width="420">
         <Static id="sta_frame" taborder="0" left="0" top="0" right="0" bottom="0" cssclass="sta_POP_msgFrame"/>
         <Static id="sta_head" taborder="1" left="1" top="1" right="1" height="44" cssclass="sta_POP_helpHead"/>
         <Static id="sta_foot" taborder="2" left="1" right="1" bottom="1" height="53" cssclass="sta_POP_msgFoot"/>
         <Static id="sta_title" taborder="3" left="20" top="10" width="300" height="24" text="비밀번호 변경" verticalAlign="middle" cssclass="sta_POP_helpTitle"/>
         <Static id="sta_curPw" taborder="4" left="24" top="70" width="120" height="28" text="*현재 비밀번호" verticalAlign="middle" cssclass="font_WF"/>
-        <Edit id="edt_curPw" taborder="5" left="150" top="70" right="24" height="28" password="true" maxlength="100" cssclass="font_WF"/>
+        <Edit id="edt_curPw" taborder="5" left="150" top="70" right="24" height="28" password="true" maxlength="100" padding="0px 32px 0px 8px" cssclass="font_WF"/>
         <Static id="sta_newPw" taborder="6" left="24" top="110" width="120" height="28" text="*새 비밀번호" verticalAlign="middle" cssclass="font_WF"/>
-        <Edit id="edt_newPw" taborder="7" left="150" top="110" right="24" height="28" password="true" maxlength="100" color="#D64545" cssclass="font_WF"/>
+        <Edit id="edt_newPw" taborder="7" left="150" top="110" right="24" height="28" password="true" maxlength="100" color="#D64545" padding="0px 32px 0px 8px" cssclass="font_WF"/>
         <Static id="sta_cfmPw" taborder="8" left="24" top="150" width="120" height="28" text="*새 비밀번호 확인" verticalAlign="middle" cssclass="font_WF"/>
-        <Edit id="edt_cfmPw" taborder="9" left="150" top="150" right="24" height="28" password="true" maxlength="100" color="#D64545" cssclass="font_WF"/>
-        <Static id="sta_hint" taborder="10" left="150" top="184" right="24" height="22" text="비밀번호는 8자 이상 입력해 주세요." verticalAlign="middle" cssclass="sta_POP_msgNum"/>
+        <Edit id="edt_cfmPw" taborder="9" left="150" top="150" right="24" height="28" password="true" maxlength="100" color="#D64545" padding="0px 32px 0px 8px" cssclass="font_WF"/>
+        <Static id="sta_hint" taborder="10" left="150" top="184" right="24" height="38" text="" verticalAlign="top" wordWrap="char" cssclass="sta_POP_msgNum"/>
         <Button id="btn_ok" taborder="11" bottom="12" right="104" width="80" height="30" text="변경" cssclass="btn_POP_yes" onclick="btn_ok_onclick"/>
         <Button id="btn_cancel" taborder="12" bottom="12" right="16" width="80" height="30" text="닫기" cssclass="btn_POP_no" onclick="fn_close"/>
         <Button id="btn_close" taborder="13" top="10" right="13" width="24" height="24" text="×" cssclass="btn_POP_msgClose" onclick="fn_close"/>
+        <Button id="btn_curPwView" taborder="14" top="72" right="28" width="30" height="24" text="" tabstop="false" cssclass="btn_POP_pwShow" cursor="pointer" tooltiptext="누르고 있는 동안 비밀번호 보기" onlbuttondown="fn_pwView_onlbuttondown" onlbuttonup="fn_pwView_onlbuttonup" onmouseleave="fn_pwView_onmouseleave"/>
+        <Button id="btn_newPwView" taborder="15" top="112" right="28" width="30" height="24" text="" tabstop="false" cssclass="btn_POP_pwShow" cursor="pointer" tooltiptext="누르고 있는 동안 비밀번호 보기" onlbuttondown="fn_pwView_onlbuttondown" onlbuttonup="fn_pwView_onlbuttonup" onmouseleave="fn_pwView_onmouseleave"/>
+        <Button id="btn_cfmPwView" taborder="16" top="152" right="28" width="30" height="24" text="" tabstop="false" cssclass="btn_POP_pwShow" cursor="pointer" tooltiptext="누르고 있는 동안 비밀번호 보기" onlbuttondown="fn_pwView_onlbuttondown" onlbuttonup="fn_pwView_onlbuttonup" onmouseleave="fn_pwView_onmouseleave"/>
       </Layout>
     </Layouts>
   </Form>

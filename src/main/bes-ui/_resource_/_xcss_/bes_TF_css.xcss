@@ -18,6 +18,8 @@
  * 2026-11-29  Built1  최종 조합 시안 : 상단 메뉴 스틸 네이비 띠 #3F5A80, 탭형 메뉴 (선택 #4E6C96 + 청록 #6CC0B6)
  * 2026-11-29  Built1  실행 환경 표시 besTopEnvLocal(회색) · besTopEnvDev(주황)
  * 2026-11-29  Built1  언어 선택 A안 : 지구본 + 언어명 버튼 besTopLanguage, 구분선 besTopDivider, 목록 besLangPopup / besLangGrid
+ * 2026-12-01  Built1  besTopLanguage 배경 투명 (국기 + 언어명만 표시)
+ * 2026-12-01  Built1  besTopLanguage [status=disabled] : 화면에서 enable=false (반응 없음) 이어도 같은 모양 · 색 유지
  * 2026-12-01  Built1  besTopLanguage : 로그인 후 언어 변경 불가 → 표시 전용 (화살표 · 손가락 커서 · 마우스오버 색 제거, 아이콘은 화면에서 선택 언어 국기로 지정)
  ***************************************************************************************/
 
@@ -116,11 +118,12 @@
 
 /* 언어 선택 버튼 (A안) : 연한 남색 바탕, 지구본 아이콘 + 언어명 + 오른쪽 ▾ (2026-11-29) */
 .Button.besTopLanguage,
+.Button.besTopLanguage[status=disabled],
 .Button.besTopLanguage[status=focused],
 .Button.besTopLanguage[userstatus=pushed],
 .Button.besTopLanguage[userstatus=selected]
 {
-    background : #E1E9F4;
+    background : transparent;
     color : #1F3F73;
     font : bold 12px "BESFont", "Malgun Gothic", "Arial";
     border-radius : 5px;
@@ -136,7 +139,7 @@
 
 .Button.besTopLanguage[status=mouseover]
 {
-    background : #E1E9F4;
+    background : transparent;
     border-radius : 5px;
 }
 

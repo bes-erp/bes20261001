@@ -18,7 +18,7 @@
         <Static id="sta_Brand" taborder="1" text="BES" left="img_Brand:0" top="0" width="0" height="49" visible="false" padding="0px" wordWrap="none" cssclass="besTopBrand" cursor="pointer" onclick="sta_Brand_onclick"/>
         <Static id="sta_SystemName" taborder="2" text="Built1 Enterprise System" left="img_Brand:10" top="0" width="150" height="49" padding="0px" verticalAlign="middle" fittocontents="width" wordWrap="none" cssclass="besTopSystemName"/>
         <Static id="sta_env" taborder="19" text="" left="sta_SystemName:10" top="15" width="48" height="20" visible="false" textAlign="center" verticalAlign="middle" cssclass="besTopEnvDev"/>
-        <Button id="btn_language" taborder="7" text="" right="sta_divLang:12" top="12" width="96" height="26" verticalAlign="middle" cssclass="besTopLanguage" cursor="default" tabstop="false"/>
+        <Button id="btn_language" taborder="7" text="" right="sta_divLang:12" top="12" width="96" height="26" verticalAlign="middle" cssclass="besTopLanguage" cursor="default" tabstop="false" enable="false"/>
         <Static id="sta_divLang" taborder="17" text="" right="btn_user:12" top="17" width="1" height="16" cssclass="besTopDivider"/>
         <Button id="btn_logout" taborder="6" text="로그아웃" right="20" top="12" width="72" height="26" padding="0px 12px" verticalAlign="middle" wordWrap="none" cssclass="besTopActionButton" cursor="pointer" onclick="btn_logout_onclick"/>
         <Static id="sta_Separator" taborder="5" text="" right="btn_logout:0" top="0" width="10" height="49" padding="0px" visible="false" textAlign="center" cssclass="besTopSeparator"/>
@@ -112,6 +112,7 @@
  * 2026-11-29        Built1            실행 환경 표시(sta_env) : 시스템명 오른쪽 LOCAL · DEV 표시, 운영은 숨김 (fn_setServerEnv)
  * 2026-11-29        Built1            B 로고 항상 회전 (top_logo_wait.png, fv_logoAlwaysSpin = true : 공통 LIB 처리중 전환 안 함)
  * 2026-12-01        Built1            언어 버튼 : 로그인 후 변경 불가 (표시만, 목록 팝업 연결 해제), 지구본 대신 선택 언어 원형 국기 표시
+ * 2026-12-01        Built1            언어 버튼 enable=false : 클릭 · 포커스 테두리 등 반응 없이 국기 + 언어명만 표시 (모양은 xcss [status=disabled] 로 동일 유지)
  * 2026-12-01        Built1            사용자정보 팝업 [비밀번호 변경] → SYS90020P (변경 후 로그인 화면 전환), [사용자정보 수정] → SYS90030P (저장 후 상단 이름 갱신)
  ***************************************************************************************/
 
@@ -585,7 +586,7 @@ this.pdv_userInfo_btn_changePw_onclick = function(obj, e)
     // 사용자정보 팝업 닫기
     this.pdv_userInfo.closePopup();
 
-    this.fn_openMyPopup("popChangePw", "sys::SYS90020P.xfdl", 420, 290);
+    this.fn_openMyPopup("popChangePw", "sys::SYS90020P.xfdl", 420, 300);
 };
 
 /**
