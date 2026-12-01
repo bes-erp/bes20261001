@@ -4,7 +4,7 @@ import java.util.List;
 import java.util.Map;
 
 import com.nexacro.java.xapi.data.DataSet;
-import com.nexacro.uiadapter.spring.core.data.NexacroResult;
+import com.nexacro.uiadapter.jakarta.core.data.NexacroResult;
 
 /**
  * 공통 서비스 : 조회 · 저장을 여러 건(여러 Dataset) 단위로 처리

@@ -3,12 +3,12 @@ package erp.core.dtl.web;
 import java.util.List;
 import java.util.Map;
 
-import javax.annotation.Resource;
+import jakarta.annotation.Resource;
 
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.RequestMapping;
 
-import com.nexacro.uiadapter.spring.core.data.NexacroResult;
+import com.nexacro.uiadapter.jakarta.core.data.NexacroResult;
 
 import erp.core.dtl.service.DTL10000MService;
 import lombok.extern.slf4j.Slf4j;

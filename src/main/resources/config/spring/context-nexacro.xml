@@ -4,22 +4,25 @@
     xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
     xmlns:aop="http://www.springframework.org/schema/aop"
     xsi:schemaLocation="
-        http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans-4.0.xsd
-        http://www.springframework.org/schema/aop http://www.springframework.org/schema/aop/spring-aop-4.0.xsd
+        http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans.xsd
+        http://www.springframework.org/schema/aop http://www.springframework.org/schema/aop/spring-aop.xsd
         ">
         
     <!-- 2026.10.01 :: 오라클 데이터베이스 접속정보 XML 전체 생성 -->
+    <!-- 2026.12.01 :: 파일명 conetxt-nexacro.xml → context-nexacro.xml 변경
+         web.xml 이 classpath*:config/spring/context-*.xml 만 읽기 때문에 예전 이름(오타)은 로딩되지 않았음
+         (uiadapter-spring 은 dbmsProvider 가 없어도 넘어갔지만, uiadapter-jakarta 는 조회 시 오류 발생) -->
     
     <!-- 2026.10.01 :: context-common.xml 하단에 추가 등록하였음 -->
-    <!-- <bean id="applicationContextProvider" class="com.nexacro.uiadapter.spring.core.context.ApplicationContextProvider" lazy-init="false" /> -->
+    <!-- <bean id="applicationContextProvider" class="com.nexacro.uiadapter.jakarta.core.context.ApplicationContextProvider" lazy-init="false" /> -->
 
     <!-- 2026.10.01 :: Nexacro UIAdapter에서 제공하는 Oracle 전용 DBMS 클래스를 Spring 컨터이너 객체에 등록 -->
-    <bean id="oracleDbms" class="com.nexacro.uiadapter.spring.dao.dbms.Oracle" />
+    <bean id="oracleDbms" class="com.nexacro.uiadapter.jakarta.dao.dbms.Oracle" />
     
     <!-- 2026.11.29 :: 메모리 DB(HSQL) 항목 삭제
-    <bean id="mssqlDbms"  class="com.nexacro.uiadapter.spring.dao.dbms.Mssql" />
-    <bean id="mysqlDbms"  class="com.nexacro.uiadapter.spring.dao.dbms.Mysql" />
-    <bean id="tiberoDbms" class="com.nexacro.uiadapter.spring.dao.dbms.Tibero" />
+    <bean id="mssqlDbms"  class="com.nexacro.uiadapter.jakarta.dao.dbms.Mssql" />
+    <bean id="mysqlDbms"  class="com.nexacro.uiadapter.jakarta.dao.dbms.Mysql" />
+    <bean id="tiberoDbms" class="com.nexacro.uiadapter.jakarta.dao.dbms.Tibero" />
      -->
     
     <!-- 2026.10.01 :: Nexacro UIAdapter에서 DBMS별 처리 객체를 관리하는 클래스 Spring에 등록하는 Bean
@@ -27,7 +30,7 @@
          DbVendorsProvider   		: Nexacro UIAdapter에서 DBMS별 처리 객체를 관리하는 클래스
          property name="dbvendors" 	: DbVendorsProvider의 dbvendors 프로퍼티에 값을 설정
     -->
-    <bean id="dbmsProvider" class="com.nexacro.uiadapter.spring.dao.DbVendorsProvider">
+    <bean id="dbmsProvider" class="com.nexacro.uiadapter.jakarta.dao.DbVendorsProvider">
         <property name="dbvendors">
             <map>
                  <entry key="Oracle"     value-ref="oracleDbms"/>

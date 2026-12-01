@@ -2,13 +2,13 @@ package erp.core.log.web;
 
 import java.util.Map;
 
-import javax.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletRequest;
 
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.RequestMapping;
 
-import com.nexacro.uiadapter.spring.core.annotation.ParamDataSet;
-import com.nexacro.uiadapter.spring.core.data.NexacroResult;
+import com.nexacro.uiadapter.jakarta.core.annotation.ParamDataSet;
+import com.nexacro.uiadapter.jakarta.core.data.NexacroResult;
 
 import erp.core.log.SysLogAspect;
 

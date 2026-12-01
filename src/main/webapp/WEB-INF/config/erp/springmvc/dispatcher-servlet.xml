@@ -5,11 +5,11 @@
         xmlns:context="http://www.springframework.org/schema/context"
         xmlns:mvc="http://www.springframework.org/schema/mvc"
         xmlns:aop="http://www.springframework.org/schema/aop"
-        xsi:schemaLocation="http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans-4.0.xsd
-                http://www.springframework.org/schema/context http://www.springframework.org/schema/context/spring-context-4.0.xsd
-                http://www.springframework.org/schema/mvc http://www.springframework.org/schema/mvc/spring-mvc-4.0.xsd
-                http://www.springframework.org/schema/util http://www.springframework.org/schema/util/spring-util-4.0.xsd
-                http://www.springframework.org/schema/aop http://www.springframework.org/schema/aop/spring-aop-4.0.xsd">
+        xsi:schemaLocation="http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans.xsd
+                http://www.springframework.org/schema/context http://www.springframework.org/schema/context/spring-context.xsd
+                http://www.springframework.org/schema/mvc http://www.springframework.org/schema/mvc/spring-mvc.xsd
+                http://www.springframework.org/schema/util http://www.springframework.org/schema/util/spring-util.xsd
+                http://www.springframework.org/schema/aop http://www.springframework.org/schema/aop/spring-aop.xsd">
                 
 	<!--
 		2026.10.01 :: 넥사크로 설정정보 조회 (네임스페이스 수정 및 넥사크로 uiadapter 설정)
@@ -95,9 +95,10 @@
 	
 	
 	<!-- /////////////////////////////////// 넥사크로N UIADAPTER 설정 시작 /////////////////////////////////// -->
-    <bean id="nexacroInterceptor" class="com.nexacro.uiadapter.spring.core.servlet.NexacroInterceptor"/>
-    <bean id="nexacroFileView"    class="com.nexacro.uiadapter.spring.core.view.NexacroFileView" />
-    <bean id="nexacroView"        class="com.nexacro.uiadapter.spring.core.view.NexacroView">
+    <!-- 2026.12.01 :: egov5-jakarta - Nexacro uiadapter 패키지 com.nexacro.uiadapter.spring.* → com.nexacro.uiadapter.jakarta.* 변경 -->
+    <bean id="nexacroInterceptor" class="com.nexacro.uiadapter.jakarta.core.servlet.NexacroInterceptor"/>
+    <bean id="nexacroFileView"    class="com.nexacro.uiadapter.jakarta.core.view.NexacroFileView" />
+    <bean id="nexacroView"        class="com.nexacro.uiadapter.jakarta.core.view.NexacroView">
         <property name="defaultContentType" value="PlatformXml" /><!-- PlatformXml, PlatformJson -->
         <property name="defaultCharset" value="UTF-8" />
     </bean>
@@ -110,13 +111,13 @@
     </util:properties>
     
     <!-- 넥사크로N RequestMappingHandlerAdapter 구현체 등록 -->
-    <bean class="com.nexacro.uiadapter.spring.core.resolve.NexacroRequestMappingHandlerAdapter" p:order="0">
+    <bean class="com.nexacro.uiadapter.jakarta.core.resolve.NexacroRequestMappingHandlerAdapter" p:order="0">
         <property name="customArgumentResolvers">
-            <list><bean class="com.nexacro.uiadapter.spring.core.resolve.NexacroMethodArgumentResolver" /></list>
+            <list><bean class="com.nexacro.uiadapter.jakarta.core.resolve.NexacroMethodArgumentResolver" /></list>
         </property>
         <property name="customReturnValueHandlers">
             <list>
-                <bean class="com.nexacro.uiadapter.spring.core.resolve.NexacroHandlerMethodReturnValueHandler">
+                <bean class="com.nexacro.uiadapter.jakarta.core.resolve.NexacroHandlerMethodReturnValueHandler">
                     <property name="view"     ref="nexacroView" />
                     <property name="fileView" ref="nexacroFileView" />
                 </bean>
@@ -125,7 +126,7 @@
     </bean>
     
     <!-- 넥사크로N EXCEPTION-RESOLVER 등록 -->
-    <bean id="exceptionResolver" class="com.nexacro.uiadapter.spring.core.resolve.NexacroMappingExceptionResolver" p:order="1">
+    <bean id="exceptionResolver" class="com.nexacro.uiadapter.jakarta.core.resolve.NexacroMappingExceptionResolver" p:order="1">
         <property name="view" ref="nexacroView" />   
         <property name="shouldLogStackTrace" value="true" />   
         <property name="shouldSendStackTrace" value="${error.sendStackTrace:false}" />   <!-- 2026.11.29 :: 실행 환경별 (config/env/app-{env}.properties), 값이 없으면 false -->

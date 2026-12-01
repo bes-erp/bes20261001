@@ -3,7 +3,7 @@ package erp.core.msg.service.impl;
 import java.util.List;
 import java.util.Map;
 
-import org.egovframe.rte.psl.dataaccess.mapper.Mapper;
+import org.egovframe.rte.psl.dataaccess.mapper.EgovMapper;
 
 
 /**
@@ -18,7 +18,8 @@ import org.egovframe.rte.psl.dataaccess.mapper.Mapper;
 * -------------------------------------------------------------------------------------
 * 2026.11.06        	Built1             최초 생성
 */
-@Mapper
+// 2026.12.01 :: egov5-jakarta - eGov 5.x @Mapper → @EgovMapper 명칭 변경
+@EgovMapper
 public interface MSG10000MMapper {
 
 	/**

@@ -18,7 +18,7 @@
 
     <!-- 2026.10.01 :: Mapper xml 처리결과 데이터 건수가 0일 경우 조회된 쿼리의 컬럼에 대한 정보를 리턴 -->
     <plugins>    
-	    <plugin interceptor="com.nexacro.uiadapter.spring.dao.mybatis.NexacroMybatisMetaDataProvider" />
-	    <plugin interceptor="com.nexacro.uiadapter.spring.dao.mybatis.NexacroMybatisResultSetHandler" />
+	    <plugin interceptor="com.nexacro.uiadapter.jakarta.dao.mybatis.NexacroMybatisMetaDataProvider" />
+	    <plugin interceptor="com.nexacro.uiadapter.jakarta.dao.mybatis.NexacroMybatisResultSetHandler" />
 	</plugins>
 </configuration>

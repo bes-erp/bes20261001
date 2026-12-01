@@ -8,15 +8,15 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-import javax.annotation.Resource;
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpSession;
+import jakarta.annotation.Resource;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpSession;
 
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.RequestMapping;
 
-import com.nexacro.uiadapter.spring.core.annotation.ParamDataSet;
-import com.nexacro.uiadapter.spring.core.data.NexacroResult;
+import com.nexacro.uiadapter.jakarta.core.annotation.ParamDataSet;
+import com.nexacro.uiadapter.jakarta.core.data.NexacroResult;
 
 import erp.core.log.SysLogAspect;
 import erp.core.util.ClientIp;

@@ -16,15 +16,43 @@
 		</license>
 	</licenses>
 
+	<!--
+	    ==========================================================================================
+	    2026.12.01 :: 브랜치 egov5-jakarta - 전자정부 5.x · Spring 6 · Java 17 · Jakarta EE 10 (Tomcat 10.1) 전환
+	    - 2026.12.01 : Tomcat 10.1.62 기동 확인 (Spring 컨텍스트 · 넥사크로 어댑터 · DB 조회 정상)
+	    - 넥사크로 uiadapter-jakarta : Nexus 에 정식(Release) 버전이 없어 SNAPSHOT 을 날짜 고정 버전으로 사용
+	    - main(Java 8 · Tomcat 9) 은 이 브랜치와 별개로 계속 운영
+	    ==========================================================================================
+	-->
 	<properties>
 		<!-- 2026.11.30 :: 소스 · 리소스 인코딩 명시 (Eclipse "no explicit encoding" 경고 제거, 빌드 PC 기본 인코딩 영향 없음) -->
 		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
 		<project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
-		<!-- 2026.11.30 :: 5.3.37 → 5.3.39 (5.3.x 마지막 공개 패치, 보안 점검 07) : 아래 dependencyManagement 의 spring-framework-bom 으로 전자정부가 가져오는 Spring 전체에 적용 -->
-		<spring.maven.artifact.version>5.3.39</spring.maven.artifact.version>
+		<!-- 2026.12.01 :: Java 17 (Tomcat 10.1 · Spring 6 최소 요구) -->
+		<java.version>17</java.version>
+		<!-- 2026.12.01 :: Spring 5.3.39 → 6.2.19 (전자정부 5.0.2 기준) -->
+		<spring.maven.artifact.version>6.2.19</spring.maven.artifact.version>
 		<!-- 2026.11.30 :: log4j2 버전 (아래 log4j-bom 으로 전자정부가 가져오는 log4j-slf4j-impl 등도 같은 버전으로 통일) -->
+		<!-- 2026.12.01 :: 2.24.3 유지 (전환 계획서 기준, 전자정부 5.0.2 기본값 2.25.3 대신 log4j-bom 으로 2.24.3 고정) -->
 		<log4j.version>2.24.3</log4j.version>
-		<org.egovframe.rte.version>4.3.0</org.egovframe.rte.version>
+		<!-- 2026.12.01 :: 전자정부 실행환경 4.3.0 → 5.0.2 (포털 다운로드 jar 의 pom 으로 확인)
+		     5.x 부터 artifactId 변경 : org.egovframe.rte.ptl.mvc → egovframe-rte-ptl-mvc 형식 (Java 패키지명 org.egovframe.rte.* 는 그대로) -->
+		<org.egovframe.rte.version>5.0.2</org.egovframe.rte.version>
+		<!--
+		    2026.12.01 :: 넥사크로 Jakarta 모듈 (투비소프트 Nexus com.nexacro 검색 결과)
+		    - xapi · xeni : 정식(Release) 버전 사용
+		    - uiadapter-jakarta-* : Nexus 에 정식 버전 없음 (core 1.0.11 ~ 1.0.27, 상위 2.0.0 모두 SNAPSHOT 만 존재)
+		      → "SNAPSHOT 사용 금지" 취지에 맞춰 x.x.x-SNAPSHOT 대신 날짜가 박힌 고정 버전(yyyyMMdd.HHmmss-번호)으로 지정
+		        : 빌드 시점에 따라 jar 가 바뀌지 않음 (2026.12.01 Tomcat 10.1 기동 확인한 jar 그대로)
+		      → 정식 버전이 나오면 아래 3줄만 교체
+		-->
+		<nexacro.xapi.version>2.0.3</nexacro.xapi.version>
+		<nexacro.xeni.version>1.5.11</nexacro.xeni.version>
+		<nexacro.uiadapter.core.version>1.0.11-20250217.050619-1</nexacro.uiadapter.core.version>
+		<nexacro.uiadapter.dataaccess.version>1.0.14-20251120.091522-2</nexacro.uiadapter.dataaccess.version>
+		<nexacro.uiadapter.excel.version>1.5.4.3-20251212.041706-2</nexacro.uiadapter.excel.version>
+		<!-- 2026.12.01 :: p6spy(SQL 로그) 범위 : 기본 provided(war 제외), local · dev 프로파일에서만 compile (아래 profiles 참고) -->
+		<p6spy.scope>provided</p6spy.scope>
 		
 		<!-- Eclipse(m2e-wtp) 전용: Update Project 시 Context Root를 built1로 고정 -->
 		<m2eclipse.wtp.contextRoot>built1</m2eclipse.wtp.contextRoot>
@@ -51,11 +79,7 @@
 				<enabled>false</enabled>
 			</snapshots>
 		</repository>
-		<repository>
-			<id>projectRepository</id>
-			<name>Project Repository</name>
-			<url>file://${project.basedir}/src/main/webapp/WEB-INF/lib</url>
-		</repository>
+		<!-- 2026.12.01 :: projectRepository(WEB-INF/lib) 삭제 : javax 용 nexacro-xapi-java-main-2.0.3.jar 등 사용 중단 (Jakarta 모듈은 Maven 으로 관리) -->
 		
 		<!--2026.10.01 :: 넥사크로 라이브러리 저장소 추가
 		    URL : https://docs.tobesoft.com/edu-nexacro-egov/64758130f0590a7b#017677f6a3f2a602 
@@ -91,7 +115,7 @@
 		<!-- 표준프레임워크 실행환경 -->
         <dependency>
 		    <groupId>org.egovframe.rte</groupId>
-		    <artifactId>org.egovframe.rte.ptl.mvc</artifactId>
+		    <artifactId>egovframe-rte-ptl-mvc</artifactId>
 		    <version>${org.egovframe.rte.version}</version>
 		    <exclusions>
 		    	<exclusion>
@@ -102,36 +126,45 @@
         </dependency>
         <dependency>
 		    <groupId>org.egovframe.rte</groupId>
-		    <artifactId>org.egovframe.rte.psl.dataaccess</artifactId>
+		    <artifactId>egovframe-rte-psl-dataaccess</artifactId>
 		    <version>${org.egovframe.rte.version}</version>
         </dependency>
         <dependency>
 			<groupId>org.egovframe.rte</groupId>
-			<artifactId>org.egovframe.rte.fdl.idgnr</artifactId>
+			<artifactId>egovframe-rte-fdl-idgnr</artifactId>
 			<version>${org.egovframe.rte.version}</version>
 		</dependency>
 		<dependency>
 			<groupId>org.egovframe.rte</groupId>
-			<artifactId>org.egovframe.rte.fdl.property</artifactId>
+			<artifactId>egovframe-rte-fdl-property</artifactId>
 			<version>${org.egovframe.rte.version}</version>
 		</dependency>
 
+		<!-- 2026.12.01 :: javax.servlet 4.0.1 → jakarta.servlet 6.0 (Tomcat 10.1 제공) -->
 		<dependency>
-			<groupId>javax.servlet</groupId>
-			<artifactId>javax.servlet-api</artifactId>
-			<version>4.0.1</version>
+			<groupId>jakarta.servlet</groupId>
+			<artifactId>jakarta.servlet-api</artifactId>
+			<version>6.0.0</version>
 			<scope>provided</scope>
 		</dependency>
+		<!-- 2026.12.01 :: @Resource (javax.annotation → jakarta.annotation) -->
 		<dependency>
-            <groupId>javax.servlet.jsp.jstl</groupId>
-            <artifactId>jstl-api</artifactId>
-            <version>1.2</version>
-        </dependency>
-        <dependency>
-            <groupId>org.apache.taglibs</groupId>
-            <artifactId>taglibs-standard-impl</artifactId>
-            <version>1.2.5</version>
-        </dependency>
+			<groupId>jakarta.annotation</groupId>
+			<artifactId>jakarta.annotation-api</artifactId>
+			<version>2.1.1</version>
+			<scope>provided</scope>
+		</dependency>
+		<!-- 2026.12.01 :: JSTL 1.2 (javax) → Jakarta JSTL 3.0 -->
+		<dependency>
+			<groupId>jakarta.servlet.jsp.jstl</groupId>
+			<artifactId>jakarta.servlet.jsp.jstl-api</artifactId>
+			<version>3.0.0</version>
+		</dependency>
+		<dependency>
+			<groupId>org.glassfish.web</groupId>
+			<artifactId>jakarta.servlet.jsp.jstl</artifactId>
+			<version>3.0.1</version>
+		</dependency>
 		<dependency>
 			<groupId>org.antlr</groupId>
 			<artifactId>antlr</artifactId>
@@ -139,15 +172,11 @@
 		</dependency>
         <!-- 2026.11.29 :: 테스트용 메모리 DB(hsqldb 2.7.3) 삭제 : 사용하지 않음, 운영 배포 불필요 (보안 · 취약점 점검) -->
 
+		<!-- 2026.12.01 :: JSON-B (javax.json) → Jakarta JSON-B : yasson 3.x [확인 필요 : 소스 직접 사용처 없음, 불필요 시 삭제] -->
 		<dependency>
 			<groupId>org.eclipse</groupId>
 			<artifactId>yasson</artifactId>
-			<version>1.0.2</version>
-		</dependency>
-		<dependency>
-			<groupId>org.glassfish</groupId>
-			<artifactId>javax.json</artifactId>
-			<version>1.1.4</version>
+			<version>3.0.4</version>
 		</dependency>
 
 		<!-- https://mvnrepository.com/artifact/org.junit.jupiter/junit-jupiter-api -->
@@ -184,22 +213,59 @@
 		    uiadapter-dataaccess
 		    uiadapter-excel
 	    -->
+	    <!--
+	        2026.12.01 :: nexacroN-xapi-jakarta 가 필요로 하는 라이브러리 (xapi pom 에 의존성 선언이 없어 직접 추가)
+	        - 예전에는 WEB-INF/lib 의 commons-lang-2.6.jar · json-simple-1.1.1.jar 로 제공 → WEB-INF/lib 정리 후 Maven 으로 관리
+	        - commons-lang 2.x : xapi 라이선스 확인에서 org.apache.commons.lang.StringUtils 사용 (commons-lang3 는 패키지가 달라 대체 불가)
+	        - json-simple : xapi 내부 JSON 처리 (org.json.simple)
+	    -->
+	    <dependency>
+	        <groupId>commons-lang</groupId>
+	        <artifactId>commons-lang</artifactId>
+	        <version>2.6</version>
+	    </dependency>
+	    <dependency>
+	        <groupId>com.googlecode.json-simple</groupId>
+	        <artifactId>json-simple</artifactId>
+	        <version>1.1.1</version>
+	        <exclusions>
+	            <!-- json-simple pom 이 junit 을 compile 범위로 끌고 와서 제외 -->
+	            <exclusion>
+	                <groupId>junit</groupId>
+	                <artifactId>junit</artifactId>
+	            </exclusion>
+	        </exclusions>
+	    </dependency>
+	    <!-- 2026.12.01 :: uiadapter-spring-* (javax) → uiadapter-jakarta-* (Spring 6 · Jakarta EE) -->
 	    <dependency>
 		    <groupId>com.nexacro</groupId>
-		    <artifactId>uiadapter-spring-core</artifactId>
-		    <version>1.4.17-SNAPSHOT</version>
+		    <artifactId>uiadapter-jakarta-core</artifactId>
+		    <version>${nexacro.uiadapter.core.version}</version>
 	    </dependency>
 	
 	    <dependency>
 		    <groupId>com.nexacro</groupId>
-		    <artifactId>uiadapter-spring-dataaccess</artifactId>
-		    <version>1.4.14-SNAPSHOT</version>
+		    <artifactId>uiadapter-jakarta-dataaccess</artifactId>
+		    <version>${nexacro.uiadapter.dataaccess.version}</version>
 	    </dependency>
 	
 	    <dependency>
 		    <groupId>com.nexacro</groupId>
-		    <artifactId>uiadapter-spring-excel</artifactId>
-		    <version>1.5.4-SNAPSHOT</version>
+		    <artifactId>uiadapter-jakarta-excel</artifactId>
+		    <version>${nexacro.uiadapter.excel.version}</version>
+	    </dependency>
+	
+	    <!-- 2026.12.01 :: 넥사크로 통신 · 엑셀 라이브러리 정식 버전 고정 (javax 용 nexacroN-xapi · WEB-INF/lib nexacro-xapi-java-main 대체) -->
+	    <dependency>
+		    <groupId>com.nexacro</groupId>
+		    <artifactId>nexacroN-xapi-jakarta</artifactId>
+		    <version>${nexacro.xapi.version}</version>
+	    </dependency>
+	
+	    <dependency>
+		    <groupId>com.nexacro</groupId>
+		    <artifactId>nexacroN-xeni-jakarta</artifactId>
+		    <version>${nexacro.xeni.version}</version>
 	    </dependency>
 	    
 	    <!--
@@ -213,8 +279,9 @@
         <!-- Oracle JDBC -->
 	    <dependency>
 		    <groupId>com.oracle.database.jdbc</groupId>
-		    <artifactId>ojdbc8</artifactId>
-		    <version>19.25.0.0</version>
+		    <!-- 2026.12.01 :: ojdbc8 → ojdbc11 (Java 11+ 용). ojdbc11 은 19.x 가 없어 23.x 최신 정식 사용 (DB 19c 이상 지원) -->
+		    <artifactId>ojdbc11</artifactId>
+		    <version>23.26.4.0.0</version>
 	    </dependency>
 	
 	    <!-- DBCP2 커넥션풀 -->
@@ -235,7 +302,8 @@
 	    <dependency>
 		    <groupId>org.mybatis</groupId>
 		    <artifactId>mybatis-spring</artifactId>
-		    <version>2.1.2</version>
+		    <!-- 2026.12.01 :: 2.1.2 → 3.0.4 (Spring 6 전용) -->
+		    <version>3.0.4</version>
 	    </dependency>
 	    
 	    <!--
@@ -273,10 +341,43 @@
 	        <groupId>p6spy</groupId>
 	        <artifactId>p6spy</artifactId>
 	        <version>3.9.1</version>
+	        <!-- 운영 빌드 : mvn -Pprod package → WEB-INF/lib 에 p6spy 미포함 (SqlParsing.java 컴파일용으로만 사용) -->
+	        <scope>${p6spy.scope}</scope>
 	    </dependency>
 
 
 	</dependencies>
+
+	<!--
+	    2026.11.30 :: 실행 환경별 빌드
+	    2026.12.01 :: p6spy 는 local 프로파일에서만 활성화 (전환 계획서 기준)
+	      - local : 기본 활성 (Eclipse · mvn package)     → p6spy 포함
+	      - dev   : mvn clean package -Pdev  (개발 서버)   → p6spy 포함 (개발 서버 DB 설정이 p6spy 드라이버 사용)
+	      - prod  : mvn clean package -Pprod (운영 서버)   → p6spy 제외 (운영 DB 설정은 oracle.jdbc.OracleDriver 직접 연결)
+	-->
+	<profiles>
+		<profile>
+			<id>local</id>
+			<activation>
+				<activeByDefault>true</activeByDefault>
+			</activation>
+			<properties>
+				<p6spy.scope>compile</p6spy.scope>
+			</properties>
+		</profile>
+		<profile>
+			<id>dev</id>
+			<properties>
+				<p6spy.scope>compile</p6spy.scope>
+			</properties>
+		</profile>
+		<profile>
+			<id>prod</id>
+			<properties>
+				<p6spy.scope>provided</p6spy.scope>
+			</properties>
+		</profile>
+	</profiles>
 
 	<build>
 		<defaultGoal>install</defaultGoal>
@@ -289,8 +390,8 @@
                     <artifactId>maven-compiler-plugin</artifactId>
 		    		<version>3.13.0</version>
                     <configuration>
-                        <source>1.8</source>
-                        <target>1.8</target>
+                        <!-- 2026.12.01 :: Java 1.8 → 17 -->
+                        <release>${java.version}</release>
                         <encoding>UTF-8</encoding>
                     </configuration>
                 </plugin>
@@ -335,8 +436,8 @@
             </plugin>
             
             <!-- 2026-10-01 :: favicon.ico 컴파일 폴더로 복사
-                 원본 : D:\BES\workspace\bes\src\main\bes-ui
-                 복사 : D:\BES\workspace\bes\src\main\webapp\bes-ui
+                 원본 : E:\BES\workspace\bes\src\main\bes-ui
+                 복사 : E:\BES\workspace\bes\src\main\webapp\bes-ui
             -->
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
