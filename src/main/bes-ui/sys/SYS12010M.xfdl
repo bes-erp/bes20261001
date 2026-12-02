@@ -166,6 +166,7 @@
  * 2026-12-01        Built1            화면 제목 글자 위치를 목록 제목과 맞춤 (sta_title left 35 → 29)
  * 2026-12-01        Built1            결과 아이콘 이름 · 위치 변경 : imagerc::ico_result_F/S → theme://bes_image/gridData/grd_fail · grd_success
  * 2026-12-02        Built1            중앙정렬 : 값 넓이가 고정된 항목 (사용자ID · 프로그램ID · 접속IP · 로그ID, 기존 일시 · 구분 · 결과 포함)
+ * 2026-12-02        Built1            조회조건 표준 배치 적용 (gfn_searchLayout : 한 줄 3칸 균등, 라벨 90 · 간격 10, 2줄 · 조회기간 From ~ To · 체크박스 조회 버튼 아래)
  ***************************************************************************************/
 
 
@@ -204,6 +205,11 @@ this.fn_init = function(obj:Form, e:nexacro.LoadEventInfo)
 {
     // 화면 제목 옆 프로그램ID 표시 (프로파일 PGM_ID_SHOW_USER_LIST 사용자만)
     this.gfn_showProgramId(this);
+
+    // 조회조건 표준 배치 (한 줄 3칸 균등 2줄, 조회기간 From ~ To, 백업 데이터 포함은 조회 버튼 아래, 공통 gfn_searchLayout)
+    this.gfn_searchLayout(this.div_search, [["sta_period", "cal_from", "sta_tilde", "cal_to"], ["sta_log_type_cd", "cbo_log_type_cd"], ["sta_action_cd", "cbo_action_cd"],
+                                             ["sta_result_cd", "cbo_result_cd"], ["sta_user_txt", "edt_user_txt"], ["sta_program_txt", "edt_program_txt"]],
+                                            { extra : ["chk_backup_yn"] });
 
     // 조회조건 기본값 : 콤보 전체, 조회기간 오늘 - fv_defaultDays ~ 오늘 (서버 일자)
     this.fn_setDefaultSearch();

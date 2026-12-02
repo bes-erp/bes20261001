@@ -130,6 +130,7 @@
  * 2026-12-02        Built1            화면 목록 화면 설명 : 셀에서 한 줄 입력(text, 줄바꿈은 아래 도움말 내용에서), 마우스 오버 시 전체 내용
  * 2026-12-02        Built1            미리보기 버튼 글자 잘림 수정 (넓이 68 → 84), 미리보기 팝업 폭 620 → 850 (도움말 팝업 폭과 같게)
  * 2026-12-02        Built1            중앙정렬 : 값 넓이가 고정된 항목 (프로그램ID · 등록여부 · 수정일 · 수정자), 메뉴명 · 화면 설명은 왼쪽
+ * 2026-12-02        Built1            조회조건 표준 배치 적용 (gfn_searchLayout : 한 줄 3칸 균등, 라벨 90 · 간격 10)
  ***************************************************************************************/
 
 
@@ -157,6 +158,9 @@ this.fn_init = function(obj:Form, e:nexacro.LoadEventInfo)
 {
     // 화면 제목 옆 도움말 아이콘 · 프로그램ID 표시
     this.gfn_showProgramId(this);
+
+    // 조회조건 표준 배치 (한 줄 3칸 균등, 공통 gfn_searchLayout)
+    this.gfn_searchLayout(this.div_search, [["sta_program_txt", "edt_program_txt"], ["sta_lang_cd", "cbo_lang_cd"], ["sta_help_yn", "cbo_help_yn"]]);
 
     // 등록여부 (전체 포함) · 그리드 표시용
     this.gfn_getCode(this, "ds_cbo_help_yn", "YN_CD", "", "Y");

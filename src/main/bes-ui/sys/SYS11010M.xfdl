@@ -114,6 +114,7 @@
  *                                     엑셀다운로드 외 버튼 비활성 · 클릭 시 풍선 도움말 NM-ALT-10270 (서버 저장도 JM-ALT-10180 으로 차단)
  * 2026-12-02        Built1            프로파일ID : 신규 입력 대문자, 왼쪽 정렬 (공통 gfn_gridAlign 의 ID 컬럼 가운데 정렬 대신)
  * 2026-12-02        Built1            메시지번호 NM-ALT-10260 → NM-ALT-10270 (마이페이지 메시지와 번호 중복)
+ * 2026-12-02        Built1            조회조건 표준 배치 적용 (gfn_searchLayout : 한 줄 3칸 균등, 라벨 90 · 간격 10)
  ***************************************************************************************/
 
 
@@ -150,6 +151,9 @@ this.fn_init = function(obj:Form, e:nexacro.LoadEventInfo)
 {
     // 화면 제목 옆 프로그램ID 표시 (프로파일 PGM_ID_SHOW_USER_LIST 사용자만)
     this.gfn_showProgramId(this);
+
+    // 조회조건 표준 배치 (한 줄 3칸 균등, 공통 gfn_searchLayout)
+    this.gfn_searchLayout(this.div_search, [["sta_profile_cd", "edt_profile_cd"], ["sta_profile_name", "edt_profile_name"]]);
 
     // 목록 건수 초기화
     this.gfn_setRowCount(this.ds_profile, this.div_title.form.sta_titleCnt);

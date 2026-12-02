@@ -213,6 +213,7 @@
  * 2026-12-01        Built1            생성유형 셀 : 평소 텍스트로 표시, 편집할 때만 콤보 (displaytype combotext)
  * 2026-12-01        Built1            신규 행은 생성유형을 시스템으로 골라도 편집 가능 (저장된 시스템 행만 잠금)
  * 2026-12-01        Built1            화면 제목 글자 위치를 목록 제목과 맞춤 (sta_title left 35 → 29)
+ * 2026-12-02        Built1            조회조건 표준 배치 적용 (gfn_searchLayout : 한 줄 3칸 균등, 라벨 90 · 간격 10)
  ***************************************************************************************/
 
 
@@ -253,6 +254,9 @@ this.fn_init = function(obj:Form, e:nexacro.LoadEventInfo)
 {
     // 화면 제목 옆 프로그램ID 표시 (프로파일 PGM_ID_SHOW_USER_LIST 사용자만)
     this.gfn_showProgramId(this);
+
+    // 조회조건 표준 배치 (한 줄 3칸 균등, 공통 gfn_searchLayout)
+    this.gfn_searchLayout(this.div_search, [["sta_code_type_txt", "edt_code_type_txt"], ["sta_code_txt", "edt_code_txt"], ["sta_use_yn", "cbo_use_yn"]]);
 
     // 조회조건 공통코드
     this.gfn_getCode(this, "ds_cbo_use_yn", "YN_CD", "", "Y");                   // 사용여부 (전체 포함)

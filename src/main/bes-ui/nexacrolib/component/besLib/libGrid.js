@@ -502,6 +502,7 @@ pForm.gfn_gridFitCol = function(objGrid, arrFixedCol)
 /**
  * @description     그리드 공통 정렬 (2026-12-01 공통 적용)
  *                  - ID 컬럼        : 숫자 표시(쉼표) 제거 + 가운데 정렬
+ *                    · 쉼표 제거 : displaytype 을 text 로 변경 (2026-12-02 : normal 은 숫자형 컬럼에 쉼표가 붙어 text 로 변경)
  *                    · 판단 기준 : 바인드 컬럼명이 _ID 로 끝나거나(USER_ID, EMP_ID ...) 헤더 글자가 ID 로 끝남(프로파일ID ...)
  *                  - 넓이 고정 컬럼 : 가운데 정렬 (gfn_gridFitCol 의 고정 컬럼 : No · 체크박스 · 일자 · 여부 등)
  *                  - Body 셀만 변경 (헤더는 그대로), 그리드 포맷에 직접 지정한 다른 속성은 유지
@@ -548,9 +549,10 @@ pForm.gfn_gridAlign = function(objGrid, arrFixedCol)
         {
             var sDisplay = String(objGrid.getCellProperty("body", i, "displaytype") || "");
 
-            if (sDisplay == "number" || sDisplay == "currency")
+            // 숫자형(INT 등) 컬럼은 normal 도 쉼표가 붙으므로 text 로 표시 (2026-12-02)
+            if (sDisplay == "" || sDisplay == "normal" || sDisplay == "number" || sDisplay == "currency")
             {
-                objGrid.setCellProperty("body", i, "displaytype", "normal");
+                objGrid.setCellProperty("body", i, "displaytype", "text");
             }
 
             objGrid.setCellProperty("body", i, "textAlign", "center");

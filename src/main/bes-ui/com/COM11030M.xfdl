@@ -104,13 +104,13 @@
               <Band id="body">
                 <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNewNo' : ''" text="expr:currow+1" edittype="none" textAlign="center"/>
                 <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="1" text="bind:CHK" displaytype="checkboxcontrol" edittype="checkbox" textAlign="center" checkboxtruevalue="Y" checkboxfalsevalue="N"/>
-                <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="2" text="bind:MENU_ID" edittype="expr:dataset.getRowType(currow)==2?'text':'none'" editinputtype="digit" textAlign="right"/>
+                <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="2" text="bind:MENU_ID" displaytype="text" edittype="expr:dataset.getRowType(currow)==2?'text':'none'" editinputtype="digit" textAlign="center"/>
                 <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="3" text="bind:CHILD_MENU_NM" edittype="text" textAlign="left"/>
                 <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="4" text="bind:PARENT_MENU_CD" edittype="expr:dataset.getRowType(currow)==2?'text':'none'" textAlign="left"/>
                 <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="5" text="bind:CHILD_MENU_CD" edittype="expr:dataset.getRowType(currow)==2?'text':'none'" textAlign="left"/>
                 <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="6" text="bind:CHILD_PAGE_ULR" edittype="text" textAlign="left"/>
                 <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="7" text="bind:CHILD_MENU_LEVEL" edittype="text" editinputtype="digit" textAlign="center"/>
-                <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="8" text="bind:CHILD_MENU_SEQ" edittype="text" editinputtype="digit" textAlign="right"/>
+                <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="8" text="bind:CHILD_MENU_SEQ" displaytype="text" edittype="text" editinputtype="digit" textAlign="center"/>
                 <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="9" text="bind:USER_YN" displaytype="checkboxcontrol" edittype="checkbox" textAlign="center" checkboxtruevalue="Y" checkboxfalsevalue="N"/>
                 <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="10" text="bind:BTN_SEARCH_YN" displaytype="checkboxcontrol" edittype="checkbox" textAlign="center" checkboxtruevalue="Y" checkboxfalsevalue="N"/>
                 <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="11" text="bind:BTN_SEARCH_INIT_YN" displaytype="checkboxcontrol" edittype="checkbox" textAlign="center" checkboxtruevalue="Y" checkboxfalsevalue="N"/>
@@ -121,7 +121,7 @@
                 <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="16" text="bind:BTN_EXCEL_UP_YN" displaytype="checkboxcontrol" edittype="checkbox" textAlign="center" checkboxtruevalue="Y" checkboxfalsevalue="N"/>
                 <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="17" text="bind:BTN_PRINT_YN" displaytype="checkboxcontrol" edittype="checkbox" textAlign="center" checkboxtruevalue="Y" checkboxfalsevalue="N"/>
                 <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="18" text="bind:BTN_BATCH_YN" displaytype="checkboxcontrol" edittype="checkbox" textAlign="center" checkboxtruevalue="Y" checkboxfalsevalue="N"/>
-                <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="19" text="bind:REMARK" edittype="text" textAlign="left"/>
+                <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="19" text="bind:REMARK" edittype="textarea" textareascrollbartype="none" textareaacceptsenter="true" textAlign="left" tooltiptext="bind:REMARK"/>
                 <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="20" text="bind:CHILD_CNT" edittype="none" textAlign="center"/>
                 <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="21" text="bind:UPDATE_DATE" edittype="none" textAlign="center"/>
                 <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="22" text="bind:UPDATE_BY" edittype="none" textAlign="center"/>
@@ -151,6 +151,10 @@
  * 2026-11-30        Built1            최초작성 (표준 템플릿 TPL10000M · SYS11010M 기준, 서버 com/COM11030M : 공통 서비스 패턴 A)
  * 2026-12-01        Built1            화면 제목 글자 위치를 목록 제목과 맞춤 (sta_title left 35 → 29)
  * 2026-12-01        Built1            엑셀업로드 버튼 추가 (btn_excel_up, 엑셀다운로드 왼쪽) : onclick fn_excel_up 연결 (기능은 추후 구현)
+ * 2026-12-02        Built1            메뉴ID : 가운데 정렬 · 쉼표 제거 (displaytype text), 비고 : 여러 줄 입력(textarea, Enter 줄바꿈), 마우스 오버 시 전체 내용
+ * 2026-12-02        Built1            조회조건 표준 배치 적용 (gfn_searchLayout : 한 줄 3칸 균등, 라벨 90 · 간격 10)
+ * 2026-12-02        Built1            순서 : 쉼표 제거 (displaytype text)
+ * 2026-12-02        Built1            순서 : 가운데 정렬, ds_menu useclientlayout="true" (모든 행의 비고가 비어 있으면 서버 결과에 REMARK 컬럼이 빠져 비고 입력 · 저장이 안 되던 문제)
  ***************************************************************************************/
 
 
@@ -177,6 +181,9 @@ this.fn_init = function(obj:Form, e:nexacro.LoadEventInfo)
 {
     // 화면 제목 옆 프로그램ID 표시 (프로파일 PGM_ID_SHOW_USER_LIST 사용자만)
     this.gfn_showProgramId(this);
+
+    // 조회조건 표준 배치 (한 줄 3칸 균등, 공통 gfn_searchLayout)
+    this.gfn_searchLayout(this.div_search, [["sta_menu_txt", "edt_menu_txt"], ["sta_use_yn", "cbo_use_yn"]]);
 
     // 조회조건 공통코드
     this.gfn_getCode(this, "ds_cbo_use_yn", "YN_CD", "", "Y");   // 사용여부 (전체 포함)
@@ -490,7 +497,7 @@ this.fn_grd_oncelldblclick = function(obj, e)
           <Row/>
         </Rows>
       </Dataset>
-      <Dataset id="ds_menu">
+      <Dataset id="ds_menu" useclientlayout="true">
         <ColumnInfo>
           <Column id="CHK" type="STRING" size="1"/>
           <Column id="MENU_ID" type="INT" size="12"/>

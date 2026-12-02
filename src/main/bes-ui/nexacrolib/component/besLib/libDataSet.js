@@ -14,6 +14,7 @@
  ●                                    (서버 처리 중 상단 B 로고 → 처리중 이미지 top_logo_wait.png, 끝나면 원래 로고)
  ● this.gfn_setRowCount 			: Dataset 전체 건수를 Static에 표시하는 함수
  ● this._gfn_mapTranError			: (내부) 트랜잭션 오류 메시지를 사용자용 공통 메시지로 변환 (DB · 시간초과 · 통신)
+ ● this._gfn_gridApplyEdit		: (내부) 그리드에서 입력 중인 값을 Dataset 에 반영 (gfn_checkSaveData, 2026-12-02, 그리드 1개 : _gfn_gridApplyEditOne)
  ● this._gfn_sessionExpired		: (내부) 로그인 세션 없음(오류코드 -900) → 안내 메시지 1회 표시 후 로그인 화면으로 이동 (2026-12-02)
  */
 
@@ -107,6 +108,8 @@ pForm.gfn_resetSelectionOnlyRows = function(objDs)
 
 /**
  * @description     저장 전 변경 데이터 확인
+ *                  0) 그리드에서 입력 중인 값을 Dataset 에 반영 (2026-12-02 : 여러 줄 입력(textarea) 셀은 입력 중 저장 버튼을 누르면
+ *                     값이 반영되지 않아 "변경된 데이터가 존재하지 않습니다" 가 표시되던 문제)
  *                  1) 체크박스만 변경된 기존 행의 변경 상태 초기화 (gfn_resetSelectionOnlyRows)
  *                  2) 신규 · 수정 · 삭제 행 존재 여부 확인 (gfn_dataSetChange)
  *                  3) 변경 데이터가 없으면 안내 메시지 표시 (NM-ALT-10020 : 변경된 데이터가 존재하지 않습니다.)
@@ -119,6 +122,9 @@ pForm.gfn_resetSelectionOnlyRows = function(objDs)
 pForm.gfn_checkSaveData = function(objDs, bShowMsg)
 {
     if (!objDs) return false;
+
+    // 입력 중인 그리드 셀 값 반영 (이 Dataset 을 쓰는 그리드)
+    this._gfn_gridApplyEdit(this, objDs.name);
 
     // 체크박스만 변경된 행 정리
     this.gfn_resetSelectionOnlyRows(objDs);
@@ -133,6 +139,87 @@ pForm.gfn_checkSaveData = function(objDs, bShowMsg)
     }
 
     return false;
+};
+
+/**
+ * @description     그리드에서 입력 중인 값을 Dataset 에 반영 (내부, gfn_checkSaveData 에서 호출)
+ *                  - 화면(Div · Tab 안 포함)에서 지정 Dataset 을 binddataset 으로 쓰는 그리드를 찾아 updateToDataset 실행
+ * @param           {objForm : nexacro.Form} 화면 (Div · Tab 은 재귀)
+ * @param           {sDsId   : String}       Dataset ID
+ * @since           2026-12-02
+ */
+pForm._gfn_gridApplyEdit = function(objForm, sDsId)
+{
+    if (!objForm || !objForm.components) return;
+
+    var arrComp = objForm.components;
+
+    for (var i = 0; i < arrComp.length; i++)
+    {
+        var objComp = arrComp[i];
+
+        if (objComp instanceof nexacro.Grid)
+        {
+            if (objComp.binddataset == sDsId)
+            {
+                this._gfn_gridApplyEditOne(objComp);
+            }
+        }
+        else if (objComp instanceof nexacro.Div && objComp.form)
+        {
+            this._gfn_gridApplyEdit(objComp.form, sDsId);
+        }
+        else if (objComp instanceof nexacro.Tab && objComp.tabpages)
+        {
+            for (var j = 0; j < objComp.tabpages.length; j++)
+            {
+                this._gfn_gridApplyEdit(objComp.tabpages[j].form, sDsId);
+            }
+        }
+    }
+};
+
+/**
+ * @description     그리드 1개 : 입력 중인 값 반영 (내부)
+ *                  1) updateToDataset (편집 중인 값 → Dataset)
+ *                  2) 반영이 안 된 경우 대비 : 현재 셀이 text · textarea 편집 셀이면 편집 글자(getEditText)를 바인드 컬럼에 직접 반영
+ * @param           {objGrid : nexacro.Grid} 대상 그리드
+ * @since           2026-12-02
+ */
+pForm._gfn_gridApplyEditOne = function(objGrid)
+{
+    try { objGrid.updateToDataset(); } catch (e) { trace("[그리드 입력 반영] updateToDataset 오류 : " + e.message); }
+
+    try
+    {
+        var objDs = objGrid.getBindDataset ? objGrid.getBindDataset() : this[objGrid.binddataset];
+        if (!objDs || typeof objGrid.getEditText != "function") return;
+
+        var nRow  = objDs.rowposition;
+        var nCell = objGrid.currentcell;
+        if (nRow < 0 || nCell == null || nCell < 0) return;
+
+        var sEditType = String(objGrid.getCellProperty("body", nCell, "edittype") || "");
+        if (sEditType != "text" && sEditType != "textarea") return;
+
+        var sBind = String(objGrid.getCellProperty("body", nCell, "text") || "");
+        if (sBind.indexOf("bind:") != 0) return;
+        sBind = sBind.substr(5).trim();
+
+        var sEdit = objGrid.getEditText();
+        if (sEdit === undefined || sEdit === null) return;
+
+        var sNow = objDs.getColumn(nRow, sBind);
+        if (String(sNow == null ? "" : sNow) != String(sEdit))
+        {
+            objDs.setColumn(nRow, sBind, sEdit);
+            trace("[그리드 입력 반영] " + objGrid.name + " " + sBind + " (행 " + nRow + ") 편집 글자 반영");
+        }
+    }
+    catch (e)
+    {
+        trace("[그리드 입력 반영] 오류 : " + e.message);
+    }
 };
 
 /**

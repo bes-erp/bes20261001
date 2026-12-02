@@ -20,6 +20,7 @@
  ● this.gfn_isFormChanged           : 화면(폼)에 저장하지 않은 변경사항이 있는지 확인 (체크박스만 변경 · 조회조건 제외)
  ● this.gfn_isWorkChanged           : 열려 있는 업무 탭 전체 중 변경사항이 있는 화면이 있는지 확인
  ● this.gfn_msgConfirm              : 확인(예 · 아니오) 메시지 표시 후 [예] 선택 시 함수 실행 (메시지 미등록 시 기본 문구)
+ ● this.gfn_searchLayout            : 조회조건 표준 배치 (한 줄 3칸 균등, 라벨 90, 기간 From ~ To, 2줄 이상 · 추가 체크박스, 화면 크기 변경 시 자동) - 2026-12-02
  ● _gfn_setBrowserIcon (자동 실행)  : 브라우저 탭 · 작업표시줄 아이콘(favicon, manifest) 및 제목 설정
  ● _gfn_setLeaveGuard  (자동 실행)  : 새로고침(F5 · Ctrl+R) · 창 닫기 시 변경사항 확인
  ● _gfn_setHelpKey     (자동 실행)  : F1 키 → 현재 업무 화면 도움말 (브라우저 도움말 열림 차단)
@@ -813,3 +814,122 @@ function _gfn_isDsChanged(objDs)
         objForm.gfn_openHelp(objForm);
     }, true);
 })();
+
+
+/**
+ * @description     조회조건 표준 배치 (2026-12-02 공통 적용)
+ *                  - 한 줄에 조회 항목 3칸 : 조회 · 초기화 버튼을 뺀 나머지 폭을 3칸으로 균등 배분 (항목이 3개보다 적어도 3칸 기준)
+ *                  - 항목 : 라벨(넓이 90, 오른쪽 정렬) + 5 + 입력 (칸 폭에 맞춰 늘어남, 최소 80), 다음 항목과 간격 10
+ *                  - 기간(From ~ To) : 한 칸 안에서 시작 · 종료 달력을 같은 넓이로 나눔 (가운데 ~ 16)
+ *                  - 줄 수 : 항목 3개까지 1줄 (조회조건 높이 46, 위 · 아래 여백 11)
+ *                            4개 이상 2줄 이상 (높이 = 위 8 + 줄 24 × n + 줄 간격 4 × (n - 1) + 아래 8, 2줄 = 68)
+ *                  - 체크박스 등 추가 항목(objOpt.extra) : 2번째 줄 조회 버튼 아래 (1줄 화면이면 2줄로 늘림)
+ *                  - 조회 · 초기화 버튼 : 첫 줄 오른쪽 (초기화 오른쪽 여백 4, 버튼 68, 사이 2), 마지막 칸과 버튼 사이 20
+ *                  - 화면 크기 변경 시 자동 다시 배치 (조회조건 Div onsize)
+ *                  - 화면 fn_init 에서 1회 호출 (gfn_essential 다음)
+ * @param           {objDiv   : nexacro.Div} 조회조건 Div (div_search)
+ * @param           {arrItems : Array      } 항목 목록 (배치 순서) : [라벨ID, 입력ID] 또는 기간 [라벨ID, 시작ID, 물결ID, 종료ID]
+ * @param           {objOpt   : Object     } (생략 가능) { extra : [컴포넌트ID, ...] }
+ * @return          없음
+ * @example         this.gfn_searchLayout(this.div_search, [["sta_code_type_txt", "edt_code_type_txt"], ["sta_use_yn", "cbo_use_yn"]]);
+ *                  this.gfn_searchLayout(this.div_search, [["sta_period", "cal_from", "sta_tilde", "cal_to"], ["sta_log_type_cd", "cbo_log_type_cd"]], { extra : ["chk_backup_yn"] });
+ * @since           2026-12-02
+ */
+pForm.gfn_searchLayout = function(objDiv, arrItems, objOpt)
+{
+    if (!objDiv || !objDiv.form || !arrItems) return;
+
+    var objF   = objDiv.form;
+    var arrExt = (objOpt && objOpt.extra) ? objOpt.extra : [];
+
+    // 표준 규격 (150.개발 표준 가이드 : 조회조건 표준)
+    var nCols     = 3;     // 한 줄 항목 수
+    var nLeft     = 10;    // 왼쪽 여백
+    var nLabelW   = 90;    // 라벨 넓이
+    var nLabelGap = 5;     // 라벨 ~ 입력
+    var nItemGap  = 10;    // 항목 ~ 다음 항목
+    var nMinInput = 80;    // 입력 최소 넓이
+    var nRowH     = 24;    // 줄 높이 (라벨 · 입력 · 버튼)
+    var nRowGap   = 4;     // 줄 간격 (2줄 이상)
+    var nBtnW     = 68;    // 조회 · 초기화 버튼 넓이
+    var nBtnGap   = 2;     // 조회 ~ 초기화
+    var nBtnRight = 4;     // 초기화 오른쪽 여백
+    var nAreaGap  = 20;    // 마지막 칸 ~ 조회 버튼
+    var nTildeW   = 16;    // 기간 물결(~) 넓이
+
+    // 줄 수 · 위 여백 · 높이
+    var nRows = Math.max(1, Math.ceil(arrItems.length / nCols));
+    if (arrExt.length > 0 && nRows < 2) nRows = 2;
+
+    var nTop    = (nRows == 1) ? 11 : 8;
+    var nHeight = (nRows == 1) ? 46 : nTop * 2 + nRowH * nRows + nRowGap * (nRows - 1);
+
+    if (objDiv.getOffsetHeight() != nHeight) objDiv.set_height(nHeight);
+
+    // 안쪽 폭 (테두리 제외)
+    var nInnerW = objF.getOffsetWidth ? objF.getOffsetWidth() : 0;
+    if (!nInnerW) nInnerW = objDiv.getOffsetWidth() - 2;
+
+    // 조회 · 초기화 버튼 (첫 줄 오른쪽)
+    var nBtnLeft = nInnerW - nBtnRight - nBtnW - nBtnGap - nBtnW;
+
+    if (objF.btn_searchClear) objF.btn_searchClear.move(nInnerW - nBtnRight - nBtnW, nTop, nBtnW, nRowH);
+    if (objF.btn_search)      objF.btn_search.move(nBtnLeft, nTop, nBtnW, nRowH);
+
+    // 칸 폭 (다음 항목 간격 포함)
+    var nSlotW  = Math.floor((nBtnLeft - nAreaGap - nLeft + nItemGap) / nCols);
+    var nInputW = Math.max(nMinInput, nSlotW - nItemGap - nLabelW - nLabelGap);
+
+    for (var i = 0; i < arrItems.length; i++)
+    {
+        var arrId = arrItems[i];
+        var nX    = nLeft + (i % nCols) * nSlotW;
+        var nY    = nTop + Math.floor(i / nCols) * (nRowH + nRowGap);
+        var nInX  = nX + nLabelW + nLabelGap;
+
+        var objLabel = objF[arrId[0]];
+        if (objLabel)
+        {
+            objLabel.move(nX, nY, nLabelW, nRowH);
+            objLabel.set_textAlign("right");
+            objLabel.set_verticalAlign("middle");
+        }
+
+        // 기간 (From ~ To)
+        if (arrId.length >= 4)
+        {
+            var nCalW = Math.max(nMinInput, Math.floor((nInputW - nTildeW) / 2));
+
+            if (objF[arrId[1]]) objF[arrId[1]].move(nInX, nY, nCalW, nRowH);
+            if (objF[arrId[2]]) objF[arrId[2]].move(nInX + nCalW, nY, nTildeW, nRowH);
+            if (objF[arrId[3]]) objF[arrId[3]].move(nInX + nCalW + nTildeW, nY, nCalW, nRowH);
+            continue;
+        }
+
+        if (objF[arrId[1]]) objF[arrId[1]].move(nInX, nY, nInputW, nRowH);
+    }
+
+    // 추가 항목 (체크박스 등) : 2번째 줄 조회 버튼 아래
+    var nExtX = nBtnLeft;
+    for (var j = 0; j < arrExt.length; j++)
+    {
+        var objExt = objF[arrExt[j]];
+        if (!objExt) continue;
+
+        var nExtW = (j == arrExt.length - 1) ? (nInnerW - nBtnRight - nExtX) : objExt.getOffsetWidth();
+        objExt.move(nExtX, nTop + nRowH + nRowGap, nExtW, nRowH);
+        nExtX += nExtW + nItemGap;
+    }
+
+    // 화면 크기 변경 시 다시 배치 (1회 등록)
+    if (!objDiv._gfv_searchLayout)
+    {
+        objDiv.addEventHandler("onsize", function(obj, e)
+        {
+            var objInfo = obj._gfv_searchLayout;
+            if (objInfo) this.gfn_searchLayout(obj, objInfo.items, objInfo.opt);
+        }, this);
+    }
+
+    objDiv._gfv_searchLayout = { items : arrItems, opt : objOpt };
+};
