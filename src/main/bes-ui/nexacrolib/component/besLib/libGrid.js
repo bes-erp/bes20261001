@@ -18,7 +18,7 @@
  ● this.gfn_gridCopyCell 			: 그리드 셀 더블클릭 값 복사 + 셀 아래 풍선 도움말 5초 표시 (oncelldblclick 에 연결)
  ● this.gfn_gridFitCol            : 그리드 컬럼을 화면 폭에 맞춤 (No · 체크박스 등 지정 컬럼은 넓이 고정, 화면 크기 변경 시 자동)
  ● this.gfn_gridAlign             : 그리드 공통 정렬 (ID 컬럼 : 쉼표 없이 가운데, 넓이 고정 컬럼 : 가운데) - gfn_gridFitCol 에서 자동 호출
- ● this.gfn_excelExport           : 그리드 → 엑셀 다운로드 (xlsx, 체크박스 컬럼 제외, 파일명 화면제목_일시) - 2026-12-02
+ ● this.gfn_excelExport           : 그리드 → 엑셀 다운로드 (xlsx, 체크박스 컬럼 제외, 파일명 화면제목_일시, 그리드 배열 → 한 파일 여러 시트) - 2026-12-02
  ● this.gfn_excelImport           : 엑셀 업로드 → 그리드 새 행 추가 (1행 제목 = 그리드 머리글, 콤보 표시글자 → 코드) - 2026-12-02
 */
 
@@ -582,33 +582,51 @@ pForm._gfv_excelUrl = "svcUrl::XExportImportServlet";
 /**
  * @description     그리드 → 엑셀 다운로드 (xlsx)
  *                  - 그리드에 보이는 그대로(머리글 · 표시 글자 · 넓이) 저장, 체크박스 컬럼은 제외
+ *                  - 그리드 1개 이상 : 배열로 넘기면 한 파일에 그리드마다 시트 1개씩 (2026-12-02)
  *                  - 파일명 : 생략 시 화면 제목_yyyyMMdd_HHmmss.xlsx (예 : 메뉴등록_20261202_153000.xlsx)
- *                  - 조회된 데이터가 없으면 NM-ALT-10300 (다운로드할 데이터가 없습니다.)
- *                  - 다운로드한 파일은 그대로 엑셀 업로드 양식으로 사용 (gfn_excelImport)
- * @param           {objGrid    : nexacro.Grid} 대상 그리드
- * @param           {sFileName  : String}       (생략 가능) 파일명 (확장자 제외)
- * @param           {sSheetName : String}       (생략 가능) 시트명, 기본 Sheet1
+ *                  - 시트명 : 생략 시 Sheet1, Sheet2 … (그리드 순서), 문자열 1개면 첫 시트에만 적용
+ *                    엑셀에서 쓸 수 없는 글자( [ ] : * ? / \ )는 빼고 31자까지, 같은 이름은 뒤에 _2, _3 …
+ *                  - 모든 그리드에 조회된 데이터가 없으면 NM-ALT-10300 (다운로드할 데이터가 없습니다.)
+ *                    일부만 비어 있으면 빈 그리드는 머리글만 저장
+ *                  - 다운로드한 파일은 그대로 엑셀 업로드 양식으로 사용 (gfn_excelImport, 기본 Sheet1)
+ * @param           {vGrid      : nexacro.Grid | Array} 대상 그리드 또는 그리드 배열
+ * @param           {sFileName  : String}               (생략 가능) 파일명 (확장자 제외)
+ * @param           {vSheetName : String | Array}       (생략 가능) 시트명 또는 시트명 배열 (그리드 순서)
  * @return          없음
  * @example         this.gfn_excelExport(this.grd_list);
  *                  this.gfn_excelExport(this.grd_list, "메뉴목록");
+ *                  this.gfn_excelExport([this.grd_master, this.grd_detail]);
+ *                  this.gfn_excelExport([this.grd_master, this.grd_detail], "", ["코드유형", "코드"]);
  * @since           2026-12-02
  */
-pForm.gfn_excelExport = function(objGrid, sFileName, sSheetName)
+pForm.gfn_excelExport = function(vGrid, sFileName, vSheetName)
 {
-    if (!objGrid) return;
+    // 그리드 1개 · 배열 모두 배열로 (빈 값 제외)
+    var arrGrid = [];
+    var arrSrc  = (vGrid instanceof Array) ? vGrid : [vGrid];
+    for (var i = 0; i < arrSrc.length; i++)
+    {
+        if (arrSrc[i]) arrGrid.push(arrSrc[i]);
+    }
+    if (arrGrid.length == 0) return;
 
-    var objDs = this[objGrid.binddataset];
-    if (!objDs || objDs.rowcount == 0)
+    // 데이터가 있는 그리드가 하나도 없으면 안내
+    var bData = false;
+    for (var d = 0; d < arrGrid.length; d++)
+    {
+        var objDs = this._gfn_excelGridDs(arrGrid[d]);
+        if (objDs && objDs.rowcount > 0) { bData = true; break; }
+    }
+    if (!bData)
     {
         this.gfn_msgBox("NM-ALT-10300");   // 다운로드할 데이터가 없습니다.
         return;
     }
 
-    var sName  = this.gfn_isNull(sFileName) ? this._gfn_excelFileName() : String(sFileName);
-    var sSheet = this.gfn_isNull(sSheetName) ? "Sheet1" : String(sSheetName);
-
-    // 체크박스 컬럼 제외 : 넓이 0 → 끝나면 원래 넓이
-    var arrHide = this._gfn_excelHideCheckCol(objGrid);
+    var sName     = this.gfn_isNull(sFileName) ? this._gfn_excelFileName() : String(sFileName);
+    var arrSheet  = (vSheetName instanceof Array) ? vSheetName : [vSheetName];
+    var arrUsed   = [];
+    var arrHide   = [];
 
     var objExp = new nexacro.ExcelExportObject("besExcelExp_" + (new Date()).getTime(), this);
     objExp.set_exporturl(this._gfv_excelUrl);
@@ -616,21 +634,77 @@ pForm.gfn_excelExport = function(objGrid, sFileName, sSheetName)
     objExp.set_exportfilename(sName);
     objExp.set_exportuitype("none");
     objExp.set_exportopenmode("noopen");
-    objExp.addExportItem(nexacro.ExportItemTypes.GRID, objGrid, sSheet + "!A1");
+
+    for (var g = 0; g < arrGrid.length; g++)
+    {
+        var sSheet = this._gfn_excelSheetName(arrSheet[g], "Sheet" + (g + 1), arrUsed);
+
+        // 체크박스 컬럼 제외 : 넓이 0 → 끝나면 원래 넓이
+        arrHide.push({ grid : arrGrid[g], cols : this._gfn_excelHideCheckCol(arrGrid[g]) });
+
+        objExp.addExportItem(nexacro.ExportItemTypes.GRID, arrGrid[g], sSheet + "!A1");
+    }
+
+    var fnRestore = function()
+    {
+        for (var r = 0; r < arrHide.length; r++) this._gfn_excelRestoreCol(arrHide[r].grid, arrHide[r].cols);
+    };
 
     objExp.addEventHandler("onsuccess", function(obj, e)
     {
-        this._gfn_excelRestoreCol(objGrid, arrHide);
+        fnRestore.call(this);
     }, this);
 
     objExp.addEventHandler("onerror", function(obj, e)
     {
-        this._gfn_excelRestoreCol(objGrid, arrHide);
+        fnRestore.call(this);
         trace("[엑셀 다운로드] 오류 : " + e.statuscode + " " + e.errortype + " " + e.errormsg);
         this.gfn_msgBox("NM-ERR-10030", [e.errormsg || ""]);   // 처리 중 오류가 발생했습니다. {1}
     }, this);
 
     objExp.exportData();
+};
+
+/**
+ * @description     그리드에 연결된 Dataset (내부) : 화면(Form) 또는 그리드가 있는 Div 의 Form 에서 찾음
+ * @param           {objGrid : nexacro.Grid} 대상 그리드
+ * @return          {nexacro.Dataset} 없으면 null
+ */
+pForm._gfn_excelGridDs = function(objGrid)
+{
+    if (!objGrid || this.gfn_isNull(objGrid.binddataset)) return null;
+
+    var objDs = null;
+    try { if (typeof objGrid.getBindDataset == "function") objDs = objGrid.getBindDataset(); } catch (e) {}
+    if (!objDs) objDs = this[objGrid.binddataset];
+    if (!objDs && objGrid.parent) objDs = objGrid.parent[objGrid.binddataset];
+
+    return objDs || null;
+};
+
+/**
+ * @description     엑셀 시트명 정리 (내부) : 쓸 수 없는 글자 빼고 31자, 비면 기본값, 같은 이름은 _2, _3 …
+ * @param           {sSheet   : String} 지정한 시트명
+ * @param           {sDefault : String} 기본 시트명 (SheetN)
+ * @param           {arrUsed  : Array}  이미 쓴 시트명 (대문자) - 이 함수에서 추가
+ * @return          {String} 시트명
+ */
+pForm._gfn_excelSheetName = function(sSheet, sDefault, arrUsed)
+{
+    var sName = this.gfn_isNull(sSheet) ? "" : String(sSheet).replace(/[\[\]:*?\/\\'!]/g, "").trim();
+    if (sName == "") sName = sDefault;
+    sName = sName.substr(0, 31);
+
+    var sBase = sName;
+    var nSeq  = 2;
+    while (arrUsed.indexOf(sName.toUpperCase()) >= 0)
+    {
+        var sTail = "_" + nSeq++;
+        sName = sBase.substr(0, 31 - sTail.length) + sTail;
+    }
+    arrUsed.push(sName.toUpperCase());
+
+    return sName;
 };
 
 /**
