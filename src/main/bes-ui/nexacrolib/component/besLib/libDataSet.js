@@ -14,6 +14,7 @@
  ●                                    (서버 처리 중 상단 B 로고 → 처리중 이미지 top_logo_wait.png, 끝나면 원래 로고)
  ● this.gfn_setRowCount 			: Dataset 전체 건수를 Static에 표시하는 함수
  ● this._gfn_mapTranError			: (내부) 트랜잭션 오류 메시지를 사용자용 공통 메시지로 변환 (DB · 시간초과 · 통신)
+ ● this._gfn_sessionExpired		: (내부) 로그인 세션 없음(오류코드 -900) → 안내 메시지 1회 표시 후 로그인 화면으로 이동 (2026-12-02)
  */
 
 
@@ -179,12 +180,20 @@ pForm._gfn_tranCallback = function(sSvcID, nErrCd, sErrMsg)
 {
 	this._gfn_waitLogo(-1);
 
-	// 2026-11-29 : 기술 오류 문구(ORA-, HTTP 등)는 사용자용 공통 메시지로 변환 (원문은 trace)
-	if (nErrCd < 0) sErrMsg = this._gfn_mapTranError(sSvcID, nErrCd, sErrMsg);
-
 	var objMap    = this._gfv_tranCallback || {};
 	var callback  = objMap[sSvcID];
 	delete objMap[sSvcID];
+
+	// 2026-12-02 : 로그인 세션 없음 (서버 LoginCheckInterceptor 오류코드 -900)
+	//              화면 콜백은 호출하지 않고 안내 메시지 후 로그인 화면으로 이동
+	if (nErrCd == this._gfv_SESSION_ERR_CD)
+	{
+		this._gfn_sessionExpired(sErrMsg);
+		return;
+	}
+
+	// 2026-11-29 : 기술 오류 문구(ORA-, HTTP 등)는 사용자용 공통 메시지로 변환 (원문은 trace)
+	if (nErrCd < 0) sErrMsg = this._gfn_mapTranError(sSvcID, nErrCd, sErrMsg);
 
 	if (typeof callback == "function")
 	{
@@ -197,6 +206,76 @@ pForm._gfn_tranCallback = function(sSvcID, nErrCd, sErrMsg)
 	{
 		fnCallback.call(this, sSvcID, nErrCd, sErrMsg);
 	}
+};
+
+/**
+ * 로그인 세션 없음 오류코드 (서버 erp.core.web.LoginCheckInterceptor.SESSION_ERR_CD 와 같은 값)
+ */
+pForm._gfv_SESSION_ERR_CD = -900;
+
+/**
+ * @description     로그인 세션 없음 처리 (내부)
+ *                  - 서버 재시작 · 세션 만료 후 요청 시 LoginCheckInterceptor 가 오류코드 -900 으로 응답
+ *                  - 안내 메시지(서버 JM-ERR-10000 : 로그인 세션이 존재하지 않습니다. 다시 로그인해 주세요.) 1회만 표시
+ *                    (홈 화면처럼 여러 요청이 한꺼번에 실패해도 메시지는 한 번)
+ *                  - [예] 클릭 : 열린 팝업(요청한 화면 기준 팝업 → 팝업을 연 팝업 순) 닫기 → 로그인 화면 (Form_Top.fn_logout)
+ * @param           {sErrMsg : String} 서버 안내 메시지
+ * @since           2026-12-02
+ */
+pForm._gfn_sessionExpired = function(sErrMsg)
+{
+	var objApp = nexacro.getApplication();
+
+	// 이미 안내 중이면 무시 (중복 메시지 방지)
+	if (objApp._gfv_sessionExpired) return;
+	objApp._gfv_sessionExpired = true;
+
+	var sMsg = this.gfn_isNull(sErrMsg) ? "로그인 세션이 존재하지 않습니다. 다시 로그인해 주세요." : sErrMsg;   // 서버 메시지가 없을 때 기본 문구
+
+	this.gfn_msgBoxText("E", sMsg, function()
+	{
+		this._gfn_goLogin();
+	}, "Y");
+};
+
+/**
+ * @description     로그인 화면으로 이동 (내부, _gfn_sessionExpired 메시지 [예] 클릭 후)
+ *                  - 요청한 화면이 팝업이면 팝업부터 차례로 닫음 (opener 를 따라 업무 화면까지)
+ *                  - 업무 탭 · 사용자정보 초기화 후 로그인 화면 표시 (Form_Top.fn_logout)
+ * @since           2026-12-02
+ */
+pForm._gfn_goLogin = function()
+{
+	var objApp = nexacro.getApplication();
+	var objTop = null;
+
+	try { objTop = objApp.mainframe.VFrameSetMain.VFrameSetWork.TopFrame.form; } catch (e) {}
+
+	// 1) 팝업 닫기 : 팝업 폼은 opener(연 화면)가 있음, 업무 탭 · 프레임 화면은 opener 없음
+	var objForm = this;
+	for (var i = 0; i < 10 && objForm; i++)
+	{
+		var objOpener = objForm.opener;
+		if (!objOpener) break;
+
+		try { objForm.close(); } catch (e) {}
+		objForm = objOpener;
+	}
+
+	// 2) 로그인 화면 (팝업이 닫힌 뒤 처리)
+	setTimeout(function()
+	{
+		try
+		{
+			if (objTop && objTop.fn_logout) objTop.fn_logout();
+		}
+		catch (e)
+		{
+			trace("[세션 만료] 로그인 화면 이동 오류 : " + e.message);
+		}
+
+		objApp._gfv_sessionExpired = false;
+	}, 0);
 };
 
 /**
