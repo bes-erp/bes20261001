@@ -2,13 +2,12 @@
 **☆ [공통] 매일 작업한 내용을 기록하고 push 바랍니다.**
 **☆ [공통] 최근 작업한 내용이 위로 배치, 금일 이후로 작성합니다.**
 
-<<<<<<< HEAD
 **☆ [2026-12-02 : dlwmsnw] 엑셀 업로드 · 다운로드 공통 기능, 조회조건 표준 배치, 세션 만료 처리 · 세션 시간 프로파일, 메뉴등록 · 프로파일등록 그리드 정리, 메시지번호 중복 정리 **
  1. 엑셀 업로드 · 다운로드 공통 기능 (넥사크로 XENI)
   - 공통함수 (libGrid) : gfn_excelExport(그리드, 파일명, 시트명), gfn_excelImport(그리드, 콜백, 시트명)
   - 다운로드 : 파일명 = 화면명_yyyyMMdd_HHmmss (특수문자 제거), 체크박스 컬럼 제외, 데이터 없으면 NM-ALT-10300
   - 업로드 : 엑셀 첫 줄 제목 = 그리드 머리글로 컬럼 연결, 콤보는 표시값 → 코드, 체크박스 Y · 1 · TRUE · 예 → 체크
-    그리드에 행 추가만 함 (저장 버튼으로 저장, 기존 데이터 변경 없음), 결과 NM-INF-10020 / 오류 NM-ALT-10280 · 10290 · 10310
+    그리드에 행 추가만 함 (저장 버튼으로 저장, 기존 데이터 변경 없음), 결과 NM-INF-10020 / 오류 NM-ALT-10290 · 10310 · 10320
   - 다운로드 엑셀 후처리 (BesExcelDataStorage) : 머리글 1행 틀 고정, 컬럼 너비 자동 (최대 60자), 최대 넘는 글자는 줄바꿈 + 행 높이 맞춤
     · 등록 : src/main/resources/META-INF/services/com.nexacro.java.xeni.extend.XeniExcelDataStorageFactory (XENI 가 ServiceLoader 로 읽음)
     · 최대 너비 변경 : BesExcelDataStorage.MAX_WIDTH, 후처리 오류 시 원래 파일로 다운로드
@@ -18,7 +17,7 @@
   - pom.xml : commons-fileupload2-jakarta · core 2.0.0-M1 추가 (XENI 필요)
   - .gitignore : src/main/webapp/export/, import/ (다운로드 · 업로드 임시 파일, 10분 후 자동 삭제)
   - 템플릿-조회 (TPL10000M) 적용 : 엑셀다운로드 · 엑셀업로드 버튼
-  - 메시지 추가 : NM-INF-10020, NM-ALT-10280 · 10290 · 10300 · 10310
+  - 메시지 추가 : NM-INF-10020, NM-ALT-10290 · 10300 · 10310 · 10320 (NM-ALT-10280 은 법인등록과 겹쳐 10320 으로 변경)
   - 문서 : [BES] 전자정부 & NexacroN24-290.엑셀 업로드 · 다운로드_20261202_v0.1.pptx 신규, 라이브러리 목록 (gfn_excelExport · gfn_excelImport)
  2. 조회조건 표준 배치 (libUtil.gfn_searchLayout)
   - 한 줄 3칸, 라벨 90, 입력 최소 80, 행 높이 24 · 줄 간격 4, 1줄 높이 46 · 2줄 68, 조회 버튼 오른쪽, 화면 크기 변경 시 다시 배치
@@ -45,7 +44,7 @@
   - Maven Update Project (commons-fileupload2 추가), 프로젝트 Refresh(F5) 후 빌드 (META-INF/services 파일 반영 확인)
   - Studio Generate, Tomcat 재시작, 브라우저 Ctrl+F5
   - 확인 : 템플릿-조회 엑셀다운로드 (틀 고정 · 너비) · 엑셀업로드, 메뉴등록 비고 저장, 세션 만료 시 로그인 화면 이동
-=======
+
 **☆ [2026-12-02 : dims1111] 인사관리(HRM) 업무 추가, 법인등록 신규, 관할세무서 · 지역 공통코드, 메뉴 · 코드 머지문 정리 **
  1. 인사관리(HRM) 업무 구성
   - 넥사크로 TypeDefinition 서비스 hrm 추가 (prefixid hrm, url ./hrm/), 화면 경로 hrm::{프로그램ID}.xfdl
@@ -178,7 +177,6 @@
   - 실행 옵션 -Dbes.env=local (앞의 - 빠지면 Tomcat 기동 실패), config\database\database-local.properties 작성
   - 이클립스 Refresh(F5), Tomcat 재시작, Studio 열린 탭 닫고 Refresh → Generate (SYS11010M), 브라우저 Ctrl+F5 후 재로그인
   - 확인 : 화면 제목 [ 프로그램ID ] 표시 (ADMIN), 프로파일등록 서버초기화 컬럼, 코드등록 코드유형 목록 가로 스크롤 없음, 로그정보조회 접속IP 127.0.0.1 하나로 표시
->>>>>>> branch 'main' of https://github.com/bes-erp/bes20261001.git
 
 **☆ [2026-11-30 : sdaeunn] 로그정보조회 · 즐겨찾기 신규, 도움말 팝업 디자인 변경, 홈 TOP 7, 사용자정보 뷰 · nginx 프록시 경로 정리 **
  1. 로그정보조회 화면 (SYS12010M) 신규

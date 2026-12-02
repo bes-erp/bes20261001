@@ -642,7 +642,7 @@ pForm.gfn_excelExport = function(objGrid, sFileName, sSheetName)
  *                  - 체크박스 컬럼 : Y · 1 · TRUE · 예 → 체크, 그 외 → 체크 해제
  *                  - 추가한 행은 신규(행추가와 같음) → 확인 후 [저장]
  *                  - 결과 : NM-INF-10020 ({1}건을 불러왔습니다. 확인 후 저장해 주세요.)
- *                           NM-ALT-10280 (제목이 맞는 컬럼 없음), NM-ALT-10290 (데이터 없음)
+ *                           NM-ALT-10320 (제목이 맞는 컬럼 없음), NM-ALT-10290 (데이터 없음)
  *                           NM-ALT-10310 (파일을 읽을 수 없음 : 서버(XENI)는 파일명에 [ ] ( ) ; ' " 등 특수문자가 있으면 거부)
  * @param           {objGrid    : nexacro.Grid}      대상 그리드
  * @param           {sCallback  : String | Function} (생략 가능) 완료 후 호출 : fn(nCount)
@@ -715,7 +715,7 @@ pForm._gfn_excelImportApply = function(objGrid, objTmp, sCallback)
 
     if (arrMap.length == 0)
     {
-        this.gfn_msgBox("NM-ALT-10280");   // 엑셀 첫 줄의 제목과 맞는 항목이 없습니다. 엑셀다운로드한 파일을 양식으로 사용해 주세요.
+        this.gfn_msgBox("NM-ALT-10320");   // 엑셀 첫 줄의 제목과 맞는 항목이 없습니다. 엑셀다운로드한 파일을 양식으로 사용해 주세요.
         return;
     }
 

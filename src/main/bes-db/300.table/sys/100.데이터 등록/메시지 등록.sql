@@ -1843,6 +1843,7 @@ commit;
 
 -- ------------------------------------------------------------------------------------------------
 -- [추가] 2026.12.02 엑셀 다운로드 · 업로드 (libGrid.js gfn_excelExport · gfn_excelImport)
+--   NM-ALT-10280 은 법인등록(HRM11010M) 메시지와 번호가 겹쳐 엑셀 메시지를 NM-ALT-10320 으로 변경
 -- ------------------------------------------------------------------------------------------------
 
 -- NM-INF-10020 : 엑셀 파일에서 {1}건을 불러왔습니다. 확인 후 저장해 주세요.
@@ -1865,9 +1866,9 @@ values
       ('NM-INF-10020', 'I', '엑셀 파일에서 {1}건을 불러왔습니다. 확인 후 저장해 주세요.', 'Loaded {1} rows from the Excel file. Please check and save.', '已从Excel文件读取{1}条数据。请确认后保存。', 'Excelファイルから{1}件を読み込みました。確認後に保存してください。', '기', '시스템 등록 데이터 / 사용: libGrid.js gfn_excelImport ({1} 건수)', sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
 
--- NM-ALT-10280 : 엑셀 첫 줄의 제목과 맞는 항목이 없습니다. 엑셀다운로드한 파일을 양식으로 사용해 주세요.
+-- NM-ALT-10320 : 엑셀 첫 줄의 제목과 맞는 항목이 없습니다. 엑셀다운로드한 파일을 양식으로 사용해 주세요.
 merge into sys_message sm
-using (select 'NM-ALT-10280' message_num from dual) src
+using (select 'NM-ALT-10320' message_num from dual) src
    on (sm.message_num = src.message_num)
 when matched then update set
        sm.message_type_cd = 'A'
@@ -1882,7 +1883,7 @@ when matched then update set
 when not matched then insert
       (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
 values
-      ('NM-ALT-10280', 'A', '엑셀 첫 줄의 제목과 맞는 항목이 없습니다. 엑셀다운로드한 파일을 양식으로 사용해 주세요.', 'No column matches the titles in the first row of the Excel file. Please use a file downloaded with Excel Download as the template.', 'Excel第一行的标题与项目不匹配。请使用通过Excel下载的文件作为模板。', 'Excelの1行目のタイトルと一致する項目がありません。Excelダウンロードしたファイルを様式として使用してください。', '기', '시스템 등록 데이터 / 사용: libGrid.js gfn_excelImport', sysdate, 'ADMIN', sysdate, 'ADMIN')
+      ('NM-ALT-10320', 'A', '엑셀 첫 줄의 제목과 맞는 항목이 없습니다. 엑셀다운로드한 파일을 양식으로 사용해 주세요.', 'No column matches the titles in the first row of the Excel file. Please use a file downloaded with Excel Download as the template.', 'Excel第一行的标题与项目不匹配。请使用通过Excel下载的文件作为模板。', 'Excelの1行目のタイトルと一致する項目がありません。Excelダウンロードしたファイルを様式として使用してください。', '기', '시스템 등록 데이터 / 사용: libGrid.js gfn_excelImport', sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
 
 -- NM-ALT-10290 : 엑셀 파일에 불러올 데이터가 없습니다.
