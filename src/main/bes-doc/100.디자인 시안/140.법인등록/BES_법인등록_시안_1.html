@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>BES 법인등록 시안 1 (HRM11010M)</title>
+<style>
+* { box-sizing: border-box; }
+body { margin: 0; background: #f3f5f9; font-family: 'Malgun Gothic', sans-serif; font-size: 13px; color: #2b3445; }
+.work { width: 1600px; margin: 16px auto; background: #fff; border: 1px solid #d5dce8; padding: 14px 18px 18px; }
+.ttl { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+.ttl h1 { font-size: 17px; margin: 0; color: #2e4b78; }
+.ttl .ico { width: 22px; height: 22px; border-radius: 4px; background: #2e4b78; color: #fff; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; }
+.ttl .help { color: #6d7f9f; font-size: 11px; vertical-align: super; }
+.ttl .pid { color: #8a94a6; font-size: 11px; }
+.ttl .star { color: #0e8c78; font-size: 14px; }
+.sp { flex: 1; }
+.btn { height: 26px; padding: 0 12px; border-radius: 3px; border: 1px solid #4e6a99; background: #fff; color: #4e6a99; font: inherit; font-size: 12px; display: inline-flex; align-items: center; gap: 4px; }
+.btn.fill { background: #4e6a99; color: #fff; }
+.btn.del { border-color: #d0453d; color: #d0453d; }
+.btn.new { border-color: #0e8c78; color: #0e8c78; }
+.srch { display: flex; align-items: center; gap: 10px; background: #eef2f9; border: 1px solid #d3dcec; padding: 8px 14px; margin-bottom: 12px; height: 44px; }
+.srch label { color: #45526b; }
+.in { height: 24px; border: 1px solid #c4cedf; border-radius: 2px; background: #fff; padding: 0 6px; display: inline-flex; align-items: center; color: #2b3445; }
+.in.ro { background: #eef1f6; color: #5a6578; }
+.in.req { background: #fff; }
+.in.sel::after { content: '⌄'; margin-left: auto; color: #8a94a6; }
+.in.cal::after { content: '▦'; margin-left: auto; color: #8a94a6; font-size: 11px; }
+.req-m { color: #d0453d; }
+.body { display: grid; grid-template-columns: 560px 1fr; gap: 16px; }
+.lt { display: flex; align-items: center; gap: 6px; margin: 0 0 6px; height: 26px; }
+.lt b { color: #2e4b78; font-size: 14px; }
+.lt .cnt { color: #8a94a6; }
+.ib { width: 24px; height: 24px; border: 1px solid #c4cedf; border-radius: 3px; background: #fff; display: inline-flex; align-items: center; justify-content: center; font-size: 13px; }
+.ib.g { color: #2e7d32; } .ib.p { color: #0e8c78; } .ib.m { color: #d0453d; }
+table.grid { width: 100%; border-collapse: collapse; border: 1px solid #c9d3e4; }
+.grid th { background: #e8edf6; color: #34405a; font-weight: 700; height: 30px; border: 1px solid #d3dcec; }
+.grid td { height: 28px; border-bottom: 1px solid #e6ebf3; border-right: 1px solid #eef1f6; padding: 0 8px; }
+.grid tr:nth-child(even) td { background: #f8fafd; }
+.grid tr.sel td { background: #dfe8f7; font-weight: 700; color: #2e4b78; }
+.grid tr.sel td:first-child { box-shadow: inset 3px 0 0 #4e6a99; }
+.grid tr.newrow td { background: #eaf4ff; }
+.c { text-align: center; }
+.empty td { height: 28px; }
+.sec { display: flex; align-items: center; gap: 6px; margin: 14px 0 6px; color: #2e4b78; font-weight: 700; }
+.sec:first-of-type { margin-top: 0; }
+.sec::before { content: ''; width: 4px; height: 13px; background: #4e6a99; }
+.form { display: grid; grid-template-columns: 130px 1fr 130px 1fr; border-top: 2px solid #4e6a99; border-left: 1px solid #d3dcec; }
+.form .l, .form .v { border-right: 1px solid #d3dcec; border-bottom: 1px solid #d3dcec; min-height: 34px; display: flex; align-items: center; }
+.form .l { background: #f1f4fa; justify-content: flex-end; padding: 0 10px; color: #45526b; }
+.form .v { padding: 4px 8px; gap: 6px; }
+.form .span3 { grid-column: span 3; }
+.w100 { width: 100%; } .w160 { width: 160px; } .w120 { width: 120px; } .w90 { width: 90px; } .w60 { width: 60px; }
+.mask { letter-spacing: 1px; }
+.note { color: #8a94a6; font-size: 11px; }
+.eye { font-size: 11px; color: #4e6a99; border: 1px solid #c4cedf; border-radius: 3px; padding: 2px 6px; background: #fff; }
+.memo { height: 52px; align-items: flex-start; padding-top: 4px; }
+.legend { margin-top: 10px; color: #6d7f9f; font-size: 11px; }
+</style>
+</head>
+<body>
+<div class="work">
+  <div class="ttl">
+    <span class="ico">HR</span><h1>법인등록</h1><span class="help">?</span><span class="pid">[ HRM11010M ]</span><span class="star">☆</span>
+    <span class="sp"></span>
+    <button class="btn new">＋ 신규</button>
+    <button class="btn fill">✓ 저장</button>
+    <button class="btn del">✕ 삭제</button>
+  </div>
+
+  <div class="srch">
+    <label>법인</label><span class="in w160">코드 또는 법인명</span>
+    <label style="margin-left:18px">유효구분</label><span class="in sel w120">유효</span>
+    <span class="sp"></span>
+    <button class="btn fill">⌕ 조회</button><button class="btn">↻ 초기화</button>
+  </div>
+
+  <div class="body">
+    <div>
+      <div class="lt"><b>☰ 법인 목록</b><span class="cnt">| 3건</span><span class="sp"></span><span class="ib g" title="엑셀다운로드">▤</span></div>
+      <table class="grid">
+        <tr><th style="width:44px">No</th><th style="width:80px">법인코드</th><th>법인명(약칭)</th><th style="width:130px">사업자번호</th><th style="width:96px">유효종료일</th></tr>
+        <tr class="sel"><td class="c">1</td><td class="c">81</td><td>샘플제약</td><td class="c">000-00-00001</td><td class="c"></td></tr>
+        <tr><td class="c">2</td><td class="c">82</td><td>샘플바이오</td><td class="c">000-00-00002</td><td class="c"></td></tr>
+        <tr><td class="c">3</td><td class="c">83</td><td>샘플헬스케어</td><td class="c">000-00-00003</td><td class="c">2025-12-31</td></tr>
+        <tr class="empty"><td></td><td></td><td></td><td></td><td></td></tr>
+        <tr class="empty"><td></td><td></td><td></td><td></td><td></td></tr>
+        <tr class="empty"><td></td><td></td><td></td><td></td><td></td></tr>
+        <tr class="empty"><td></td><td></td><td></td><td></td><td></td></tr>
+        <tr class="empty"><td></td><td></td><td></td><td></td><td></td></tr>
+        <tr class="empty"><td></td><td></td><td></td><td></td><td></td></tr>
+        <tr class="empty"><td></td><td></td><td></td><td></td><td></td></tr>
+        <tr class="empty"><td></td><td></td><td></td><td></td><td></td></tr>
+        <tr class="empty"><td></td><td></td><td></td><td></td><td></td></tr>
+        <tr class="empty"><td></td><td></td><td></td><td></td><td></td></tr>
+        <tr class="empty"><td></td><td></td><td></td><td></td><td></td></tr>
+        <tr class="empty"><td></td><td></td><td></td><td></td><td></td></tr>
+        <tr class="empty"><td></td><td></td><td></td><td></td><td></td></tr>
+        <tr class="empty"><td></td><td></td><td></td><td></td><td></td></tr>
+      </table>
+    </div>
+
+    <div>
+      <div class="lt"><b>☰ 법인 상세</b><span class="cnt">| 81 샘플제약</span></div>
+
+      <div class="sec">기본 정보</div>
+      <div class="form">
+        <div class="l"><span class="req-m">*</span>법인코드</div><div class="v"><span class="in ro w90">81</span><span class="note">저장 후 변경 불가</span></div>
+        <div class="l"><span class="req-m">*</span>유효시작일</div><div class="v"><span class="in cal req w160">1982-01-01</span></div>
+        <div class="l"><span class="req-m">*</span>법인명(약칭)</div><div class="v"><span class="in req w100">샘플제약</span></div>
+        <div class="l">유효종료일</div><div class="v"><span class="in cal w160"></span></div>
+        <div class="l"><span class="req-m">*</span>법인명(전칭)</div><div class="v span3"><span class="in req w100">샘플제약(주)</span></div>
+        <div class="l">법인명(상호)</div><div class="v span3"><span class="in w100">샘플제약 주식회사</span></div>
+        <div class="l">법인명(영문)</div><div class="v span3"><span class="in w100">Sample Pharm</span></div>
+      </div>
+
+      <div class="sec">등록 정보</div>
+      <div class="form">
+        <div class="l"><span class="req-m">*</span>법인등록번호</div><div class="v"><span class="in req w160">000000-0000001</span></div>
+        <div class="l"><span class="req-m">*</span>사업자번호</div><div class="v"><span class="in req w160">000-00-00001</span></div>
+        <div class="l"><span class="req-m">*</span>설립일자</div><div class="v"><span class="in cal req w160">1982-12-16</span></div>
+        <div class="l">홈택스 ID</div><div class="v"><span class="in w160">sample01</span></div>
+        <div class="l"><span class="req-m">*</span>대표자명1</div><div class="v"><span class="in req w160">홍길동</span></div>
+        <div class="l"><span class="req-m">*</span>대표자 주민번호1</div><div class="v"><span class="in req w160 mask">800101-1******</span><span class="eye">보기</span></div>
+        <div class="l">대표자명2</div><div class="v"><span class="in w160">김철수</span></div>
+        <div class="l">대표자 주민번호2</div><div class="v"><span class="in w160 mask">850505-1******</span><span class="eye">보기</span></div>
+      </div>
+
+      <div class="sec">연락처</div>
+      <div class="form">
+        <div class="l">전화번호</div><div class="v"><span class="in w160">02-000-0000</span></div>
+        <div class="l">팩스번호</div><div class="v"><span class="in w160">02-000-0001</span></div>
+        <div class="l">주소</div><div class="v span3"><span class="in ro w60">05855</span><button class="btn" style="height:24px">⌕ 우편번호</button><span class="in ro" style="flex:1">서울특별시 송파구 ○○로 00</span></div>
+        <div class="l">상세주소</div><div class="v span3"><span class="in w100">○○빌딩 8~11층</span></div>
+      </div>
+
+      <div class="sec">4대보험</div>
+      <div class="form">
+        <div class="l"><span class="req-m">*</span>관할세무서</div><div class="v"><span class="in sel req w160">215 송파세무서</span></div>
+        <div class="l">지역</div><div class="v"><span class="in sel w160">01 서울</span></div>
+        <div class="l"><span class="req-m">*</span>건강보험</div><div class="v"><span class="in req w160">00000001</span></div>
+        <div class="l"><span class="req-m">*</span>국민연금</div><div class="v"><span class="in req w160">00000002</span></div>
+        <div class="l"><span class="req-m">*</span>고용보험</div><div class="v"><span class="in req w160">0000-0000001</span></div>
+        <div class="l"></div><div class="v"></div>
+        <div class="l">비고</div><div class="v span3 memo"><span class="in w100" style="height:44px"></span></div>
+      </div>
+    </div>
+  </div>
+  <div class="legend">· 목록 행 선택 시 오른쪽 상세 조회 · [신규] : 상세 초기화 후 입력 (법인코드 입력 가능) · 라벨 앞 * : 필수 (입력란은 흰색) · 회색 : 읽기 전용 · 주민번호는 마스킹 표시, [보기]는 권한자만 (조회 로그 기록) · 샘플 값은 모두 가상 데이터</div>
+</div>
+</body>
+</html>

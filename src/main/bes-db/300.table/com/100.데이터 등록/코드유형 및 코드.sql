@@ -10,3 +10,2977 @@ select t.*
   from bcom.com_code t
  where 1=1
 ;
+
+-- ------------------------------------------------------------------------------------------------
+-- 데이터 등록 (코드유형 & 코드.xlsx 기준, 반복 실행 가능)
+--   키 : 코드유형 (com_code_type_pk) / 코드유형 + 코드 (com_code_pk)
+--   미등록 코드유형 · 코드만 등록 (이미 등록된 행은 수정하지 않음 : 기존 데이터 유지)
+--   정렬순서 : 코드유형별 1000 부터 10 씩 증가
+--   2026.12.02 :: 최초 작성 (관할세무서 TAX_OFFICE_CD 133건 포함, 세무서코드 : 국세청 세무관서 기준)
+--   2026.12.02 :: 지역 REGION_CD 코드유형 · 코드 16건 추가 (광역 시 · 도, 01 서울 ~ 16 제주)
+-- ------------------------------------------------------------------------------------------------
+
+-- [코드유형]
+-- GENDER_CD : 성별코드
+merge into com_code_type cct
+using (select 'GENDER_CD' code_type from dual) src
+   on (cct.code_type = src.code_type)
+when not matched then insert
+      (code_type, code_type_nm, code_type_nm_s, start_date, end_date, create_type_cd, remark, create_date, create_by, update_date, update_by)
+values
+      ('GENDER_CD', '성별코드', '성별', to_date('19000101', 'yyyymmdd'), null, 'S', null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- CREATE_TYPE_CD : 생성유형코드
+merge into com_code_type cct
+using (select 'CREATE_TYPE_CD' code_type from dual) src
+   on (cct.code_type = src.code_type)
+when not matched then insert
+      (code_type, code_type_nm, code_type_nm_s, start_date, end_date, create_type_cd, remark, create_date, create_by, update_date, update_by)
+values
+      ('CREATE_TYPE_CD', '생성유형코드', '생성유형', to_date('19000101', 'yyyymmdd'), null, 'S', null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- MESSAGE_TYPE_CD : 메시지유형코드
+merge into com_code_type cct
+using (select 'MESSAGE_TYPE_CD' code_type from dual) src
+   on (cct.code_type = src.code_type)
+when not matched then insert
+      (code_type, code_type_nm, code_type_nm_s, start_date, end_date, create_type_cd, remark, create_date, create_by, update_date, update_by)
+values
+      ('MESSAGE_TYPE_CD', '메시지유형코드', '메시지유형', to_date('19000101', 'yyyymmdd'), null, 'S', null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- MESSAGE_CLASS_CD : 메시지분류큐드
+merge into com_code_type cct
+using (select 'MESSAGE_CLASS_CD' code_type from dual) src
+   on (cct.code_type = src.code_type)
+when not matched then insert
+      (code_type, code_type_nm, code_type_nm_s, start_date, end_date, create_type_cd, remark, create_date, create_by, update_date, update_by)
+values
+      ('MESSAGE_CLASS_CD', '메시지분류큐드', '메시지분류', to_date('19000101', 'yyyymmdd'), null, 'S', null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- YN_CD : 사용여부
+merge into com_code_type cct
+using (select 'YN_CD' code_type from dual) src
+   on (cct.code_type = src.code_type)
+when not matched then insert
+      (code_type, code_type_nm, code_type_nm_s, start_date, end_date, create_type_cd, remark, create_date, create_by, update_date, update_by)
+values
+      ('YN_CD', '사용여부', '사용여부', to_date('19000101', 'yyyymmdd'), null, 'S', null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- REPEAT_TYPE_CD : 반복주기코드
+merge into com_code_type cct
+using (select 'REPEAT_TYPE_CD' code_type from dual) src
+   on (cct.code_type = src.code_type)
+when not matched then insert
+      (code_type, code_type_nm, code_type_nm_s, start_date, end_date, create_type_cd, remark, create_date, create_by, update_date, update_by)
+values
+      ('REPEAT_TYPE_CD', '반복주기코드', '반복주기', to_date('19000101', 'yyyymmdd'), null, 'S', null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- TAX_OFFICE_CD : 관할세무서코드
+merge into com_code_type cct
+using (select 'TAX_OFFICE_CD' code_type from dual) src
+   on (cct.code_type = src.code_type)
+when not matched then insert
+      (code_type, code_type_nm, code_type_nm_s, start_date, end_date, create_type_cd, remark, create_date, create_by, update_date, update_by)
+values
+      ('TAX_OFFICE_CD', '관할세무서코드', '관할세무서코드', to_date('19000101', 'yyyymmdd'), null, 'S', null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- REGION_CD : 지역코드
+merge into com_code_type cct
+using (select 'REGION_CD' code_type from dual) src
+   on (cct.code_type = src.code_type)
+when not matched then insert
+      (code_type, code_type_nm, code_type_nm_s, start_date, end_date, create_type_cd, remark, create_date, create_by, update_date, update_by)
+values
+      ('REGION_CD', '지역코드', '지역', to_date('19000101', 'yyyymmdd'), null, 'S', null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- [코드] GENDER_CD
+-- GENDER_CD M : 남성
+merge into com_code cc
+using (select 'GENDER_CD' code_type, 'M' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('GENDER_CD', 'M', '남성', '남', to_date('19000101', 'yyyymmdd'), null, 1000
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- GENDER_CD F : 여성
+merge into com_code cc
+using (select 'GENDER_CD' code_type, 'F' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('GENDER_CD', 'F', '여성', '여', to_date('19000101', 'yyyymmdd'), null, 1010
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- [코드] CREATE_TYPE_CD
+-- CREATE_TYPE_CD S : 시스템
+merge into com_code cc
+using (select 'CREATE_TYPE_CD' code_type, 'S' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('CREATE_TYPE_CD', 'S', '시스템', '시스템', to_date('19000101', 'yyyymmdd'), null, 1000
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- CREATE_TYPE_CD U : 사용자
+merge into com_code cc
+using (select 'CREATE_TYPE_CD' code_type, 'U' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('CREATE_TYPE_CD', 'U', '사용자', '사용자', to_date('19000101', 'yyyymmdd'), null, 1010
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- [코드] MESSAGE_TYPE_CD
+-- MESSAGE_TYPE_CD A : 알림
+merge into com_code cc
+using (select 'MESSAGE_TYPE_CD' code_type, 'A' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('MESSAGE_TYPE_CD', 'A', '알림', '알림', to_date('19000101', 'yyyymmdd'), null, 1000
+      ,'Alert', null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- MESSAGE_TYPE_CD C : 확인
+merge into com_code cc
+using (select 'MESSAGE_TYPE_CD' code_type, 'C' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('MESSAGE_TYPE_CD', 'C', '확인', '확인', to_date('19000101', 'yyyymmdd'), null, 1010
+      ,'Confirm', null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- MESSAGE_TYPE_CD I : 정보
+merge into com_code cc
+using (select 'MESSAGE_TYPE_CD' code_type, 'I' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('MESSAGE_TYPE_CD', 'I', '정보', '정보', to_date('19000101', 'yyyymmdd'), null, 1020
+      ,'Information', null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- MESSAGE_TYPE_CD E : 오류
+merge into com_code cc
+using (select 'MESSAGE_TYPE_CD' code_type, 'E' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('MESSAGE_TYPE_CD', 'E', '오류', '오류', to_date('19000101', 'yyyymmdd'), null, 1030
+      ,'Error', null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- MESSAGE_TYPE_CD W : 경고
+merge into com_code cc
+using (select 'MESSAGE_TYPE_CD' code_type, 'W' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('MESSAGE_TYPE_CD', 'W', '경고', '경고', to_date('19000101', 'yyyymmdd'), null, 1040
+      ,'Warning', null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- [코드] MESSAGE_CLASS_CD
+-- MESSAGE_CLASS_CD NM : 화면
+merge into com_code cc
+using (select 'MESSAGE_CLASS_CD' code_type, 'NM' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('MESSAGE_CLASS_CD', 'NM', '화면', '화면', to_date('19000101', 'yyyymmdd'), null, 1000
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- MESSAGE_CLASS_CD JM : 서버
+merge into com_code cc
+using (select 'MESSAGE_CLASS_CD' code_type, 'JM' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('MESSAGE_CLASS_CD', 'JM', '서버', '서버', to_date('19000101', 'yyyymmdd'), null, 1010
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- [코드] YN_CD
+-- YN_CD Y : 예
+merge into com_code cc
+using (select 'YN_CD' code_type, 'Y' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('YN_CD', 'Y', '예', '예', to_date('19000101', 'yyyymmdd'), null, 1000
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- YN_CD N : 아니오
+merge into com_code cc
+using (select 'YN_CD' code_type, 'N' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('YN_CD', 'N', '아니오', '아니오', to_date('19000101', 'yyyymmdd'), null, 1010
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- [코드] REPEAT_TYPE_CD
+-- REPEAT_TYPE_CD MI : 분단위
+merge into com_code cc
+using (select 'REPEAT_TYPE_CD' code_type, 'MI' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('REPEAT_TYPE_CD', 'MI', '분단위', '분', to_date('19000101', 'yyyymmdd'), null, 1000
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- REPEAT_TYPE_CD HR : 시간단위
+merge into com_code cc
+using (select 'REPEAT_TYPE_CD' code_type, 'HR' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('REPEAT_TYPE_CD', 'HR', '시간단위', '시간', to_date('19000101', 'yyyymmdd'), null, 1010
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- REPEAT_TYPE_CD DY : 일단위
+merge into com_code cc
+using (select 'REPEAT_TYPE_CD' code_type, 'DY' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('REPEAT_TYPE_CD', 'DY', '일단위', '일', to_date('19000101', 'yyyymmdd'), null, 1020
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- REPEAT_TYPE_CD WK : 주단위
+merge into com_code cc
+using (select 'REPEAT_TYPE_CD' code_type, 'WK' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('REPEAT_TYPE_CD', 'WK', '주단위', '주', to_date('19000101', 'yyyymmdd'), null, 1030
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- REPEAT_TYPE_CD MO : 월단위
+merge into com_code cc
+using (select 'REPEAT_TYPE_CD' code_type, 'MO' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('REPEAT_TYPE_CD', 'MO', '월단위', '월', to_date('19000101', 'yyyymmdd'), null, 1040
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- REPEAT_TYPE_CD YR : 년단위
+merge into com_code cc
+using (select 'REPEAT_TYPE_CD' code_type, 'YR' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('REPEAT_TYPE_CD', 'YR', '년단위', '년', to_date('19000101', 'yyyymmdd'), null, 1050
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- REPEAT_TYPE_CD OT : 기타
+merge into com_code cc
+using (select 'REPEAT_TYPE_CD' code_type, 'OT' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('REPEAT_TYPE_CD', 'OT', '기타', '기타', to_date('19000101', 'yyyymmdd'), to_date('20251231', 'yyyymmdd'), 1060
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- [코드] TAX_OFFICE_CD
+-- TAX_OFFICE_CD 101 : 종로세무서
+merge into com_code cc
+using (select 'TAX_OFFICE_CD' code_type, '101' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('TAX_OFFICE_CD', '101', '종로세무서', '종로', to_date('19000101', 'yyyymmdd'), null, 1000
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- TAX_OFFICE_CD 104 : 남대문세무서
+merge into com_code cc
+using (select 'TAX_OFFICE_CD' code_type, '104' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('TAX_OFFICE_CD', '104', '남대문세무서', '남대문', to_date('19000101', 'yyyymmdd'), null, 1010
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- TAX_OFFICE_CD 105 : 마포세무서
+merge into com_code cc
+using (select 'TAX_OFFICE_CD' code_type, '105' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('TAX_OFFICE_CD', '105', '마포세무서', '마포', to_date('19000101', 'yyyymmdd'), null, 1020
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- TAX_OFFICE_CD 106 : 용산세무서
+merge into com_code cc
+using (select 'TAX_OFFICE_CD' code_type, '106' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('TAX_OFFICE_CD', '106', '용산세무서', '용산', to_date('19000101', 'yyyymmdd'), null, 1030
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- TAX_OFFICE_CD 107 : 영등포세무서
+merge into com_code cc
+using (select 'TAX_OFFICE_CD' code_type, '107' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('TAX_OFFICE_CD', '107', '영등포세무서', '영등포', to_date('19000101', 'yyyymmdd'), null, 1040
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- TAX_OFFICE_CD 108 : 동작세무서
+merge into com_code cc
+using (select 'TAX_OFFICE_CD' code_type, '108' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('TAX_OFFICE_CD', '108', '동작세무서', '동작', to_date('19000101', 'yyyymmdd'), null, 1050
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- TAX_OFFICE_CD 109 : 강서세무서
+merge into com_code cc
+using (select 'TAX_OFFICE_CD' code_type, '109' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('TAX_OFFICE_CD', '109', '강서세무서', '강서', to_date('19000101', 'yyyymmdd'), null, 1060
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- TAX_OFFICE_CD 110 : 서대문세무서
+merge into com_code cc
+using (select 'TAX_OFFICE_CD' code_type, '110' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('TAX_OFFICE_CD', '110', '서대문세무서', '서대문', to_date('19000101', 'yyyymmdd'), null, 1070
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- TAX_OFFICE_CD 113 : 구로세무서
+merge into com_code cc
+using (select 'TAX_OFFICE_CD' code_type, '113' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('TAX_OFFICE_CD', '113', '구로세무서', '구로', to_date('19000101', 'yyyymmdd'), null, 1080
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- TAX_OFFICE_CD 114 : 반포세무서
+merge into com_code cc
+using (select 'TAX_OFFICE_CD' code_type, '114' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('TAX_OFFICE_CD', '114', '반포세무서', '반포', to_date('19000101', 'yyyymmdd'), null, 1090
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- TAX_OFFICE_CD 117 : 양천세무서
+merge into com_code cc
+using (select 'TAX_OFFICE_CD' code_type, '117' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('TAX_OFFICE_CD', '117', '양천세무서', '양천', to_date('19000101', 'yyyymmdd'), null, 1100
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- TAX_OFFICE_CD 119 : 금천세무서
+merge into com_code cc
+using (select 'TAX_OFFICE_CD' code_type, '119' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('TAX_OFFICE_CD', '119', '금천세무서', '금천', to_date('19000101', 'yyyymmdd'), null, 1110
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- TAX_OFFICE_CD 120 : 삼성세무서
+merge into com_code cc
+using (select 'TAX_OFFICE_CD' code_type, '120' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('TAX_OFFICE_CD', '120', '삼성세무서', '삼성', to_date('19000101', 'yyyymmdd'), null, 1120
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- TAX_OFFICE_CD 121 : 인천세무서
+merge into com_code cc
+using (select 'TAX_OFFICE_CD' code_type, '121' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('TAX_OFFICE_CD', '121', '인천세무서', '인천', to_date('19000101', 'yyyymmdd'), null, 1130
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- TAX_OFFICE_CD 122 : 부평세무서
+merge into com_code cc
+using (select 'TAX_OFFICE_CD' code_type, '122' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('TAX_OFFICE_CD', '122', '부평세무서', '부평', to_date('19000101', 'yyyymmdd'), null, 1140
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- TAX_OFFICE_CD 123 : 안양세무서
+merge into com_code cc
+using (select 'TAX_OFFICE_CD' code_type, '123' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('TAX_OFFICE_CD', '123', '안양세무서', '안양', to_date('19000101', 'yyyymmdd'), null, 1150
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- TAX_OFFICE_CD 124 : 수원세무서
+merge into com_code cc
+using (select 'TAX_OFFICE_CD' code_type, '124' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('TAX_OFFICE_CD', '124', '수원세무서', '수원', to_date('19000101', 'yyyymmdd'), null, 1160
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- TAX_OFFICE_CD 125 : 평택세무서
+merge into com_code cc
+using (select 'TAX_OFFICE_CD' code_type, '125' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('TAX_OFFICE_CD', '125', '평택세무서', '평택', to_date('19000101', 'yyyymmdd'), null, 1170
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- TAX_OFFICE_CD 126 : 이천세무서
+merge into com_code cc
+using (select 'TAX_OFFICE_CD' code_type, '126' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('TAX_OFFICE_CD', '126', '이천세무서', '이천', to_date('19000101', 'yyyymmdd'), null, 1180
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- TAX_OFFICE_CD 127 : 의정부세무서
+merge into com_code cc
+using (select 'TAX_OFFICE_CD' code_type, '127' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('TAX_OFFICE_CD', '127', '의정부세무서', '의정부', to_date('19000101', 'yyyymmdd'), null, 1190
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- TAX_OFFICE_CD 128 : 고양세무서
+merge into com_code cc
+using (select 'TAX_OFFICE_CD' code_type, '128' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('TAX_OFFICE_CD', '128', '고양세무서', '고양', to_date('19000101', 'yyyymmdd'), null, 1200
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- TAX_OFFICE_CD 129 : 성남세무서
+merge into com_code cc
+using (select 'TAX_OFFICE_CD' code_type, '129' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('TAX_OFFICE_CD', '129', '성남세무서', '성남', to_date('19000101', 'yyyymmdd'), null, 1210
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- TAX_OFFICE_CD 130 : 부천세무서
+merge into com_code cc
+using (select 'TAX_OFFICE_CD' code_type, '130' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('TAX_OFFICE_CD', '130', '부천세무서', '부천', to_date('19000101', 'yyyymmdd'), null, 1220
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- TAX_OFFICE_CD 131 : 남동세무서
+merge into com_code cc
+using (select 'TAX_OFFICE_CD' code_type, '131' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('TAX_OFFICE_CD', '131', '남동세무서', '남동', to_date('19000101', 'yyyymmdd'), null, 1230
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- TAX_OFFICE_CD 132 : 남양주세무서
+merge into com_code cc
+using (select 'TAX_OFFICE_CD' code_type, '132' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('TAX_OFFICE_CD', '132', '남양주세무서', '남양주', to_date('19000101', 'yyyymmdd'), null, 1240
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- TAX_OFFICE_CD 134 : 안산세무서
+merge into com_code cc
+using (select 'TAX_OFFICE_CD' code_type, '134' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('TAX_OFFICE_CD', '134', '안산세무서', '안산', to_date('19000101', 'yyyymmdd'), null, 1250
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- TAX_OFFICE_CD 135 : 동수원세무서
+merge into com_code cc
+using (select 'TAX_OFFICE_CD' code_type, '135' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('TAX_OFFICE_CD', '135', '동수원세무서', '동수원', to_date('19000101', 'yyyymmdd'), null, 1260
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- TAX_OFFICE_CD 137 : 서인천세무서
+merge into com_code cc
+using (select 'TAX_OFFICE_CD' code_type, '137' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('TAX_OFFICE_CD', '137', '서인천세무서', '서인천', to_date('19000101', 'yyyymmdd'), null, 1270
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- TAX_OFFICE_CD 138 : 동안양세무서
+merge into com_code cc
+using (select 'TAX_OFFICE_CD' code_type, '138' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('TAX_OFFICE_CD', '138', '동안양세무서', '동안양', to_date('19000101', 'yyyymmdd'), null, 1280
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- TAX_OFFICE_CD 140 : 시흥세무서
+merge into com_code cc
+using (select 'TAX_OFFICE_CD' code_type, '140' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('TAX_OFFICE_CD', '140', '시흥세무서', '시흥', to_date('19000101', 'yyyymmdd'), null, 1290
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- TAX_OFFICE_CD 141 : 파주세무서
+merge into com_code cc
+using (select 'TAX_OFFICE_CD' code_type, '141' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('TAX_OFFICE_CD', '141', '파주세무서', '파주', to_date('19000101', 'yyyymmdd'), null, 1300
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- TAX_OFFICE_CD 142 : 용인세무서
+merge into com_code cc
+using (select 'TAX_OFFICE_CD' code_type, '142' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('TAX_OFFICE_CD', '142', '용인세무서', '용인', to_date('19000101', 'yyyymmdd'), null, 1310
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- TAX_OFFICE_CD 143 : 화성세무서
+merge into com_code cc
+using (select 'TAX_OFFICE_CD' code_type, '143' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('TAX_OFFICE_CD', '143', '화성세무서', '화성', to_date('19000101', 'yyyymmdd'), null, 1320
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- TAX_OFFICE_CD 144 : 분당세무서
+merge into com_code cc
+using (select 'TAX_OFFICE_CD' code_type, '144' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('TAX_OFFICE_CD', '144', '분당세무서', '분당', to_date('19000101', 'yyyymmdd'), null, 1330
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- TAX_OFFICE_CD 145 : 관악세무서
+merge into com_code cc
+using (select 'TAX_OFFICE_CD' code_type, '145' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('TAX_OFFICE_CD', '145', '관악세무서', '관악', to_date('19000101', 'yyyymmdd'), null, 1340
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- TAX_OFFICE_CD 146 : 중랑세무서
+merge into com_code cc
+using (select 'TAX_OFFICE_CD' code_type, '146' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('TAX_OFFICE_CD', '146', '중랑세무서', '중랑', to_date('19000101', 'yyyymmdd'), null, 1350
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- TAX_OFFICE_CD 147 : 은평세무서
+merge into com_code cc
+using (select 'TAX_OFFICE_CD' code_type, '147' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('TAX_OFFICE_CD', '147', '은평세무서', '은평', to_date('19000101', 'yyyymmdd'), null, 1360
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- TAX_OFFICE_CD 149 : 구리세무서
+merge into com_code cc
+using (select 'TAX_OFFICE_CD' code_type, '149' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('TAX_OFFICE_CD', '149', '구리세무서', '구리', to_date('19000101', 'yyyymmdd'), null, 1370
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- TAX_OFFICE_CD 150 : 연수세무서
+merge into com_code cc
+using (select 'TAX_OFFICE_CD' code_type, '150' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('TAX_OFFICE_CD', '150', '연수세무서', '연수', to_date('19000101', 'yyyymmdd'), null, 1380
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- TAX_OFFICE_CD 151 : 동화성세무서
+merge into com_code cc
+using (select 'TAX_OFFICE_CD' code_type, '151' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('TAX_OFFICE_CD', '151', '동화성세무서', '동화성', to_date('19000101', 'yyyymmdd'), null, 1390
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- TAX_OFFICE_CD 152 : 남부천세무서
+merge into com_code cc
+using (select 'TAX_OFFICE_CD' code_type, '152' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('TAX_OFFICE_CD', '152', '남부천세무서', '남부천', to_date('19000101', 'yyyymmdd'), null, 1400
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- TAX_OFFICE_CD 153 : 동안산세무서
+merge into com_code cc
+using (select 'TAX_OFFICE_CD' code_type, '153' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('TAX_OFFICE_CD', '153', '동안산세무서', '동안산', to_date('19000101', 'yyyymmdd'), null, 1410
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- TAX_OFFICE_CD 154 : 계양세무서
+merge into com_code cc
+using (select 'TAX_OFFICE_CD' code_type, '154' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('TAX_OFFICE_CD', '154', '계양세무서', '계양', to_date('19000101', 'yyyymmdd'), null, 1420
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- TAX_OFFICE_CD 201 : 중부세무서
+merge into com_code cc
+using (select 'TAX_OFFICE_CD' code_type, '201' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('TAX_OFFICE_CD', '201', '중부세무서', '중부', to_date('19000101', 'yyyymmdd'), null, 1430
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- TAX_OFFICE_CD 204 : 동대문세무서
+merge into com_code cc
+using (select 'TAX_OFFICE_CD' code_type, '204' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('TAX_OFFICE_CD', '204', '동대문세무서', '동대문', to_date('19000101', 'yyyymmdd'), null, 1440
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- TAX_OFFICE_CD 206 : 성동세무서
+merge into com_code cc
+using (select 'TAX_OFFICE_CD' code_type, '206' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('TAX_OFFICE_CD', '206', '성동세무서', '성동', to_date('19000101', 'yyyymmdd'), null, 1450
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- TAX_OFFICE_CD 209 : 성북세무서
+merge into com_code cc
+using (select 'TAX_OFFICE_CD' code_type, '209' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('TAX_OFFICE_CD', '209', '성북세무서', '성북', to_date('19000101', 'yyyymmdd'), null, 1460
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- TAX_OFFICE_CD 210 : 도봉세무서
+merge into com_code cc
+using (select 'TAX_OFFICE_CD' code_type, '210' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('TAX_OFFICE_CD', '210', '도봉세무서', '도봉', to_date('19000101', 'yyyymmdd'), null, 1470
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- TAX_OFFICE_CD 211 : 강남세무서
+merge into com_code cc
+using (select 'TAX_OFFICE_CD' code_type, '211' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('TAX_OFFICE_CD', '211', '강남세무서', '강남', to_date('19000101', 'yyyymmdd'), null, 1480
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- TAX_OFFICE_CD 212 : 강동세무서
+merge into com_code cc
+using (select 'TAX_OFFICE_CD' code_type, '212' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('TAX_OFFICE_CD', '212', '강동세무서', '강동', to_date('19000101', 'yyyymmdd'), null, 1490
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- TAX_OFFICE_CD 214 : 서초세무서
+merge into com_code cc
+using (select 'TAX_OFFICE_CD' code_type, '214' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('TAX_OFFICE_CD', '214', '서초세무서', '서초', to_date('19000101', 'yyyymmdd'), null, 1500
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- TAX_OFFICE_CD 215 : 송파세무서
+merge into com_code cc
+using (select 'TAX_OFFICE_CD' code_type, '215' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('TAX_OFFICE_CD', '215', '송파세무서', '송파', to_date('19000101', 'yyyymmdd'), null, 1510
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- TAX_OFFICE_CD 217 : 노원세무서
+merge into com_code cc
+using (select 'TAX_OFFICE_CD' code_type, '217' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('TAX_OFFICE_CD', '217', '노원세무서', '노원', to_date('19000101', 'yyyymmdd'), null, 1520
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- TAX_OFFICE_CD 220 : 역삼세무서
+merge into com_code cc
+using (select 'TAX_OFFICE_CD' code_type, '220' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('TAX_OFFICE_CD', '220', '역삼세무서', '역삼', to_date('19000101', 'yyyymmdd'), null, 1530
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- TAX_OFFICE_CD 221 : 춘천세무서
+merge into com_code cc
+using (select 'TAX_OFFICE_CD' code_type, '221' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('TAX_OFFICE_CD', '221', '춘천세무서', '춘천', to_date('19000101', 'yyyymmdd'), null, 1540
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- TAX_OFFICE_CD 222 : 삼척세무서
+merge into com_code cc
+using (select 'TAX_OFFICE_CD' code_type, '222' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('TAX_OFFICE_CD', '222', '삼척세무서', '삼척', to_date('19000101', 'yyyymmdd'), null, 1550
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- TAX_OFFICE_CD 223 : 홍천세무서
+merge into com_code cc
+using (select 'TAX_OFFICE_CD' code_type, '223' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('TAX_OFFICE_CD', '223', '홍천세무서', '홍천', to_date('19000101', 'yyyymmdd'), null, 1560
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- TAX_OFFICE_CD 224 : 원주세무서
+merge into com_code cc
+using (select 'TAX_OFFICE_CD' code_type, '224' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('TAX_OFFICE_CD', '224', '원주세무서', '원주', to_date('19000101', 'yyyymmdd'), null, 1570
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- TAX_OFFICE_CD 225 : 영월세무서
+merge into com_code cc
+using (select 'TAX_OFFICE_CD' code_type, '225' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('TAX_OFFICE_CD', '225', '영월세무서', '영월', to_date('19000101', 'yyyymmdd'), null, 1580
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- TAX_OFFICE_CD 226 : 강릉세무서
+merge into com_code cc
+using (select 'TAX_OFFICE_CD' code_type, '226' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('TAX_OFFICE_CD', '226', '강릉세무서', '강릉', to_date('19000101', 'yyyymmdd'), null, 1590
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- TAX_OFFICE_CD 227 : 속초세무서
+merge into com_code cc
+using (select 'TAX_OFFICE_CD' code_type, '227' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('TAX_OFFICE_CD', '227', '속초세무서', '속초', to_date('19000101', 'yyyymmdd'), null, 1600
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- TAX_OFFICE_CD 230 : 잠실세무서
+merge into com_code cc
+using (select 'TAX_OFFICE_CD' code_type, '230' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('TAX_OFFICE_CD', '230', '잠실세무서', '잠실', to_date('19000101', 'yyyymmdd'), null, 1610
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- TAX_OFFICE_CD 231 : 포천세무서
+merge into com_code cc
+using (select 'TAX_OFFICE_CD' code_type, '231' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('TAX_OFFICE_CD', '231', '포천세무서', '포천', to_date('19000101', 'yyyymmdd'), null, 1620
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- TAX_OFFICE_CD 232 : 동고양세무서
+merge into com_code cc
+using (select 'TAX_OFFICE_CD' code_type, '232' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('TAX_OFFICE_CD', '232', '동고양세무서', '동고양', to_date('19000101', 'yyyymmdd'), null, 1630
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- TAX_OFFICE_CD 233 : 경기광주세무서
+merge into com_code cc
+using (select 'TAX_OFFICE_CD' code_type, '233' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('TAX_OFFICE_CD', '233', '경기광주세무서', '경기광주', to_date('19000101', 'yyyymmdd'), null, 1640
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- TAX_OFFICE_CD 234 : 김포세무서
+merge into com_code cc
+using (select 'TAX_OFFICE_CD' code_type, '234' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('TAX_OFFICE_CD', '234', '김포세무서', '김포', to_date('19000101', 'yyyymmdd'), null, 1650
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- TAX_OFFICE_CD 235 : 광명세무서
+merge into com_code cc
+using (select 'TAX_OFFICE_CD' code_type, '235' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('TAX_OFFICE_CD', '235', '광명세무서', '광명', to_date('19000101', 'yyyymmdd'), null, 1660
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- TAX_OFFICE_CD 236 : 기흥세무서
+merge into com_code cc
+using (select 'TAX_OFFICE_CD' code_type, '236' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('TAX_OFFICE_CD', '236', '기흥세무서', '기흥', to_date('19000101', 'yyyymmdd'), null, 1670
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- TAX_OFFICE_CD 301 : 청주세무서
+merge into com_code cc
+using (select 'TAX_OFFICE_CD' code_type, '301' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('TAX_OFFICE_CD', '301', '청주세무서', '청주', to_date('19000101', 'yyyymmdd'), null, 1680
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- TAX_OFFICE_CD 302 : 영동세무서
+merge into com_code cc
+using (select 'TAX_OFFICE_CD' code_type, '302' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('TAX_OFFICE_CD', '302', '영동세무서', '영동', to_date('19000101', 'yyyymmdd'), null, 1690
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- TAX_OFFICE_CD 303 : 충주세무서
+merge into com_code cc
+using (select 'TAX_OFFICE_CD' code_type, '303' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('TAX_OFFICE_CD', '303', '충주세무서', '충주', to_date('19000101', 'yyyymmdd'), null, 1700
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- TAX_OFFICE_CD 304 : 제천세무서
+merge into com_code cc
+using (select 'TAX_OFFICE_CD' code_type, '304' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('TAX_OFFICE_CD', '304', '제천세무서', '제천', to_date('19000101', 'yyyymmdd'), null, 1710
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- TAX_OFFICE_CD 305 : 대전세무서
+merge into com_code cc
+using (select 'TAX_OFFICE_CD' code_type, '305' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('TAX_OFFICE_CD', '305', '대전세무서', '대전', to_date('19000101', 'yyyymmdd'), null, 1720
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- TAX_OFFICE_CD 307 : 공주세무서
+merge into com_code cc
+using (select 'TAX_OFFICE_CD' code_type, '307' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('TAX_OFFICE_CD', '307', '공주세무서', '공주', to_date('19000101', 'yyyymmdd'), null, 1730
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- TAX_OFFICE_CD 308 : 논산세무서
+merge into com_code cc
+using (select 'TAX_OFFICE_CD' code_type, '308' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('TAX_OFFICE_CD', '308', '논산세무서', '논산', to_date('19000101', 'yyyymmdd'), null, 1740
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- TAX_OFFICE_CD 310 : 홍성세무서
+merge into com_code cc
+using (select 'TAX_OFFICE_CD' code_type, '310' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('TAX_OFFICE_CD', '310', '홍성세무서', '홍성', to_date('19000101', 'yyyymmdd'), null, 1750
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- TAX_OFFICE_CD 311 : 예산세무서
+merge into com_code cc
+using (select 'TAX_OFFICE_CD' code_type, '311' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('TAX_OFFICE_CD', '311', '예산세무서', '예산', to_date('19000101', 'yyyymmdd'), null, 1760
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- TAX_OFFICE_CD 312 : 천안세무서
+merge into com_code cc
+using (select 'TAX_OFFICE_CD' code_type, '312' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('TAX_OFFICE_CD', '312', '천안세무서', '천안', to_date('19000101', 'yyyymmdd'), null, 1770
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- TAX_OFFICE_CD 313 : 보령세무서
+merge into com_code cc
+using (select 'TAX_OFFICE_CD' code_type, '313' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('TAX_OFFICE_CD', '313', '보령세무서', '보령', to_date('19000101', 'yyyymmdd'), null, 1780
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- TAX_OFFICE_CD 314 : 서대전세무서
+merge into com_code cc
+using (select 'TAX_OFFICE_CD' code_type, '314' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('TAX_OFFICE_CD', '314', '서대전세무서', '서대전', to_date('19000101', 'yyyymmdd'), null, 1790
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- TAX_OFFICE_CD 316 : 서산세무서
+merge into com_code cc
+using (select 'TAX_OFFICE_CD' code_type, '316' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('TAX_OFFICE_CD', '316', '서산세무서', '서산', to_date('19000101', 'yyyymmdd'), null, 1800
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- TAX_OFFICE_CD 317 : 동청주세무서
+merge into com_code cc
+using (select 'TAX_OFFICE_CD' code_type, '317' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('TAX_OFFICE_CD', '317', '동청주세무서', '동청주', to_date('19000101', 'yyyymmdd'), null, 1810
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- TAX_OFFICE_CD 318 : 북대전세무서
+merge into com_code cc
+using (select 'TAX_OFFICE_CD' code_type, '318' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('TAX_OFFICE_CD', '318', '북대전세무서', '북대전', to_date('19000101', 'yyyymmdd'), null, 1820
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- TAX_OFFICE_CD 319 : 아산세무서
+merge into com_code cc
+using (select 'TAX_OFFICE_CD' code_type, '319' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('TAX_OFFICE_CD', '319', '아산세무서', '아산', to_date('19000101', 'yyyymmdd'), null, 1830
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- TAX_OFFICE_CD 320 : 세종세무서
+merge into com_code cc
+using (select 'TAX_OFFICE_CD' code_type, '320' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('TAX_OFFICE_CD', '320', '세종세무서', '세종', to_date('19000101', 'yyyymmdd'), null, 1840
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- TAX_OFFICE_CD 401 : 군산세무서
+merge into com_code cc
+using (select 'TAX_OFFICE_CD' code_type, '401' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('TAX_OFFICE_CD', '401', '군산세무서', '군산', to_date('19000101', 'yyyymmdd'), null, 1850
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- TAX_OFFICE_CD 402 : 전주세무서
+merge into com_code cc
+using (select 'TAX_OFFICE_CD' code_type, '402' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('TAX_OFFICE_CD', '402', '전주세무서', '전주', to_date('19000101', 'yyyymmdd'), null, 1860
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- TAX_OFFICE_CD 403 : 익산세무서
+merge into com_code cc
+using (select 'TAX_OFFICE_CD' code_type, '403' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('TAX_OFFICE_CD', '403', '익산세무서', '익산', to_date('19000101', 'yyyymmdd'), null, 1870
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- TAX_OFFICE_CD 404 : 정읍세무서
+merge into com_code cc
+using (select 'TAX_OFFICE_CD' code_type, '404' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('TAX_OFFICE_CD', '404', '정읍세무서', '정읍', to_date('19000101', 'yyyymmdd'), null, 1880
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- TAX_OFFICE_CD 407 : 남원세무서
+merge into com_code cc
+using (select 'TAX_OFFICE_CD' code_type, '407' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('TAX_OFFICE_CD', '407', '남원세무서', '남원', to_date('19000101', 'yyyymmdd'), null, 1890
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- TAX_OFFICE_CD 408 : 광주세무서
+merge into com_code cc
+using (select 'TAX_OFFICE_CD' code_type, '408' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('TAX_OFFICE_CD', '408', '광주세무서', '광주', to_date('19000101', 'yyyymmdd'), null, 1900
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- TAX_OFFICE_CD 409 : 북광주세무서
+merge into com_code cc
+using (select 'TAX_OFFICE_CD' code_type, '409' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('TAX_OFFICE_CD', '409', '북광주세무서', '북광주', to_date('19000101', 'yyyymmdd'), null, 1910
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- TAX_OFFICE_CD 410 : 서광주세무서
+merge into com_code cc
+using (select 'TAX_OFFICE_CD' code_type, '410' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('TAX_OFFICE_CD', '410', '서광주세무서', '서광주', to_date('19000101', 'yyyymmdd'), null, 1920
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- TAX_OFFICE_CD 411 : 목포세무서
+merge into com_code cc
+using (select 'TAX_OFFICE_CD' code_type, '411' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('TAX_OFFICE_CD', '411', '목포세무서', '목포', to_date('19000101', 'yyyymmdd'), null, 1930
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- TAX_OFFICE_CD 412 : 나주세무서
+merge into com_code cc
+using (select 'TAX_OFFICE_CD' code_type, '412' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('TAX_OFFICE_CD', '412', '나주세무서', '나주', to_date('19000101', 'yyyymmdd'), null, 1940
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- TAX_OFFICE_CD 415 : 해남세무서
+merge into com_code cc
+using (select 'TAX_OFFICE_CD' code_type, '415' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('TAX_OFFICE_CD', '415', '해남세무서', '해남', to_date('19000101', 'yyyymmdd'), null, 1950
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- TAX_OFFICE_CD 416 : 순천세무서
+merge into com_code cc
+using (select 'TAX_OFFICE_CD' code_type, '416' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('TAX_OFFICE_CD', '416', '순천세무서', '순천', to_date('19000101', 'yyyymmdd'), null, 1960
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- TAX_OFFICE_CD 417 : 여수세무서
+merge into com_code cc
+using (select 'TAX_OFFICE_CD' code_type, '417' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('TAX_OFFICE_CD', '417', '여수세무서', '여수', to_date('19000101', 'yyyymmdd'), null, 1970
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- TAX_OFFICE_CD 418 : 북전주세무서
+merge into com_code cc
+using (select 'TAX_OFFICE_CD' code_type, '418' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('TAX_OFFICE_CD', '418', '북전주세무서', '북전주', to_date('19000101', 'yyyymmdd'), null, 1980
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- TAX_OFFICE_CD 419 : 광산세무서
+merge into com_code cc
+using (select 'TAX_OFFICE_CD' code_type, '419' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('TAX_OFFICE_CD', '419', '광산세무서', '광산', to_date('19000101', 'yyyymmdd'), null, 1990
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- TAX_OFFICE_CD 502 : 동대구세무서
+merge into com_code cc
+using (select 'TAX_OFFICE_CD' code_type, '502' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('TAX_OFFICE_CD', '502', '동대구세무서', '동대구', to_date('19000101', 'yyyymmdd'), null, 2000
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- TAX_OFFICE_CD 503 : 서대구세무서
+merge into com_code cc
+using (select 'TAX_OFFICE_CD' code_type, '503' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('TAX_OFFICE_CD', '503', '서대구세무서', '서대구', to_date('19000101', 'yyyymmdd'), null, 2010
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- TAX_OFFICE_CD 504 : 북대구세무서
+merge into com_code cc
+using (select 'TAX_OFFICE_CD' code_type, '504' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('TAX_OFFICE_CD', '504', '북대구세무서', '북대구', to_date('19000101', 'yyyymmdd'), null, 2020
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- TAX_OFFICE_CD 505 : 경주세무서
+merge into com_code cc
+using (select 'TAX_OFFICE_CD' code_type, '505' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('TAX_OFFICE_CD', '505', '경주세무서', '경주', to_date('19000101', 'yyyymmdd'), null, 2030
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- TAX_OFFICE_CD 506 : 포항세무서
+merge into com_code cc
+using (select 'TAX_OFFICE_CD' code_type, '506' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('TAX_OFFICE_CD', '506', '포항세무서', '포항', to_date('19000101', 'yyyymmdd'), null, 2040
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- TAX_OFFICE_CD 507 : 영덕세무서
+merge into com_code cc
+using (select 'TAX_OFFICE_CD' code_type, '507' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('TAX_OFFICE_CD', '507', '영덕세무서', '영덕', to_date('19000101', 'yyyymmdd'), null, 2050
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- TAX_OFFICE_CD 508 : 안동세무서
+merge into com_code cc
+using (select 'TAX_OFFICE_CD' code_type, '508' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('TAX_OFFICE_CD', '508', '안동세무서', '안동', to_date('19000101', 'yyyymmdd'), null, 2060
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- TAX_OFFICE_CD 510 : 김천세무서
+merge into com_code cc
+using (select 'TAX_OFFICE_CD' code_type, '510' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('TAX_OFFICE_CD', '510', '김천세무서', '김천', to_date('19000101', 'yyyymmdd'), null, 2070
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- TAX_OFFICE_CD 511 : 상주세무서
+merge into com_code cc
+using (select 'TAX_OFFICE_CD' code_type, '511' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('TAX_OFFICE_CD', '511', '상주세무서', '상주', to_date('19000101', 'yyyymmdd'), null, 2080
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- TAX_OFFICE_CD 512 : 영주세무서
+merge into com_code cc
+using (select 'TAX_OFFICE_CD' code_type, '512' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('TAX_OFFICE_CD', '512', '영주세무서', '영주', to_date('19000101', 'yyyymmdd'), null, 2090
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- TAX_OFFICE_CD 513 : 구미세무서
+merge into com_code cc
+using (select 'TAX_OFFICE_CD' code_type, '513' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('TAX_OFFICE_CD', '513', '구미세무서', '구미', to_date('19000101', 'yyyymmdd'), null, 2100
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- TAX_OFFICE_CD 514 : 남대구세무서
+merge into com_code cc
+using (select 'TAX_OFFICE_CD' code_type, '514' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('TAX_OFFICE_CD', '514', '남대구세무서', '남대구', to_date('19000101', 'yyyymmdd'), null, 2110
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- TAX_OFFICE_CD 515 : 경산세무서
+merge into com_code cc
+using (select 'TAX_OFFICE_CD' code_type, '515' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('TAX_OFFICE_CD', '515', '경산세무서', '경산', to_date('19000101', 'yyyymmdd'), null, 2120
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- TAX_OFFICE_CD 516 : 수성세무서
+merge into com_code cc
+using (select 'TAX_OFFICE_CD' code_type, '516' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('TAX_OFFICE_CD', '516', '수성세무서', '수성', to_date('19000101', 'yyyymmdd'), null, 2130
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- TAX_OFFICE_CD 602 : 중부산세무서
+merge into com_code cc
+using (select 'TAX_OFFICE_CD' code_type, '602' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('TAX_OFFICE_CD', '602', '중부산세무서', '중부산', to_date('19000101', 'yyyymmdd'), null, 2140
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- TAX_OFFICE_CD 603 : 서부산세무서
+merge into com_code cc
+using (select 'TAX_OFFICE_CD' code_type, '603' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('TAX_OFFICE_CD', '603', '서부산세무서', '서부산', to_date('19000101', 'yyyymmdd'), null, 2150
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- TAX_OFFICE_CD 605 : 부산진세무서
+merge into com_code cc
+using (select 'TAX_OFFICE_CD' code_type, '605' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('TAX_OFFICE_CD', '605', '부산진세무서', '부산진', to_date('19000101', 'yyyymmdd'), null, 2160
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- TAX_OFFICE_CD 606 : 북부산세무서
+merge into com_code cc
+using (select 'TAX_OFFICE_CD' code_type, '606' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('TAX_OFFICE_CD', '606', '북부산세무서', '북부산', to_date('19000101', 'yyyymmdd'), null, 2170
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- TAX_OFFICE_CD 607 : 동래세무서
+merge into com_code cc
+using (select 'TAX_OFFICE_CD' code_type, '607' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('TAX_OFFICE_CD', '607', '동래세무서', '동래', to_date('19000101', 'yyyymmdd'), null, 2180
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- TAX_OFFICE_CD 608 : 마산세무서
+merge into com_code cc
+using (select 'TAX_OFFICE_CD' code_type, '608' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('TAX_OFFICE_CD', '608', '마산세무서', '마산', to_date('19000101', 'yyyymmdd'), null, 2190
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- TAX_OFFICE_CD 609 : 창원세무서
+merge into com_code cc
+using (select 'TAX_OFFICE_CD' code_type, '609' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('TAX_OFFICE_CD', '609', '창원세무서', '창원', to_date('19000101', 'yyyymmdd'), null, 2200
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- TAX_OFFICE_CD 610 : 울산세무서
+merge into com_code cc
+using (select 'TAX_OFFICE_CD' code_type, '610' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('TAX_OFFICE_CD', '610', '울산세무서', '울산', to_date('19000101', 'yyyymmdd'), null, 2210
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- TAX_OFFICE_CD 611 : 거창세무서
+merge into com_code cc
+using (select 'TAX_OFFICE_CD' code_type, '611' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('TAX_OFFICE_CD', '611', '거창세무서', '거창', to_date('19000101', 'yyyymmdd'), null, 2220
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- TAX_OFFICE_CD 612 : 통영세무서
+merge into com_code cc
+using (select 'TAX_OFFICE_CD' code_type, '612' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('TAX_OFFICE_CD', '612', '통영세무서', '통영', to_date('19000101', 'yyyymmdd'), null, 2230
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- TAX_OFFICE_CD 613 : 진주세무서
+merge into com_code cc
+using (select 'TAX_OFFICE_CD' code_type, '613' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('TAX_OFFICE_CD', '613', '진주세무서', '진주', to_date('19000101', 'yyyymmdd'), null, 2240
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- TAX_OFFICE_CD 615 : 김해세무서
+merge into com_code cc
+using (select 'TAX_OFFICE_CD' code_type, '615' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('TAX_OFFICE_CD', '615', '김해세무서', '김해', to_date('19000101', 'yyyymmdd'), null, 2250
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- TAX_OFFICE_CD 616 : 제주세무서
+merge into com_code cc
+using (select 'TAX_OFFICE_CD' code_type, '616' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('TAX_OFFICE_CD', '616', '제주세무서', '제주', to_date('19000101', 'yyyymmdd'), null, 2260
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- TAX_OFFICE_CD 617 : 수영세무서
+merge into com_code cc
+using (select 'TAX_OFFICE_CD' code_type, '617' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('TAX_OFFICE_CD', '617', '수영세무서', '수영', to_date('19000101', 'yyyymmdd'), null, 2270
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- TAX_OFFICE_CD 620 : 동울산세무서
+merge into com_code cc
+using (select 'TAX_OFFICE_CD' code_type, '620' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('TAX_OFFICE_CD', '620', '동울산세무서', '동울산', to_date('19000101', 'yyyymmdd'), null, 2280
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- TAX_OFFICE_CD 621 : 금정세무서
+merge into com_code cc
+using (select 'TAX_OFFICE_CD' code_type, '621' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('TAX_OFFICE_CD', '621', '금정세무서', '금정', to_date('19000101', 'yyyymmdd'), null, 2290
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- TAX_OFFICE_CD 623 : 해운대세무서
+merge into com_code cc
+using (select 'TAX_OFFICE_CD' code_type, '623' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('TAX_OFFICE_CD', '623', '해운대세무서', '해운대', to_date('19000101', 'yyyymmdd'), null, 2300
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- TAX_OFFICE_CD 624 : 양산세무서
+merge into com_code cc
+using (select 'TAX_OFFICE_CD' code_type, '624' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('TAX_OFFICE_CD', '624', '양산세무서', '양산', to_date('19000101', 'yyyymmdd'), null, 2310
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- TAX_OFFICE_CD 625 : 부산강서세무서
+merge into com_code cc
+using (select 'TAX_OFFICE_CD' code_type, '625' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('TAX_OFFICE_CD', '625', '부산강서세무서', '부산강서', to_date('19000101', 'yyyymmdd'), null, 2320
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- [코드] REGION_CD
+-- REGION_CD 01 : 서울특별시
+merge into com_code cc
+using (select 'REGION_CD' code_type, '01' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('REGION_CD', '01', '서울특별시', '서울', to_date('19000101', 'yyyymmdd'), null, 1000
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- REGION_CD 02 : 부산광역시
+merge into com_code cc
+using (select 'REGION_CD' code_type, '02' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('REGION_CD', '02', '부산광역시', '부산', to_date('19000101', 'yyyymmdd'), null, 1010
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- REGION_CD 03 : 대구광역시
+merge into com_code cc
+using (select 'REGION_CD' code_type, '03' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('REGION_CD', '03', '대구광역시', '대구', to_date('19000101', 'yyyymmdd'), null, 1020
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- REGION_CD 04 : 인천광역시
+merge into com_code cc
+using (select 'REGION_CD' code_type, '04' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('REGION_CD', '04', '인천광역시', '인천', to_date('19000101', 'yyyymmdd'), null, 1030
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- REGION_CD 05 : 전남광주통합특별시
+merge into com_code cc
+using (select 'REGION_CD' code_type, '05' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('REGION_CD', '05', '전남광주통합특별시', '전남광주', to_date('19000101', 'yyyymmdd'), null, 1040
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- REGION_CD 06 : 대전광역시
+merge into com_code cc
+using (select 'REGION_CD' code_type, '06' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('REGION_CD', '06', '대전광역시', '대전', to_date('19000101', 'yyyymmdd'), null, 1050
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- REGION_CD 07 : 울산광역시
+merge into com_code cc
+using (select 'REGION_CD' code_type, '07' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('REGION_CD', '07', '울산광역시', '울산', to_date('19000101', 'yyyymmdd'), null, 1060
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- REGION_CD 08 : 세종특별자치시
+merge into com_code cc
+using (select 'REGION_CD' code_type, '08' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('REGION_CD', '08', '세종특별자치시', '세종', to_date('19000101', 'yyyymmdd'), null, 1070
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- REGION_CD 09 : 경기도
+merge into com_code cc
+using (select 'REGION_CD' code_type, '09' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('REGION_CD', '09', '경기도', '경기', to_date('19000101', 'yyyymmdd'), null, 1080
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- REGION_CD 10 : 강원특별자치도
+merge into com_code cc
+using (select 'REGION_CD' code_type, '10' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('REGION_CD', '10', '강원특별자치도', '강원', to_date('19000101', 'yyyymmdd'), null, 1090
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- REGION_CD 11 : 충청북도
+merge into com_code cc
+using (select 'REGION_CD' code_type, '11' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('REGION_CD', '11', '충청북도', '충북', to_date('19000101', 'yyyymmdd'), null, 1100
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- REGION_CD 12 : 충청남도
+merge into com_code cc
+using (select 'REGION_CD' code_type, '12' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('REGION_CD', '12', '충청남도', '충남', to_date('19000101', 'yyyymmdd'), null, 1110
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- REGION_CD 13 : 전북특별자치도
+merge into com_code cc
+using (select 'REGION_CD' code_type, '13' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('REGION_CD', '13', '전북특별자치도', '전북', to_date('19000101', 'yyyymmdd'), null, 1120
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- REGION_CD 14 : 경상북도
+merge into com_code cc
+using (select 'REGION_CD' code_type, '14' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('REGION_CD', '14', '경상북도', '경북', to_date('19000101', 'yyyymmdd'), null, 1130
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- REGION_CD 15 : 경상남도
+merge into com_code cc
+using (select 'REGION_CD' code_type, '15' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('REGION_CD', '15', '경상남도', '경남', to_date('19000101', 'yyyymmdd'), null, 1140
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- REGION_CD 16 : 제주특별자치도
+merge into com_code cc
+using (select 'REGION_CD' code_type, '16' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('REGION_CD', '16', '제주특별자치도', '제주', to_date('19000101', 'yyyymmdd'), null, 1150
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+commit;

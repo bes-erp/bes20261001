@@ -79,7 +79,7 @@
                 <Cell col="4" text="bind:HELP_YN" displaytype="combotext" edittype="none" combodataset="ds_grd_help_yn" combocodecol="CODE" combodatacol="CODE_NM" textAlign="center"/>
                 <Cell col="5" text="bind:UPD_DATE" edittype="none" textAlign="center"/>
                 <Cell col="6" text="bind:UPD_BY" edittype="none" textAlign="center"/>
-                <Cell col="7" text="bind:HELP_DESC" edittype="text" textAlign="left" tooltiptext="bind:HELP_DESC"/>
+                <Cell col="7" text="bind:HELP_DESC" expr="expr:HELP_DESC ? String(HELP_DESC).split(String.fromCharCode(10))[0] : ''" edittype="text" textAlign="left" tooltiptext="bind:HELP_DESC"/>
               </Band>
             </Format>
           </Formats>
@@ -97,11 +97,14 @@
         <Div id="div_edit" taborder="9" left="10" top="div_titleEdit:0" right="10" bottom="10" formscrolltype="vertical" formscrollbartype="auto" text="" border="1px solid #D5DEEA">
           <Layouts>
             <Layout>
-              <Static id="sta_desc" taborder="0" text="화면 설명" left="10" top="8" width="200" height="22" verticalAlign="middle" cssclass="font_WF_listTitle"/>
+              <Static id="sta_descIcon" taborder="6" left="10" top="8" width="22" height="22" cssclass="sta_WF_helpDesc"/>
+              <Static id="sta_desc" taborder="0" text="화면 설명" left="sta_descIcon:6" top="8" width="200" height="22" verticalAlign="middle" cssclass="font_WF_listTitle"/>
               <TextArea id="txa_desc" taborder="1" left="10" top="sta_desc:2" right="10" height="60" maxlength="4000" lengthunit="utf8" wordWrap="char" cssclass="font_WF"/>
-              <Static id="sta_step" taborder="2" text="사용 순서" left="10" top="txa_desc:10" width="200" height="22" verticalAlign="middle" cssclass="font_WF_listTitle"/>
+              <Static id="sta_stepIcon" taborder="7" left="10" top="txa_desc:10" width="22" height="22" cssclass="sta_WF_helpStep"/>
+              <Static id="sta_step" taborder="2" text="사용 순서" left="sta_stepIcon:6" top="txa_desc:10" width="200" height="22" verticalAlign="middle" cssclass="font_WF_listTitle"/>
               <TextArea id="txa_step" taborder="3" left="10" top="sta_step:2" right="10" height="120" maxlength="4000" lengthunit="utf8" wordWrap="char" cssclass="font_WF"/>
-              <Static id="sta_note" taborder="4" text="주의 사항" left="10" top="txa_step:10" width="200" height="22" verticalAlign="middle" cssclass="font_WF_listTitle"/>
+              <Static id="sta_noteIcon" taborder="8" left="10" top="txa_step:10" width="22" height="22" cssclass="sta_WF_helpNote"/>
+              <Static id="sta_note" taborder="4" text="주의 사항" left="sta_noteIcon:6" top="txa_step:10" width="200" height="22" verticalAlign="middle" cssclass="font_WF_listTitle"/>
               <TextArea id="txa_note" taborder="5" left="10" top="sta_note:2" right="10" height="90" maxlength="4000" lengthunit="utf8" wordWrap="char" cssclass="font_WF"/>
               <Static id="sta_marginBottom" taborder="6" text="10" left="0" top="txa_note:0" right="0" height="10" background="aqua" textAlign="center" visible="false"/>
             </Layout>
@@ -131,6 +134,8 @@
  * 2026-12-02        Built1            미리보기 버튼 글자 잘림 수정 (넓이 68 → 84), 미리보기 팝업 폭 620 → 850 (도움말 팝업 폭과 같게)
  * 2026-12-02        Built1            중앙정렬 : 값 넓이가 고정된 항목 (프로그램ID · 등록여부 · 수정일 · 수정자), 메뉴명 · 화면 설명은 왼쪽
  * 2026-12-02        Built1            조회조건 표준 배치 적용 (gfn_searchLayout : 한 줄 3칸 균등, 라벨 90 · 간격 10)
+ * 2026-12-02        Built1            도움말 내용 항목 앞 아이콘 (시안 1 라인 아이콘) : 화면 설명 · 사용 순서 · 주의 사항 (sta_WF_helpDesc · Step · Note)
+ * 2026-12-02        Built1            화면 목록 화면 설명 : 첫 줄만 표시 (셀 expr, 행 높이 28 유지), 전체 내용은 마우스 오버 툴팁 · 아래 도움말 내용
  ***************************************************************************************/
 
 

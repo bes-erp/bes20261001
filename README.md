@@ -2,6 +2,7 @@
 **☆ [공통] 매일 작업한 내용을 기록하고 push 바랍니다.**
 **☆ [공통] 최근 작업한 내용이 위로 배치, 금일 이후로 작성합니다.**
 
+<<<<<<< HEAD
 **☆ [2026-12-02 : dlwmsnw] 엑셀 업로드 · 다운로드 공통 기능, 조회조건 표준 배치, 세션 만료 처리 · 세션 시간 프로파일, 메뉴등록 · 프로파일등록 그리드 정리, 메시지번호 중복 정리 **
  1. 엑셀 업로드 · 다운로드 공통 기능 (넥사크로 XENI)
   - 공통함수 (libGrid) : gfn_excelExport(그리드, 파일명, 시트명), gfn_excelImport(그리드, 콜백, 시트명)
@@ -44,6 +45,140 @@
   - Maven Update Project (commons-fileupload2 추가), 프로젝트 Refresh(F5) 후 빌드 (META-INF/services 파일 반영 확인)
   - Studio Generate, Tomcat 재시작, 브라우저 Ctrl+F5
   - 확인 : 템플릿-조회 엑셀다운로드 (틀 고정 · 너비) · 엑셀업로드, 메뉴등록 비고 저장, 세션 만료 시 로그인 화면 이동
+=======
+**☆ [2026-12-02 : dims1111] 인사관리(HRM) 업무 추가, 법인등록 신규, 관할세무서 · 지역 공통코드, 메뉴 · 코드 머지문 정리 **
+ 1. 인사관리(HRM) 업무 구성
+  - 넥사크로 TypeDefinition 서비스 hrm 추가 (prefixid hrm, url ./hrm/), 화면 경로 hrm::{프로그램ID}.xfdl
+  - 자바 패키지 erp.hrm.web, 매퍼 resources\sqlmap\hrm, 서버 URL svcUrl::hrm/{프로그램ID}/
+  - 메뉴 14건 : 인사관리(30000) > 조직관리 · 인사체계 · 인력운영 (메뉴.xlsx → 메뉴.sql 머지문, 미등록만 등록)
+  - 메뉴 번호 규칙 : 메뉴ID · 하위메뉴순서 HRM 30000 부터, 화면번호 = 메뉴ID - 20000 (31010 → HRM11010M)
+  - 기존 DB 의 화면 경로 com::HRM → hrm::HRM 보정 update (메뉴.sql 끝)
+ 2. 법인등록 화면 (HRM11010M) 신규
+  - 왼쪽 법인 목록 + 오른쪽 상세, 상세는 그룹박스 4개 (기본 정보 · 등록 정보 · 연락처 · 4대보험), 필수 항목 라벨 * 붉은색
+  - 번호 항목 MaskEdit : 법인등록번호 · 사업자번호 · 대표자 주민번호 · 전화 · 팩스 (숫자만 저장, 전화 · 팩스는 지역번호 · 자릿수에 맞춰 형식 변경)
+  - 넓은 입력란 오른쪽 끝을 유효종료일에 맞춤, 상세 세로 스크롤 없음 (비고 TextArea 안에서 스크롤), 엑셀다운로드 버튼 없음
+  - 저장 검증 : 필수(NM-ALT-10010), 법인코드 중복(NM-ALT-10120), 번호 형식(NM-ALT-10280 신규), 유효기간(NM-ALT-10170)
+  - 대표자 주민번호 : 조회 시 앞 7자리 + ****** 마스킹, 마스킹 값 그대로 저장하면 기존 번호 유지 (암호화 모듈 생기면 교체)
+  - 서버 : HRM11010MController (selectCorpList.do, saveCorp.do), HRM11010MMapperSQL.xml (공통 서비스 패턴 A, 번호 하이픈 제거 저장 · 조회)
+  - 테이블 bhrm.hrm_corp 신규 (300.table\hrm\100.hrm_corp.pdc / -orcl.pdc, 명명 규칙 : 코드 varchar2(30), 숫자형 문자 *_num)
+  - 테스트 데이터 : 법인 10 빌트원 · 20 BES (300.table\hrm\100.데이터 등록\법인 등록.xlsx · .sql, 가상 데이터)
+  - 디자인 시안 : bes-doc\100.디자인 시안\140.법인등록, 영역 제목 아이콘 btn_WF_pageSubTitle 추가 (bes_WF_css, 현재 화면은 그룹박스 제목 사용)
+ 3. 공통코드 (코드유형 & 코드.xlsx v1.2 · v1.3)
+  - TAX_OFFICE_CD 관할세무서 133건 : 국세청 세무관서 기준 (코드명 OO세무서, 약칭 OO)
+  - REGION_CD 지역 16건 : 01 서울특별시 ~ 16 제주특별자치도 (광역 시 · 도)
+  - 코드유형 및 코드.sql : 엑셀 기준 머지문 작성 (코드유형 8건 · 코드 169건, 미등록만 등록)
+ 4. 메시지 · 도움말
+  - NM-ALT-10280 ({1} 형식이 올바르지 않습니다. {2}) 추가 : 메시지 등록.xlsx v1.7 · 소스 매핑, 메시지 등록.sql [신규] 묶음
+  - NM-ALT-10270 : 기존 DB 에서 UK01(유형 + 국어 문구) 오류로 미등록 → [수정] 묶음 끝에 다시 등록 (JM-ALT-10180 문구 변경 뒤에 실행)
+  - 도움말 등록.sql : 법인등록(HRM11010M) 추가
+ 5. 기타
+  - bes_TF_css : besLangGrid 선택 셀 중복 선택자 경고 정리 (langFlagSel · langNameSel · langCheckSel, 모양 변경 없음)
+  
+**☆ [2026-12-02 : sdaeunn] 프로파일 수정 권한, 접속이력조회 신규, 도움말 팝업 폭 확대 · 항목 아이콘, 메시지 여러 줄 입력, 그리드 중앙정렬 **
+ 1. 메시지번호 중복 정리 (마이페이지 · 코드등록 · 프로파일등록)
+  - 코드등록 : NM-ALT-10190 · JM-ALT-10120 유지 (JM-ALT-10120 문구는 UK01 중복으로 "시스템 생성유형인 {1} 코드유형은 …" 으로 변경)
+  - 마이페이지 : NM-ALT-10190 → NM-ALT-10260, JM-ALT-10120 → JM-ALT-10170
+  - 프로파일등록 : NM-ALT-10270 · JM-ALT-10180 (마이페이지 NM-ALT-10260 과 중복되어 10260 → 10270)
+ 2. 프로파일등록 (SYS11010M)
+  - 수정 권한 : 프로파일 PROFILE_EDIT_USER_LIST(프로파일수정권한자, 기본 ADMIN, 쉼표 구분, * 전체) 사용자만 저장 · 행추가 · 행삭제 · 엑셀업로드
+  - 권한 없으면 목록 읽기 전용 · 버튼 비활성, 버튼 클릭 시 풍선 도움말 "프로파일 수정 권한이 없습니다." (NM-ALT-10270)
+  - 서버 저장 시 권한 재확인 (SYS11010MController.checkEditUser, JM-ALT-10180), SYS11010MMapperSQL.selectProfileValue 추가
+  - 비고 여러 줄 입력(textarea), 프로파일ID 신규 대문자 · 왼쪽 정렬
+ 3. 로그정보조회 (SYS12010M) · 접속이력조회 (SYS12020M) 신규
+  - 접속이력조회 : 로그정보조회 전체 기능 복사 (SYS12020M.xfdl · SYS12020MController · SYS12020MMapperSQL.xml, 도움말 등록)
+  - 로그정보조회는 배치 처리 로그 조회 용도로 변경 예정
+  - 중앙정렬 : 사용자ID · 프로그램ID · 접속IP · 로그ID (두 화면)
+ 4. 도움말등록 (SYS19010M) · 도움말 팝업 (SYS90010P)
+  - 화면 목록 화면 설명 : 셀에서 한 줄 입력, 화면에는 첫 줄만 표시 (셀 expr, 행 높이 28 유지), 전체 내용은 마우스 오버 툴팁
+  - 미리보기 버튼 넓이 68 → 84
+  - 도움말 내용 항목 앞 아이콘 (디자인 시안 1 라인 아이콘) : 화면 설명 · 사용 순서 · 주의 사항
+    · 이미지 : 테마 bes_image\help\ico_help_desc · ico_help_step · ico_help_note.png (22 x 22)
+    · CSS : bes_WF_css sta_WF_helpDesc · sta_WF_helpStep · sta_WF_helpNote
+  - 중앙정렬 : 프로그램ID · 등록여부 · 수정일 · 수정자 (메뉴명 · 화면 설명 왼쪽)
+  - 도움말 팝업 폭 680 → 850 (libUtil.gfn_openHelp · 미리보기 포함)
+ 5. 메시지등록 (COM12010M)
+  - 메시지(한글 · 영문 · 중국 · 일본 · 기타) 여러 줄 입력(textarea) : Enter 줄바꿈, 스크롤바 숨김, 마우스 오버 시 전체 내용
+ 6. 문서
+  - 기능 설계서 : [BES] SYS12020M.접속이력조회_20261202_v1.0.pptx (신규), [BES] SYS12010M.로그정보조회_20261202_v1.1.pptx
+  - 프로그램 명세서 1.0 (SYS12020M) · 1.1 (SYS11010M 수정 권한)
+  - 디자인 시안 : 100.디자인 시안\140.도움말등록 아이콘 ([확정] 시안 1), 150.조회 · 초기화 버튼 (검토 후 미적용, 기존 유지)
+ 7. 공통 CSS (bes_WF_css.xcss)
+  - 기본 화면 제목 아이콘(btn_WF_pageTitle) → btn_WF_pageTitleFav.png (12-01 변경분이 반영되지 않아 재적용, btn_WF_pageTitle.png 삭제됨)
+  
+**※ [2026-12-02] 서버(회사 PC)에서 작업할 목록**
+ 1. 데이터베이스 (bsys 계정, 실행 후 commit)
+  - 프로파일 등록.sql : PROFILE_EDIT_USER_LIST
+  - 메시지 등록.sql : 맨 아래 [수정] 2026.12.02 메시지번호 중복 정리 + NM-ALT-10270 · JM-ALT-10180 (실행 순서 유지 : UK01)
+  - 도움말 등록.sql : SYS12020M
+ 2. 넥사크로 · 이클립스 : Studio Generate (libUtil.js 포함), Tomcat 재시작 (SYS11010M · SYS12020M · COM10010M 컨트롤러 · 매퍼), 다시 로그인
+  - 확인 : 프로파일등록 ADMIN / 그 외 사용자 권한, 접속이력조회 조회, 도움말 팝업 폭 · 항목 아이콘, 메시지 여러 줄 입력
+  - Resource Explorer 새로고침 : 테마 bes_image\help 폴더 (아이콘 3개)
+
+**☆ [2026-12-01 : sdaeunn] 코드등록 시스템 코드 잠금, 홈 화면 카드 순서 · 그래프 색, 로그정보조회 결과 배지, 화면 제목 위치 · 아이콘 정리 **
+ 1. 코드등록 (COM10010M)
+  - 생성유형 시스템(S) 코드유형 : 수정 · 삭제 불가 (저장된 값 기준, 신규 행은 시스템으로 골라도 입력 가능)
+  - 시스템 코드유형의 코드 목록 : 읽기 전용, 행추가 · 행삭제 불가 (NM-ALT-10190)
+  - 서버 확인 : COM10010MController.checkSysCodeType (JM-ALT-10120), 매퍼 수정 · 삭제 SQL 에 create_type_cd <> 'S' 조건, selectSysCodeTypeList 추가
+  - 생성유형 셀 : 평소 글자로 표시, 클릭(편집) 할 때만 콤보 (displaytype combotext)
+  - 신규 코드유형 · 코드 대문자, 고정 넓이 항목 중앙정렬은 기존 적용 확인 (변경 없음)
+ 2. 홈 화면 (Form_Work)
+  - 카드 순서 : 요약 → 공지사항 · 내가 자주 쓰는 화면 → 일자별 사용 추이 · 화면별 사용량 TOP 7 → 수정요청 · 최근 오류
+  - 요약 카드 숫자 · 단위(건 · 명) 겹침 수정 (fn_placeUnit), 화면별 사용량에서 홈(SYS00000M) 제외 (HOM10000MMapperSQL.xml)
+  - 그래프 색 통일 : 화면열기 #5BB8AE · 저장 #E8A33D, 막대 · 범례 · 일자별 추이 같은 색 (fn_seriesColor, bes_WF_css besHomeBarOpen / Save)
+  - 내가 자주 쓰는 화면 : 카드가 낮을 때 프로그램ID · 횟수 겹침 수정 (한 줄로 표시)
+ 3. 로그정보조회 (SYS12010M)
+  - 목록 높이 자동 (fn_fitGridHeight : 가로 스크롤바 있을 때만 +16, 8번째 행 반쯤 보이던 문제)
+  - 결과 : 글자 → 배지 이미지 (성공 초록 · 실패 빨강, 마우스 오버 시 성공/실패)
+ 4. 화면 제목 · 아이콘 정리
+  - 화면 제목 글자 위치를 목록 제목과 맞춤 (sta_title left 35 → 29) : COM10010M, COM11030M, COM12010M, SYS11010M, SYS12010M, SYS19010M, TPL10000M
+  - 이미지 위치 변경 (_resource_\_images_ → 테마 blue\bes_image)
+    · gridData\grd_fail.png · grd_success.png (이전 ico_result_F · S)
+    · pageTitle\btn_WF_pageTitleFav.png · btn_WF_pageTitleFavOn.png
+  - 기본 화면 제목 아이콘(btn_WF_pageTitle)도 btn_WF_pageTitleFav.png 사용, btn_WF_pageTitle.png 삭제
+ 5. 메시지 : NM-ALT-10190, JM-ALT-10120 추가 (메시지 등록.sql)
+
+**※ [2026-12-01] 서버(회사 PC)에서 작업할 목록**
+ 1. 데이터베이스 : 메시지 등록.sql 실행 (NM-ALT-10190, JM-ALT-10120 포함)
+ 2. 넥사크로 · 이클립스 : Studio Generate (테마 이미지 위치 변경 포함), Tomcat 재시작 (COM10010MController · 매퍼 변경), 브라우저 Ctrl+F5
+  - 확인 : 코드등록 시스템 코드유형 수정 · 삭제 불가, 홈 카드 순서, 로그정보조회 결과 배지, 화면 제목 즐겨찾기 아이콘
+
+**☆ [2026-11-30 : dims1111] 프로파일 서버초기화대상여부(init_yn), 프로그램ID 미표시 · 그리드 가로 스크롤 수정, SQL 별칭 정리, 접속IP 기록 개선 **
+ 1. 프로파일 서버초기화대상여부 (sys_profile.init_yn) 추가
+  - 원인 : 로그인 시 프로파일 조회(SYS10000M.selectProfileList)가 MDI_TAB_MAX_CNT 만 조회 → 프로그램ID · 메시지번호 표시, 홈 설정 미적용
+  - init_yn (Y/N, 기본 N) : Y 인 프로파일만 로그인 시 화면(gds_profile)으로 전달, 서버 전용(LOGIN_TOKEN_* · SYS_LOG_*)은 N
+  - Y : MDI_TAB_MAX_CNT, PGM_ID_SHOW_USER_LIST, MSG_NUM_SHOW_USER_LIST, HOME_DAYS, HOME_ADMIN_USER_LIST
+  - 110.sys_profile.pdc · -orcl.pdc (컬럼 · 설명, 기존 테이블용 alter 주석), 프로파일 등록.sql · .xlsx (1.7)
+  - 프로파일등록 (SYS11010M) : "서버초기화" 체크박스 컬럼 추가 (넓이 고정), SYS11010MMapperSQL.xml 조회 · 등록 · 수정 반영 (빈 값은 N)
+  - 화면에서 새 프로파일을 쓰면 프로파일등록에서 서버초기화 체크 (쿼리 수정 불필요, 다음 로그인부터 적용)
+ 2. 그리드 가로 스크롤 수정 (공통 gfn_gridFitCol, libGrid.js)
+  - 원인 : 조회 전 컬럼 넓이를 맞춘 뒤 조회로 세로 스크롤바가 생기면 그 폭만큼 넘침, 모니터 배율(125% 등) 반올림 차이
+  - 세로 스크롤바 폭을 항상 빼고 여유 4px (코드등록 코드유형 목록, 프로파일등록, 도움말등록 적용)
+ 3. SQL 매퍼 별칭 정리 : as "컬럼" (따옴표 별칭) 제외
+  - 컬럼명과 같으면 별칭 삭제 (sm.message_num), 계산식 · 다른 이름은 소문자 별칭 (as upd_date, as chk)
+  - COM10010M, COM12010M, HOM10000M, SYS11010M, SYS19010M, SYS90010P, TPL10000M (Oracle 은 대문자 컬럼명으로 반환 → 화면 영향 없음)
+  - ※ SYS12010M (로그정보조회) 은 작성자 확인 후 정리
+ 4. 접속IP 기록 개선 (로그정보조회 접속IP 가 127.0.0.1 · 0:0:0:0:0:0:0:1 로 섞여 나오던 문제)
+  - 원인 : request.getRemoteAddr() 는 nginx 주소, nginx proxy_pass localhost 가 IPv4 · IPv6 로 번갈아 접속
+  - 공통 erp.core.util.ClientIp 신규 : nginx 가 보내는 X-Real-IP · X-Forwarded-For 사용 (같은 PC nginx 요청만 신뢰), IPv6 루프백 → 127.0.0.1
+  - 적용 : SysLogAspect (sys_log), SYS10000MController (sys_token), LoginCheckInterceptor (세션 없음 로그)
+  - bes_locations.conf : proxy_pass localhost:8080 → 127.0.0.1:8080
+ 5. 문서
+  - DB 오브젝트 목록 v1.3 (sys_profile.init_yn), 프로파일 등록.xlsx 1.7
+  - 문서 수정 시 기존 파일은 그대로 두고 _날짜_v다음버전 새 파일로 저장
+
+**※ [2026-11-30 : dims1111] 서버(회사 PC)에서 작업할 목록**
+ 1. 데이터베이스 (순서 지킴 : init_yn 컬럼이 없으면 로그인 실패)
+  - 컬럼 추가 : 110.sys_profile.pdc 의 [기존 테이블 변경] alter · comment 문장 실행
+    alter table bsys.sys_profile add (init_yn varchar2(1) default 'N' not null);
+  - 프로파일 등록.sql 실행 (init_yn Y/N 지정, 운영 중 바꾼 프로파일값은 유지)
+ 2. nginx
+  - bes-config\nginx\bes_locations.conf → nginx conf 폴더 복사 후 alias · root 경로를 각 PC 드라이브(D: / E:)에 맞게 확인
+  - nginx start.bat 관리자 권한으로 실행 (nginx -t 검사 → 기존 nginx 강제 종료 → 시작)
+ 3. 이클립스 · 넥사크로
+  - 실행 옵션 -Dbes.env=local (앞의 - 빠지면 Tomcat 기동 실패), config\database\database-local.properties 작성
+  - 이클립스 Refresh(F5), Tomcat 재시작, Studio 열린 탭 닫고 Refresh → Generate (SYS11010M), 브라우저 Ctrl+F5 후 재로그인
+  - 확인 : 화면 제목 [ 프로그램ID ] 표시 (ADMIN), 프로파일등록 서버초기화 컬럼, 코드등록 코드유형 목록 가로 스크롤 없음, 로그정보조회 접속IP 127.0.0.1 하나로 표시
+>>>>>>> branch 'main' of https://github.com/bes-erp/bes20261001.git
 
 **☆ [2026-11-30 : sdaeunn] 로그정보조회 · 즐겨찾기 신규, 도움말 팝업 디자인 변경, 홈 TOP 7, 사용자정보 뷰 · nginx 프록시 경로 정리 **
  1. 로그정보조회 화면 (SYS12010M) 신규
@@ -93,6 +228,37 @@
   - 확인 : 로그정보조회 조회 · 백업 데이터 포함, 화면 제목 아이콘 즐겨찾기 추가 · 해제 · 왼쪽 즐겨찾기 탭, 도움말 팝업, 홈 TOP 7, MOON 등 추가 사용자 로그인
  4. 보안
   - DB 계정(bsys) 비밀번호 변경 권장 (예전 접속정보가 Git 이력에 남아 있음) → 각자 database-local.properties 갱신
+
+**☆ [2026-11-30 : dlwmsnw] 메뉴등록(COM11030M) 개발, 메뉴 · 도움말 데이터 등록, 보안 점검 07 라이브러리 패치 업그레이드, 설치 매뉴얼 버전 갱신 **
+ 1. 메뉴등록 화면 (COM11030M) 신규
+  - 화면 : bes-ui\com\COM11030M.xfdl (조회 · 저장 · 행추가 · 행삭제, 화면별 공통 버튼 사용여부 체크)
+  - 서버 : COM11030MController (CommonService.saveList), sqlmap\com\COM11030MMapperSQL.xml
+  - 서비스 URL : com/COM11030M/selectMenuList.do · saveMenu.do (기존 COM11020M · com/menu/* 대체)
+  - 메뉴ID · 상위메뉴코드 · 하위메뉴코드는 신규 행에서만 입력 (자동 대문자), 하위 메뉴가 있는 메뉴 삭제 불가 (JM-ERR-10070)
+ 2. 메뉴 데이터 (bes-db\300.table\com\100.데이터 등록)
+  - 메뉴.sql : 메뉴 23건 merge 등록문 추가 (미등록 메뉴만 등록, 반복 실행 가능), 번호 규칙 주석
+  - 메뉴.xlsx : 표지 · Document Control 추가 (1.1)
+  - 번호 규칙 : 메뉴ID 1레벨 업무 x 10000 / 2레벨 + n x 1000 / 3레벨 + m x 10, 하위메뉴코드 3레벨 {2레벨코드}_10{메뉴ID 끝 3자리}, 페이지URL {업무}::{프로그램ID}.xfdl
+ 3. 도움말 : 도움말 등록.sql 에 COM11030M(메뉴등록) 추가
+ 4. 보안 점검 07 라이브러리 패치 업그레이드 (pom.xml, Java 8 · Spring 5 호환 범위)
+  - Spring 5.3.37 → 5.3.39 (5.3.x 마지막 공개 패치, spring-framework-bom 으로 전자정부 spring-* 통일)
+  - MyBatis 3.5.13 → 3.5.19, mybatis-spring 2.1.1 → 2.1.2
+  - log4j2 2.23.1 → 2.24.3 (log4j-bom 으로 전자정부 log4j-slf4j-impl 까지 통일)
+  - ojdbc8 19.18.0.0 → 19.25.0.0, commons-dbcp2 2.9.0 → 2.13.0, lombok 1.18.34 → 1.18.36
+  - pom 경고 정리 : spring-test 버전(BOM 관리), project.build.sourceEncoding UTF-8, finalName ${project.artifactId}-${project.version}
+  - 미사용 필드 경고 정리 : SqlParsing.PlsqlCall, SYS10000MServiceimpl
+ 5. 문서
+  - 140.프로그램 명세서 0.8 : COM11030M 프로그램 · 서비스 목록 갱신
+  - 900.보안, 취약점, 속도점검 : 07 라이브러리 버전 조치 결과, V1 부분조치, 01 개요 수치 (낮음 2 · 부분조치 2 · 미조치 4)
+  - 설치 매뉴얼 라이브러리 버전 갱신 : 100.소프트웨어 구성, 130.넥사크로 UI Adapter 설정, 140.프로젝트 환경 전환
+
+**※ [2026-11-30] 서버(회사 PC)에서 작업할 목록**
+ 1. 이클립스 : pull 후 Maven Update Project (Force Update), Tomcat 재시작
+  - 확인 : Tomcat 기동 로그에 spring-*-5.3.39 · mybatis-3.5.19 · log4j-core-2.24.3, 로그인 · 조회 · 저장 · p6spy SQL 로그
+ 2. 데이터베이스 (bsys 계정)
+  - 메뉴.sql 실행 (COM_ATH_10030 메뉴등록 확인)
+  - 도움말 등록.sql 실행 (COM11030M 도움말)
+ 3. 넥사크로 : Studio 프로젝트에 com\COM11030M 이 보이는지 확인 (안 보이면 Add Existing), Generate 후 로그인해서 메뉴등록 화면 확인
 
 **☆ [2026-11-29 : dims1111] 좌측 메뉴 · 상단 언어 선택 디자인, 로그인 화면 개선, 보안 점검 조치, 실행 환경 구분(local/dev/prod), 오류 페이지, 코드등록, 화면 도움말 **
  1. 좌측 메뉴 디자인 (Form_Left · Form_Mdi · bes_LF_css)
