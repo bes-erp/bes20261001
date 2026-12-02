@@ -103,9 +103,9 @@
                 <Cell col="1" text="bind:START_DATE" textAlign="center"/>
                 <Cell col="2" text="bind:LOG_DIV_NM" textAlign="center"/>
                 <Cell col="3" text="bind:LOG_TYPE_NM" textAlign="center"/>
-                <Cell col="4" text="bind:USER_ID" textAlign="left"/>
+                <Cell col="4" text="bind:USER_ID" textAlign="center"/>
                 <Cell col="5" text="bind:USER_NAME" textAlign="left"/>
-                <Cell col="6" text="bind:PROGRAM_ID" textAlign="left"/>
+                <Cell col="6" text="bind:PROGRAM_ID" textAlign="center"/>
                 <Cell col="7" text="bind:PROGRAM_NM" textAlign="left"/>
                 <Cell col="8" text="bind:METHOD_NM" textAlign="left"/>
                 <Cell col="9" text="bind:ACTION_CD" textAlign="center"/>
@@ -115,8 +115,8 @@
                 <Cell col="13" text="bind:UPDATE_CNT" displaytype="number" textAlign="right"/>
                 <Cell col="14" text="bind:DELETE_CNT" displaytype="number" textAlign="right"/>
                 <Cell col="15" text="bind:PROCESS_CNT" displaytype="number" textAlign="right"/>
-                <Cell col="16" text="bind:CLIENT_IP" textAlign="left"/>
-                <Cell col="17" text="bind:LOG_ID" textAlign="right"/>
+                <Cell col="16" text="bind:CLIENT_IP" textAlign="center"/>
+                <Cell col="17" text="bind:LOG_ID" textAlign="center"/>
               </Band>
             </Format>
           </Formats>
@@ -165,6 +165,7 @@
  * 2026-11-30        Built1            로그 목록 높이 자동 (fn_fitGridHeight : 가로 스크롤바 있을 때만 +16, 8번째 행 반쯤 보이던 문제), 결과 글자 → 아이콘 (성공 초록 체크 · 실패 빨간 X, 마우스 오버 시 성공/실패)
  * 2026-12-01        Built1            화면 제목 글자 위치를 목록 제목과 맞춤 (sta_title left 35 → 29)
  * 2026-12-01        Built1            결과 아이콘 이름 · 위치 변경 : imagerc::ico_result_F/S → theme://bes_image/gridData/grd_fail · grd_success
+ * 2026-12-02        Built1            중앙정렬 : 값 넓이가 고정된 항목 (사용자ID · 프로그램ID · 접속IP · 로그ID, 기존 일시 · 구분 · 결과 포함)
  ***************************************************************************************/
 
 

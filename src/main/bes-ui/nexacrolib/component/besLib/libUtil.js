@@ -311,7 +311,7 @@ pForm.gfn_openHelp = function(objForm)
     var objParent = objForm.getOwnerFrame() || nexacro.getApplication().mainframe;
 
     var objCF = new ChildFrame();
-    objCF.init("popHelp_" + (new Date()).getTime(), 0, 0, 620, 460, null, null, "sys::SYS90010P.xfdl");
+    objCF.init("popHelp_" + (new Date()).getTime(), 0, 0, 850, 460, null, null, "sys::SYS90010P.xfdl");   // 폭 : SYS90010P.fv_width (2026-12-02 680 → 850)
     objCF.set_openalign("center middle");
     objCF.set_showtitlebar(false);
     objCF.set_showstatusbar(false);

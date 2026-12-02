@@ -86,11 +86,11 @@
                 <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="2" text="bind:MESSAGE_CLASS_CD" displaytype="expr:dataset.getRowType(currow)==2?'combocontrol':'combotext'" edittype="expr:dataset.getRowType(currow)==2?'combo':'none'" combodataset="ds_grd_message_class_cd" combocodecol="CODE" combodatacol="CODE_NM"/>
                 <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="3" text="bind:MESSAGE_TYPE_CD" displaytype="expr:dataset.getRowType(currow)==2?'combocontrol':'combotext'" edittype="expr:dataset.getRowType(currow)==2?'combo':'none'" combodataset="ds_grd_message_type_cd" combocodecol="CODE" combodatacol="CODE_NM"/>
                 <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="4" text="bind:MESSAGE_NUM" edittype="none" textAlign="center"/>
-                <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="5" text="bind:MESSAGE_TEXT_KO" edittype="text" textAlign="left"/>
-                <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="6" text="bind:MESSAGE_TEXT_EN" edittype="text" textAlign="left"/>
-                <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="7" text="bind:MESSAGE_TEXT_ZH" edittype="text" textAlign="left"/>
-                <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="8" text="bind:MESSAGE_TEXT_JA" edittype="text" textAlign="left"/>
-                <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="9" text="bind:MESSAGE_TEXT_OT" edittype="text" textAlign="left"/>
+                <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="5" text="bind:MESSAGE_TEXT_KO" edittype="textarea" textareascrollbartype="none" textareaacceptsenter="true" textAlign="left" tooltiptext="bind:MESSAGE_TEXT_KO"/>
+                <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="6" text="bind:MESSAGE_TEXT_EN" edittype="textarea" textareascrollbartype="none" textareaacceptsenter="true" textAlign="left" tooltiptext="bind:MESSAGE_TEXT_EN"/>
+                <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="7" text="bind:MESSAGE_TEXT_ZH" edittype="textarea" textareascrollbartype="none" textareaacceptsenter="true" textAlign="left" tooltiptext="bind:MESSAGE_TEXT_ZH"/>
+                <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="8" text="bind:MESSAGE_TEXT_JA" edittype="textarea" textareascrollbartype="none" textareaacceptsenter="true" textAlign="left" tooltiptext="bind:MESSAGE_TEXT_JA"/>
+                <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="9" text="bind:MESSAGE_TEXT_OT" edittype="textarea" textareascrollbartype="none" textareaacceptsenter="true" textAlign="left" tooltiptext="bind:MESSAGE_TEXT_OT"/>
               </Band>
             </Format>
           </Formats>
@@ -128,6 +128,7 @@
  * 2026-11-29        Built1            메시지번호 복사 알림 : 화면 토스트(sta_toast) → 공통 풍선 도움말(gfn_gridCopyCell, 5초)
  * 2026-12-01        Built1            화면 제목 글자 위치를 목록 제목과 맞춤 (sta_title left 35 → 29)
  * 2026-12-01        Built1            엑셀업로드 버튼 추가 (btn_excel_up, 엑셀다운로드 왼쪽) : onclick fn_excel_up 연결 (기능은 추후 구현)
+ * 2026-12-02        Built1            메시지(한글 · 영문 · 중국 · 일본 · 기타) : 여러 줄 입력(textarea, Enter 줄바꿈 textareaacceptsenter, 스크롤바 숨김 textareascrollbartype), 마우스 오버 시 전체 내용
  ***************************************************************************************/
 
 

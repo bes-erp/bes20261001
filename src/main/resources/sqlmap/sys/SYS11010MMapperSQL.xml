@@ -8,6 +8,7 @@
     - #{USER_ID} : 세션 사용자 ID 자동 설정 (화면에서 보내지 않음)
     2026.11.29  Built1  최초 생성
     2026.11.30  Built1  서버초기화대상여부(init_yn) 추가 : Y 는 로그인 시 화면(gds_profile)으로 전달 (SYS10000M.selectProfileList)
+    2026.12.02  Built1  selectProfileValue 추가 : 저장 권한 확인 (PROFILE_EDIT_USER_LIST)
 -->
 <mapper namespace="SYS11010M">
 
@@ -31,6 +32,14 @@
            and sp.profile_name like '%' || #{PROFILE_NAME} || '%'
         </if>
          order by sp.profile_cd
+    </select>
+
+    <!-- 프로파일 값 1건 (저장 권한 확인 : PROFILE_EDIT_USER_LIST) -->
+    <select id="selectProfileValue" parameterType="map" resultType="string">
+        select /* SYS11010M.selectProfileValue */
+               sp.profile_value
+          from sys_profile sp
+         where sp.profile_cd = #{PROFILE_CD}
     </select>
 
     <!-- 프로파일 등록 : 프로파일ID 는 대문자 · 공백 제거 -->

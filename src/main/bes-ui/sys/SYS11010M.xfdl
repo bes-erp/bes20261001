@@ -77,11 +77,11 @@
               <Band id="body">
                 <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNewNo' : ''" text="expr:currow+1" edittype="none" textAlign="center"/>
                 <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="1" text="bind:CHK" displaytype="checkboxcontrol" edittype="checkbox" textAlign="center" checkboxtruevalue="Y" checkboxfalsevalue="N"/>
-                <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="2" text="bind:PROFILE_CD" edittype="expr:dataset.getRowType(currow)==2?'text':'none'" textAlign="left"/>
+                <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="2" text="bind:PROFILE_CD" edittype="expr:dataset.getRowType(currow)==2?'text':'none'" editinputmode="upper" textAlign="left"/>
                 <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="3" text="bind:PROFILE_NAME" edittype="text" textAlign="left"/>
                 <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="4" text="bind:PROFILE_VALUE" edittype="text" textAlign="left"/>
                 <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="5" text="bind:INIT_YN" displaytype="checkboxcontrol" edittype="checkbox" textAlign="center" checkboxtruevalue="Y" checkboxfalsevalue="N"/>
-                <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="6" text="bind:REMARK" edittype="text" textAlign="left"/>
+                <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="6" text="bind:REMARK" edittype="textarea" textAlign="left" tooltiptext="bind:REMARK"/>
                 <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="7" text="bind:UPDATE_DATE" edittype="none" textAlign="center"/>
                 <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="8" text="bind:UPDATE_BY" edittype="none" textAlign="center"/>
               </Band>
@@ -109,6 +109,11 @@
  * 2026-11-30        Built1            서버초기화대상여부(INIT_YN) 컬럼 추가 (체크박스, 넓이 고정) : Y 는 로그인 시 화면(gds_profile)으로 전달
  * 2026-12-01        Built1            화면 제목 글자 위치를 목록 제목과 맞춤 (sta_title left 35 → 29)
  * 2026-12-01        Built1            엑셀업로드 버튼 추가 (btn_excel_up, 엑셀다운로드 왼쪽) : onclick fn_excel_up 연결 (기능은 추후 구현)
+ * 2026-12-02        Built1            비고 : 여러 줄 입력(textarea), 마우스 오버 시 전체 내용
+ * 2026-12-02        Built1            프로파일 수정 권한 (프로파일 PROFILE_EDIT_USER_LIST, 기본 ADMIN) : 권한 없으면 목록 읽기 전용,
+ *                                     엑셀다운로드 외 버튼 비활성 · 클릭 시 풍선 도움말 NM-ALT-10270 (서버 저장도 JM-ALT-10180 으로 차단)
+ * 2026-12-02        Built1            프로파일ID : 신규 입력 대문자, 왼쪽 정렬 (공통 gfn_gridAlign 의 ID 컬럼 가운데 정렬 대신)
+ * 2026-12-02        Built1            메시지번호 NM-ALT-10260 → NM-ALT-10270 (마이페이지 메시지와 번호 중복)
  ***************************************************************************************/
 
 
@@ -120,6 +125,13 @@
 // 서버 URL 접두어 : [업무구분ID]/[프로그램ID]/ (SYS11010MController)
 this.fv_svcUrl = "svcUrl::sys/SYS11010M/";
 
+// 프로파일 수정 권한 (프로파일 PROFILE_EDIT_USER_LIST 사용자, fn_setAuth 에서 설정)
+this.fv_canEdit = false;
+
+// 권한 없을 때 풍선 도움말 표시 시간 (ms) · 타이머 ID
+this.fv_tipTime  = 3000;
+this.fv_tipTimer = 99101;
+
 
 /***************************************************************************************
  * 2. 폼 오픈
@@ -128,6 +140,7 @@ this.fv_svcUrl = "svcUrl::sys/SYS11010M/";
 /**
  * @description  화면 초기화
  *               - 화면 제목 옆 프로그램ID 표시, 목록 건수 0건 표시, 필수 항목 * 붉은색 표시
+ *               - 프로파일ID 왼쪽 정렬, 프로파일 수정 권한 확인 (fn_setAuth)
  * @event        Form : onload
  * @param        {obj     : nexacro.Form} 현재 화면
  * @param        {e       : nexacro.LoadEventInfo} 로드 이벤트 정보
@@ -143,6 +156,12 @@ this.fn_init = function(obj:Form, e:nexacro.LoadEventInfo)
 
     // 그리드 컬럼을 화면 폭에 맞춤 (No · 체크박스 · 서버초기화 넓이 고정)
     this.gfn_gridFitCol(this.grd_profile, [0, 1, 5]);
+
+    // 프로파일ID 왼쪽 정렬 (공통 정렬은 ID 컬럼을 가운데로 맞추므로 다시 지정)
+    this.grd_profile.setCellProperty("body", this.gfn_getGridColumnIndex(this.grd_profile, "PROFILE_CD"), "textAlign", "left");
+
+    // 프로파일 수정 권한 : 권한 없으면 목록 읽기 전용 · 버튼 비활성
+    this.fn_setAuth();
 
     // 필수항목 * 붉은색 표기
     this.gfn_essential(this);
@@ -352,6 +371,139 @@ this.fn_validate = function()
 };
 
 
+/**
+ * @description  프로파일 수정 권한 설정
+ *               - 권한 : 프로파일 PROFILE_EDIT_USER_LIST 에 로그인 사용자 포함 (쉼표 구분, * : 전체)
+ *               - 권한 없음 : 목록 읽기 전용, 저장 · 행추가 · 행삭제 · 엑셀업로드 비활성 (조회 · 초기화 · 엑셀다운로드는 사용)
+ *               - 비활성 버튼은 클릭 이벤트가 없으므로 같은 자리에 투명 Static 을 올려 클릭 시 풍선 도움말 표시
+ * @see          gfn_isProfileUser, fn_noAuth_onclick
+ */
+this.fn_setAuth = function()
+{
+    this.fv_canEdit = this.gfn_isProfileUser("PROFILE_EDIT_USER_LIST");
+    if (this.fv_canEdit) return;
+
+    this.grd_profile.set_readonly(true);
+
+    var arrBtn = [this.div_com.form.btn_save,
+                  this.div_title.form.btn_addRow,
+                  this.div_title.form.btn_delRow,
+                  this.div_title.form.btn_excel_up];
+
+    for (var i = 0; i < arrBtn.length; i++)
+    {
+        var objBtn  = arrBtn[i];
+        var objForm = objBtn.parent;
+        var sId     = "sta_noAuth_" + objBtn.name;
+
+        objBtn.set_enable(false);
+
+        // 버튼과 같은 위치 · 크기 (버튼이 오른쪽 기준 배치라 오른쪽 여백으로 지정 → 화면 폭이 바뀌어도 따라감)
+        var nW     = objBtn.getOffsetWidth();
+        var nH     = objBtn.getOffsetHeight();
+        var nRight = objForm.getOffsetWidth() - objBtn.getOffsetLeft() - nW;
+        var objCover = new nexacro.Static(sId, null, objBtn.getOffsetTop(), nW, nH, nRight, null, null, null, null, null, objForm);
+        objForm.addChild(sId, objCover);
+        objCover.set_text("");
+        objCover.set_cursor("not-allowed");
+        objCover.targetBtn = objBtn;
+        objCover.addEventHandler("onclick", this.fn_noAuth_onclick, this);
+        objCover.show();
+        objCover.bringToFront();
+    }
+};
+
+
+/**
+ * @description  권한 없는 버튼 클릭 : 버튼 아래 풍선 도움말 (프로파일 수정 권한이 없습니다. NM-ALT-10270)
+ * @event        sta_noAuth_[버튼ID] : onclick (fn_setAuth 에서 연결)
+ * @see          fn_showTip
+ */
+this.fn_noAuth_onclick = function(obj, e)
+{
+    this.fn_showTip(obj.targetBtn, this._gfn_selMessage("NM-ALT-10270"));   // 프로파일 수정 권한이 없습니다.
+};
+
+
+/**
+ * @description  컴포넌트 아래 풍선 도움말 표시 후 자동 숨김 (공통 그리드 풍선 도움말과 같은 모양 : sta_WF_cellTip)
+ *               - 화면(this) 기준 위치로 표시 (Div 안 버튼도 Div 밖으로 잘리지 않음)
+ *               - 화면 오른쪽 밖으로 나가지 않도록 보정
+ * @param        {objComp : nexacro.Component} 기준 컴포넌트
+ * @param        {sText   : String} 표시 문구
+ */
+this.fn_showTip = function(objComp, sText)
+{
+    var objTip  = this._sta_authTip;
+    var objTail = this._sta_authTipTail;
+
+    // 풍선 · 꼬리 Static 생성 (한 번)
+    if (!objTip)
+    {
+        objTip = new nexacro.Static("_sta_authTip", 0, 0, 100, 28, null, null, null, null, null, null, this);
+        this.addChild("_sta_authTip", objTip);
+        objTip.set_cssclass("sta_WF_cellTip");
+        objTip.set_textAlign("center");
+        objTip.set_verticalAlign("middle");
+        objTip.set_wordWrap("none");
+        objTip.set_visible(false);
+        objTip.show();
+        this._sta_authTip = objTip;
+
+        objTail = new nexacro.Static("_sta_authTipTail", 0, 0, 12, 6, null, null, null, null, null, null, this);
+        this.addChild("_sta_authTipTail", objTail);
+        objTail.set_cssclass("sta_WF_cellTipTailUp");
+        objTail.set_visible(false);
+        objTail.show();
+        this._sta_authTipTail = objTail;
+
+        this.addEventHandler("ontimer", this.fn_tip_ontimer, this);
+    }
+
+    // 기준 컴포넌트의 화면 기준 위치 (Div 를 거슬러 올라가며 합산)
+    var nX = 0, nY = 0, objCur = objComp;
+    while (objCur && objCur != this)
+    {
+        nX += objCur.getOffsetLeft();
+        nY += objCur.getOffsetTop();
+        objCur = objCur.parent;
+    }
+
+    var nTextW = this.gfn_getTextWidth(sText, "12px Malgun Gothic");
+    if (nTextW <= 0) nTextW = sText.length * 12;
+
+    var nTipW = nTextW + 28, nTipH = 28, nGap = 6;
+    var nLeft = Math.min(nX, this.getOffsetWidth() - 12 - nTipW);
+    var nTop  = nY + objComp.getOffsetHeight() + nGap;
+
+    objTip.set_text(sText);
+    objTip.move(Math.max(4, nLeft), nTop, nTipW, nTipH);
+    objTip.set_visible(true);
+    objTip.bringToFront();
+
+    objTail.move(nX + Math.floor(objComp.getOffsetWidth() / 2) - 6, nTop - nGap, 12, nGap);
+    objTail.set_visible(true);
+    objTail.bringToFront();
+
+    this.killTimer(this.fv_tipTimer);
+    this.setTimer(this.fv_tipTimer, this.fv_tipTime);
+};
+
+
+/**
+ * @description  풍선 도움말 자동 숨김
+ * @event        Form : ontimer (fn_showTip 에서 연결)
+ */
+this.fn_tip_ontimer = function(obj, e)
+{
+    if (e.timerid != this.fv_tipTimer) return;
+
+    this.killTimer(this.fv_tipTimer);
+    if (this._sta_authTip)     this._sta_authTip.set_visible(false);
+    if (this._sta_authTipTail) this._sta_authTipTail.set_visible(false);
+};
+
+
 /***************************************************************************************
  * 8. 이벤트
  *    화면 컴포넌트별 이벤트 처리
@@ -381,6 +533,19 @@ this.fn_grd_oncelldblclick = function(obj, e)
     this.gfn_gridCopyCell(obj, e, "PROFILE_CD");
 };
 
+
+/**
+ * @description  프로파일ID 값 변경 : 대문자 · 앞뒤 공백 제거 (붙여넣기 등 입력 모드를 거치지 않은 값도 변환)
+ * @event        ds_profile : oncolumnchanged
+ */
+this.ds_profile_oncolumnchanged = function(obj, e)
+{
+    if (e.columnid != "PROFILE_CD") return;
+
+    var sNew = String(e.newvalue || "").trim().toUpperCase();
+    if (sNew != (e.newvalue || "")) obj.setColumn(e.row, "PROFILE_CD", sNew);
+};
+
 ]]></Script>
     <Objects>
       <Dataset id="ds_search">
@@ -392,7 +557,7 @@ this.fn_grd_oncelldblclick = function(obj, e)
           <Row/>
         </Rows>
       </Dataset>
-      <Dataset id="ds_profile">
+      <Dataset id="ds_profile" oncolumnchanged="ds_profile_oncolumnchanged">
         <ColumnInfo>
           <Column id="CHK" type="STRING" size="1"/>
           <Column id="PROFILE_CD" type="STRING" size="30"/>

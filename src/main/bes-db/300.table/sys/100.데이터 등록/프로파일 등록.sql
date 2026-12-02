@@ -189,4 +189,21 @@ values
       ('HOME_ADMIN_USER_LIST', '홈관리자사용자', 'ADMIN', 'Y', '홈 화면 관리자 영역(최근 오류) 표시 사용자ID, 쉼표(,) 구분, * : 전체 사용자', sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
 
+-- ------------------------------------------------------------------------------------------------
+-- PROFILE_EDIT_USER_LIST : 프로파일수정권한자
+merge into sys_profile sp
+using (select 'PROFILE_EDIT_USER_LIST' profile_cd from dual) src
+   on (sp.profile_cd = src.profile_cd)
+when matched then update set
+       sp.profile_name = '프로파일수정권한자'
+      ,sp.init_yn      = 'Y'
+      ,sp.remark       = '프로파일등록(SYS11010M) 저장 · 행추가 · 행삭제 가능 사용자ID, 쉼표(,) 구분, * : 전체 사용자 (그 외 사용자는 조회 · 엑셀다운로드만)'
+      ,sp.update_date  = sysdate
+      ,sp.update_by    = 'ADMIN'
+when not matched then insert
+      (profile_cd, profile_name, profile_value, init_yn, remark, create_date, create_by, update_date, update_by)
+values
+      ('PROFILE_EDIT_USER_LIST', '프로파일수정권한자', 'ADMIN', 'Y', '프로파일등록(SYS11010M) 저장 · 행추가 · 행삭제 가능 사용자ID, 쉼표(,) 구분, * : 전체 사용자 (그 외 사용자는 조회 · 엑셀다운로드만)', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
 commit;

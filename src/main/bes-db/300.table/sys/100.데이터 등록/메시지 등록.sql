@@ -1419,6 +1419,26 @@ values
       ('NM-ALT-10260', 'A', '새 비밀번호와 비밀번호 확인이 일치하지 않습니다.', 'The new password and confirmation do not match.', '新密码与确认密码不一致。', '新しいパスワードと確認用パスワードが一致しません。', '기', '시스템 등록 데이터 / 사용: SYS90020P', sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
 
+-- NM-ALT-10270 : 프로파일 수정 권한이 없습니다.
+merge into sys_message sm
+using (select 'NM-ALT-10270' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'A'
+      ,sm.message_text_ko = '프로파일 수정 권한이 없습니다.'
+      ,sm.message_text_en = 'You do not have permission to modify profiles.'
+      ,sm.message_text_zh = '没有修改配置文件的权限。'
+      ,sm.message_text_ja = 'プロファイルを変更する権限がありません。'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: SYS11010M (권한 없는 버튼 클릭 시 풍선 도움말)'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('NM-ALT-10270', 'A', '프로파일 수정 권한이 없습니다.', 'You do not have permission to modify profiles.', '没有修改配置文件的权限。', 'プロファイルを変更する権限がありません。', '기', '시스템 등록 데이터 / 사용: SYS11010M (권한 없는 버튼 클릭 시 풍선 도움말)', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
 -- NM-ALT-10200 : 비밀번호는 {1}자 이상이며 영문 · 숫자 · 특수문자를 각각 1자 이상 포함하여 입력해 주세요.
 merge into sys_message sm
 using (select 'NM-ALT-10200' message_num from dual) src
@@ -1537,6 +1557,26 @@ when not matched then insert
       (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
 values
       ('JM-ALT-10170', 'A', '현재 비밀번호가 올바르지 않습니다.', 'The current password is incorrect.', '当前密码不正确。', '現在のパスワードが正しくありません。', '기', '시스템 등록 데이터 / 사용: SYS10000MServiceimpl (비밀번호 변경)', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- JM-ALT-10180 : 프로파일을 수정할 권한이 없습니다.
+merge into sys_message sm
+using (select 'JM-ALT-10180' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'A'
+      ,sm.message_text_ko = '프로파일을 수정할 권한이 없습니다.'
+      ,sm.message_text_en = 'You are not authorized to modify profiles.'
+      ,sm.message_text_zh = '无权修改配置文件。'
+      ,sm.message_text_ja = 'プロファイルの変更権限がありません。'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: SYS11010MController (프로파일 PROFILE_EDIT_USER_LIST, 국어 문구는 NM-ALT-10270 과 다르게 : UK01)'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('JM-ALT-10180', 'A', '프로파일을 수정할 권한이 없습니다.', 'You are not authorized to modify profiles.', '无权修改配置文件。', 'プロファイルの変更権限がありません。', '기', '시스템 등록 데이터 / 사용: SYS11010MController (프로파일 PROFILE_EDIT_USER_LIST, 국어 문구는 NM-ALT-10270 과 다르게 : UK01)', sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
 
 -- JM-ALT-10130 : 비밀번호는 {1}자 이상이며 영문 · 숫자 · 특수문자를 각각 1자 이상 포함해야 합니다.

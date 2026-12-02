@@ -1,6 +1,6 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <FDL version="2.1">
-  <Form id="SYS90010P" width="680" height="460" titletext="도움말 팝업" cssclass="frm_POP_msgBox" onload="fn_init" onkeydown="SYS90010P_onkeydown">
+  <Form id="SYS90010P" width="850" height="460" titletext="도움말 팝업" cssclass="frm_POP_msgBox" onload="fn_init" onkeydown="SYS90010P_onkeydown">
     <Objects>
       <Dataset id="ds_search">
         <ColumnInfo>
@@ -48,6 +48,7 @@
  * 2026-11-30        Built1            디자인 재변경 (시안 E 간결형) : 카드 제거, 항목 제목 + 구분선, 주의 사항만 주황 강조 박스, 폭 680
  *                                     순서 : 화면 설명 → 주의 사항 → 사용 순서 (주의 사항이 먼저 보이도록), 스크롤은 본문 전체에 1개 (넘칠 때만)
  *                                     높이 계산 : 글자 수 추정 대신 브라우저에 같은 글꼴 · 폭으로 그려서 실제 높이 측정 (빈 줄 · 불필요한 스크롤 해소)
+ * 2026-12-02        Built1            팝업 폭 680 → 850 (1/4 늘림, fv_width), 호출 쪽 처음 폭도 850 (libUtil.gfn_openHelp · SYS19010M 미리보기)
  ***************************************************************************************/
 
 /***************************************************************************************
@@ -70,7 +71,7 @@ this.fv_text =
 this.fv_lang = "KO";
 
 // 팝업 크기 : 폭 고정, 높이는 내용에 맞춤 (최소 · 최대), 머리글 · 하단 영역 높이
-this.fv_width     = 680;
+this.fv_width     = 850;
 this.fv_minHeight = 300;
 this.fv_maxHeight = 640;
 this.fv_headH     = 46;     // 머리글 (div_body top)
@@ -509,7 +510,7 @@ this.SYS90010P_onkeydown = function(obj:nexacro.Form, e:nexacro.KeyEventInfo)
 };
 ]]></Script>
     <Layouts>
-      <Layout height="460" width="680">
+      <Layout height="460" width="850">
         <Static id="sta_frame" taborder="0" left="0" top="0" right="0" bottom="0" cssclass="sta_POP_msgFrame"/>
         <Static id="sta_head" taborder="1" left="1" top="1" right="1" height="44" cssclass="sta_POP_helpHead"/>
         <Static id="sta_foot" taborder="2" left="1" right="1" bottom="1" height="53" cssclass="sta_POP_msgFoot"/>
