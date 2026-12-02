@@ -27,6 +27,7 @@ import lombok.extern.slf4j.Slf4j;
  * 2026.12.01  Built1  비밀번호 규칙 : 8자 이상 + 특수문자 포함
  * 2026.12.01  Built1  비밀번호 정책 : 영문 · 숫자 포함, 사용자ID 포함 불가, 같은 문자 연속 불가 추가 (JM-ALT-10150 · 10160)
  * 2026.12.01  Built1  마이페이지 : 비밀번호 변경(changePassword), 사용자정보 조회 · 수정(selectMyInfo · updateMyInfo) 추가
+ * 2026.12.02  Built1  메시지번호 중복 정리 : 현재 비밀번호 불일치 JM-ALT-10120 → JM-ALT-10170 (코드등록 메시지와 번호 중복)
  * </pre>
  */
 @Slf4j
@@ -46,7 +47,7 @@ public class SYS10000MServiceimpl implements SYS10000MService {
 
     /** 마이페이지 비밀번호 변경 메시지번호 */
     private static final String MSG_REQUIRED    = "JM-ERR-10060";   // 필수 항목을 입력하시기 바랍니다.
-    private static final String MSG_PW_CURRENT  = "JM-ALT-10120";   // 현재 비밀번호가 올바르지 않습니다.
+    private static final String MSG_PW_CURRENT  = "JM-ALT-10170";   // 현재 비밀번호가 올바르지 않습니다.
     private static final String MSG_PW_LENGTH   = "JM-ALT-10130";   // 비밀번호는 {1}자 이상이며 영문 · 숫자 · 특수문자를 각각 1자 이상 포함해야 합니다.
     private static final String MSG_PW_SAME     = "JM-ALT-10140";   // 새 비밀번호는 현재 비밀번호와 다르게 입력해야 합니다.
     private static final String MSG_PW_USER_ID  = "JM-ALT-10150";   // 사용자ID가 포함된 비밀번호는 사용할 수 없습니다.

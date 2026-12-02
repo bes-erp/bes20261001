@@ -1015,13 +1015,13 @@ values
       ('JM-ALT-10110', 'A', '조회 기간이 올바르지 않습니다. (최대 {1}일)', 'The search period is invalid. (Up to {1} days)', '查询期间不正确。（最多{1}天）', '照会期間が正しくありません。（最大{1}日）', '기', '시스템 등록 데이터 / 사용: SYS12010MController (조회기간 서버 검증, {1} 최대 일수)', sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
 
--- JM-ALT-10120 : {1} 코드유형은 시스템 생성유형이라 수정 · 삭제할 수 없습니다.
+-- JM-ALT-10120 : 시스템 생성유형인 {1} 코드유형은 수정 · 삭제할 수 없습니다.
 merge into sys_message sm
 using (select 'JM-ALT-10120' message_num from dual) src
    on (sm.message_num = src.message_num)
 when matched then update set
        sm.message_type_cd = 'A'
-      ,sm.message_text_ko = '{1} 코드유형은 시스템 생성유형이라 수정 · 삭제할 수 없습니다.'
+      ,sm.message_text_ko = '시스템 생성유형인 {1} 코드유형은 수정 · 삭제할 수 없습니다.'
       ,sm.message_text_en = 'Code type {1} is a system type and cannot be modified or deleted.'
       ,sm.message_text_zh = '代码类型{1}为系统生成类型，无法修改或删除。'
       ,sm.message_text_ja = 'コードタイプ{1}はシステム生成タイプのため、変更・削除できません。'
@@ -1032,7 +1032,7 @@ when matched then update set
 when not matched then insert
       (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
 values
-      ('JM-ALT-10120', 'A', '{1} 코드유형은 시스템 생성유형이라 수정 · 삭제할 수 없습니다.', 'Code type {1} is a system type and cannot be modified or deleted.', '代码类型{1}为系统生成类型，无法修改或删除。', 'コードタイプ{1}はシステム生成タイプのため、変更・削除できません。', '기', '시스템 등록 데이터 / 사용: COM10010MController ({1} 코드유형)', sysdate, 'ADMIN', sysdate, 'ADMIN')
+      ('JM-ALT-10120', 'A', '시스템 생성유형인 {1} 코드유형은 수정 · 삭제할 수 없습니다.', 'Code type {1} is a system type and cannot be modified or deleted.', '代码类型{1}为系统生成类型，无法修改或删除。', 'コードタイプ{1}はシステム生成タイプのため、変更・削除できません。', '기', '시스템 등록 데이터 / 사용: COM10010MController ({1} 코드유형)', sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
 
 -- JM-ERR-10000 : 로그인 세션이 존재하지 않습니다. 다시 로그인해 주세요.
@@ -1399,9 +1399,9 @@ values
 -- [신규] 2026.12.01 마이페이지 : 비밀번호 변경(SYS90020P) · 사용자정보 수정(SYS90030P)
 -- ------------------------------------------------------------------------------------------------
 
--- NM-ALT-10190 : 새 비밀번호와 비밀번호 확인이 일치하지 않습니다.
+-- NM-ALT-10260 : 새 비밀번호와 비밀번호 확인이 일치하지 않습니다.
 merge into sys_message sm
-using (select 'NM-ALT-10190' message_num from dual) src
+using (select 'NM-ALT-10260' message_num from dual) src
    on (sm.message_num = src.message_num)
 when matched then update set
        sm.message_type_cd = 'A'
@@ -1416,7 +1416,7 @@ when matched then update set
 when not matched then insert
       (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
 values
-      ('NM-ALT-10190', 'A', '새 비밀번호와 비밀번호 확인이 일치하지 않습니다.', 'The new password and confirmation do not match.', '新密码与确认密码不一致。', '新しいパスワードと確認用パスワードが一致しません。', '기', '시스템 등록 데이터 / 사용: SYS90020P', sysdate, 'ADMIN', sysdate, 'ADMIN')
+      ('NM-ALT-10260', 'A', '새 비밀번호와 비밀번호 확인이 일치하지 않습니다.', 'The new password and confirmation do not match.', '新密码与确认密码不一致。', '新しいパスワードと確認用パスワードが一致しません。', '기', '시스템 등록 데이터 / 사용: SYS90020P', sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
 
 -- NM-ALT-10200 : 비밀번호는 {1}자 이상이며 영문 · 숫자 · 특수문자를 각각 1자 이상 포함하여 입력해 주세요.
@@ -1519,9 +1519,9 @@ values
       ('NM-CNF-10070', 'C', '비밀번호를 변경하시겠습니까?', 'Would you like to change your password?', '确定要更改密码吗？', 'パスワードを変更しますか？', '기', '시스템 등록 데이터 / 사용: SYS90020P', sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
 
--- JM-ALT-10120 : 현재 비밀번호가 올바르지 않습니다.
+-- JM-ALT-10170 : 현재 비밀번호가 올바르지 않습니다.
 merge into sys_message sm
-using (select 'JM-ALT-10120' message_num from dual) src
+using (select 'JM-ALT-10170' message_num from dual) src
    on (sm.message_num = src.message_num)
 when matched then update set
        sm.message_type_cd = 'A'
@@ -1536,7 +1536,7 @@ when matched then update set
 when not matched then insert
       (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
 values
-      ('JM-ALT-10120', 'A', '현재 비밀번호가 올바르지 않습니다.', 'The current password is incorrect.', '当前密码不正确。', '現在のパスワードが正しくありません。', '기', '시스템 등록 데이터 / 사용: SYS10000MServiceimpl (비밀번호 변경)', sysdate, 'ADMIN', sysdate, 'ADMIN')
+      ('JM-ALT-10170', 'A', '현재 비밀번호가 올바르지 않습니다.', 'The current password is incorrect.', '当前密码不正确。', '現在のパスワードが正しくありません。', '기', '시스템 등록 데이터 / 사용: SYS10000MServiceimpl (비밀번호 변경)', sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
 
 -- JM-ALT-10130 : 비밀번호는 {1}자 이상이며 영문 · 숫자 · 특수문자를 각각 1자 이상 포함해야 합니다.
@@ -1657,6 +1657,98 @@ when not matched then insert
       (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
 values
       ('JM-ALT-10160', 'A', '같은 문자가 연속된 비밀번호는 사용할 수 없습니다.', 'A password with consecutive identical characters cannot be used.', '不能使用包含连续相同字符的密码。', '同じ文字が連続するパスワードは使用できません。', '기', '시스템 등록 데이터 / 사용: SYS10000MServiceimpl (비밀번호 변경)', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+commit;
+
+-- ------------------------------------------------------------------------------------------------
+-- [수정] 2026.12.02 메시지번호 중복 정리 (위 내용과 동일, 이 부분만 실행해도 됨)
+--   마이페이지 메시지가 코드등록 메시지와 같은 번호를 사용하여 번호 변경
+--     NM-ALT-10190 (새 비밀번호 확인 불일치) → NM-ALT-10260
+--     JM-ALT-10120 (현재 비밀번호 불일치)     → JM-ALT-10170
+--   NM-ALT-10190 · JM-ALT-10120 은 코드등록(시스템 생성유형 수정 · 삭제 불가) 문구로 원복
+--   JM-ALT-10120 문구 변경 : NM-ALT-10190 과 같은 문구라 UK01(유형 + 국어 문구) 중복 → 문구 순서 변경
+--   실행 순서 유지 (기존 번호 문구를 먼저 바꿔야 새 번호 등록 시 UK01 오류가 나지 않음)
+-- ------------------------------------------------------------------------------------------------
+
+-- NM-ALT-10190 : {1} 코드유형은 시스템 생성유형이라 수정 · 삭제할 수 없습니다.
+merge into sys_message sm
+using (select 'NM-ALT-10190' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'A'
+      ,sm.message_text_ko = '{1} 코드유형은 시스템 생성유형이라 수정 · 삭제할 수 없습니다.'
+      ,sm.message_text_en = 'Code type {1} is a system type and cannot be modified or deleted.'
+      ,sm.message_text_zh = '代码类型{1}为系统生成类型，无法修改或删除。'
+      ,sm.message_text_ja = 'コードタイプ{1}はシステム生成タイプのため、変更・削除できません。'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: COM10010M ({1} 코드유형)'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('NM-ALT-10190', 'A', '{1} 코드유형은 시스템 생성유형이라 수정 · 삭제할 수 없습니다.', 'Code type {1} is a system type and cannot be modified or deleted.', '代码类型{1}为系统生成类型，无法修改或删除。', 'コードタイプ{1}はシステム生成タイプのため、変更・削除できません。', '기', '시스템 등록 데이터 / 사용: COM10010M ({1} 코드유형)', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- JM-ALT-10120 : 시스템 생성유형인 {1} 코드유형은 수정 · 삭제할 수 없습니다.
+merge into sys_message sm
+using (select 'JM-ALT-10120' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'A'
+      ,sm.message_text_ko = '시스템 생성유형인 {1} 코드유형은 수정 · 삭제할 수 없습니다.'
+      ,sm.message_text_en = 'Code type {1} is a system type and cannot be modified or deleted.'
+      ,sm.message_text_zh = '代码类型{1}为系统生成类型，无法修改或删除。'
+      ,sm.message_text_ja = 'コードタイプ{1}はシステム生成タイプのため、変更・削除できません。'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: COM10010MController ({1} 코드유형)'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('JM-ALT-10120', 'A', '시스템 생성유형인 {1} 코드유형은 수정 · 삭제할 수 없습니다.', 'Code type {1} is a system type and cannot be modified or deleted.', '代码类型{1}为系统生成类型，无法修改或删除。', 'コードタイプ{1}はシステム生成タイプのため、変更・削除できません。', '기', '시스템 등록 데이터 / 사용: COM10010MController ({1} 코드유형)', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- NM-ALT-10260 : 새 비밀번호와 비밀번호 확인이 일치하지 않습니다.
+merge into sys_message sm
+using (select 'NM-ALT-10260' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'A'
+      ,sm.message_text_ko = '새 비밀번호와 비밀번호 확인이 일치하지 않습니다.'
+      ,sm.message_text_en = 'The new password and confirmation do not match.'
+      ,sm.message_text_zh = '新密码与确认密码不一致。'
+      ,sm.message_text_ja = '新しいパスワードと確認用パスワードが一致しません。'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: SYS90020P'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('NM-ALT-10260', 'A', '새 비밀번호와 비밀번호 확인이 일치하지 않습니다.', 'The new password and confirmation do not match.', '新密码与确认密码不一致。', '新しいパスワードと確認用パスワードが一致しません。', '기', '시스템 등록 데이터 / 사용: SYS90020P', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- JM-ALT-10170 : 현재 비밀번호가 올바르지 않습니다.
+merge into sys_message sm
+using (select 'JM-ALT-10170' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'A'
+      ,sm.message_text_ko = '현재 비밀번호가 올바르지 않습니다.'
+      ,sm.message_text_en = 'The current password is incorrect.'
+      ,sm.message_text_zh = '当前密码不正确。'
+      ,sm.message_text_ja = '現在のパスワードが正しくありません。'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: SYS10000MServiceimpl (비밀번호 변경)'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('JM-ALT-10170', 'A', '현재 비밀번호가 올바르지 않습니다.', 'The current password is incorrect.', '当前密码不正确。', '現在のパスワードが正しくありません。', '기', '시스템 등록 데이터 / 사용: SYS10000MServiceimpl (비밀번호 변경)', sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
 
 commit;

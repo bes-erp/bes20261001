@@ -21,6 +21,7 @@ import lombok.extern.slf4j.Slf4j;
  * ----------    --------    ---------------------------------------------
  * 2026.11.29    Built1      최초 생성
  * 2026.12.01    Built1      생성유형 시스템(S) 코드유형 · 코드 수정 · 삭제 불가 (JM-ALT-10120)
+ * 2026.12.02    Built1      JM-ALT-10120 문구 변경 (화면 NM-ALT-10190 과 같은 문구라 메시지 UK01 중복) : 주석 문구만 변경
  * </pre>
  */
 @Slf4j
@@ -116,7 +117,7 @@ public class COM10010MController {
 
         if (sysList != null && !sysList.isEmpty()) {
             String codeType = String.valueOf(sysList.get(0));
-            throw new IllegalArgumentException(MessageFinder.getMessage("JM-ALT-10120", codeType));   // {1} 코드유형은 시스템 생성유형이라 수정 · 삭제할 수 없습니다.
+            throw new IllegalArgumentException(MessageFinder.getMessage("JM-ALT-10120", codeType));   // 시스템 생성유형인 {1} 코드유형은 수정 · 삭제할 수 없습니다.
         }
     }
 
