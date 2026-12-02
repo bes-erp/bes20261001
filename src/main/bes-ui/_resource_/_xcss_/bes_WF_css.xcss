@@ -25,6 +25,7 @@
  * 2026-11-30  Built1  홈 화면별 사용량 막대 색 : 화면열기 #8EA6CF → #5BB8AE (청록), 저장 #4E6A99 → #E8A33D (주황)
  * 2026-12-01  Built1  즐겨찾기 아이콘 이미지 위치 변경 : imagerc:: → theme://bes_image/pageTitle/
  * 2026-12-02  Built1  화면 구역 제목 아이콘 추가 : btn_WF_pageSubTitle (세로 막대 #4E6A99), 이미지 theme://bes_image/pageTitle/
+ * 2026-12-02  Built1  도움말 내용 항목 아이콘 : sta_WF_helpDesc · Step · Note (남색 마름모 #1F3F73), 이미지 theme://bes_image/pageTitle/
  ***************************************************************************************/
 
 /* =========================================================
@@ -624,6 +625,17 @@
     -nexa-icon : url('theme://bes_image/pageTitle/btn_WF_pageTitleFavOn.png');
     -nexa-padding : 0px;
     -nexa-edge : url('theme://bes_comp/none.png');
+}
+
+/* 2026-12-02 :: 도움말 내용 항목 아이콘 (도움말등록 SYS19010M : 화면 설명 · 사용 순서 · 주의 사항)
+   - 남색 마름모 (#1F3F73 = 화면 제목 아이콘 남색), 18 x 18
+   - 이미지 : 테마 bes_image\pageTitle (원본 bes-image\page & grid\page title) */
+.Static.sta_WF_helpDesc,
+.Static.sta_WF_helpStep,
+.Static.sta_WF_helpNote
+{
+    background : url('theme://bes_image/pageTitle/ico_WF_helpTitle.png') no-repeat center center transparent;
+    -nexa-border : 0px none;
 }
 
 /* 2026-12-02 :: 화면 구역 제목 (상세 폼 구역 구분, 예 : 기본 정보 · 등록 정보)

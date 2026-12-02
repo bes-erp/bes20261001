@@ -1,12 +1,12 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <FDL version="2.1">
-  <Form id="SYS12020M" width="1007" height="720" titletext="접속이력조회" onload="fn_init">
+  <Form id="SYS12020M" width="1080" height="705" titletext="접속이력조회" onload="fn_init">
     <Layouts>
-      <Layout height="720" mobileorientation="landscape" width="1007">
-        <Static id="sta_margin_left" taborder="0" text="10" left="0" top="0" width="10" height="720" background="aqua" textAlign="center" visible="false"/>
-        <Static id="sta_margin_top" taborder="1" text="10" left="0" top="0" width="1007" height="10" background="aqua" textAlign="center" visible="false"/>
-        <Static id="sta_margin_right" taborder="2" text="10" left="997" top="0" width="10" height="720" background="aqua" textAlign="center" visible="false"/>
-        <Static id="sta_margin_bottom" taborder="3" text="10" left="0" top="710" width="1007" height="10" background="aqua" textAlign="center" visible="false"/>
+      <Layout height="705" mobileorientation="landscape" width="1080">
+        <Static id="sta_margin_left" taborder="0" text="10" left="0" top="0" width="10" height="705" background="aqua" textAlign="center" visible="false"/>
+        <Static id="sta_margin_top" taborder="1" text="10" left="0" top="0" width="1080" height="10" background="aqua" textAlign="center" visible="false"/>
+        <Static id="sta_margin_right" taborder="2" text="10" left="1070" top="0" width="10" height="705" background="aqua" textAlign="center" visible="false"/>
+        <Static id="sta_margin_bottom" taborder="3" text="10" left="0" top="695" width="1080" height="10" background="aqua" textAlign="center" visible="false"/>
         <Div id="div_com" taborder="4" text="28" left="10" top="sta_margin_top:0" height="28" right="10">
           <Layouts>
             <Layout>
@@ -159,6 +159,7 @@
  *---------------------------------------------------------------------------------------
  * 2026-12-02        Built1            최초작성 (로그정보조회 SYS12010M 전체 기능 복사, 서버 sys/SYS12020M : 공통 서비스 패턴 A)
  *                                     조회 · 백업 데이터 포함 · 로그 상세 · 결과 배지 · 목록 높이 자동 · 조회기간 기본값(오늘 - 3일) 동일
+ * 2026-12-02        Built1            화면 크기 1007 × 720 → 1080 × 705 (1280 × 960 기준 work 영역)
  ***************************************************************************************/
 
 

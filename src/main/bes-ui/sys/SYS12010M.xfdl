@@ -1,12 +1,12 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <FDL version="2.1">
-  <Form id="SYS12010M" width="1007" height="720" titletext="로그정보조회" onload="fn_init">
+  <Form id="SYS12010M" width="1080" height="705" titletext="로그정보조회" onload="fn_init">
     <Layouts>
-      <Layout height="720" mobileorientation="landscape" width="1007">
-        <Static id="sta_margin_left" taborder="0" text="10" left="0" top="0" width="10" height="720" background="aqua" textAlign="center" visible="false"/>
-        <Static id="sta_margin_top" taborder="1" text="10" left="0" top="0" width="1007" height="10" background="aqua" textAlign="center" visible="false"/>
-        <Static id="sta_margin_right" taborder="2" text="10" left="997" top="0" width="10" height="720" background="aqua" textAlign="center" visible="false"/>
-        <Static id="sta_margin_bottom" taborder="3" text="10" left="0" top="710" width="1007" height="10" background="aqua" textAlign="center" visible="false"/>
+      <Layout height="705" mobileorientation="landscape" width="1080">
+        <Static id="sta_margin_left" taborder="0" text="10" left="0" top="0" width="10" height="705" background="aqua" textAlign="center" visible="false"/>
+        <Static id="sta_margin_top" taborder="1" text="10" left="0" top="0" width="1080" height="10" background="aqua" textAlign="center" visible="false"/>
+        <Static id="sta_margin_right" taborder="2" text="10" left="1070" top="0" width="10" height="705" background="aqua" textAlign="center" visible="false"/>
+        <Static id="sta_margin_bottom" taborder="3" text="10" left="0" top="695" width="1080" height="10" background="aqua" textAlign="center" visible="false"/>
         <Div id="div_com" taborder="4" text="28" left="10" top="sta_margin_top:0" height="28" right="10">
           <Layouts>
             <Layout>
@@ -167,6 +167,7 @@
  * 2026-12-01        Built1            결과 아이콘 이름 · 위치 변경 : imagerc::ico_result_F/S → theme://bes_image/gridData/grd_fail · grd_success
  * 2026-12-02        Built1            중앙정렬 : 값 넓이가 고정된 항목 (사용자ID · 프로그램ID · 접속IP · 로그ID, 기존 일시 · 구분 · 결과 포함)
  * 2026-12-02        Built1            조회조건 표준 배치 적용 (gfn_searchLayout : 한 줄 3칸 균등, 라벨 90 · 간격 10, 2줄 · 조회기간 From ~ To · 체크박스 조회 버튼 아래)
+ * 2026-12-02        Built1            화면 크기 1007 × 720 → 1080 × 705 (1280 × 960 기준 work 영역)
  ***************************************************************************************/
 
 

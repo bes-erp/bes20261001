@@ -1,12 +1,12 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <FDL version="2.1">
-  <Form id="HRM11010M" width="1007" height="720" titletext="법인등록" onload="fn_init">
+  <Form id="HRM11010M" width="1080" height="705" titletext="법인등록" onload="fn_init">
     <Layouts>
-      <Layout height="720" mobileorientation="landscape" width="1007">
-        <Static id="sta_margin_left" taborder="0" text="10" left="0" top="0" width="10" height="720" background="aqua" textAlign="center" visible="false"/>
-        <Static id="sta_margin_top" taborder="1" text="10" left="0" top="0" width="1007" height="10" background="aqua" textAlign="center" visible="false"/>
-        <Static id="sta_margin_right" taborder="2" text="10" left="997" top="0" width="10" height="720" background="aqua" textAlign="center" visible="false"/>
-        <Static id="sta_margin_bottom" taborder="3" text="10" left="0" top="710" width="1007" height="10" background="aqua" textAlign="center" visible="false"/>
+      <Layout height="705" mobileorientation="landscape" width="1080">
+        <Static id="sta_margin_left" taborder="0" text="10" left="0" top="0" width="10" height="705" background="aqua" textAlign="center" visible="false"/>
+        <Static id="sta_margin_top" taborder="1" text="10" left="0" top="0" width="1080" height="10" background="aqua" textAlign="center" visible="false"/>
+        <Static id="sta_margin_right" taborder="2" text="10" left="1070" top="0" width="10" height="705" background="aqua" textAlign="center" visible="false"/>
+        <Static id="sta_margin_bottom" taborder="3" text="10" left="0" top="695" width="1080" height="10" background="aqua" textAlign="center" visible="false"/>
         <Div id="div_com" taborder="4" text="28" left="10" top="sta_margin_top:0" height="28" right="10">
           <Layouts>
             <Layout>
@@ -161,6 +161,7 @@
  * 2026-12-02        Built1            저장 검증 추가 : 법인코드 중복(NM-ALT-10120), 법인등록번호 · 사업자번호 · 대표자 주민번호 형식(NM-ALT-10280)
  * 2026-12-02        Built1            상세 화면 정리 : 영역별 그룹박스, 번호 항목 MaskEdit(법인 · 사업자 · 주민 · 전화 · 팩스, 숫자만 저장),
  *                                     넓은 입력란 오른쪽 끝을 유효종료일에 맞춤, 세로 스크롤 제거(비고 TextArea 스크롤), 엑셀다운로드 버튼 제거
+ * 2026-12-02        Built1            화면 크기 1007 × 720 → 1080 × 705 (1280 × 960 기준 work 영역)
  ***************************************************************************************/
 
 
