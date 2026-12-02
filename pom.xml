@@ -267,6 +267,24 @@
 		    <artifactId>nexacroN-xeni-jakarta</artifactId>
 		    <version>${nexacro.xeni.version}</version>
 	    </dependency>
+
+	    <!--
+	        2026.12.02 :: 엑셀 업로드 · 다운로드 (XENI GridExportImportServlet) 실행 시 필요한 파일 업로드 라이브러리
+	        - nexacroN-xeni-jakarta 1.5.11 이 org.apache.commons.fileupload2.jakarta.JakartaServletFileUpload ·
+	          org.apache.commons.fileupload2.core.FileItemInput 을 사용하나 xeni pom 에 의존성 선언이 없어 직접 추가
+	          (없으면 /XExportImportServlet 호출 시 NoClassDefFoundError → HTTP 500)
+	        - 패키지명(fileupload2.jakarta)이 2.0.0-M1 기준 (M2 부터 jakarta.servlet5 · servlet6 으로 바뀌어 사용 불가)
+	    -->
+	    <dependency>
+	        <groupId>org.apache.commons</groupId>
+	        <artifactId>commons-fileupload2-jakarta</artifactId>
+	        <version>2.0.0-M1</version>
+	    </dependency>
+	    <dependency>
+	        <groupId>org.apache.commons</groupId>
+	        <artifactId>commons-fileupload2-core</artifactId>
+	        <version>2.0.0-M1</version>
+	    </dependency>
 	    
 	    <!--
 	        2026.11.30 :: 보안 점검 07 패치 업그레이드 : ojdbc8 19.18 → 19.25, commons-dbcp2 2.9.0 → 2.13.0, mybatis 3.5.13 → 3.5.19, mybatis-spring 2.1.1 → 2.1.2 (모두 Java 8 · Spring 5 호환 범위)

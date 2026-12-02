@@ -2,6 +2,49 @@
 **☆ [공통] 매일 작업한 내용을 기록하고 push 바랍니다.**
 **☆ [공통] 최근 작업한 내용이 위로 배치, 금일 이후로 작성합니다.**
 
+**☆ [2026-12-02 : dlwmsnw] 엑셀 업로드 · 다운로드 공통 기능, 조회조건 표준 배치, 세션 만료 처리 · 세션 시간 프로파일, 메뉴등록 · 프로파일등록 그리드 정리, 메시지번호 중복 정리 **
+ 1. 엑셀 업로드 · 다운로드 공통 기능 (넥사크로 XENI)
+  - 공통함수 (libGrid) : gfn_excelExport(그리드, 파일명, 시트명), gfn_excelImport(그리드, 콜백, 시트명)
+  - 다운로드 : 파일명 = 화면명_yyyyMMdd_HHmmss (특수문자 제거), 체크박스 컬럼 제외, 데이터 없으면 NM-ALT-10300
+  - 업로드 : 엑셀 첫 줄 제목 = 그리드 머리글로 컬럼 연결, 콤보는 표시값 → 코드, 체크박스 Y · 1 · TRUE · 예 → 체크
+    그리드에 행 추가만 함 (저장 버튼으로 저장, 기존 데이터 변경 없음), 결과 NM-INF-10020 / 오류 NM-ALT-10280 · 10290 · 10310
+  - 다운로드 엑셀 후처리 (BesExcelDataStorage) : 머리글 1행 틀 고정, 컬럼 너비 자동 (최대 60자), 최대 넘는 글자는 줄바꿈 + 행 높이 맞춤
+    · 등록 : src/main/resources/META-INF/services/com.nexacro.java.xeni.extend.XeniExcelDataStorageFactory (XENI 가 ServiceLoader 로 읽음)
+    · 최대 너비 변경 : BesExcelDataStorage.MAX_WIDTH, 후처리 오류 시 원래 파일로 다운로드
+  - 서버 설정 (web.xml) : XExportImportServlet, context-param (export-path · import-path · export-url /bes/XExportImportServlet), multipart-config (20MB)
+    · XENI 는 servlet init-param 이 아니라 context-param 을 읽음, export-url 은 nginx 경로 /bes 기준
+  - 로그인 확인 필터 XeniLoginFilter : 세션 없으면 401 (/XExportImportServlet, /export/*, /import/*)
+  - pom.xml : commons-fileupload2-jakarta · core 2.0.0-M1 추가 (XENI 필요)
+  - .gitignore : src/main/webapp/export/, import/ (다운로드 · 업로드 임시 파일, 10분 후 자동 삭제)
+  - 템플릿-조회 (TPL10000M) 적용 : 엑셀다운로드 · 엑셀업로드 버튼
+  - 메시지 추가 : NM-INF-10020, NM-ALT-10280 · 10290 · 10300 · 10310
+  - 문서 : [BES] 전자정부 & NexacroN24-290.엑셀 업로드 · 다운로드_20261202_v0.1.pptx 신규, 라이브러리 목록 (gfn_excelExport · gfn_excelImport)
+ 2. 조회조건 표준 배치 (libUtil.gfn_searchLayout)
+  - 한 줄 3칸, 라벨 90, 입력 최소 80, 행 높이 24 · 줄 간격 4, 1줄 높이 46 · 2줄 68, 조회 버튼 오른쪽, 화면 크기 변경 시 다시 배치
+  - 적용 : COM10010M, COM11030M, COM12010M, SYS11010M, SYS12010M, SYS19010M, TPL10000M
+  - 문서 : 150.개발 표준 가이드_20261202_v0.3 (25 · 26쪽), 900.디자인시안 & UI개선_20261202_v0.4, 140.조회조건 표준 시안
+ 3. 세션 만료 · 세션 시간
+  - 세션 만료 시 로그인 화면 이동 : LoginCheckInterceptor 오류코드 -900 → libDataSet 에서 로그인 화면으로 이동
+  - 세션 시간 프로파일 SESSION_TIMEOUT_MIN (분, 1 ~ 1440, 없으면 기본값) : 로그인 시 적용 (프로파일 등록.sql · xlsx 1.7)
+  - 프로파일등록 (SYS11010M) 그리드 정렬 · 너비 정리
+ 4. 메뉴등록 (COM11030M) 수정
+  - 비고 여러 줄 입력 (textarea), 저장 안 되던 문제 수정 (ds_menu useclientlayout : 값이 모두 비어 서버가 컬럼을 빼고 보내도 유지)
+  - 메뉴ID · 순서 가운데 정렬, 쉼표 제거 (gfn_gridAlign : ID 컬럼은 숫자여도 글자로 표시)
+  - 저장 전 편집 중인 셀 값 반영 (gfn_checkSaveData)
+  - 템플릿 메뉴 URL 수정 : tpl::TPL10000M.xfdl, tpl::TPL90000M.xfdl (메뉴.sql · xlsx)
+ 5. 메시지 · 도움말
+  - 메시지번호 중복 정리 : NM-ALT-10190 → NM-ALT-10260, JM-ALT-10120 → JM-ALT-10170 (마이페이지 비밀번호 변경), 기존 번호는 코드등록 문구로 원복
+  - 도움말 내용 현재 소스 기준 수정 (COM10010M, SYS11010M, SYS12010M 등)
+
+**※ [2026-12-02] 서버(회사 PC)에서 작업할 목록**
+ 1. 데이터베이스 (각 파일 맨 아래 2026.12.02 부분만 실행해도 됨)
+  - 메시지 등록.sql : [수정] 메시지번호 중복 정리 → [추가] 엑셀 (순서 지킴)
+  - 도움말 등록.sql, 메뉴.sql (템플릿 URL), 프로파일 등록.sql (SESSION_TIMEOUT_MIN)
+ 2. 이클립스 · 넥사크로
+  - Maven Update Project (commons-fileupload2 추가), 프로젝트 Refresh(F5) 후 빌드 (META-INF/services 파일 반영 확인)
+  - Studio Generate, Tomcat 재시작, 브라우저 Ctrl+F5
+  - 확인 : 템플릿-조회 엑셀다운로드 (틀 고정 · 너비) · 엑셀업로드, 메뉴등록 비고 저장, 세션 만료 시 로그인 화면 이동
+
 **☆ [2026-11-30 : sdaeunn] 로그정보조회 · 즐겨찾기 신규, 도움말 팝업 디자인 변경, 홈 TOP 7, 사용자정보 뷰 · nginx 프록시 경로 정리 **
  1. 로그정보조회 화면 (SYS12010M) 신규
   - 조회조건 : 조회기간(필수, 기본 오늘 - 3일 ~ 오늘, 최대 31일), 로그구분 · 작업구분 · 결과 · 사용자ID · 프로그램, 백업 데이터 포함

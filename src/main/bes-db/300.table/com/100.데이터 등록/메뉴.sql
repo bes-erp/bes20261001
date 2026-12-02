@@ -178,7 +178,7 @@ values
       ,'N', 'N', 'N', 'N', 'N', 'N', 'N', 'N', 'N'
       ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
--- 90010 : 템플릿-조회 (tbl::TBL90010M.xfdl)
+-- 90010 : 템플릿-조회 (tpl::TPL10000M.xfdl)
 merge into com_menu cm
 using (select 'SYS_TPL' parent_menu_cd, 'SYS_TPL_90010' child_menu_cd from dual) src
    on (cm.parent_menu_cd = src.parent_menu_cd and cm.child_menu_cd = src.child_menu_cd)
@@ -187,11 +187,11 @@ when not matched then insert
       ,btn_search_yn, btn_search_init_yn, btn_save_yn, btn_add_row_yn, btn_del_row_yn, btn_excel_down_yn, btn_excel_up_yn, btn_print_yn, btn_batch_yn
       ,remark, create_date, create_by, update_date, update_by)
 values
-      (90010, 'SYS_TPL', 'SYS_TPL_90010', '템플릿-조회', 'tbl::TBL90010M.xfdl', 3, 10120, 'Y'
+      (90010, 'SYS_TPL', 'SYS_TPL_90010', '템플릿-조회', 'tpl::TPL10000M.xfdl', 3, 10120, 'Y'
       ,'Y', 'Y', 'Y', 'Y', 'Y', 'Y', 'N', 'N', 'N'
       ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
--- 90020 : 공통기능-테스트 (tbl::TBL90020M.xfdl)
+-- 90020 : 공통기능-테스트 (tpl::TPL90000M.xfdl)
 merge into com_menu cm
 using (select 'SYS_TPL' parent_menu_cd, 'SYS_TPL_90020' child_menu_cd from dual) src
    on (cm.parent_menu_cd = src.parent_menu_cd and cm.child_menu_cd = src.child_menu_cd)
@@ -200,7 +200,7 @@ when not matched then insert
       ,btn_search_yn, btn_search_init_yn, btn_save_yn, btn_add_row_yn, btn_del_row_yn, btn_excel_down_yn, btn_excel_up_yn, btn_print_yn, btn_batch_yn
       ,remark, create_date, create_by, update_date, update_by)
 values
-      (90020, 'SYS_TPL', 'SYS_TPL_90020', '공통기능-테스트', 'tbl::TBL90020M.xfdl', 3, 10130, 'Y'
+      (90020, 'SYS_TPL', 'SYS_TPL_90020', '공통기능-테스트', 'tpl::TPL90000M.xfdl', 3, 10130, 'Y'
       ,'Y', 'Y', 'Y', 'Y', 'Y', 'Y', 'Y', 'Y', 'Y'
       ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
@@ -322,6 +322,29 @@ values
       (23010, 'COM_MSG', 'COM_MSG_10010', '메시지등록', 'com::COM12010M.xfdl', 3, 20080, 'Y'
       ,'Y', 'Y', 'Y', 'Y', 'Y', 'Y', 'N', 'N', 'N'
       ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+commit;
+
+-- ------------------------------------------------------------------------------------------------
+-- [수정] 2026.12.02 템플릿 메뉴 페이지URL (이 부분만 실행해도 됨)
+--   tbl::TBL90010M.xfdl · tbl::TBL90020M.xfdl 은 없는 경로(서비스 tbl 없음, 파일 없음)라 화면이 열리지 않음
+--   실제 화면 : bes-ui\tpl\TPL10000M.xfdl (템플릿-조회), TPL90000M.xfdl (공통기능-테스트)
+--   위 등록 문장은 이미 있는 메뉴를 수정하지 않으므로 기존 DB 는 아래 update 로 반영 → 다시 로그인
+update com_menu
+   set child_page_ulr = 'tpl::TPL10000M.xfdl'
+      ,update_date    = sysdate
+      ,update_by      = 'ADMIN'
+ where parent_menu_cd = 'SYS_TPL'
+   and child_menu_cd  = 'SYS_TPL_90010'
+;
+
+update com_menu
+   set child_page_ulr = 'tpl::TPL90000M.xfdl'
+      ,update_date    = sysdate
+      ,update_by      = 'ADMIN'
+ where parent_menu_cd = 'SYS_TPL'
+   and child_menu_cd  = 'SYS_TPL_90020'
 ;
 
 commit;

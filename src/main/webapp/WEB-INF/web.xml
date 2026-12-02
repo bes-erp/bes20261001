@@ -57,6 +57,76 @@
 		<url-pattern>*.do</url-pattern>
 	</servlet-mapping>
     
+	<!-- 2026.12.02 :: 넥사크로 엑셀 다운로드 · 업로드 (XENI)
+	     - 화면 공통함수 : libGrid.js gfn_excelExport / gfn_excelImport (주소 svcUrl::XExportImportServlet → /bes/ → /built1/XExportImportServlet)
+	     - 서버 라이브러리 : pom.xml nexacroN-xeni-jakarta 1.5.11, uiadapter-jakarta-excel (POI), commons-fileupload2 2.0.0-M1
+	     - XENI 설정은 서블릿 init-param 이 아니라 context-param 으로 읽음 (ServletContext.getInitParameter)
+	       · export-path / import-path : 웹 루트 기준 상대 경로 → src/main/webapp/export/ · import/ (Git 제외 : .gitignore)
+	         다운로드는 서버가 만든 파일 주소(/bes/export/{임의값}/{파일명}.xlsx)를 브라우저가 직접 받는 방식이라 WEB-INF 아래에는 둘 수 없음
+	       · export-url : 다운로드 주소 기준 (마지막 / 앞까지 + export-path), nginx 경로 /bes 로 지정
+	         (미지정 시 Tomcat 경로 /built1/export/... 로 만들어져 nginx 에서 404)
+	       · monitor : 30분마다 확인하여 10분 지난 파일 삭제
+	     - xeniLoginFilter : 엑셀 서블릿 · 다운로드 파일(/export/*) 모두 로그인 사용자만 (Spring 인터셉터가 적용되지 않으므로 필터로 확인) -->
+	<context-param>
+		<param-name>export-path</param-name>
+		<param-value>export/</param-value>
+	</context-param>
+	<context-param>
+		<param-name>import-path</param-name>
+		<param-value>import/</param-value>
+	</context-param>
+	<context-param>
+		<param-name>export-url</param-name>
+		<param-value>/bes/XExportImportServlet</param-value>
+	</context-param>
+	<context-param>
+		<param-name>monitor-enabled</param-name>
+		<param-value>true</param-value>
+	</context-param>
+	<context-param>
+		<param-name>monitor-cycle-time</param-name>
+		<param-value>30</param-value>
+	</context-param>
+	<context-param>
+		<param-name>file-storage-time</param-name>
+		<param-value>10</param-value>
+	</context-param>
+
+	<filter>
+		<filter-name>xeniLoginFilter</filter-name>
+		<filter-class>erp.core.web.XeniLoginFilter</filter-class>
+	</filter>
+	<filter-mapping>
+		<filter-name>xeniLoginFilter</filter-name>
+		<url-pattern>/XExportImportServlet</url-pattern>
+	</filter-mapping>
+	<filter-mapping>
+		<filter-name>xeniLoginFilter</filter-name>
+		<url-pattern>/export/*</url-pattern>
+	</filter-mapping>
+	<filter-mapping>
+		<filter-name>xeniLoginFilter</filter-name>
+		<url-pattern>/import/*</url-pattern>
+	</filter-mapping>
+
+	<servlet>
+		<servlet-name>XExportImportServlet</servlet-name>
+		<servlet-class>com.nexacro.java.xeni.services.GridExportImportServlet</servlet-class>
+		<load-on-startup>2</load-on-startup>
+		<!-- 엑셀 업로드 파일 받기 : uiadapter-jakarta-excel(XeniMultipartHandler)이 Spring StandardMultipartHttpServletRequest(request.getParts())를 쓰므로 필요
+		     (없으면 MultipartException : Failed to parse multipart servlet request)
+		     최대 파일 20MB · 요청 25MB (nginx client_max_body_size 20M 과 맞춤), 메모리 1MB 넘으면 임시 파일 -->
+		<multipart-config>
+			<max-file-size>20971520</max-file-size>
+			<max-request-size>26214400</max-request-size>
+			<file-size-threshold>1048576</file-size-threshold>
+		</multipart-config>
+	</servlet>
+	<servlet-mapping>
+		<servlet-name>XExportImportServlet</servlet-name>
+		<url-pattern>/XExportImportServlet</url-pattern>
+	</servlet-mapping>
+
 	<welcome-file-list>
 		<welcome-file>index.jsp</welcome-file>
 	</welcome-file-list>
