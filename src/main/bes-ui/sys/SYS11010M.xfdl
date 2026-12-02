@@ -115,6 +115,8 @@
  * 2026-12-02        Built1            프로파일ID : 신규 입력 대문자, 왼쪽 정렬 (공통 gfn_gridAlign 의 ID 컬럼 가운데 정렬 대신)
  * 2026-12-02        Built1            메시지번호 NM-ALT-10260 → NM-ALT-10270 (마이페이지 메시지와 번호 중복)
  * 2026-12-02        Built1            조회조건 표준 배치 적용 (gfn_searchLayout : 한 줄 3칸 균등, 라벨 90 · 간격 10)
+ * 2026-12-02        Built1            그리드 정리 : 넓이 고정 + 가운데 (No · 체크박스 · 서버초기화 · 수정일시 · 수정자), 왼쪽 (프로파일ID · 명 · 값 · 비고),
+ *                                     ds_profile useclientlayout="true" (비어 있는 컬럼이 서버 결과에서 빠져도 화면 컬럼 유지)
  ***************************************************************************************/
 
 
@@ -158,8 +160,8 @@ this.fn_init = function(obj:Form, e:nexacro.LoadEventInfo)
     // 목록 건수 초기화
     this.gfn_setRowCount(this.ds_profile, this.div_title.form.sta_titleCnt);
 
-    // 그리드 컬럼을 화면 폭에 맞춤 (No · 체크박스 · 서버초기화 넓이 고정)
-    this.gfn_gridFitCol(this.grd_profile, [0, 1, 5]);
+    // 그리드 컬럼을 화면 폭에 맞춤 (No · 체크박스 · 서버초기화 · 수정일시 · 수정자 넓이 고정 + 가운데, 프로파일ID · 명 · 값 · 비고는 늘어남 + 왼쪽)
+    this.gfn_gridFitCol(this.grd_profile, [0, 1, 5, 7, 8]);
 
     // 프로파일ID 왼쪽 정렬 (공통 정렬은 ID 컬럼을 가운데로 맞추므로 다시 지정)
     this.grd_profile.setCellProperty("body", this.gfn_getGridColumnIndex(this.grd_profile, "PROFILE_CD"), "textAlign", "left");
@@ -561,7 +563,7 @@ this.ds_profile_oncolumnchanged = function(obj, e)
           <Row/>
         </Rows>
       </Dataset>
-      <Dataset id="ds_profile" oncolumnchanged="ds_profile_oncolumnchanged">
+      <Dataset id="ds_profile" useclientlayout="true" oncolumnchanged="ds_profile_oncolumnchanged">
         <ColumnInfo>
           <Column id="CHK" type="STRING" size="1"/>
           <Column id="PROFILE_CD" type="STRING" size="30"/>

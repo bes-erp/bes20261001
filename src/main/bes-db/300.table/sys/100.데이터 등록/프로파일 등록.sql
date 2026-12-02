@@ -206,4 +206,24 @@ values
       ('PROFILE_EDIT_USER_LIST', '프로파일수정권한자', 'ADMIN', 'Y', '프로파일등록(SYS11010M) 저장 · 행추가 · 행삭제 가능 사용자ID, 쉼표(,) 구분, * : 전체 사용자 (그 외 사용자는 조회 · 엑셀다운로드만)', sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
 
+-- ------------------------------------------------------------------------------------------------
+-- [추가] 2026.12.02 SESSION_TIMEOUT_MIN : 세션유지시간(분)
+--   로그인 후 마지막 요청부터 n분 동안 요청이 없으면 세션 종료 → 다음 요청 시 안내 메시지 후 로그인 화면
+--   서버에서만 사용 (init_yn N), 다음 로그인부터 적용, 1 ~ 1440 분 (그 외 · 미등록은 30분)
+--   이미 등록된 경우 값(profile_value)은 바꾸지 않음
+merge into sys_profile sp
+using (select 'SESSION_TIMEOUT_MIN' profile_cd from dual) src
+   on (sp.profile_cd = src.profile_cd)
+when matched then update set
+       sp.profile_name = '세션유지시간(분)'
+      ,sp.init_yn      = 'N'
+      ,sp.remark       = '로그인 세션 유지시간(분) : 마지막 요청 후 n분 동안 요청이 없으면 세션 종료 → 다음 요청 시 안내 후 로그인 화면, 다음 로그인부터 적용, 1 ~ 1440 (미등록 · 잘못된 값은 30분)'
+      ,sp.update_date  = sysdate
+      ,sp.update_by    = 'ADMIN'
+when not matched then insert
+      (profile_cd, profile_name, profile_value, init_yn, remark, create_date, create_by, update_date, update_by)
+values
+      ('SESSION_TIMEOUT_MIN', '세션유지시간(분)', '30', 'N', '로그인 세션 유지시간(분) : 마지막 요청 후 n분 동안 요청이 없으면 세션 종료 → 다음 요청 시 안내 후 로그인 화면, 다음 로그인부터 적용, 1 ~ 1440 (미등록 · 잘못된 값은 30분)', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
 commit;

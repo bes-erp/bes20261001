@@ -51,6 +51,7 @@ import static erp.core.util.MessageFinder.*;
  * 2026.11.29        Built1             로그인 결과(outLogin)에 실행 환경(SERVER_ENV) 추가
  * 2026.12.01        Built1             마이페이지 : 비밀번호 변경(changePassword.do, 변경 후 세션 종료),
  *                                      사용자정보 조회 · 수정(selectMyInfo.do · updateMyInfo.do) 추가
+ * 2026.12.02        Built1             로그인 세션 유지시간 : 고정값(30분) → 프로파일 SESSION_TIMEOUT_MIN(분) (다음 로그인부터 적용)
  */
 @Slf4j
 @Controller
@@ -167,7 +168,7 @@ public class SYS10000MController {
 
         HttpSession session = request.getSession(true);
         session.setAttribute(SessionConst.LOGIN_USER, loginUserVO);
-        session.setMaxInactiveInterval(SessionConst.SESSION_TIMEOUT);
+        session.setMaxInactiveInterval(service.getSessionTimeout());   // 프로파일 SESSION_TIMEOUT_MIN(분) × 60, 미등록 시 30분
 
         // ----------------------------------------------------------------------------
         // 5. 로그인 유지 토큰 : 저장 선택 + 허용 사용자(LOGIN_TOKEN_USER_LIST)면 새 토큰 발급 (매 로그인마다 교체), 그 외 삭제

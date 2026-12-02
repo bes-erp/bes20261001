@@ -14,6 +14,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import erp.core.dao.CommonDao;
 import erp.core.util.PasswordHasher;
+import erp.core.util.SessionConst;
 import erp.sys.service.SYS10000MService;
 import lombok.extern.slf4j.Slf4j;
 
@@ -28,6 +29,7 @@ import lombok.extern.slf4j.Slf4j;
  * 2026.12.01  Built1  비밀번호 정책 : 영문 · 숫자 포함, 사용자ID 포함 불가, 같은 문자 연속 불가 추가 (JM-ALT-10150 · 10160)
  * 2026.12.01  Built1  마이페이지 : 비밀번호 변경(changePassword), 사용자정보 조회 · 수정(selectMyInfo · updateMyInfo) 추가
  * 2026.12.02  Built1  메시지번호 중복 정리 : 현재 비밀번호 불일치 JM-ALT-10120 → JM-ALT-10170 (코드등록 메시지와 번호 중복)
+ * 2026.12.02  Built1  로그인 세션 유지시간 : 프로파일 SESSION_TIMEOUT_MIN(분) 조회 (getSessionTimeout)
  * </pre>
  */
 @Slf4j
@@ -67,6 +69,13 @@ public class SYS10000MServiceimpl implements SYS10000MService {
 
     /** 토큰 만료 일수 기본값 (프로파일 LOGIN_TOKEN_DAYS 미등록 시) */
     private static final int TOKEN_DAYS_DEFAULT = 7;
+
+    /** 로그인 세션 유지시간 프로파일 (분 단위) */
+    private static final String PROFILE_SESSION_TIMEOUT = "SESSION_TIMEOUT_MIN";
+
+    /** 로그인 세션 유지시간 허용 범위 (분) : 1분 ~ 1440분(24시간) */
+    private static final int SESSION_TIMEOUT_MIN_MIN = 1;
+    private static final int SESSION_TIMEOUT_MIN_MAX = 1440;
 
     private static final SecureRandom RANDOM = new SecureRandom();
 
@@ -189,6 +198,33 @@ public class SYS10000MServiceimpl implements SYS10000MService {
         log.debug("## [ LOGIN ] 만료 토큰 삭제 : {}건", nCnt);
 
         return nCnt;
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public int getSessionTimeout() {
+
+        // 1. 프로파일 SESSION_TIMEOUT_MIN (분) 조회
+        String sMin = null;
+        try {
+            sMin = commonDao.selectOne(NS + "selectProfileValue", PROFILE_SESSION_TIMEOUT);
+        } catch (Exception e) {
+            log.warn("## [ LOGIN ] 세션 유지시간 프로파일 조회 오류 : {}", e.getMessage());
+        }
+
+        // 2. 숫자가 아니거나 범위(1 ~ 1440분)를 벗어나면 기본값 (30분)
+        try {
+            int nMin = Integer.parseInt(sMin == null ? "" : sMin.trim());
+            if (nMin >= SESSION_TIMEOUT_MIN_MIN && nMin <= SESSION_TIMEOUT_MIN_MAX) {
+                log.debug("## [ LOGIN ] 세션 유지시간 : {}분", nMin);
+                return nMin * 60;
+            }
+            log.warn("## [ LOGIN ] 세션 유지시간 범위 오류 ({}분) : 기본값 {}초 적용", nMin, SessionConst.SESSION_TIMEOUT);
+        } catch (NumberFormatException e) {
+            log.warn("## [ LOGIN ] 세션 유지시간 프로파일 미등록 · 숫자 아님 ({}) : 기본값 {}초 적용", sMin, SessionConst.SESSION_TIMEOUT);
+        }
+
+        return SessionConst.SESSION_TIMEOUT;
     }
 
     @Override

@@ -9,6 +9,7 @@ import java.util.Map;
  * 2026.11.16  Built1  login 삭제 (checkLogin으로 대체)
  * 2026.11.28  Built1  로그인 유지 토큰(sys_token) 발급 · 확인 · 삭제 추가, 공통 DAO 적용
  * 2026.12.01  Built1  마이페이지 : 비밀번호 변경, 사용자정보 조회 · 수정 추가
+ * 2026.12.02  Built1  로그인 세션 유지시간(초) 조회 추가 (프로파일 SESSION_TIMEOUT_MIN, 분 단위)
  * </pre>
  */
 public interface SYS10000MService {
@@ -30,6 +31,9 @@ public interface SYS10000MService {
 
     /** 만료된 토큰 일괄 삭제 (프로파일 LOGIN_TOKEN_AUTO_DEL_YN = Y 일 때), 삭제 건수 반환 */
     int deleteExpiredToken();
+
+    /** 로그인 세션 유지시간(초) : 프로파일 SESSION_TIMEOUT_MIN(분) × 60, 미등록 · 잘못된 값은 SessionConst.SESSION_TIMEOUT(30분) */
+    int getSessionTimeout();
 
     /** 로그인 사용자정보(세션정보) 조회 */
     Map<String, Object> selectLoginUserInfo(Map<String, Object> paramMap);
