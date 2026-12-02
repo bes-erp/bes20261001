@@ -18,6 +18,8 @@
  ● this.gfn_gridCopyCell 			: 그리드 셀 더블클릭 값 복사 + 셀 아래 풍선 도움말 5초 표시 (oncelldblclick 에 연결)
  ● this.gfn_gridFitCol            : 그리드 컬럼을 화면 폭에 맞춤 (No · 체크박스 등 지정 컬럼은 넓이 고정, 화면 크기 변경 시 자동)
  ● this.gfn_gridAlign             : 그리드 공통 정렬 (ID 컬럼 : 쉼표 없이 가운데, 넓이 고정 컬럼 : 가운데) - gfn_gridFitCol 에서 자동 호출
+ ● this.gfn_excelExport           : 그리드 → 엑셀 다운로드 (xlsx, 체크박스 컬럼 제외, 파일명 화면제목_일시) - 2026-12-02
+ ● this.gfn_excelImport           : 엑셀 업로드 → 그리드 새 행 추가 (1행 제목 = 그리드 머리글, 콤보 표시글자 → 코드) - 2026-12-02
 */
 
 
@@ -564,5 +566,325 @@ pForm.gfn_gridAlign = function(objGrid, arrFixedCol)
         {
             objGrid.setCellProperty("body", i, "textAlign", "center");
         }
+    }
+};
+
+/***************************************************************************************
+ * 엑셀 다운로드 · 업로드 (2026-12-02)
+ *  - 넥사크로 ExcelExportObject / ExcelImportObject + 서버 XENI(GridExportImportServlet)
+ *  - 서버 주소 : svcUrl::XExportImportServlet (web.xml, 로그인 사용자만 : XeniLoginFilter)
+ *  - 파일 형식 : xlsx (Excel 2007 이상), 시트 Sheet1
+ ***************************************************************************************/
+
+/** 엑셀 서버 주소 (web.xml XExportImportServlet) */
+pForm._gfv_excelUrl = "svcUrl::XExportImportServlet";
+
+/**
+ * @description     그리드 → 엑셀 다운로드 (xlsx)
+ *                  - 그리드에 보이는 그대로(머리글 · 표시 글자 · 넓이) 저장, 체크박스 컬럼은 제외
+ *                  - 파일명 : 생략 시 화면 제목_yyyyMMdd_HHmmss.xlsx (예 : 메뉴등록_20261202_153000.xlsx)
+ *                  - 조회된 데이터가 없으면 NM-ALT-10300 (다운로드할 데이터가 없습니다.)
+ *                  - 다운로드한 파일은 그대로 엑셀 업로드 양식으로 사용 (gfn_excelImport)
+ * @param           {objGrid    : nexacro.Grid} 대상 그리드
+ * @param           {sFileName  : String}       (생략 가능) 파일명 (확장자 제외)
+ * @param           {sSheetName : String}       (생략 가능) 시트명, 기본 Sheet1
+ * @return          없음
+ * @example         this.gfn_excelExport(this.grd_list);
+ *                  this.gfn_excelExport(this.grd_list, "메뉴목록");
+ * @since           2026-12-02
+ */
+pForm.gfn_excelExport = function(objGrid, sFileName, sSheetName)
+{
+    if (!objGrid) return;
+
+    var objDs = this[objGrid.binddataset];
+    if (!objDs || objDs.rowcount == 0)
+    {
+        this.gfn_msgBox("NM-ALT-10300");   // 다운로드할 데이터가 없습니다.
+        return;
+    }
+
+    var sName  = this.gfn_isNull(sFileName) ? this._gfn_excelFileName() : String(sFileName);
+    var sSheet = this.gfn_isNull(sSheetName) ? "Sheet1" : String(sSheetName);
+
+    // 체크박스 컬럼 제외 : 넓이 0 → 끝나면 원래 넓이
+    var arrHide = this._gfn_excelHideCheckCol(objGrid);
+
+    var objExp = new nexacro.ExcelExportObject("besExcelExp_" + (new Date()).getTime(), this);
+    objExp.set_exporturl(this._gfv_excelUrl);
+    objExp.set_exporttype(nexacro.ExportTypes.EXCEL2007);
+    objExp.set_exportfilename(sName);
+    objExp.set_exportuitype("none");
+    objExp.set_exportopenmode("noopen");
+    objExp.addExportItem(nexacro.ExportItemTypes.GRID, objGrid, sSheet + "!A1");
+
+    objExp.addEventHandler("onsuccess", function(obj, e)
+    {
+        this._gfn_excelRestoreCol(objGrid, arrHide);
+    }, this);
+
+    objExp.addEventHandler("onerror", function(obj, e)
+    {
+        this._gfn_excelRestoreCol(objGrid, arrHide);
+        trace("[엑셀 다운로드] 오류 : " + e.statuscode + " " + e.errortype + " " + e.errormsg);
+        this.gfn_msgBox("NM-ERR-10030", [e.errormsg || ""]);   // 처리 중 오류가 발생했습니다. {1}
+    }, this);
+
+    objExp.exportData();
+};
+
+/**
+ * @description     엑셀 업로드 → 그리드 (새 행으로 추가)
+ *                  - 파일 선택 창 → 첫 번째 줄은 제목(머리글), 두 번째 줄부터 데이터
+ *                  - 엑셀 제목과 그리드 머리글이 같은 컬럼만 넣음 (공백 · 줄바꿈 · 필수 * 무시)
+ *                    → 엑셀다운로드한 파일을 양식으로 사용하면 그대로 맞음
+ *                  - 콤보 컬럼 : 엑셀의 표시 글자(예 : 알림)를 코드(예 : A)로 바꿔서 넣음
+ *                  - 체크박스 컬럼 : Y · 1 · TRUE · 예 → 체크, 그 외 → 체크 해제
+ *                  - 추가한 행은 신규(행추가와 같음) → 확인 후 [저장]
+ *                  - 결과 : NM-INF-10020 ({1}건을 불러왔습니다. 확인 후 저장해 주세요.)
+ *                           NM-ALT-10280 (제목이 맞는 컬럼 없음), NM-ALT-10290 (데이터 없음)
+ *                           NM-ALT-10310 (파일을 읽을 수 없음 : 서버(XENI)는 파일명에 [ ] ( ) ; ' " 등 특수문자가 있으면 거부)
+ * @param           {objGrid    : nexacro.Grid}      대상 그리드
+ * @param           {sCallback  : String | Function} (생략 가능) 완료 후 호출 : fn(nCount)
+ * @param           {sSheetName : String}            (생략 가능) 시트명, 기본 Sheet1
+ * @return          없음
+ * @example         this.gfn_excelImport(this.grd_list);
+ *                  this.gfn_excelImport(this.grd_list, "fn_excelImportCallback");
+ * @since           2026-12-02
+ */
+pForm.gfn_excelImport = function(objGrid, sCallback, sSheetName)
+{
+    if (!objGrid) return;
+
+    var sSheet = this.gfn_isNull(sSheetName) ? "Sheet1" : String(sSheetName);
+    var sTmpId = "ds_besExcelImp";
+
+    // 가져온 엑셀 데이터를 받을 임시 Dataset (컬럼은 서버가 만듦)
+    var objTmp = this._gfn_getTempDs(sTmpId, []);
+    objTmp.clearData();
+
+    var objImp = new nexacro.ExcelImportObject("besExcelImp_" + (new Date()).getTime(), this);
+    objImp.set_importurl(this._gfv_excelUrl);
+    objImp.set_importtype(nexacro.ImportTypes.EXCEL2007);
+    objImp.set_filefilter("Excel (*.xlsx)|*.xlsx");
+
+    objImp.addEventHandler("onsuccess", function(obj, e)
+    {
+        this._gfn_excelImportApply(objGrid, objTmp, sCallback);
+    }, this);
+
+    objImp.addEventHandler("onerror", function(obj, e)
+    {
+        trace("[엑셀 업로드] 오류 : " + e.statuscode + " " + e.errortype + " " + e.errormsg);
+
+        // 서버(XENI) 오류는 영문 메시지만 있거나 비어 있음 (파일명 특수문자 · 암호 · 형식 오류 등) → 안내 메시지
+        this.gfn_msgBox("NM-ALT-10310");   // 엑셀 파일을 읽을 수 없습니다. 파일명에 특수문자( [ ] ( ) ; 등)가 없는지, xlsx 파일인지 확인해 주세요.
+    }, this);
+
+    // 시트 전체 (1행 제목 포함) → 임시 Dataset
+    objImp.importData("", "[command=getsheetdata;output=output1;body=" + sSheet + "!A1]", sTmpId + "=output1");
+};
+
+/**
+ * @description     엑셀 업로드 결과를 그리드 Dataset 에 새 행으로 추가 (내부)
+ * @param           {objGrid   : nexacro.Grid}      대상 그리드
+ * @param           {objTmp    : nexacro.Dataset}   가져온 엑셀 데이터 (1행 제목)
+ * @param           {sCallback : String | Function} 완료 후 호출
+ */
+pForm._gfn_excelImportApply = function(objGrid, objTmp, sCallback)
+{
+    var objDs = this[objGrid.binddataset];
+    if (!objDs) return;
+
+    if (!objTmp || objTmp.rowcount < 2)
+    {
+        this.gfn_msgBox("NM-ALT-10290");   // 엑셀 파일에 불러올 데이터가 없습니다.
+        return;
+    }
+
+    // 1) 엑셀 제목(1행) ↔ 그리드 머리글 연결
+    var objHead = this._gfn_excelHeadMap(objGrid);
+    var arrMap  = [];
+
+    for (var c = 0; c < objTmp.getColCount(); c++)
+    {
+        var sSrc  = objTmp.getColID(c);
+        var sHead = this._gfn_excelNorm(objTmp.getColumn(0, sSrc));
+        if (sHead != "" && objHead.hasOwnProperty(sHead)) arrMap.push({ src : sSrc, info : objHead[sHead] });
+    }
+
+    if (arrMap.length == 0)
+    {
+        this.gfn_msgBox("NM-ALT-10280");   // 엑셀 첫 줄의 제목과 맞는 항목이 없습니다. 엑셀다운로드한 파일을 양식으로 사용해 주세요.
+        return;
+    }
+
+    // 2) 2행부터 새 행으로 추가 (빈 줄 제외)
+    var nCount = 0;
+    var nFirst = -1;
+
+    for (var r = 1; r < objTmp.rowcount; r++)
+    {
+        var bEmpty = true;
+        for (var m = 0; m < arrMap.length; m++)
+        {
+            if (!this.gfn_isNull(objTmp.getColumn(r, arrMap[m].src))) { bEmpty = false; break; }
+        }
+        if (bEmpty) continue;
+
+        var nRow = objDs.addRow();
+        if (nFirst < 0) nFirst = nRow;
+
+        for (var k = 0; k < arrMap.length; k++)
+        {
+            var objInfo = arrMap[k].info;
+            var vValue  = objTmp.getColumn(r, arrMap[k].src);
+            objDs.setColumn(nRow, objInfo.col, this._gfn_excelValue(objInfo, vValue));
+        }
+        nCount++;
+    }
+
+    if (nFirst >= 0) objDs.set_rowposition(nFirst);
+
+    this.gfn_msgBox("NM-INF-10020", [nCount]);   // 엑셀 파일에서 {1}건을 불러왔습니다. 확인 후 저장해 주세요.
+
+    if (typeof sCallback == "function") sCallback.call(this, nCount);
+    else if (!this.gfn_isNull(sCallback) && typeof this[sCallback] == "function") this[sCallback](nCount);
+};
+
+/**
+ * @description     그리드 머리글 → 바인드 컬럼 정보 (내부)
+ * @return          {Object} { 정리한 머리글 : { col, combo, check } } (No · 체크박스 · 바인드 없는 컬럼 제외)
+ */
+pForm._gfn_excelHeadMap = function(objGrid)
+{
+    var objHead = {};
+    var objCol  = {};
+
+    for (var h = 0; h < objGrid.getCellCount("head"); h++)
+    {
+        var nCol = parseInt(objGrid.getCellProperty("head", h, "col"), 10) || 0;
+        if (!objCol.hasOwnProperty(nCol)) objCol[nCol] = this._gfn_excelNorm(objGrid.getCellProperty("head", h, "text"));
+    }
+
+    for (var b = 0; b < objGrid.getCellCount("body"); b++)
+    {
+        var nBodyCol = parseInt(objGrid.getCellProperty("body", b, "col"), 10) || 0;
+        var sText    = String(objGrid.getCellProperty("body", b, "text") || "");
+        var sHead    = objCol[nBodyCol] || "";
+
+        if (sText.indexOf("bind:") != 0 || sHead == "") continue;
+
+        var sBind = sText.substr(5).trim();
+        if (sBind == "CHK") continue;
+
+        var sDisp  = String(objGrid.getCellProperty("body", b, "displaytype") || "");
+        var sEdit  = String(objGrid.getCellProperty("body", b, "edittype") || "");
+        var objInf = { col : sBind };
+
+        if (sDisp.indexOf("combo") >= 0 || sEdit == "combo")
+        {
+            objInf.combo = { ds   : objGrid.getCellProperty("body", b, "combodataset"),
+                             code : objGrid.getCellProperty("body", b, "combocodecol"),
+                             data : objGrid.getCellProperty("body", b, "combodatacol") };
+        }
+        else if (sDisp == "checkboxcontrol")
+        {
+            objInf.check = { t : objGrid.getCellProperty("body", b, "checkboxtruevalue")  || "1",
+                             f : objGrid.getCellProperty("body", b, "checkboxfalsevalue") || "0" };
+        }
+
+        objHead[sHead] = objInf;
+    }
+
+    return objHead;
+};
+
+/**
+ * @description     엑셀 값 → Dataset 값 (내부) : 콤보 표시 글자 → 코드, 체크박스 → 참 · 거짓 값
+ */
+pForm._gfn_excelValue = function(objInfo, vValue)
+{
+    if (vValue === undefined || vValue === null) return vValue;
+
+    var sValue = String(vValue).trim();
+
+    if (objInfo.combo && objInfo.combo.ds)
+    {
+        var objCbo = this[objInfo.combo.ds];
+        if (objCbo)
+        {
+            var nIdx = objCbo.findRow(objInfo.combo.data, sValue);
+            if (nIdx >= 0) return objCbo.getColumn(nIdx, objInfo.combo.code);
+        }
+        return sValue;   // 표시 글자가 없으면 코드로 보고 그대로
+    }
+
+    if (objInfo.check)
+    {
+        var sUp = sValue.toUpperCase();
+        if (sUp == String(objInfo.check.t).toUpperCase() || sUp == "Y" || sUp == "1" || sUp == "TRUE" || sValue == "예") return objInfo.check.t;
+        return objInfo.check.f;
+    }
+
+    return sValue;
+};
+
+/**
+ * @description     머리글 · 엑셀 제목 비교용 정리 (내부) : 태그 · 공백 · 줄바꿈 · 필수 * 제거
+ */
+pForm._gfn_excelNorm = function(vText)
+{
+    if (vText === undefined || vText === null) return "";
+
+    return String(vText).replace(/<[^>]*>/g, "").replace(/&#13;|&#10;/g, "").replace(/[\s\*]/g, "").toUpperCase();
+};
+
+/**
+ * @description     엑셀 다운로드 파일명 (내부) : 화면 제목_yyyyMMdd_HHmmss
+ */
+pForm._gfn_excelFileName = function()
+{
+    var sTitle = "";
+    try { sTitle = this.div_com.form.sta_title.text; } catch (e) {}
+    if (this.gfn_isNull(sTitle)) sTitle = this.name || "excel";
+
+    var d   = new Date();
+    var fn2 = function(n) { return (n < 10 ? "0" : "") + n; };
+
+    // 한글 · 영문 · 숫자 · _ · - 만 사용 (서버가 특수문자 파일명을 거부하므로 다운로드 파일을 그대로 업로드할 수 있게)
+    return String(sTitle).replace(/[^0-9A-Za-z가-힣_\-]/g, "") + "_"
+         + d.getFullYear() + fn2(d.getMonth() + 1) + fn2(d.getDate()) + "_"
+         + fn2(d.getHours()) + fn2(d.getMinutes()) + fn2(d.getSeconds());
+};
+
+/**
+ * @description     체크박스 컬럼 넓이 0 (다운로드 제외, 내부)
+ * @return          {Array} [{ col, size }] 원래 넓이
+ */
+pForm._gfn_excelHideCheckCol = function(objGrid)
+{
+    var arrHide = [];
+
+    for (var h = 0; h < objGrid.getCellCount("head"); h++)
+    {
+        if (String(objGrid.getCellProperty("head", h, "displaytype") || "") != "checkboxcontrol") continue;
+
+        var nCol = parseInt(objGrid.getCellProperty("head", h, "col"), 10) || 0;
+        arrHide.push({ col : nCol, size : objGrid.getFormatColProperty(nCol, "size") });
+        objGrid.setFormatColProperty(nCol, "size", 0);
+    }
+
+    return arrHide;
+};
+
+/**
+ * @description     체크박스 컬럼 넓이 복원 (내부)
+ */
+pForm._gfn_excelRestoreCol = function(objGrid, arrHide)
+{
+    for (var i = 0; arrHide && i < arrHide.length; i++)
+    {
+        objGrid.setFormatColProperty(arrHide[i].col, "size", arrHide[i].size);
     }
 };

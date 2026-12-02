@@ -99,6 +99,9 @@ src/main/webapp/bes-ui/
 # import / export 폴더는 유지하고 내부 파일 제외
 src/main/webapp/WEB-INF/import/*
 src/main/webapp/WEB-INF/export/*
+# 2026.12.02 : 엑셀 다운로드 · 업로드 임시 파일 (XENI export-path / import-path, 10분 후 자동 삭제)
+src/main/webapp/export/
+src/main/webapp/import/
 
 # import / export 폴더 유지용 파일
 !src/main/webapp/WEB-INF/import/.gitkeep

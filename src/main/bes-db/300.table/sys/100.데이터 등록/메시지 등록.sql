@@ -1840,3 +1840,109 @@ values
 ;
 
 commit;
+
+-- ------------------------------------------------------------------------------------------------
+-- [추가] 2026.12.02 엑셀 다운로드 · 업로드 (libGrid.js gfn_excelExport · gfn_excelImport)
+-- ------------------------------------------------------------------------------------------------
+
+-- NM-INF-10020 : 엑셀 파일에서 {1}건을 불러왔습니다. 확인 후 저장해 주세요.
+merge into sys_message sm
+using (select 'NM-INF-10020' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'I'
+      ,sm.message_text_ko = '엑셀 파일에서 {1}건을 불러왔습니다. 확인 후 저장해 주세요.'
+      ,sm.message_text_en = 'Loaded {1} rows from the Excel file. Please check and save.'
+      ,sm.message_text_zh = '已从Excel文件读取{1}条数据。请确认后保存。'
+      ,sm.message_text_ja = 'Excelファイルから{1}件を読み込みました。確認後に保存してください。'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: libGrid.js gfn_excelImport ({1} 건수)'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('NM-INF-10020', 'I', '엑셀 파일에서 {1}건을 불러왔습니다. 확인 후 저장해 주세요.', 'Loaded {1} rows from the Excel file. Please check and save.', '已从Excel文件读取{1}条数据。请确认后保存。', 'Excelファイルから{1}件を読み込みました。確認後に保存してください。', '기', '시스템 등록 데이터 / 사용: libGrid.js gfn_excelImport ({1} 건수)', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- NM-ALT-10280 : 엑셀 첫 줄의 제목과 맞는 항목이 없습니다. 엑셀다운로드한 파일을 양식으로 사용해 주세요.
+merge into sys_message sm
+using (select 'NM-ALT-10280' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'A'
+      ,sm.message_text_ko = '엑셀 첫 줄의 제목과 맞는 항목이 없습니다. 엑셀다운로드한 파일을 양식으로 사용해 주세요.'
+      ,sm.message_text_en = 'No column matches the titles in the first row of the Excel file. Please use a file downloaded with Excel Download as the template.'
+      ,sm.message_text_zh = 'Excel第一行的标题与项目不匹配。请使用通过Excel下载的文件作为模板。'
+      ,sm.message_text_ja = 'Excelの1行目のタイトルと一致する項目がありません。Excelダウンロードしたファイルを様式として使用してください。'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: libGrid.js gfn_excelImport'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('NM-ALT-10280', 'A', '엑셀 첫 줄의 제목과 맞는 항목이 없습니다. 엑셀다운로드한 파일을 양식으로 사용해 주세요.', 'No column matches the titles in the first row of the Excel file. Please use a file downloaded with Excel Download as the template.', 'Excel第一行的标题与项目不匹配。请使用通过Excel下载的文件作为模板。', 'Excelの1行目のタイトルと一致する項目がありません。Excelダウンロードしたファイルを様式として使用してください。', '기', '시스템 등록 데이터 / 사용: libGrid.js gfn_excelImport', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- NM-ALT-10290 : 엑셀 파일에 불러올 데이터가 없습니다.
+merge into sys_message sm
+using (select 'NM-ALT-10290' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'A'
+      ,sm.message_text_ko = '엑셀 파일에 불러올 데이터가 없습니다.'
+      ,sm.message_text_en = 'There is no data to load in the Excel file.'
+      ,sm.message_text_zh = 'Excel文件中没有可读取的数据。'
+      ,sm.message_text_ja = 'Excelファイルに読み込むデータがありません。'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: libGrid.js gfn_excelImport'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('NM-ALT-10290', 'A', '엑셀 파일에 불러올 데이터가 없습니다.', 'There is no data to load in the Excel file.', 'Excel文件中没有可读取的数据。', 'Excelファイルに読み込むデータがありません。', '기', '시스템 등록 데이터 / 사용: libGrid.js gfn_excelImport', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- NM-ALT-10300 : 다운로드할 데이터가 없습니다.
+merge into sys_message sm
+using (select 'NM-ALT-10300' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'A'
+      ,sm.message_text_ko = '다운로드할 데이터가 없습니다.'
+      ,sm.message_text_en = 'There is no data to download.'
+      ,sm.message_text_zh = '没有可下载的数据。'
+      ,sm.message_text_ja = 'ダウンロードするデータがありません。'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: libGrid.js gfn_excelExport'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('NM-ALT-10300', 'A', '다운로드할 데이터가 없습니다.', 'There is no data to download.', '没有可下载的数据。', 'ダウンロードするデータがありません。', '기', '시스템 등록 데이터 / 사용: libGrid.js gfn_excelExport', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- NM-ALT-10310 : 엑셀 파일을 읽을 수 없습니다. 파일명에 특수문자( [ ] ( ) ; 등)가 없는지, xlsx 파일인지 확인해 주세요.
+merge into sys_message sm
+using (select 'NM-ALT-10310' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'A'
+      ,sm.message_text_ko = '엑셀 파일을 읽을 수 없습니다. 파일명에 특수문자( [ ] ( ) ; 등)가 없는지, xlsx 파일인지 확인해 주세요.'
+      ,sm.message_text_en = 'Unable to read the Excel file. Check that the file name has no special characters ( [ ] ( ) ; etc.) and that it is an xlsx file.'
+      ,sm.message_text_zh = '无法读取Excel文件。请确认文件名中没有特殊字符（[ ] ( ) ; 等）且为xlsx文件。'
+      ,sm.message_text_ja = 'Excelファイルを読み込めません。ファイル名に特殊文字（[ ] ( ) ; など）がないか、xlsxファイルか確認してください。'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: libGrid.js gfn_excelImport (XENI 오류)'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('NM-ALT-10310', 'A', '엑셀 파일을 읽을 수 없습니다. 파일명에 특수문자( [ ] ( ) ; 등)가 없는지, xlsx 파일인지 확인해 주세요.', 'Unable to read the Excel file. Check that the file name has no special characters ( [ ] ( ) ; etc.) and that it is an xlsx file.', '无法读取Excel文件。请确认文件名中没有特殊字符（[ ] ( ) ; 等）且为xlsx文件。', 'Excelファイルを読み込めません。ファイル名に特殊文字（[ ] ( ) ; など）がないか、xlsxファイルか確認してください。', '기', '시스템 등록 데이터 / 사용: libGrid.js gfn_excelImport (XENI 오류)', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+commit;

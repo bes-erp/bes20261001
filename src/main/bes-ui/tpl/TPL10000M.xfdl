@@ -44,7 +44,7 @@
               <Button text="행삭제" id="btn_delRow" taborder="3" top="4" width="68" height="24" tooltiptext="행삭제" right="4" onclick="fn_del_row" cssclass="btn_WF_delRow"/>
               <Button id="btn_addRow" taborder="2" top="4" width="68" height="24" tooltiptext="행추가" right="btn_delRow:2" onclick="fn_add_row" cssclass="btn_WF_addRow" text="행추가"/>
               <Button text="엑셀다운로드" id="btn_excel_down" taborder="4" top="4" width="100" height="24" tooltiptext="엑셀다운로드" right="btn_addRow:2" onclick="fn_excel_down" cssclass="btn_WF_excelDown"/>
-              <Button text="엑셀업로드" id="btn_excel_up" taborder="7" top="4" width="100" height="24" tooltiptext="엑셀업로드" right="btn_excel_down:2" cssclass="btn_WF_excelUp"/>
+              <Button text="엑셀업로드" id="btn_excel_up" taborder="7" top="4" width="100" height="24" tooltiptext="엑셀업로드" right="btn_excel_down:2" onclick="fn_excel_up" cssclass="btn_WF_excelUp"/>
               <Static id="sta_titleCnt" taborder="5" text="| 1,000건" left="sta_gridTitle:4" top="4" width="70" height="24" cssclass="font_WF_titleCnt" fittocontents="width" verticalAlign="middle"/>
             </Layout>
           </Layouts>
@@ -130,6 +130,7 @@
  * 2026-12-01        Built1            화면 제목 글자 위치를 목록 제목과 맞춤 (sta_title left 35 → 29)
  * 2026-12-01        Built1            엑셀업로드 버튼 추가 (btn_excel_up, 엑셀다운로드 왼쪽, 기능 연결 전)
  * 2026-12-02        Built1            조회조건 표준 배치 적용 (gfn_searchLayout : 한 줄 3칸 균등, 라벨 90 · 간격 10)
+ * 2026-12-02        Built1            엑셀다운로드 · 엑셀업로드 연결 (공통 gfn_excelExport · gfn_excelImport, 업로드 후 fn_excelImportCallback 건수 갱신)
  * 2026-12-02        Built1            화면 크기 1007 × 720 → 1080 × 705 (1280 × 960 기준 work 영역)
  ***************************************************************************************/
 
@@ -366,8 +367,8 @@ this.fn_del_row = function(obj, e)
  */
 this.fn_excel_down = function(obj:nexacro.Button, e:nexacro.ClickEventInfo)
 {
-    // 엑셀다운로드 기능 추후 구현
-    this.gfn_msgBox("NM-INF-10010");   // 엑셀다운로드 기능 연결 후 테스트할 예정입니다.
+    // 그리드 → 엑셀 (파일명 : 화면 제목_일시.xlsx, 체크박스 컬럼 제외)
+    this.gfn_excelExport(this.grd_message);
 };
 
 
@@ -380,7 +381,20 @@ this.fn_excel_down = function(obj:nexacro.Button, e:nexacro.ClickEventInfo)
  */
 this.fn_excel_up = function(obj:nexacro.Button, e:nexacro.ClickEventInfo)
 {
-    // TODO : 화면에 맞게 구현
+    // 엑셀 → 그리드 새 행 (1행 제목 = 그리드 머리글, 엑셀다운로드한 파일을 양식으로 사용), 확인 후 [저장]
+    this.gfn_excelImport(this.grd_message, "fn_excelImportCallback");
+};
+
+
+/**
+ * @description  엑셀업로드 완료 후 처리 (화면별 추가 작업이 필요할 때 사용)
+ *               - 공통함수가 건수 안내(NM-INF-10020) 후 호출
+ * @param        {nCount : Number} 추가한 행 수
+ */
+this.fn_excelImportCallback = function(nCount)
+{
+    // 목록 건수 갱신
+    this.gfn_setRowCount(this.ds_message, this.div_title.form.sta_titleCnt);
 };
 
 
