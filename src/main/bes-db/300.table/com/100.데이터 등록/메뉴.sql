@@ -13,12 +13,14 @@ select cm.*
 --   키 : 상위메뉴코드 + 하위메뉴코드 (com_menu_uk01)
 --   미등록 메뉴만 등록 (이미 등록된 메뉴는 수정하지 않음 : 기존 데이터 유지)
 --   번호 규칙
---     메뉴ID     : 1레벨 업무 x 10000 (SYS 10000, COM 20000) / 2레벨 + n x 1000 / 3레벨 + m x 10
+--     메뉴ID     : 1레벨 업무 x 10000 (SYS 10000, COM 20000, HRM 30000) / 2레벨 + n x 1000 / 3레벨 + m x 10
 --     하위메뉴코드 : 1레벨 {업무}_TOP / 2레벨 {업무}_{약어3} / 3레벨 {2레벨코드}_10{메뉴ID 끝 3자리}
---     하위메뉴순서 : 업무 시작값(SYS 10000, COM 20000) 부터 위에서 아래로 10 씩 증가
---     페이지URL  : {업무}::{프로그램ID}.xfdl (SYS : 메뉴ID 와 같은 번호, COM : 메뉴ID - 11000)
+--     하위메뉴순서 : 업무 시작값(SYS 10000, COM 20000, HRM 30000) 부터 위에서 아래로 10 씩 증가
+--     페이지URL  : {업무}::{프로그램ID}.xfdl (SYS : 메뉴ID 와 같은 번호, COM : 메뉴ID - 11000, HRM : 메뉴ID - 20000)
 --   버튼 : 조회 · 초기화 · 저장 · 행추가 · 행삭제 · 엑셀다운로드 · 엑셀업로드 · 출력 · 처리
 --   2026.11.30 :: 최초 작성 (메뉴등록 COM11030M 포함)
+--   2026.12.02 :: 인사관리(HRM) 메뉴 추가 : 조직관리 · 인사체계 · 인력운영 (법인등록 HRM11010M 포함)
+--   2026.12.02 :: HRM 화면 경로 보정 update 추가 (com::HRM → hrm::HRM)
 -- ------------------------------------------------------------------------------------------------
 
 -- [시스템관리]
@@ -322,6 +324,198 @@ values
       (23010, 'COM_MSG', 'COM_MSG_10010', '메시지등록', 'com::COM12010M.xfdl', 3, 20080, 'Y'
       ,'Y', 'Y', 'Y', 'Y', 'Y', 'Y', 'N', 'N', 'N'
       ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- [인사관리]
+-- 30000 : 인사관리
+merge into com_menu cm
+using (select 'BES_ROOT' parent_menu_cd, 'HRM_TOP' child_menu_cd from dual) src
+   on (cm.parent_menu_cd = src.parent_menu_cd and cm.child_menu_cd = src.child_menu_cd)
+when not matched then insert
+      (menu_id, parent_menu_cd, child_menu_cd, child_menu_nm, child_page_ulr, child_menu_level, child_menu_seq, user_yn
+      ,btn_search_yn, btn_search_init_yn, btn_save_yn, btn_add_row_yn, btn_del_row_yn, btn_excel_down_yn, btn_excel_up_yn, btn_print_yn, btn_batch_yn
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      (30000, 'BES_ROOT', 'HRM_TOP', '인사관리', null, 1, 30000, 'Y'
+      ,'N', 'N', 'N', 'N', 'N', 'N', 'N', 'N', 'N'
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- 31000 : 조직관리
+merge into com_menu cm
+using (select 'HRM_TOP' parent_menu_cd, 'HRM_ORG' child_menu_cd from dual) src
+   on (cm.parent_menu_cd = src.parent_menu_cd and cm.child_menu_cd = src.child_menu_cd)
+when not matched then insert
+      (menu_id, parent_menu_cd, child_menu_cd, child_menu_nm, child_page_ulr, child_menu_level, child_menu_seq, user_yn
+      ,btn_search_yn, btn_search_init_yn, btn_save_yn, btn_add_row_yn, btn_del_row_yn, btn_excel_down_yn, btn_excel_up_yn, btn_print_yn, btn_batch_yn
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      (31000, 'HRM_TOP', 'HRM_ORG', '조직관리', null, 2, 30010, 'Y'
+      ,'N', 'N', 'N', 'N', 'N', 'N', 'N', 'N', 'N'
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- 31010 : 법인등록 (hrm::HRM11010M.xfdl)
+merge into com_menu cm
+using (select 'HRM_ORG' parent_menu_cd, 'HRM_ORG_10010' child_menu_cd from dual) src
+   on (cm.parent_menu_cd = src.parent_menu_cd and cm.child_menu_cd = src.child_menu_cd)
+when not matched then insert
+      (menu_id, parent_menu_cd, child_menu_cd, child_menu_nm, child_page_ulr, child_menu_level, child_menu_seq, user_yn
+      ,btn_search_yn, btn_search_init_yn, btn_save_yn, btn_add_row_yn, btn_del_row_yn, btn_excel_down_yn, btn_excel_up_yn, btn_print_yn, btn_batch_yn
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      (31010, 'HRM_ORG', 'HRM_ORG_10010', '법인등록', 'hrm::HRM11010M.xfdl', 3, 30020, 'Y'
+      ,'Y', 'Y', 'Y', 'Y', 'Y', 'N', 'N', 'N', 'N'
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- 31020 : 사업장등록 (hrm::HRM11020M.xfdl)
+merge into com_menu cm
+using (select 'HRM_ORG' parent_menu_cd, 'HRM_ORG_10020' child_menu_cd from dual) src
+   on (cm.parent_menu_cd = src.parent_menu_cd and cm.child_menu_cd = src.child_menu_cd)
+when not matched then insert
+      (menu_id, parent_menu_cd, child_menu_cd, child_menu_nm, child_page_ulr, child_menu_level, child_menu_seq, user_yn
+      ,btn_search_yn, btn_search_init_yn, btn_save_yn, btn_add_row_yn, btn_del_row_yn, btn_excel_down_yn, btn_excel_up_yn, btn_print_yn, btn_batch_yn
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      (31020, 'HRM_ORG', 'HRM_ORG_10020', '사업장등록', 'hrm::HRM11020M.xfdl', 3, 30030, 'Y'
+      ,'Y', 'Y', 'Y', 'Y', 'Y', 'N', 'N', 'N', 'N'
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- 31030 : 부서등록 (hrm::HRM11030M.xfdl)
+merge into com_menu cm
+using (select 'HRM_ORG' parent_menu_cd, 'HRM_ORG_10030' child_menu_cd from dual) src
+   on (cm.parent_menu_cd = src.parent_menu_cd and cm.child_menu_cd = src.child_menu_cd)
+when not matched then insert
+      (menu_id, parent_menu_cd, child_menu_cd, child_menu_nm, child_page_ulr, child_menu_level, child_menu_seq, user_yn
+      ,btn_search_yn, btn_search_init_yn, btn_save_yn, btn_add_row_yn, btn_del_row_yn, btn_excel_down_yn, btn_excel_up_yn, btn_print_yn, btn_batch_yn
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      (31030, 'HRM_ORG', 'HRM_ORG_10030', '부서등록', 'hrm::HRM11030M.xfdl', 3, 30040, 'Y'
+      ,'Y', 'Y', 'Y', 'Y', 'Y', 'Y', 'N', 'N', 'N'
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- 31040 : 조직도등록 (hrm::HRM11040M.xfdl)
+merge into com_menu cm
+using (select 'HRM_ORG' parent_menu_cd, 'HRM_ORG_10040' child_menu_cd from dual) src
+   on (cm.parent_menu_cd = src.parent_menu_cd and cm.child_menu_cd = src.child_menu_cd)
+when not matched then insert
+      (menu_id, parent_menu_cd, child_menu_cd, child_menu_nm, child_page_ulr, child_menu_level, child_menu_seq, user_yn
+      ,btn_search_yn, btn_search_init_yn, btn_save_yn, btn_add_row_yn, btn_del_row_yn, btn_excel_down_yn, btn_excel_up_yn, btn_print_yn, btn_batch_yn
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      (31040, 'HRM_ORG', 'HRM_ORG_10040', '조직도등록', 'hrm::HRM11040M.xfdl', 3, 30050, 'Y'
+      ,'Y', 'Y', 'Y', 'Y', 'Y', 'Y', 'N', 'N', 'N'
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- 32000 : 인사체계
+merge into com_menu cm
+using (select 'HRM_TOP' parent_menu_cd, 'HRM_WKS' child_menu_cd from dual) src
+   on (cm.parent_menu_cd = src.parent_menu_cd and cm.child_menu_cd = src.child_menu_cd)
+when not matched then insert
+      (menu_id, parent_menu_cd, child_menu_cd, child_menu_nm, child_page_ulr, child_menu_level, child_menu_seq, user_yn
+      ,btn_search_yn, btn_search_init_yn, btn_save_yn, btn_add_row_yn, btn_del_row_yn, btn_excel_down_yn, btn_excel_up_yn, btn_print_yn, btn_batch_yn
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      (32000, 'HRM_TOP', 'HRM_WKS', '인사체계', null, 2, 30060, 'Y'
+      ,'N', 'N', 'N', 'N', 'N', 'N', 'N', 'N', 'N'
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- 32010 : 직급등록 (hrm::HRM12010M.xfdl)
+merge into com_menu cm
+using (select 'HRM_WKS' parent_menu_cd, 'HRM_WKS_10010' child_menu_cd from dual) src
+   on (cm.parent_menu_cd = src.parent_menu_cd and cm.child_menu_cd = src.child_menu_cd)
+when not matched then insert
+      (menu_id, parent_menu_cd, child_menu_cd, child_menu_nm, child_page_ulr, child_menu_level, child_menu_seq, user_yn
+      ,btn_search_yn, btn_search_init_yn, btn_save_yn, btn_add_row_yn, btn_del_row_yn, btn_excel_down_yn, btn_excel_up_yn, btn_print_yn, btn_batch_yn
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      (32010, 'HRM_WKS', 'HRM_WKS_10010', '직급등록', 'hrm::HRM12010M.xfdl', 3, 30070, 'Y'
+      ,'Y', 'Y', 'Y', 'Y', 'Y', 'Y', 'N', 'N', 'N'
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- 32020 : 직무등록 (hrm::HRM12020M.xfdl)
+merge into com_menu cm
+using (select 'HRM_WKS' parent_menu_cd, 'HRM_WKS_10020' child_menu_cd from dual) src
+   on (cm.parent_menu_cd = src.parent_menu_cd and cm.child_menu_cd = src.child_menu_cd)
+when not matched then insert
+      (menu_id, parent_menu_cd, child_menu_cd, child_menu_nm, child_page_ulr, child_menu_level, child_menu_seq, user_yn
+      ,btn_search_yn, btn_search_init_yn, btn_save_yn, btn_add_row_yn, btn_del_row_yn, btn_excel_down_yn, btn_excel_up_yn, btn_print_yn, btn_batch_yn
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      (32020, 'HRM_WKS', 'HRM_WKS_10020', '직무등록', 'hrm::HRM12020M.xfdl', 3, 30080, 'Y'
+      ,'Y', 'Y', 'Y', 'Y', 'Y', 'Y', 'N', 'N', 'N'
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- 32030 : 직책등록 (hrm::HRM12030M.xfdl)
+merge into com_menu cm
+using (select 'HRM_WKS' parent_menu_cd, 'HRM_WKS_10030' child_menu_cd from dual) src
+   on (cm.parent_menu_cd = src.parent_menu_cd and cm.child_menu_cd = src.child_menu_cd)
+when not matched then insert
+      (menu_id, parent_menu_cd, child_menu_cd, child_menu_nm, child_page_ulr, child_menu_level, child_menu_seq, user_yn
+      ,btn_search_yn, btn_search_init_yn, btn_save_yn, btn_add_row_yn, btn_del_row_yn, btn_excel_down_yn, btn_excel_up_yn, btn_print_yn, btn_batch_yn
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      (32030, 'HRM_WKS', 'HRM_WKS_10030', '직책등록', 'hrm::HRM12030M.xfdl', 3, 30090, 'Y'
+      ,'Y', 'Y', 'Y', 'Y', 'Y', 'Y', 'N', 'N', 'N'
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- 33000 : 인력운영
+merge into com_menu cm
+using (select 'HRM_TOP' parent_menu_cd, 'HRM_HRA' child_menu_cd from dual) src
+   on (cm.parent_menu_cd = src.parent_menu_cd and cm.child_menu_cd = src.child_menu_cd)
+when not matched then insert
+      (menu_id, parent_menu_cd, child_menu_cd, child_menu_nm, child_page_ulr, child_menu_level, child_menu_seq, user_yn
+      ,btn_search_yn, btn_search_init_yn, btn_save_yn, btn_add_row_yn, btn_del_row_yn, btn_excel_down_yn, btn_excel_up_yn, btn_print_yn, btn_batch_yn
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      (33000, 'HRM_TOP', 'HRM_HRA', '인력운영', null, 2, 30100, 'Y'
+      ,'N', 'N', 'N', 'N', 'N', 'N', 'N', 'N', 'N'
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- 33010 : 인사정보등록 (hrm::HRM13010M.xfdl)
+merge into com_menu cm
+using (select 'HRM_HRA' parent_menu_cd, 'HRM_HRA_10010' child_menu_cd from dual) src
+   on (cm.parent_menu_cd = src.parent_menu_cd and cm.child_menu_cd = src.child_menu_cd)
+when not matched then insert
+      (menu_id, parent_menu_cd, child_menu_cd, child_menu_nm, child_page_ulr, child_menu_level, child_menu_seq, user_yn
+      ,btn_search_yn, btn_search_init_yn, btn_save_yn, btn_add_row_yn, btn_del_row_yn, btn_excel_down_yn, btn_excel_up_yn, btn_print_yn, btn_batch_yn
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      (33010, 'HRM_HRA', 'HRM_HRA_10010', '인사정보등록', 'hrm::HRM13010M.xfdl', 3, 30110, 'Y'
+      ,'Y', 'Y', 'Y', 'Y', 'Y', 'Y', 'N', 'N', 'N'
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- 33020 : 발령정보등록 (hrm::HRM13020M.xfdl)
+merge into com_menu cm
+using (select 'HRM_HRA' parent_menu_cd, 'HRM_HRA_10020' child_menu_cd from dual) src
+   on (cm.parent_menu_cd = src.parent_menu_cd and cm.child_menu_cd = src.child_menu_cd)
+when not matched then insert
+      (menu_id, parent_menu_cd, child_menu_cd, child_menu_nm, child_page_ulr, child_menu_level, child_menu_seq, user_yn
+      ,btn_search_yn, btn_search_init_yn, btn_save_yn, btn_add_row_yn, btn_del_row_yn, btn_excel_down_yn, btn_excel_up_yn, btn_print_yn, btn_batch_yn
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      (33020, 'HRM_HRA', 'HRM_HRA_10020', '발령정보등록', 'hrm::HRM13020M.xfdl', 3, 30120, 'Y'
+      ,'Y', 'Y', 'Y', 'Y', 'Y', 'Y', 'N', 'N', 'N'
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- 33030 : 인사기록카드출력 (hrm::HRM13030M.xfdl)
+merge into com_menu cm
+using (select 'HRM_HRA' parent_menu_cd, 'HRM_HRA_10030' child_menu_cd from dual) src
+   on (cm.parent_menu_cd = src.parent_menu_cd and cm.child_menu_cd = src.child_menu_cd)
+when not matched then insert
+      (menu_id, parent_menu_cd, child_menu_cd, child_menu_nm, child_page_ulr, child_menu_level, child_menu_seq, user_yn
+      ,btn_search_yn, btn_search_init_yn, btn_save_yn, btn_add_row_yn, btn_del_row_yn, btn_excel_down_yn, btn_excel_up_yn, btn_print_yn, btn_batch_yn
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      (33030, 'HRM_HRA', 'HRM_HRA_10030', '인사기록카드출력', 'hrm::HRM13030M.xfdl', 3, 30130, 'Y'
+      ,'Y', 'Y', 'N', 'N', 'N', 'N', 'N', 'Y', 'N'
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- 화면 경로 보정 : 이미 등록된 HRM 화면 경로 com:: → hrm:: (merge 는 신규만 등록하므로 기존 행은 여기서 수정)
+update com_menu
+   set child_page_ulr = replace(child_page_ulr, 'com::HRM', 'hrm::HRM')
+      ,update_date    = sysdate
+      ,update_by      = 'ADMIN'
+ where child_page_ulr like 'com::HRM%'
 ;
 
 commit;

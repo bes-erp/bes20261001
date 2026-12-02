@@ -24,6 +24,7 @@
  * 2026-11-30  Built1  화면 제목 아이콘 즐겨찾기 : btn_WF_pageTitleFav (오른쪽 아래 민트 별) / btn_WF_pageTitleFavOn (노란 별), 이미지 imagerc::
  * 2026-11-30  Built1  홈 화면별 사용량 막대 색 : 화면열기 #8EA6CF → #5BB8AE (청록), 저장 #4E6A99 → #E8A33D (주황)
  * 2026-12-01  Built1  즐겨찾기 아이콘 이미지 위치 변경 : imagerc:: → theme://bes_image/pageTitle/
+ * 2026-12-02  Built1  화면 구역 제목 아이콘 추가 : btn_WF_pageSubTitle (세로 막대 #4E6A99), 이미지 theme://bes_image/pageTitle/
  ***************************************************************************************/
 
 /* =========================================================
@@ -621,6 +622,22 @@
 {
     background : transparent;
     -nexa-icon : url('theme://bes_image/pageTitle/btn_WF_pageTitleFavOn.png');
+    -nexa-padding : 0px;
+    -nexa-edge : url('theme://bes_comp/none.png');
+}
+
+/* 2026-12-02 :: 화면 구역 제목 (상세 폼 구역 구분, 예 : 기본 정보 · 등록 정보)
+   - btn_WF_pageSubTitle : 세로 막대 (#4E6A99, 4 x 12), 18 x 18
+   - 이미지 : 테마 bes_image\pageTitle (원본 bes-image\page & grid\page title) */
+.Button.btn_WF_pageSubTitle,
+.Button.btn_WF_pageSubTitle[status=mouseover],
+.Button.btn_WF_pageSubTitle[status=focused],
+.Button.btn_WF_pageSubTitle[status=disabled],
+.Button.btn_WF_pageSubTitle[userstatus=pushed],
+.Button.btn_WF_pageSubTitle[userstatus=selected]
+{
+    background : transparent;
+    -nexa-icon : url('theme://bes_image/pageTitle/btn_WF_pageSubTitle.png');
     -nexa-padding : 0px;
     -nexa-edge : url('theme://bes_comp/none.png');
 }

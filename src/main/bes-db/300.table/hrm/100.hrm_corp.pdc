@@ -1,0 +1,115 @@
+﻿-- ------------------------------------------------------------------------------------------------
+conn system/manager@bes;
+-- ------------------------------------------------------------------------------------------------
+-- [인사관리] 법인정보 (bhrm.hrm_corp)
+--   사용 : 법인등록 화면 (hrm::HRM11010M.xfdl)
+--   개인정보 : 대표자 주민번호(ceo_ni1, ceo_ni2)는 암호화 값 저장, 화면 표시는 마스킹
+--   수정 이력
+--     2026.12.02  Built1  최초 생성 (검토용 레이아웃)
+--     2026.12.02  Built1  명명 규칙 적용 : 코드 varchar2(30), 문자형 번호 *_num (corp_reg_num, biz_reg_num)
+--     2026.12.02  Built1  테이블명 변경 : hrm_person_mst → hrm_corp (인덱스 · 시노님 포함)
+-- ------------------------------------------------------------------------------------------------
+
+-- 테이블 삭제
+drop table bhrm.hrm_corp cascade constraints;
+
+-- 테이블 생성
+create table bhrm.hrm_corp
+(
+     corp_cd                 varchar2(30)   not null
+    ,corp_nm                 varchar2(200)  not null
+    ,corp_nm_s               varchar2(100)  not null
+    ,corp_nm_eng             varchar2(200)
+    ,corp_trade_nm           varchar2(200)
+    ,start_date              date           default trunc(sysdate) not null
+    ,end_date                date
+    ,corp_reg_num            varchar2(20)   not null
+    ,biz_reg_num             varchar2(20)   not null
+    ,ceo_nm1                 varchar2(50)   not null
+    ,ceo_ni1                 varchar2(256)  not null
+    ,ceo_nm2                 varchar2(50)
+    ,ceo_ni2                 varchar2(256)    
+    ,establishment_date      date           not null
+    ,tel_num                 varchar2(20)
+    ,fax_num                 varchar2(20)
+    ,zip_cd                  varchar2(30)
+    ,hometax_id              varchar2(50)
+    ,addr1                   varchar2(300)
+    ,addr2                   varchar2(300)
+    ,tax_office_cd           varchar2(30)   not null
+    ,health_ins_num          varchar2(30)   not null
+    ,pension_num             varchar2(30)   not null
+    ,employ_ins_num          varchar2(30)   not null
+    ,region_cd               varchar2(30)
+    ,remark                  varchar2(4000)
+    ,create_date             date           default sysdate
+    ,create_by               varchar2(50)   default 'ADMIN'
+    ,update_date             date           default sysdate
+    ,update_by               varchar2(50)   default 'ADMIN'
+) tablespace bes_data;
+
+-- 테이블 설명
+comment on table  bhrm.hrm_corp                    is '[인사관리] 법인정보';
+comment on column bhrm.hrm_corp.corp_cd            is '법인코드';
+comment on column bhrm.hrm_corp.corp_nm            is '법인명(전칭)';
+comment on column bhrm.hrm_corp.corp_nm_s          is '법인명(약칭)';
+comment on column bhrm.hrm_corp.corp_nm_eng        is '법인명(영문)';
+comment on column bhrm.hrm_corp.corp_trade_nm      is '법인명(상호)';
+comment on column bhrm.hrm_corp.start_date         is '유효시작일';
+comment on column bhrm.hrm_corp.end_date           is '유효종료일 (null : 현재 유효)';
+comment on column bhrm.hrm_corp.corp_reg_num       is '법인등록번호 (예 : 010111-0339002)';
+comment on column bhrm.hrm_corp.biz_reg_num        is '사업자번호 (예 : 000-001-36071)';
+comment on column bhrm.hrm_corp.ceo_nm1            is '대표자명1';
+comment on column bhrm.hrm_corp.ceo_ni1            is '대표자 주민번호1 (암호화)';
+comment on column bhrm.hrm_corp.ceo_nm2            is '대표자명2';
+comment on column bhrm.hrm_corp.ceo_ni2            is '대표자 주민번호2 (암호화)';
+comment on column bhrm.hrm_corp.establishment_date is '설립일자';
+comment on column bhrm.hrm_corp.tel_num            is '전화번호';
+comment on column bhrm.hrm_corp.fax_num            is '팩스번호';
+comment on column bhrm.hrm_corp.zip_cd             is '우편번호';
+comment on column bhrm.hrm_corp.hometax_id         is '홈텍스ID';
+comment on column bhrm.hrm_corp.addr1              is '주소1 (기본주소)';
+comment on column bhrm.hrm_corp.addr2              is '주소2 (상세주소)';
+comment on column bhrm.hrm_corp.tax_office_cd      is '관할세무서코드 (공통코드 : TAX_OFFICE_CD)';
+comment on column bhrm.hrm_corp.health_ins_num     is '건강보험 사업장관리번호';
+comment on column bhrm.hrm_corp.pension_num        is '국민연금 사업장관리번호';
+comment on column bhrm.hrm_corp.employ_ins_num     is '고용보험 사업장관리번호';
+comment on column bhrm.hrm_corp.region_cd          is '지역코드 (공통코드 : REGION_CD)';
+comment on column bhrm.hrm_corp.remark             is '비고';
+
+comment on column bhrm.hrm_corp.create_date        is '생성일시';
+comment on column bhrm.hrm_corp.create_by          is '생성자';
+comment on column bhrm.hrm_corp.update_date        is '수정일시';
+comment on column bhrm.hrm_corp.update_by          is '수정자';
+
+
+-- primary 인덱스
+alter table bhrm.hrm_corp add constraint hrm_corp_pk primary key (corp_cd) using index tablespace bes_index;
+
+-- unique 인덱스
+--create unique index bhrm.hrm_corp_uk01 on bhrm.hrm_corp (biz_reg_num) tablespace bes_index;
+
+-- normal 인덱스
+create index bhrm.hrm_corp_ix01 on bhrm.hrm_corp (corp_nm) tablespace bes_index;
+create index bhrm.hrm_corp_ix02 on bhrm.hrm_corp (corp_reg_num) tablespace bes_index;
+create index bhrm.hrm_corp_ix03 on bhrm.hrm_corp (biz_reg_num) tablespace bes_index;
+
+
+-- 권한부여
+grant all on bhrm.hrm_corp to bsys;
+--grant all on bhrm.hrm_corp to bcom;
+
+-- 시노님 생성
+create or replace synonym bsys.hrm_corp for bhrm.hrm_corp;
+--create or replace synonym bcom.hrm_corp for bhrm.hrm_corp;
+
+
+-- ----------------------------------------------------------------------------
+conn bsys/bsys@bes;
+-- ----------------------------------------------------------------------------
+-- 데이터 조회
+select hc.*
+  from hrm_corp hc
+ where 1=1
+ order by hc.corp_cd
+;

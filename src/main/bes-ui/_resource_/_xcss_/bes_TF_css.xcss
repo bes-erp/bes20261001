@@ -21,6 +21,7 @@
  * 2026-12-01  Built1  besTopLanguage 배경 투명 (국기 + 언어명만 표시)
  * 2026-12-01  Built1  besTopLanguage [status=disabled] : 화면에서 enable=false (반응 없음) 이어도 같은 모양 · 색 유지
  * 2026-12-01  Built1  besTopLanguage : 로그인 후 언어 변경 불가 → 표시 전용 (화살표 · 손가락 커서 · 마우스오버 색 제거, 아이콘은 화면에서 선택 언어 국기로 지정)
+ * 2026-12-02  Built1  besLangGrid 선택 셀(langFlagSel · langNameSel · langCheckSel) 중복 선택자 정리 : 선택자별 한 블록으로 합침 (모양 변경 없음)
  ***************************************************************************************/
 
 /***************************************************************************************
@@ -189,10 +190,15 @@
     background : #F1F4F9;
 }
 
-/* 원형 국기 열 / 언어명 / 선택 표시 */
-.Grid.besLangGrid .body .row .cell.langFlag,
+/* 원형 국기 열 / 언어명 / 선택 표시 (선택자별 한 블록 : 중복 선택자 경고 방지, 선택 행 배경 #EEF3FA) */
+.Grid.besLangGrid .body .row .cell.langFlag
+{
+    -nexa-padding : 0px 0px 0px 8px;
+}
+
 .Grid.besLangGrid .body .row .cell.langFlagSel
 {
+    background : #EEF3FA;
     -nexa-padding : 0px 0px 0px 8px;
 }
 
@@ -201,23 +207,22 @@
     -nexa-padding : 0px 0px 0px 4px;
 }
 
-.Grid.besLangGrid .body .row .cell.langFlagSel,
-.Grid.besLangGrid .body .row .cell.langNameSel,
-.Grid.besLangGrid .body .row .cell.langCheckSel
-{
-    background : #EEF3FA;
-}
-
 .Grid.besLangGrid .body .row .cell.langNameSel
 {
+    background : #EEF3FA;
     color : #1F3F73;
     font : bold 12px "BESFont", "Malgun Gothic", "Arial";
     -nexa-padding : 0px 0px 0px 4px;
 }
 
-.Grid.besLangGrid .body .row .cell.langCheck,
+.Grid.besLangGrid .body .row .cell.langCheck
+{
+    -nexa-text-align : center;
+}
+
 .Grid.besLangGrid .body .row .cell.langCheckSel
 {
+    background : #EEF3FA;
     -nexa-text-align : center;
 }
 

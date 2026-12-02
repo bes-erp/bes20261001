@@ -1709,6 +1709,8 @@ commit;
 --   NM-ALT-10190 · JM-ALT-10120 은 코드등록(시스템 생성유형 수정 · 삭제 불가) 문구로 원복
 --   JM-ALT-10120 문구 변경 : NM-ALT-10190 과 같은 문구라 UK01(유형 + 국어 문구) 중복 → 문구 순서 변경
 --   실행 순서 유지 (기존 번호 문구를 먼저 바꿔야 새 번호 등록 시 UK01 오류가 나지 않음)
+--   NM-ALT-10270 : JM-ALT-10180 문구 변경(프로파일 수정 권한이 없습니다. → 프로파일을 수정할 권한이 없습니다.) 뒤에 다시 등록
+--                  (기존 DB 는 JM-ALT-10180 이 같은 문구라 위 [신규] 등록 시 UK01 오류)
 -- ------------------------------------------------------------------------------------------------
 
 -- NM-ALT-10190 : {1} 코드유형은 시스템 생성유형이라 수정 · 삭제할 수 없습니다.
@@ -1789,6 +1791,52 @@ when not matched then insert
       (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
 values
       ('JM-ALT-10170', 'A', '현재 비밀번호가 올바르지 않습니다.', 'The current password is incorrect.', '当前密码不正确。', '現在のパスワードが正しくありません。', '기', '시스템 등록 데이터 / 사용: SYS10000MServiceimpl (비밀번호 변경)', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- NM-ALT-10270 : 프로파일 수정 권한이 없습니다.
+merge into sys_message sm
+using (select 'NM-ALT-10270' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'A'
+      ,sm.message_text_ko = '프로파일 수정 권한이 없습니다.'
+      ,sm.message_text_en = 'You do not have permission to modify profiles.'
+      ,sm.message_text_zh = '没有修改配置文件的权限。'
+      ,sm.message_text_ja = 'プロファイルを変更する権限がありません。'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: SYS11010M (권한 없는 버튼 클릭 시 풍선 도움말)'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('NM-ALT-10270', 'A', '프로파일 수정 권한이 없습니다.', 'You do not have permission to modify profiles.', '没有修改配置文件的权限。', 'プロファイルを変更する権限がありません。', '기', '시스템 등록 데이터 / 사용: SYS11010M (권한 없는 버튼 클릭 시 풍선 도움말)', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- ------------------------------------------------------------------------------------------------
+-- [신규] 2026.12.02 법인등록(HRM11010M) 저장 검증 (이 부분만 실행해도 됨)
+--   NM-ALT-10280 : 법인등록번호 · 사업자번호 · 대표자 주민번호 형식 확인 ({1} 항목명, {2} [예시] 형식)
+--   법인코드 중복은 기존 NM-ALT-10120 (중복된 {1}입니다. {2}) 사용
+-- ------------------------------------------------------------------------------------------------
+
+-- NM-ALT-10280 : {1} 형식이 올바르지 않습니다. {2}
+merge into sys_message sm
+using (select 'NM-ALT-10280' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'A'
+      ,sm.message_text_ko = '{1} 형식이 올바르지 않습니다. {2}'
+      ,sm.message_text_en = 'The format of {1} is invalid. {2}'
+      ,sm.message_text_zh = '{1}格式不正确。{2}'
+      ,sm.message_text_ja = '{1}の形式が正しくありません。{2}'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: HRM11010M ({1} 항목명, {2} [예시] 형식)'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('NM-ALT-10280', 'A', '{1} 형식이 올바르지 않습니다. {2}', 'The format of {1} is invalid. {2}', '{1}格式不正确。{2}', '{1}の形式が正しくありません。{2}', '기', '시스템 등록 데이터 / 사용: HRM11010M ({1} 항목명, {2} [예시] 형식)', sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
 
 commit;
