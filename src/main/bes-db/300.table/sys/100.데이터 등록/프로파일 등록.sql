@@ -227,3 +227,26 @@ values
 ;
 
 commit;
+
+-- ------------------------------------------------------------------------------------------------
+-- [추가] 2026.12.03 USER_INIT_PASSWORD : 사용자초기비밀번호
+--   사용자등록(COM11010M) 신규 사용자 · 비밀번호 초기화에 사용 (서버에서 암호화하여 저장)
+--   서버에서만 사용 (init_yn N), 운영에서는 프로파일등록 화면에서 값을 바꿔 사용
+--   이미 등록된 경우 값(profile_value)은 바꾸지 않음 → 값 변경은 프로파일등록 화면 또는 아래 update 사용
+--   (예) update sys_profile set profile_value = 'Test1234!' where profile_cd = 'USER_INIT_PASSWORD'; commit;
+merge into sys_profile sp
+using (select 'USER_INIT_PASSWORD' profile_cd from dual) src
+   on (sp.profile_cd = src.profile_cd)
+when matched then update set
+       sp.profile_name = '사용자초기비밀번호'
+      ,sp.init_yn      = 'N'
+      ,sp.remark       = '사용자등록(COM11010M) 신규 사용자 · 비밀번호 초기화 시 초기 비밀번호 (서버에서 암호화 저장, 화면으로 보내지 않음)'
+      ,sp.update_date  = sysdate
+      ,sp.update_by    = 'ADMIN'
+when not matched then insert
+      (profile_cd, profile_name, profile_value, init_yn, remark, create_date, create_by, update_date, update_by)
+values
+      ('USER_INIT_PASSWORD', '사용자초기비밀번호', 'Test1234!', 'N', '사용자등록(COM11010M) 신규 사용자 · 비밀번호 초기화 시 초기 비밀번호 (서버에서 암호화 저장, 화면으로 보내지 않음)', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+commit;

@@ -1947,3 +1947,241 @@ values
 ;
 
 commit;
+
+-- ------------------------------------------------------------------------------------------------
+-- [신규] 2026.12.03 권한등록(COM11020M) (이 부분만 실행해도 됨)
+-- ------------------------------------------------------------------------------------------------
+
+-- NM-ALT-10330 : 권한을 저장한 뒤 메뉴를 지정할 수 있습니다.
+merge into sys_message sm
+using (select 'NM-ALT-10330' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'A'
+      ,sm.message_text_ko = '권한을 저장한 뒤 메뉴를 지정할 수 있습니다.'
+      ,sm.message_text_en = 'You can assign menus after saving the authority.'
+      ,sm.message_text_zh = '保存权限后才能指定菜单。'
+      ,sm.message_text_ja = '権限を保存した後にメニューを指定できます。'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: COM11020M 신규 권한 선택 시 메뉴 목록 안내'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('NM-ALT-10330', 'A', '권한을 저장한 뒤 메뉴를 지정할 수 있습니다.', 'You can assign menus after saving the authority.', '保存权限后才能指定菜单。', '権限を保存した後にメニューを指定できます。', '기', '시스템 등록 데이터 / 사용: COM11020M 신규 권한 선택 시 메뉴 목록 안내', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+commit;
+
+-- ------------------------------------------------------------------------------------------------
+-- [신규] 2026.12.03 사용자등록(COM11010M) (이 부분만 실행해도 됨)
+-- ------------------------------------------------------------------------------------------------
+
+-- NM-ALT-10340 : {1} 사용자에 권한을 1개 이상 등록해 주세요.
+merge into sys_message sm
+using (select 'NM-ALT-10340' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'A'
+      ,sm.message_text_ko = '{1} 사용자에 권한을 1개 이상 등록해 주세요.'
+      ,sm.message_text_en = 'Please register at least one authority for user {1}.'
+      ,sm.message_text_zh = '请为用户{1}登记至少一个权限。'
+      ,sm.message_text_ja = 'ユーザー{1}に権限を1つ以上登録してください。'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: COM11010M 저장 검증 ({1} 사용자ID)'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('NM-ALT-10340', 'A', '{1} 사용자에 권한을 1개 이상 등록해 주세요.', 'Please register at least one authority for user {1}.', '请为用户{1}登记至少一个权限。', 'ユーザー{1}に権限を1つ以上登録してください。', '기', '시스템 등록 데이터 / 사용: COM11010M 저장 검증 ({1} 사용자ID)', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- NM-ALT-10350 : 비밀번호를 초기화할 사용자를 선택해 주세요.
+merge into sys_message sm
+using (select 'NM-ALT-10350' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'A'
+      ,sm.message_text_ko = '비밀번호를 초기화할 사용자를 선택해 주세요.'
+      ,sm.message_text_en = 'Please select the users whose password will be reset.'
+      ,sm.message_text_zh = '请选择要重置密码的用户。'
+      ,sm.message_text_ja = 'パスワードを初期化するユーザーを選択してください。'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: COM11010M 비밀번호 초기화 (저장된 사용자만)'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('NM-ALT-10350', 'A', '비밀번호를 초기화할 사용자를 선택해 주세요.', 'Please select the users whose password will be reset.', '请选择要重置密码的用户。', 'パスワードを初期化するユーザーを選択してください。', '기', '시스템 등록 데이터 / 사용: COM11010M 비밀번호 초기화 (저장된 사용자만)', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- NM-ALT-10360 : 비밀번호를 초기화했습니다. ({1}명)
+merge into sys_message sm
+using (select 'NM-ALT-10360' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'A'
+      ,sm.message_text_ko = '비밀번호를 초기화했습니다. ({1}명)'
+      ,sm.message_text_en = 'The password has been reset. ({1} users)'
+      ,sm.message_text_zh = '密码已重置。（{1}名）'
+      ,sm.message_text_ja = 'パスワードを初期化しました。（{1}名）'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: COM11010M 비밀번호 초기화 완료 ({1} 인원)'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('NM-ALT-10360', 'A', '비밀번호를 초기화했습니다. ({1}명)', 'The password has been reset. ({1} users)', '密码已重置。（{1}名）', 'パスワードを初期化しました。（{1}名）', '기', '시스템 등록 데이터 / 사용: COM11010M 비밀번호 초기화 완료 ({1} 인원)', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- NM-CNF-10080 : 선택한 사용자 {1}명의 비밀번호를 초기화하시겠습니까?
+merge into sys_message sm
+using (select 'NM-CNF-10080' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'C'
+      ,sm.message_text_ko = '선택한 사용자 {1}명의 비밀번호를 초기화하시겠습니까?'
+      ,sm.message_text_en = 'Reset the password of the {1} selected users?'
+      ,sm.message_text_zh = '要重置所选{1}名用户的密码吗？'
+      ,sm.message_text_ja = '選択したユーザー{1}名のパスワードを初期化しますか？'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: COM11010M 비밀번호 초기화 확인 ({1} 인원)'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('NM-CNF-10080', 'C', '선택한 사용자 {1}명의 비밀번호를 초기화하시겠습니까?', 'Reset the password of the {1} selected users?', '要重置所选{1}名用户的密码吗？', '選択したユーザー{1}名のパスワードを初期化しますか？', '기', '시스템 등록 데이터 / 사용: COM11010M 비밀번호 초기화 확인 ({1} 인원)', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- JM-ALT-10190 : {1} 사용자는 권한이 1개 이상 있어야 합니다.
+merge into sys_message sm
+using (select 'JM-ALT-10190' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'A'
+      ,sm.message_text_ko = '{1} 사용자는 권한이 1개 이상 있어야 합니다.'
+      ,sm.message_text_en = 'User {1} must have at least one authority.'
+      ,sm.message_text_zh = '用户{1}必须至少拥有一个权限。'
+      ,sm.message_text_ja = 'ユーザー{1}には権限が1つ以上必要です。'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: COM11010MController 저장 검증 ({1} 사용자ID)'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('JM-ALT-10190', 'A', '{1} 사용자는 권한이 1개 이상 있어야 합니다.', 'User {1} must have at least one authority.', '用户{1}必须至少拥有一个权限。', 'ユーザー{1}には権限が1つ以上必要です。', '기', '시스템 등록 데이터 / 사용: COM11010MController 저장 검증 ({1} 사용자ID)', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- JM-ALT-10200 : {1} 사용자에 같은 권한(권한ID {2})이 두 번 지정되었습니다.
+merge into sys_message sm
+using (select 'JM-ALT-10200' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'A'
+      ,sm.message_text_ko = '{1} 사용자에 같은 권한(권한ID {2})이 두 번 지정되었습니다.'
+      ,sm.message_text_en = 'The same authority (ID {2}) is assigned twice to user {1}.'
+      ,sm.message_text_zh = '同一权限（权限ID {2}）被重复指定给用户{1}。'
+      ,sm.message_text_ja = 'ユーザー{1}に同じ権限（権限ID {2}）が二重に指定されています。'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: COM11010MController 저장 검증 ({1} 사용자ID, {2} 권한ID)'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('JM-ALT-10200', 'A', '{1} 사용자에 같은 권한(권한ID {2})이 두 번 지정되었습니다.', 'The same authority (ID {2}) is assigned twice to user {1}.', '同一权限（权限ID {2}）被重复指定给用户{1}。', 'ユーザー{1}に同じ権限（権限ID {2}）が二重に指定されています。', '기', '시스템 등록 데이터 / 사용: COM11010MController 저장 검증 ({1} 사용자ID, {2} 권한ID)', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- JM-ALT-10210 : 초기 비밀번호 프로파일(USER_INIT_PASSWORD)이 등록되지 않았습니다.
+merge into sys_message sm
+using (select 'JM-ALT-10210' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'A'
+      ,sm.message_text_ko = '초기 비밀번호 프로파일(USER_INIT_PASSWORD)이 등록되지 않았습니다.'
+      ,sm.message_text_en = 'The initial password profile (USER_INIT_PASSWORD) is not registered.'
+      ,sm.message_text_zh = '未登记初始密码配置文件（USER_INIT_PASSWORD）。'
+      ,sm.message_text_ja = '初期パスワードのプロファイル（USER_INIT_PASSWORD）が登録されていません。'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: COM11010MController 신규 사용자 · 비밀번호 초기화'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('JM-ALT-10210', 'A', '초기 비밀번호 프로파일(USER_INIT_PASSWORD)이 등록되지 않았습니다.', 'The initial password profile (USER_INIT_PASSWORD) is not registered.', '未登记初始密码配置文件（USER_INIT_PASSWORD）。', '初期パスワードのプロファイル（USER_INIT_PASSWORD）が登録されていません。', '기', '시스템 등록 데이터 / 사용: COM11010MController 신규 사용자 · 비밀번호 초기화', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- JM-ALT-10220 : 로그인한 본인 계정은 삭제할 수 없습니다.
+merge into sys_message sm
+using (select 'JM-ALT-10220' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'A'
+      ,sm.message_text_ko = '로그인한 본인 계정은 삭제할 수 없습니다.'
+      ,sm.message_text_en = 'You cannot delete the account you are logged in with.'
+      ,sm.message_text_zh = '不能删除当前登录的本人账户。'
+      ,sm.message_text_ja = 'ログイン中の本人アカウントは削除できません。'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: COM11010MController 사용자 삭제'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('JM-ALT-10220', 'A', '로그인한 본인 계정은 삭제할 수 없습니다.', 'You cannot delete the account you are logged in with.', '不能删除当前登录的本人账户。', 'ログイン中の本人アカウントは削除できません。', '기', '시스템 등록 데이터 / 사용: COM11010MController 사용자 삭제', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+commit;
+
+-- ------------------------------------------------------------------------------------------------
+-- [추가] 2026.12.03 사용자등록(COM11010M) 비밀번호 설정 팝업(COM11010P) (이 부분만 실행해도 됨)
+-- ------------------------------------------------------------------------------------------------
+
+-- NM-ALT-10370 : 저장한 사용자만 비밀번호를 설정할 수 있습니다.
+merge into sys_message sm
+using (select 'NM-ALT-10370' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'A'
+      ,sm.message_text_ko = '저장한 사용자만 비밀번호를 설정할 수 있습니다.'
+      ,sm.message_text_en = 'You can set the password only for saved users.'
+      ,sm.message_text_zh = '只能为已保存的用户设置密码。'
+      ,sm.message_text_ja = '保存済みのユーザーのみパスワードを設定できます。'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: COM11010M 비밀번호 설정 (신규 사용자는 저장 시 초기 비밀번호)'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('NM-ALT-10370', 'A', '저장한 사용자만 비밀번호를 설정할 수 있습니다.', 'You can set the password only for saved users.', '只能为已保存的用户设置密码。', '保存済みのユーザーのみパスワードを設定できます。', '기', '시스템 등록 데이터 / 사용: COM11010M 비밀번호 설정 (신규 사용자는 저장 시 초기 비밀번호)', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- NM-ALT-10380 : 비밀번호를 설정했습니다.
+merge into sys_message sm
+using (select 'NM-ALT-10380' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'A'
+      ,sm.message_text_ko = '비밀번호를 설정했습니다.'
+      ,sm.message_text_en = 'The password has been set.'
+      ,sm.message_text_zh = '密码已设置。'
+      ,sm.message_text_ja = 'パスワードを設定しました。'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: COM11010M 비밀번호 설정 완료'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('NM-ALT-10380', 'A', '비밀번호를 설정했습니다.', 'The password has been set.', '密码已设置。', 'パスワードを設定しました。', '기', '시스템 등록 데이터 / 사용: COM11010M 비밀번호 설정 완료', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+commit;

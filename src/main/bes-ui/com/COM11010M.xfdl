@@ -1,0 +1,1013 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<FDL version="2.1">
+  <Form id="COM11010M" width="1080" height="705" titletext="사용자등록" onload="fn_init">
+    <Layouts>
+      <Layout height="705" mobileorientation="landscape" width="1080">
+        <Static id="sta_margin_left" taborder="0" text="10" left="0" top="0" width="10" height="705" background="aqua" textAlign="center" visible="false"/>
+        <Static id="sta_margin_top" taborder="1" text="10" left="0" top="0" width="1080" height="10" background="aqua" textAlign="center" visible="false"/>
+        <Static id="sta_margin_right" taborder="2" text="10" left="1070" top="0" width="10" height="705" background="aqua" textAlign="center" visible="false"/>
+        <Static id="sta_margin_bottom" taborder="3" text="10" left="0" top="695" width="1080" height="10" background="aqua" textAlign="center" visible="false"/>
+        <Div id="div_com" taborder="4" text="28" left="10" top="sta_margin_top:0" height="28" right="10">
+          <Layouts>
+            <Layout>
+              <Static id="sta_title" taborder="0" text="사용자등록" left="29" top="2" width="229" height="24" cssclass="font_WF_title" fittocontents="width"/>
+              <Button id="btn_pageTitle" taborder="1" left="0" top="2" width="24" height="24" onclick="nfn_searchOpen_onclick" cssclass="btn_WF_pageTitle"/>
+              <Button id="btn_save" taborder="2" top="2" height="24" right="4" width="68" onclick="fn_save" tooltiptext="저장" cssclass="btn_WF_save" text="저장"/>
+            </Layout>
+          </Layouts>
+        </Div>
+        <Div id="div_search" taborder="5" left="10" top="div_com:5" height="46" background="#EEF2F9" right="10" formscrolltype="none" formscrollbartype="none" text="" border="1px solid #D5DEEA">
+          <Layouts>
+            <Layout>
+              <Static id="sta_marginTop" taborder="9" text="11" background="aqua" textAlign="center" visible="false" height="11" left="0" top="0" right="0"/>
+              <Static id="sta_marginBottom" taborder="10" text="11" background="aqua" textAlign="center" visible="false" left="0" right="0" height="11" top="35"/>
+              <Static id="sta_margin_left" taborder="11" text="10" left="0" top="0" width="10" background="aqua" textAlign="center" visible="false" bottom="0"/>
+              <Static id="sta_user_txt" taborder="0" text="사용자" left="sta_margin_left:0" top="11" width="100" height="24" verticalAlign="middle" textAlign="right" cssclass="font_WF"/>
+              <Edit id="edt_user_txt" taborder="1" left="sta_user_txt:5" top="sta_marginTop:0" width="160" bottom="sta_marginBottom:0" maxlength="50" cssclass="font_WF" onkeyup="fn_search_onkeyup"/>
+              <Static id="sta_auth_id" taborder="2" text="권한" left="edt_user_txt:10" top="11" width="100" height="24" verticalAlign="middle" textAlign="right" cssclass="font_WF"/>
+              <Combo id="cbo_auth_id" taborder="3" left="sta_auth_id:5" top="sta_marginTop:0" width="160" bottom="sta_marginBottom:0" innerdataset="ds_cbo_auth" codecolumn="AUTH_ID" datacolumn="AUTH_NAME" cssclass="font_WF" text=""/>
+              <Static id="sta_use_yn" taborder="4" text="사용여부" left="cbo_auth_id:10" top="11" width="100" height="24" verticalAlign="middle" textAlign="right" cssclass="font_WF"/>
+              <Combo id="cbo_use_yn" taborder="5" left="sta_use_yn:5" top="sta_marginTop:0" width="110" bottom="sta_marginBottom:0" innerdataset="ds_cbo_use_yn" codecolumn="CODE" datacolumn="CODE_NM" cssclass="font_WF" text=""/>
+              <Button id="btn_searchClear" taborder="7" text="초기화" top="11" height="24" width="68" right="4" tooltiptext="초기화" onclick="fn_searchClear" cssclass="btn_WF_searchClear"/>
+              <Button id="btn_search" taborder="6" text="조회" top="11" height="24" width="68" right="btn_searchClear:2" tooltiptext="조회" onclick="fn_search" cssclass="btn_WF_search"/>
+            </Layout>
+          </Layouts>
+        </Div>
+        <Div id="div_titleUser" taborder="6" text="32" left="10" top="div_search:5" height="32" right="10">
+          <Layouts>
+            <Layout>
+              <Button id="btn_gridTitle" taborder="0" left="0" top="4" width="24" height="24" cssclass="btn_WF_gridTitle"/>
+              <Static id="sta_gridTitle" taborder="1" text="사용자 목록" left="btn_gridTitle:5" top="4" width="68" height="24" cssclass="font_WF_listTitle" fittocontents="width" verticalAlign="middle"/>
+              <Static id="sta_titleCnt" taborder="2" text="| 0건" left="sta_gridTitle:4" top="4" width="40" height="24" cssclass="font_WF_titleCnt" fittocontents="width" verticalAlign="middle"/>
+              <Button id="btn_delRow" taborder="10" text="행삭제" top="4" width="68" height="24" right="4" tooltiptext="행삭제" onclick="fn_del_row_user" cssclass="btn_WF_delRow"/>
+              <Button id="btn_addRow" taborder="9" text="행추가" top="4" width="68" height="24" right="btn_delRow:2" tooltiptext="행추가" onclick="fn_add_row_user" cssclass="btn_WF_addRow"/>
+              <Button id="btn_excel_down" taborder="8" text="엑셀다운로드" top="4" width="100" height="24" right="btn_addRow:2" tooltiptext="엑셀다운로드" onclick="fn_excel_down_user" cssclass="btn_WF_excelDown"/>
+              <Button id="btn_resetPw" taborder="7" text="비밀번호 초기화" top="4" width="120" height="24" right="btn_excel_down:2" tooltiptext="비밀번호 초기화" onclick="fn_reset_password" cssclass="btn_WF_process"/>
+              <Button id="btn_setPw" taborder="6" text="비밀번호 설정" top="4" width="110" height="24" right="btn_resetPw:2" tooltiptext="선택한 사용자의 비밀번호를 직접 설정" onclick="fn_set_password" cssclass="btn_WF_process"/>
+            </Layout>
+          </Layouts>
+        </Div>
+        <Grid id="grd_user" taborder="7" left="10" top="div_titleUser:0" right="10" height="280" binddataset="ds_user" selecttype="row" autoenter="select" autofittype="none" onheadclick="fn_grd_onheadclick" oncelldblclick="fn_grd_oncelldblclick" cssclass="font_WF_grid">
+          <Formats>
+            <Format id="default">
+              <Columns>
+                <Column size="44"/>
+                <Column size="42"/>
+                <Column size="100"/>
+                <Column size="110"/>
+                <Column size="170"/>
+                <Column size="120"/>
+                <Column size="62"/>
+                <Column size="50"/>
+                <Column size="130"/>
+                <Column size="150"/>
+                <Column size="120"/>
+              </Columns>
+              <Rows>
+                <Row size="28" band="head"/>
+                <Row size="28"/>
+              </Rows>
+              <Band id="head">
+                <Cell text="No"/>
+                <Cell col="1" text="0" edittype="checkbox" displaytype="checkboxcontrol" checkboxtruevalue="Y" checkboxfalsevalue="N"/>
+                <Cell col="2" text="*사용자ID"/>
+                <Cell col="3" text="*사용자명"/>
+                <Cell col="4" text="이메일"/>
+                <Cell col="5" text="휴대폰번호"/>
+                <Cell col="6" text="사용여부"/>
+                <Cell col="7" text="잠금"/>
+                <Cell col="8" text="최근로그인"/>
+                <Cell col="9" text="권한"/>
+                <Cell col="10" text="비고"/>
+              </Band>
+              <Band id="body">
+                <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNewNo' : ''" text="expr:currow+1" edittype="none" textAlign="center"/>
+                <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="1" text="bind:CHK" displaytype="checkboxcontrol" edittype="checkbox" textAlign="center" checkboxtruevalue="Y" checkboxfalsevalue="N"/>
+                <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="2" text="bind:LOGIN_ID" edittype="expr:dataset.getRowType(currow) == 2 ? 'text' : 'none'" editinputmode="upper" textAlign="center"/>
+                <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="3" text="bind:USER_NAME" edittype="text" textAlign="left"/>
+                <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="4" text="bind:EMAIL_ADDRESS" edittype="text" textAlign="left"/>
+                <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="5" text="bind:MOBILE_NUMBER" edittype="text" textAlign="center"/>
+                <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="6" text="bind:USER_YN" displaytype="checkboxcontrol" edittype="checkbox" textAlign="center" checkboxtruevalue="Y" checkboxfalsevalue="N"/>
+                <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="7" text="bind:LOCK_YN" displaytype="checkboxcontrol" edittype="checkbox" textAlign="center" checkboxtruevalue="Y" checkboxfalsevalue="N" tooltiptext="expr:'로그인 실패 ' + (LOGIN_FAIL_COUNT || 0) + '회'"/>
+                <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="8" text="bind:LAST_LOGIN_DATE" edittype="none" textAlign="center"/>
+                <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="9" text="bind:AUTH_NAMES" edittype="none" textAlign="left" tooltiptext="bind:AUTH_NAMES"/>
+                <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="10" text="bind:REMARK" edittype="text" textAlign="left" tooltiptext="bind:REMARK"/>
+              </Band>
+            </Format>
+          </Formats>
+        </Grid>
+        <Div id="div_titleUserAuth" taborder="8" text="32" left="10" top="grd_user:5" height="32" right="10">
+          <Layouts>
+            <Layout>
+              <Button id="btn_gridTitle" taborder="0" left="0" top="4" width="24" height="24" cssclass="btn_WF_gridTitle"/>
+              <Static id="sta_gridTitle" taborder="1" text="권한 목록" left="btn_gridTitle:5" top="4" width="68" height="24" cssclass="font_WF_listTitle" fittocontents="width" verticalAlign="middle"/>
+              <Static id="sta_titleCnt" taborder="2" text="| 0건" left="sta_gridTitle:4" top="4" width="40" height="24" cssclass="font_WF_titleCnt" fittocontents="width" verticalAlign="middle"/>
+              <Static id="sta_selUser" taborder="3" text="" left="sta_titleCnt:12" top="4" width="400" height="24" cssclass="font_WF_titleCnt" verticalAlign="middle"/>
+              <Button id="btn_delRow" taborder="10" text="행삭제" top="4" width="68" height="24" right="4" tooltiptext="행삭제" onclick="fn_del_row_auth" cssclass="btn_WF_delRow"/>
+              <Button id="btn_addRow" taborder="9" text="행추가" top="4" width="68" height="24" right="btn_delRow:2" tooltiptext="행추가" onclick="fn_add_row_auth" cssclass="btn_WF_addRow"/>
+            </Layout>
+          </Layouts>
+        </Div>
+        <Grid id="grd_userAuth" taborder="9" left="10" top="div_titleUserAuth:0" right="10" bottom="10" binddataset="ds_userAuth" selecttype="row" autoenter="select" autofittype="none" onheadclick="fn_grd_onheadclick" oncellclick="fn_grd_oncellclick" cssclass="font_WF_grid">
+          <Formats>
+            <Format id="default">
+              <Columns>
+                <Column size="44"/>
+                <Column size="42"/>
+                <Column size="220"/>
+                <Column size="140"/>
+                <Column size="100"/>
+                <Column size="260"/>
+                <Column size="130"/>
+                <Column size="90"/>
+              </Columns>
+              <Rows>
+                <Row size="28" band="head"/>
+                <Row size="28"/>
+              </Rows>
+              <Band id="head">
+                <Cell text="No"/>
+                <Cell col="1" text="0" edittype="checkbox" displaytype="checkboxcontrol" checkboxtruevalue="Y" checkboxfalsevalue="N"/>
+                <Cell col="2" text="*권한"/>
+                <Cell col="3" text="약칭"/>
+                <Cell col="4" text="권한 사용여부"/>
+                <Cell col="5" text="비고"/>
+                <Cell col="6" text="수정일시"/>
+                <Cell col="7" text="수정자"/>
+              </Band>
+              <Band id="body">
+                <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNewNo' : ''" text="expr:currow+1" edittype="none" textAlign="center"/>
+                <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="1" text="bind:CHK" displaytype="checkboxcontrol" edittype="checkbox" textAlign="center" checkboxtruevalue="Y" checkboxfalsevalue="N"/>
+                <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="2" text="bind:AUTH_ID" displaytype="combotext" edittype="expr:dataset.getRowType(currow) == 2 ? 'combo' : 'none'" combodataset="ds_auth_list" combocodecol="AUTH_ID" combodatacol="AUTH_NAME" textAlign="left"/>
+                <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="3" text="bind:AUTH_ID" displaytype="combotext" edittype="none" combodataset="ds_auth_list" combocodecol="AUTH_ID" combodatacol="AUTH_NAME_S" textAlign="left"/>
+                <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="4" text="bind:AUTH_ID" displaytype="combotext" edittype="none" combodataset="ds_auth_list" combocodecol="AUTH_ID" combodatacol="USER_YN_NM" textAlign="center"/>
+                <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="5" text="bind:REMARK" edittype="text" textAlign="left" tooltiptext="bind:REMARK"/>
+                <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="6" text="bind:UPDATE_DATE" edittype="none" textAlign="center"/>
+                <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="7" text="bind:UPDATE_BY" edittype="none" textAlign="center"/>
+              </Band>
+            </Format>
+          </Formats>
+        </Grid>
+      </Layout>
+    </Layouts>
+    <Script type="xscript5.1"><![CDATA[/***************************************************************************************
+ * 프로젝트        : Built1 Enterprise System 구축 프로젝트
+ * 업무구분        : 공통관리
+ * 파일명          : COM11010M.xfdl
+ * 작성자          : Built1
+ * 작성일          : 2026-12-03
+ *
+ * 화면            : 사용자등록
+ * 설명            : 사용자(com_user)를 등록하고, 사용자별 권한(com_user_auth)을 지정
+ *                   - 위 : 사용자 목록, 아래 : 선택한 사용자의 권한 목록
+ *                   - 사용자는 권한 1개 이상 필수, 같은 권한 중복 불가 (화면 · 서버 모두 확인)
+ *                   - 로그인 메뉴 = 사용자 권한들의 메뉴 · 버튼을 합친 결과 (SYS10000M.selectMenuList)
+ *                   - 신규 사용자 비밀번호 : 프로파일 USER_INIT_PASSWORD (서버에서 암호화 저장)
+ *                   - [비밀번호 설정] : 저장된 사용자 1명의 비밀번호를 팝업(COM11010P)에서 직접 지정
+ *                   - 사용자ID 컬럼은 LOGIN_ID : 공통 저장(saveAll)이 USER_ID 를 로그인 사용자로 채우므로 다른 이름 사용
+ *---------------------------------------------------------------------------------------
+ * 변경일            변경자            변경내역
+ *---------------------------------------------------------------------------------------
+ * 2026-12-03        Built1            최초작성 (권한등록 COM11020M 기준 마스터 · 디테일, 위 / 아래)
+ * 2026-12-03        Built1            [비밀번호 설정] 버튼 추가 : 비밀번호 설정 팝업(COM11010P) 호출
+ ***************************************************************************************/
+
+
+/***************************************************************************************
+ * 1. 폼 변수
+ ***************************************************************************************/
+
+// 서버 URL 접두어 : [업무구분ID]/[프로그램ID]/ (COM11010MController)
+this.fv_svcUrl    = "svcUrl::com/COM11010M/";
+
+// 사용자 행 이동 확인용
+this.fv_skipCheck = false;   // true : 권한 변경 확인 없이 행 이동
+this.fv_noReload  = false;   // true : 행 이동해도 권한 다시 조회 안 함 (사용자 행삭제 중)
+this.fv_nextRow   = -1;      // 확인 후 이동할 사용자 행
+this.fv_pending   = "";      // 확인 후 처리 : search(조회) · move(행 이동) · addUser(사용자 행추가) · resetPw(비밀번호 초기화)
+
+// 저장 후 다시 선택할 사용자ID
+this.fv_keepUser  = "";
+
+// 사용자 조회 중 (조회 결과 적재 때 자동 행 이동으로 권한이 두 번 조회되지 않도록)
+this.fv_loading   = false;
+
+
+/***************************************************************************************
+ * 2. 폼 오픈
+ ***************************************************************************************/
+/**
+ * @description  화면 초기화
+ *               - 조회조건 표준 배치, 사용여부 공통코드, 권한 목록(콤보), 그리드 넓이 맞춤, 필수 항목 * 표시
+ * @event        Form : onload
+ * @see          gfn_searchLayout, gfn_getCode, gfn_gridFitCol, gfn_setRowCount, gfn_essential
+ */
+this.fn_init = function(obj:Form, e:nexacro.LoadEventInfo)
+{
+    // 화면 제목 옆 프로그램ID 표시 (프로파일 PGM_ID_SHOW_USER_LIST 사용자만)
+    this.gfn_showProgramId(this);
+
+    // 조회조건 표준 배치 (공통 gfn_searchLayout)
+    this.gfn_searchLayout(this.div_search, [["sta_user_txt", "edt_user_txt"], ["sta_auth_id", "cbo_auth_id"], ["sta_use_yn", "cbo_use_yn"]]);
+
+    // 조회조건 공통코드
+    this.gfn_getCode(this, "ds_cbo_use_yn", "YN_CD", "", "Y");   // 사용여부 (전체 포함)
+
+    // 사용자 목록 : 사용자명 · 이메일 · 휴대폰번호 · 권한 · 비고만 늘어남
+    this.gfn_gridFitCol(this.grd_user, [0, 1, 2, 6, 7, 8]);
+
+    // 권한 목록 : 권한 · 약칭 · 비고만 늘어남, 권한 · 약칭은 왼쪽 정렬 유지 (AUTH_ID 바인드라 공통 정렬이 가운데로 바꿈)
+    this.gfn_gridFitCol(this.grd_userAuth, [0, 1, 4, 6, 7]);
+    this.grd_userAuth.setCellProperty("body", 2, "textAlign", "left");
+    this.grd_userAuth.setCellProperty("body", 3, "textAlign", "left");
+
+    // 건수 초기화
+    this.gfn_setRowCount(this.ds_user, this.div_titleUser.form.sta_titleCnt);
+    this.gfn_setRowCount(this.ds_userAuth, this.div_titleUserAuth.form.sta_titleCnt);
+
+    // 필수항목 * 붉은색 표기
+    this.gfn_essential(this);
+
+    // 권한 목록(콤보) 조회 후 사용자 조회
+    this.fn_searchAuthList();
+};
+
+
+/***************************************************************************************
+ * 3. 공통 버튼
+ ***************************************************************************************/
+/**
+ * @description  조회
+ *               - 저장하지 않은 변경사항이 있으면 확인 (NM-CNF-10020)
+ * @event        div_search.btn_search : onclick
+ */
+this.fn_search = function(obj, e)
+{
+    if (this.fn_isChanged())
+    {
+        this.fv_pending = "search";
+        this.gfn_msgBox("NM-CNF-10020", null, "fn_msgCallback", "YN");   // 저장하지 않은 변경사항이 있습니다. 다시 조회하시겠습니까?
+        return;
+    }
+
+    this.fn_searchUser();
+};
+
+
+/**
+ * @description  조회초기화
+ * @event        div_search.btn_searchClear : onclick
+ * @see          gfn_searchClear
+ */
+this.fn_searchClear = function(obj, e)
+{
+    this.gfn_searchClear(this.div_search);
+};
+
+
+/**
+ * @description  저장
+ *               - 사용자 · 권한 변경 데이터 확인 (없으면 NM-ALT-10020)
+ *               - 필수 · 형식 · 권한 1개 이상 · 권한 중복 검증 후 두 목록을 한 번에 저장
+ * @event        div_com.btn_save : onclick
+ * @see          fn_validate, gfn_transaction
+ */
+this.fn_save = function(obj, e)
+{
+    if (!this.fn_isChanged())
+    {
+        this.gfn_msgBox("NM-ALT-10020");   // 변경된 데이터가 존재하지 않습니다.
+        return;
+    }
+
+    if (!this.fn_validate()) return;
+
+    // 저장 후 다시 선택할 사용자
+    this.fv_keepUser = String(this.ds_user.getColumn(this.ds_user.rowposition, "LOGIN_ID") || "");
+
+    var sSvcID        = "saveUser";
+    var sSvcURL       = this.fv_svcUrl + "saveUser.do";
+    var sInDatasets   = "inUser=ds_user:U inUserAuth=ds_userAuth:U";
+    var sOutDatasets  = "";
+    var sArgument     = "";   // 로그인 사용자 ID 는 서버 세션에서 조회
+    var sCallbackFunc = "fn_callBack";
+
+    this.gfn_transaction(sSvcID, sSvcURL, sInDatasets, sOutDatasets, sArgument, sCallbackFunc);
+};
+
+
+/***************************************************************************************
+ * 4. 추가 공통 버튼
+ *    행추가, 행삭제, 엑셀다운로드, 비밀번호 초기화
+ ***************************************************************************************/
+/**
+ * @description  사용자 행추가
+ *               - 권한 목록에 저장하지 않은 변경이 있으면 취소 확인 (NM-CNF-10060)
+ * @event        div_titleUser.btn_addRow : onclick
+ * @see          fn_addUser
+ */
+this.fn_add_row_user = function(obj, e)
+{
+    this.gfn_resetSelectionOnlyRows(this.ds_userAuth);
+
+    if (this.gfn_dataSetChange(this.ds_userAuth))
+    {
+        this.fv_pending = "addUser";
+        this.gfn_msgBox("NM-CNF-10060", null, "fn_msgCallback", "YN");   // 변경사항이 존재합니다. 계속하시겠습니까?
+        return;
+    }
+
+    this.fn_addUser();
+};
+
+
+/**
+ * @description  사용자 행 추가 실행 : 첫 행 추가 + 사용여부 Y · 잠금 N, 권한 목록은 비우고 권한 행추가 가능
+ * @see          gfn_gridAddRow
+ */
+this.fn_addUser = function()
+{
+    this.fv_skipCheck = true;
+    this.gfn_gridAddRow(this.grd_user, this.div_titleUser.form.sta_titleCnt);   // onrowposchanged → 권한 목록 비움
+    this.fv_skipCheck = false;
+
+    var nRow = this.ds_user.rowposition;
+    if (nRow >= 0 && this.ds_user.getRowType(nRow) == Dataset.ROWTYPE_INSERT)
+    {
+        this.ds_user.setColumn(nRow, "USER_YN", "Y");
+        this.ds_user.setColumn(nRow, "LOCK_YN", "N");
+    }
+};
+
+
+/**
+ * @description  사용자 행삭제
+ *               - 저장하면 사용자와 그 사용자의 권한 지정 · 로그인 유지 토큰이 함께 삭제됨 (로그인한 본인은 삭제 불가 : 서버 확인)
+ *               - 선택 중인 사용자를 지우면 이동한 행의 권한 조회
+ * @event        div_titleUser.btn_delRow : onclick
+ * @see          gfn_gridDelRow
+ */
+this.fn_del_row_user = function(obj, e)
+{
+    var objDs   = this.ds_user;
+    var bCurDel = (objDs.rowposition >= 0 && objDs.getColumn(objDs.rowposition, "CHK") == "Y");
+
+    this.fv_noReload = true;
+    this.gfn_gridDelRow(this.grd_user, this.div_titleUser.form.sta_titleCnt);
+    this.fv_noReload = false;
+
+    if (bCurDel) this.fn_searchUserAuth(objDs.rowposition);
+};
+
+
+/**
+ * @description  사용자 목록 엑셀다운로드 (파일명 : 화면 제목_일시.xlsx, 체크박스 컬럼 제외)
+ * @event        div_titleUser.btn_excel_down : onclick
+ * @see          gfn_excelExport
+ */
+this.fn_excel_down_user = function(obj, e)
+{
+    this.gfn_excelExport(this.grd_user);
+};
+
+
+/**
+ * @description  비밀번호 초기화 : 체크한(저장된) 사용자의 비밀번호를 초기 비밀번호(프로파일 USER_INIT_PASSWORD)로 변경
+ *               - 잠금 해제 · 로그인 실패 횟수 0 도 함께 처리
+ *               - 선택 없음 : NM-ALT-10350, 확인 : NM-CNF-10080
+ * @event        div_titleUser.btn_resetPw : onclick
+ */
+this.fn_reset_password = function(obj, e)
+{
+    var objDs = this.ds_user;
+
+    this.ds_reset.clearData();
+
+    for (var i = 0; i < objDs.rowcount; i++)
+    {
+        if (objDs.getColumn(i, "CHK") != "Y") continue;
+        if (objDs.getRowType(i) == Dataset.ROWTYPE_INSERT) continue;   // 저장 전 신규 사용자 제외
+
+        var nRow = this.ds_reset.addRow();
+        this.ds_reset.setColumn(nRow, "LOGIN_ID", objDs.getColumn(i, "LOGIN_ID"));
+    }
+
+    if (this.ds_reset.rowcount == 0)
+    {
+        this.gfn_msgBox("NM-ALT-10350");   // 비밀번호를 초기화할 사용자를 선택해 주세요.
+        return;
+    }
+
+    this.fv_pending = "resetPw";
+    this.gfn_msgBox("NM-CNF-10080", [this.ds_reset.rowcount], "fn_msgCallback", "YN");   // 선택한 사용자 {1}명의 비밀번호를 초기화하시겠습니까?
+};
+
+
+/**
+ * @description  비밀번호 설정 : 선택한(저장된) 사용자 1명의 비밀번호를 팝업(COM11010P)에서 직접 지정
+ *               - 신규(저장 전) 사용자 : NM-ALT-10370 (신규 사용자는 저장 시 초기 비밀번호)
+ *               - 설정 완료 : NM-ALT-10380, 저장하지 않은 변경이 없으면 재조회 (잠금 · 실패 횟수 갱신)
+ * @event        div_titleUser.btn_setPw : onclick
+ */
+this.fn_set_password = function(obj, e)
+{
+    var nRow = this.ds_user.rowposition;
+    if (nRow < 0) return;
+
+    if (this.ds_user.getRowType(nRow) == Dataset.ROWTYPE_INSERT)
+    {
+        this.gfn_msgBox("NM-ALT-10370");   // 저장한 사용자만 비밀번호를 설정할 수 있습니다. (신규 사용자는 초기 비밀번호로 저장)
+        return;
+    }
+
+    var objCF = new ChildFrame();
+    objCF.init("popSetPw_" + (new Date()).getTime(), 0, 0, 420, 290, null, null, "com::COM11010P.xfdl");
+    objCF.set_openalign("center middle");
+    objCF.set_showtitlebar(false);
+    objCF.set_showstatusbar(false);
+    objCF.set_resizable(false);
+    objCF.set_dragmovetype("all");
+    objCF.showModal(this.getOwnerFrame(),
+                    { pLoginId : this.ds_user.getColumn(nRow, "LOGIN_ID"), pUserName : this.ds_user.getColumn(nRow, "USER_NAME") },
+                    this, "fn_setPwCallback");
+};
+
+
+/**
+ * @description  비밀번호 설정 팝업 콜백 : CHANGED 이면 완료 안내 (NM-ALT-10380) 후 재조회
+ * @param        {sPopupId : String} 팝업 ID
+ * @param        {sReturn  : String} CHANGED : 설정 완료
+ */
+this.fn_setPwCallback = function(sPopupId, sReturn)
+{
+    if (sReturn != "CHANGED") return;
+
+    this.gfn_msgBox("NM-ALT-10380");   // 비밀번호를 설정했습니다.
+
+    if (!this.fn_isChanged())
+    {
+        this.fv_keepUser = String(this.ds_user.getColumn(this.ds_user.rowposition, "LOGIN_ID") || "");
+        this.fn_searchUser();
+    }
+};
+
+
+/**
+ * @description  권한 행추가 : 선택한 사용자ID 를 넣고 권한 콤보 선택
+ * @event        div_titleUserAuth.btn_addRow : onclick
+ * @see          gfn_gridAddRow
+ */
+this.fn_add_row_auth = function(obj, e)
+{
+    var nUser = this.ds_user.rowposition;
+    if (nUser < 0) return;
+
+    this.gfn_gridAddRow(this.grd_userAuth, this.div_titleUserAuth.form.sta_titleCnt);
+
+    var nRow = this.ds_userAuth.rowposition;
+    if (nRow >= 0) this.ds_userAuth.setColumn(nRow, "LOGIN_ID", this.ds_user.getColumn(nUser, "LOGIN_ID"));
+};
+
+
+/**
+ * @description  권한 행삭제
+ * @event        div_titleUserAuth.btn_delRow : onclick
+ * @see          gfn_gridDelRow
+ */
+this.fn_del_row_auth = function(obj, e)
+{
+    this.gfn_gridDelRow(this.grd_userAuth, this.div_titleUserAuth.form.sta_titleCnt);
+};
+
+
+/***************************************************************************************
+ * 5. 콜백
+ ***************************************************************************************/
+/**
+ * @description  트랜잭션 콜백
+ *               - selectAuthList     : 권한 콤보(조회조건 · 그리드) 구성 후 사용자 조회
+ *               - selectUserList     : 건수 갱신, 저장 전 선택한 사용자(없으면 첫 행) 선택 → 권한 조회
+ *               - selectUserAuthList : 권한 건수 갱신 (결과 없음 안내 안 함)
+ *               - saveUser           : 저장 완료 안내 후 재조회
+ *               - resetPassword      : 초기화 완료 안내 (NM-ALT-10360) 후 재조회
+ * @event        gfn_transaction 완료
+ */
+this.fn_callBack = function(sSvcID, nErrCd, sErrMsg)
+{
+    if (sSvcID == "selectUserList") this.fv_loading = false;
+
+    if (nErrCd < 0)
+    {
+        this.gfn_msgBox("NM-ERR-10030", [sErrMsg]);   // 처리 중 오류가 발생했습니다. {1}
+        return;
+    }
+
+    switch (sSvcID)
+    {
+        // 권한 목록 (콤보)
+        case "selectAuthList":
+            this.fn_setAuthCombo();
+            this.fn_searchUser();
+            break;
+
+        // 사용자 목록 조회
+        case "selectUserList":
+
+            this.gfn_gridSearchAfter(this.grd_user, this.div_titleUser.form.sta_titleCnt);
+
+            var nRow = this.gfn_isNull(this.fv_keepUser) ? 0 : Math.max(0, this.ds_user.findRow("LOGIN_ID", this.fv_keepUser));
+            this.fv_keepUser = "";
+
+            this.ds_userAuth.clearData();
+            this.gfn_setRowCount(this.ds_userAuth, this.div_titleUserAuth.form.sta_titleCnt);
+            this.div_titleUserAuth.form.sta_selUser.set_text("");
+
+            if (this.ds_user.rowcount > 0)
+            {
+                this.fv_skipCheck = true;
+                this.ds_user.set_rowposition(-1);
+                this.ds_user.set_rowposition(nRow);   // onrowposchanged → 권한 조회
+                this.fv_skipCheck = false;
+            }
+            break;
+
+        // 권한 목록 조회
+        case "selectUserAuthList":
+            this.gfn_gridSearchAfter(this.grd_userAuth, this.div_titleUserAuth.form.sta_titleCnt, false);
+            break;
+
+        // 저장
+        case "saveUser":
+            this.gfn_msgBox("NM-ALT-10000");   // 정상적으로 저장 되었습니다.
+            this.fn_searchUser();
+            break;
+
+        // 비밀번호 초기화
+        case "resetPassword":
+            this.gfn_msgBox("NM-ALT-10360", [this.ds_reset.rowcount]);   // 비밀번호를 초기화했습니다. ({1}명)
+
+            // 저장하지 않은 변경이 없으면 재조회 (잠금 · 실패 횟수 갱신), 있으면 변경 내용 유지
+            if (!this.fn_isChanged())
+            {
+                this.fv_keepUser = String(this.ds_user.getColumn(this.ds_user.rowposition, "LOGIN_ID") || "");
+                this.fn_searchUser();
+            }
+            break;
+    }
+};
+
+
+/**
+ * @description  메시지 확인 콜백
+ *               - NM-CNF-10020 (조회)                       : 예 → 재조회
+ *               - NM-CNF-10060 (행 이동 · 사용자 행추가)      : 예 → 권한 변경 취소 후 진행
+ *               - NM-CNF-10080 (비밀번호 초기화)             : 예 → 초기화 실행
+ * @param        {sMessageNum : String} 메시지번호
+ * @param        {sReturn     : String} Y : 예, N : 아니오
+ */
+this.fn_msgCallback = function(sMessageNum, sReturn)
+{
+    var sPending = this.fv_pending;
+    var nRow     = this.fv_nextRow;
+
+    this.fv_pending = "";
+    this.fv_nextRow = -1;
+
+    if (sReturn != "Y") return;
+
+    switch (sPending)
+    {
+        // 조회 버튼
+        case "search":
+            this.fn_searchUser();
+            break;
+
+        // 사용자 행 이동 (onrowposchanged → 권한 다시 조회)
+        case "move":
+            this.fv_skipCheck = true;
+            this.ds_user.set_rowposition(nRow);
+            this.fv_skipCheck = false;
+            break;
+
+        // 사용자 행추가
+        case "addUser":
+            this.fn_addUser();
+            break;
+
+        // 비밀번호 초기화
+        case "resetPw":
+            this.gfn_transaction("resetPassword", this.fv_svcUrl + "resetPassword.do", "inUser=ds_reset", "", "", "fn_callBack");
+            break;
+    }
+};
+
+
+/***************************************************************************************
+ * 7. 기타 함수
+ ***************************************************************************************/
+/**
+ * @description  권한 목록 조회 (조회조건 콤보 · 권한 그리드 콤보, 사용하지 않는 권한 포함)
+ * @see          gfn_transaction
+ */
+this.fn_searchAuthList = function()
+{
+    this.gfn_transaction("selectAuthList", this.fv_svcUrl + "selectAuthList.do", "", "ds_auth_list=outSelectAuthList", "", "fn_callBack");
+};
+
+
+/**
+ * @description  조회조건 권한 콤보 구성 : 첫 행 전체(빈 값) + 권한 목록
+ */
+this.fn_setAuthCombo = function()
+{
+    var objCbo = this.ds_cbo_auth;
+
+    objCbo.clearData();
+
+    var nRow = objCbo.addRow();
+    objCbo.setColumn(nRow, "AUTH_ID"  , "");
+    objCbo.setColumn(nRow, "AUTH_NAME", "전체");
+
+    for (var i = 0; i < this.ds_auth_list.rowcount; i++)
+    {
+        nRow = objCbo.addRow();
+        objCbo.setColumn(nRow, "AUTH_ID"  , String(this.ds_auth_list.getColumn(i, "AUTH_ID")));
+        objCbo.setColumn(nRow, "AUTH_NAME", this.ds_auth_list.getColumn(i, "AUTH_NAME"));
+    }
+
+    this.div_search.form.cbo_auth_id.set_index(0);
+};
+
+
+/**
+ * @description  사용자 목록 조회 (변경 확인 없이)
+ * @see          gfn_transaction
+ */
+this.fn_searchUser = function()
+{
+    this.fn_setSearch("");
+    this.fv_loading = true;
+
+    var sSvcID        = "selectUserList";
+    var sSvcURL       = this.fv_svcUrl + "selectUserList.do";
+    var sInDatasets   = "inSearch=ds_search";
+    var sOutDatasets  = "ds_user=outSelectUserList";
+
+    this.gfn_transaction(sSvcID, sSvcURL, sInDatasets, sOutDatasets, "", "fn_callBack");
+};
+
+
+/**
+ * @description  선택한 사용자의 권한 목록 조회
+ *               - 신규(저장 전) 사용자는 서버 조회 없이 빈 목록 (바로 권한 행추가 가능, 함께 저장)
+ * @param        {nRow : Number} 사용자 행
+ */
+this.fn_searchUserAuth = function(nRow)
+{
+    this.ds_userAuth.clearData();
+    this.gfn_setRowCount(this.ds_userAuth, this.div_titleUserAuth.form.sta_titleCnt);
+
+    var objSel = this.div_titleUserAuth.form.sta_selUser;
+
+    if (nRow < 0)
+    {
+        objSel.set_text("");
+        return;
+    }
+
+    objSel.set_text(this.fn_userText(nRow));
+
+    if (this.ds_user.getRowType(nRow) == Dataset.ROWTYPE_INSERT) return;
+
+    this.fn_setSearch(this.ds_user.getColumn(nRow, "LOGIN_ID"));
+
+    var sSvcID        = "selectUserAuthList";
+    var sSvcURL       = this.fv_svcUrl + "selectUserAuthList.do";
+    var sInDatasets   = "inSearch=ds_search";
+    var sOutDatasets  = "ds_userAuth=outSelectUserAuthList";
+
+    this.gfn_transaction(sSvcID, sSvcURL, sInDatasets, sOutDatasets, "", "fn_callBack");
+};
+
+
+/**
+ * @description  권한 목록 제목 옆 선택 사용자 표시 : [사용자ID] 사용자명
+ * @param        {nRow : Number} 사용자 행
+ * @return       {String}
+ */
+this.fn_userText = function(nRow)
+{
+    var sId = this.ds_user.getColumn(nRow, "LOGIN_ID") || "";
+    var sNm = this.ds_user.getColumn(nRow, "USER_NAME") || "";
+
+    return (sId == "" && sNm == "") ? "신규 사용자" : "[ " + sId + " ] " + sNm;
+};
+
+
+/**
+ * @description  조회조건 Dataset 설정
+ * @param        {sLoginId : String} 사용자ID (권한 조회 시)
+ */
+this.fn_setSearch = function(sLoginId)
+{
+    var objForm = this.div_search.form;
+
+    this.ds_search.clearData();
+    var nRow = this.ds_search.addRow();
+
+    this.ds_search.setColumn(nRow, "USER_TXT", objForm.edt_user_txt.value);
+    this.ds_search.setColumn(nRow, "AUTH_ID" , this.gfn_isNull(objForm.cbo_auth_id.value) ? null : objForm.cbo_auth_id.value);
+    this.ds_search.setColumn(nRow, "USE_YN"  , objForm.cbo_use_yn.value);
+    this.ds_search.setColumn(nRow, "LOGIN_ID", this.gfn_isNull(sLoginId) ? null : sLoginId);
+};
+
+
+/**
+ * @description  사용자 · 권한 변경 여부 (체크박스만 변경된 행 제외)
+ * @return       {Boolean} true : 변경 있음
+ */
+this.fn_isChanged = function()
+{
+    this.gfn_resetSelectionOnlyRows(this.ds_user);
+    this.gfn_resetSelectionOnlyRows(this.ds_userAuth);
+
+    return this.gfn_dataSetChange(this.ds_user) || this.gfn_dataSetChange(this.ds_userAuth);
+};
+
+
+/**
+ * @description  저장 전 검증
+ *               1) 필수 : 사용자ID · 사용자명, 권한 (NM-ALT-10010)
+ *               2) 사용자ID 형식 : 영문 대문자 · 숫자 (로그인 시 그 외 문자는 제거됨) (NM-ALT-10280)
+ *               3) 이메일 형식 (NM-ALT-10230)
+ *               4) 권한 중복 (NM-ALT-10120)
+ *               5) 선택한 사용자의 권한 1개 이상 : 신규 사용자 또는 권한을 변경한 경우 (NM-ALT-10340)
+ * @return       {Boolean} true : 통과
+ * @see          gfn_gridCheckRequired
+ */
+this.fn_validate = function()
+{
+    var objUser = this.ds_user;
+    var objAuth = this.ds_userAuth;
+
+    // 1) 필수
+    if (!this.gfn_gridCheckRequired(this.grd_user, ["LOGIN_ID", "USER_NAME"])) return false;
+    if (!this.gfn_gridCheckRequired(this.grd_userAuth, ["AUTH_ID"])) return false;
+
+    for (var i = 0; i < objUser.rowcount; i++)
+    {
+        var nType = objUser.getRowType(i);
+        if (nType != Dataset.ROWTYPE_INSERT && nType != Dataset.ROWTYPE_UPDATE) continue;
+
+        // 2) 사용자ID 형식 (신규만 입력 가능)
+        var sId = String(objUser.getColumn(i, "LOGIN_ID") || "");
+        if (nType == Dataset.ROWTYPE_INSERT && !/^[A-Z0-9]+$/.test(sId))
+        {
+            this.fn_focusCell(this.grd_user, i, "LOGIN_ID");
+            this.gfn_msgBox("NM-ALT-10280", ["사용자ID", "[예시] 영문 대문자 · 숫자 (USER01)"]);   // {1} 형식이 올바르지 않습니다. {2}
+            return false;
+        }
+
+        // 3) 이메일 형식
+        var sEmail = String(objUser.getColumn(i, "EMAIL_ADDRESS") || "").trim();
+        if (sEmail != "" && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(sEmail))
+        {
+            this.fn_focusCell(this.grd_user, i, "EMAIL_ADDRESS");
+            this.gfn_msgBox("NM-ALT-10230");   // 이메일 형식이 올바르지 않습니다.
+            return false;
+        }
+    }
+
+    // 4) 권한 중복
+    var objSeen = {};
+    for (var i = 0; i < objAuth.rowcount; i++)
+    {
+        var sAuth = String(objAuth.getColumn(i, "AUTH_ID"));
+        if (objSeen[sAuth])
+        {
+            this.fn_focusCell(this.grd_userAuth, i, "AUTH_ID");
+            this.gfn_msgBox("NM-ALT-10120", ["권한", this.fn_authName(sAuth)]);   // 중복된 {1}입니다. {2}
+            return false;
+        }
+        objSeen[sAuth] = true;
+    }
+
+    // 5) 선택한 사용자의 권한 1개 이상 (다른 사용자는 서버에서 확인 : JM-ALT-10190)
+    var nUser = objUser.rowposition;
+    if (nUser >= 0)
+    {
+        var bNew = (objUser.getRowType(nUser) == Dataset.ROWTYPE_INSERT);
+        if ((bNew || this.gfn_dataSetChange(objAuth)) && objAuth.rowcount == 0)
+        {
+            this.gfn_msgBox("NM-ALT-10340", [objUser.getColumn(nUser, "LOGIN_ID") || ""]);   // {1} 사용자에 권한을 1개 이상 등록해 주세요.
+            return false;
+        }
+    }
+
+    return true;
+};
+
+
+/**
+ * @description  권한ID → 권한명 (권한 목록 콤보 기준)
+ * @param        {sAuthId : String} 권한ID
+ * @return       {String}
+ */
+this.fn_authName = function(sAuthId)
+{
+    var nRow = this.ds_auth_list.findRow("AUTH_ID", sAuthId);
+    return (nRow < 0) ? sAuthId : "[" + this.ds_auth_list.getColumn(nRow, "AUTH_NAME") + "]";
+};
+
+
+/**
+ * @description  그리드 셀 위치로 이동
+ * @param        {objGrid : nexacro.Grid} 대상 그리드
+ * @param        {nRow    : Number}       행
+ * @param        {sColumn : String}       바인드 컬럼
+ */
+this.fn_focusCell = function(objGrid, nRow, sColumn)
+{
+    var objDs = objGrid.getBindDataset();
+
+    // 다른 사용자 행으로 이동하면 권한 목록을 다시 조회하므로, 권한 변경이 있으면 이동하지 않음 (메시지만 표시)
+    if (objGrid == this.grd_user && nRow != objDs.rowposition && this.gfn_dataSetChange(this.ds_userAuth)) return;
+
+    this.fv_skipCheck = true;
+    objDs.set_rowposition(nRow);
+    this.fv_skipCheck = false;
+
+    var nCell = objGrid.getBindCellIndex("body", sColumn);
+    if (nCell >= 0) objGrid.setCellPos(nCell);
+    objGrid.setFocus();
+};
+
+
+/***************************************************************************************
+ * 8. 이벤트
+ ***************************************************************************************/
+/**
+ * @description  사용자 행 이동 전 : 권한 목록에 저장하지 않은 변경이 있으면 취소 확인 (NM-CNF-10060)
+ * @event        ds_user : canrowposchange
+ */
+this.ds_user_canrowposchange = function(obj, e)
+{
+    if (this.fv_skipCheck || this.fv_loading || this.fv_noReload || this._gfv_gridFocusing || e.newrow < 0) return true;
+
+    this.gfn_resetSelectionOnlyRows(this.ds_userAuth);
+
+    if (this.gfn_dataSetChange(this.ds_userAuth))
+    {
+        this.fv_pending = "move";
+        this.fv_nextRow = e.newrow;
+        this.gfn_msgBox("NM-CNF-10060", null, "fn_msgCallback", "YN");   // 변경사항이 존재합니다. 계속하시겠습니까?
+        return false;
+    }
+    return true;
+};
+
+
+/**
+ * @description  사용자 행 이동 후 : 선택한 사용자의 권한 조회
+ * @event        ds_user : onrowposchanged
+ */
+this.ds_user_onrowposchanged = function(obj, e)
+{
+    if (this.fv_loading || this.fv_noReload || this._gfv_gridFocusing) return;
+
+    this.fn_searchUserAuth(e.newrow);
+};
+
+
+/**
+ * @description  신규 사용자의 사용자ID · 사용자명 입력 : 권한 목록 사용자ID · 제목 표시 함께 변경
+ * @event        ds_user : oncolumnchanged
+ */
+this.ds_user_oncolumnchanged = function(obj, e)
+{
+    if (e.row != obj.rowposition) return;
+    if (e.columnid != "LOGIN_ID" && e.columnid != "USER_NAME") return;
+
+    if (e.columnid == "LOGIN_ID")
+    {
+        for (var i = 0; i < this.ds_userAuth.rowcount; i++)
+        {
+            this.ds_userAuth.setColumn(i, "LOGIN_ID", e.newvalue);
+        }
+    }
+
+    this.div_titleUserAuth.form.sta_selUser.set_text(this.fn_userText(e.row));
+};
+
+
+/**
+ * @description  조회조건 입력 후 Enter : 조회
+ * @event        div_search.edt_user_txt : onkeyup
+ */
+this.fn_search_onkeyup = function(obj, e)
+{
+    if (e.keycode == 13) this.fn_search();
+};
+
+
+/**
+ * @description  그리드 헤더 체크박스 클릭 : 전체 선택 / 해제
+ * @event        grd_user · grd_userAuth : onheadclick
+ * @see          gfn_gridCheckAll
+ */
+this.fn_grd_onheadclick = function(obj, e)
+{
+    this.gfn_gridCheckAll(obj, e);
+};
+
+
+/**
+ * @description  권한 그리드 셀 클릭 : 권한 콤보 바로 펼치기 (신규 행)
+ * @event        grd_userAuth : oncellclick
+ * @see          gfn_gridComboDropdown
+ */
+this.fn_grd_oncellclick = function(obj, e)
+{
+    this.gfn_gridComboDropdown(obj, e);
+};
+
+
+/**
+ * @description  사용자 그리드 셀 더블클릭 : 사용자ID 복사 (풍선 도움말 5초)
+ * @event        grd_user : oncelldblclick
+ * @see          gfn_gridCopyCell
+ */
+this.fn_grd_oncelldblclick = function(obj, e)
+{
+    this.gfn_gridCopyCell(obj, e, "LOGIN_ID");
+};
+
+]]></Script>
+    <Objects>
+      <Dataset id="ds_search">
+        <ColumnInfo>
+          <Column id="USER_TXT" type="STRING" size="50"/>
+          <Column id="AUTH_ID" type="STRING" size="20"/>
+          <Column id="USE_YN" type="STRING" size="10"/>
+          <Column id="LOGIN_ID" type="STRING" size="30"/>
+        </ColumnInfo>
+        <Rows>
+          <Row/>
+        </Rows>
+      </Dataset>
+      <Dataset id="ds_user" canrowposchange="ds_user_canrowposchange" onrowposchanged="ds_user_onrowposchanged" oncolumnchanged="ds_user_oncolumnchanged">
+        <ColumnInfo>
+          <Column id="CHK" type="STRING" size="1"/>
+          <Column id="LOGIN_ID" type="STRING" size="30"/>
+          <Column id="USER_NAME" type="STRING" size="50"/>
+          <Column id="EMAIL_ADDRESS" type="STRING" size="128"/>
+          <Column id="MOBILE_NUMBER" type="STRING" size="128"/>
+          <Column id="USER_YN" type="STRING" size="1"/>
+          <Column id="LOCK_YN" type="STRING" size="1"/>
+          <Column id="LOGIN_FAIL_COUNT" type="INT" size="10"/>
+          <Column id="LAST_LOGIN_DATE" type="STRING" size="20"/>
+          <Column id="AUTH_NAMES" type="STRING" size="4000"/>
+          <Column id="REMARK" type="STRING" size="4000"/>
+          <Column id="UPDATE_DATE" type="STRING" size="20"/>
+          <Column id="UPDATE_BY" type="STRING" size="50"/>
+        </ColumnInfo>
+      </Dataset>
+      <Dataset id="ds_userAuth">
+        <ColumnInfo>
+          <Column id="CHK" type="STRING" size="1"/>
+          <Column id="LOGIN_ID" type="STRING" size="30"/>
+          <Column id="AUTH_ID" type="BIGDECIMAL" size="20"/>
+          <Column id="REMARK" type="STRING" size="4000"/>
+          <Column id="UPDATE_DATE" type="STRING" size="20"/>
+          <Column id="UPDATE_BY" type="STRING" size="50"/>
+        </ColumnInfo>
+      </Dataset>
+      <Dataset id="ds_auth_list">
+        <ColumnInfo>
+          <Column id="AUTH_ID" type="BIGDECIMAL" size="20"/>
+          <Column id="AUTH_NAME" type="STRING" size="200"/>
+          <Column id="AUTH_NAME_S" type="STRING" size="100"/>
+          <Column id="USER_YN" type="STRING" size="1"/>
+          <Column id="USER_YN_NM" type="STRING" size="20"/>
+        </ColumnInfo>
+      </Dataset>
+      <Dataset id="ds_cbo_auth">
+        <ColumnInfo>
+          <Column id="AUTH_ID" type="STRING" size="20"/>
+          <Column id="AUTH_NAME" type="STRING" size="200"/>
+        </ColumnInfo>
+      </Dataset>
+      <Dataset id="ds_cbo_use_yn">
+        <ColumnInfo>
+          <Column id="CODE" type="STRING" size="30"/>
+          <Column id="CODE_NM" type="STRING" size="100"/>
+        </ColumnInfo>
+      </Dataset>
+      <Dataset id="ds_reset">
+        <ColumnInfo>
+          <Column id="LOGIN_ID" type="STRING" size="30"/>
+        </ColumnInfo>
+      </Dataset>
+    </Objects>
+  </Form>
+</FDL>

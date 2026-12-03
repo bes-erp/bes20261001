@@ -99,10 +99,45 @@
     </select>
 
     <!-- =========================================================
-         메뉴정보 목록 조회
-         수정예정 : 사용자 / 권한 / 메뉴 조회
+         메뉴정보 목록 조회 (로그인 사용자 권한 기준)
+         2026.12.03 : 사용자 → 권한 → 권한별 메뉴 조회로 변경 (사용자등록 COM11010M · 권한등록 COM11020M)
+           - ua : 사용자의 권한들(사용 중인 권한)의 메뉴를 합침, 버튼은 한 권한이라도 Y 면 Y
+           - um : 권한이 있는 화면 메뉴 + 그 상위 폴더 메뉴
+           - 화면 메뉴 버튼 = 권한 버튼 Y 이고 메뉴등록 버튼도 Y (메뉴등록에서 막은 버튼은 사용 불가)
+           - 권한이 없는 사용자는 메뉴 없음 (NM-WRN-10030)
     ========================================================== -->
     <select id="selectMenuList" parameterType="map" resultType="map">
+        with ua as (
+               select cam.menu_id
+                      ,max(nvl(cam.btn_search_yn, 'N'))       as btn_search_yn
+                      ,max(nvl(cam.btn_search_init_yn, 'N'))  as btn_search_init_yn
+                      ,max(nvl(cam.btn_save_yn, 'N'))         as btn_save_yn
+                      ,max(nvl(cam.btn_add_row_yn, 'N'))      as btn_add_row_yn
+                      ,max(nvl(cam.btn_del_row_yn, 'N'))      as btn_del_row_yn
+                      ,max(nvl(cam.btn_excel_down_yn, 'N'))   as btn_excel_down_yn
+                      ,max(nvl(cam.btn_excel_up_yn, 'N'))     as btn_excel_up_yn
+                      ,max(nvl(cam.btn_print_yn, 'N'))        as btn_print_yn
+                      ,max(nvl(cam.btn_batch_yn, 'N'))        as btn_batch_yn
+                 from com_user_auth cua
+                 join com_auth ca
+                   on ca.auth_id = cua.auth_id
+                  and nvl(ca.user_yn, 'Y') = 'Y'
+                 join com_auth_menu cam
+                   on cam.auth_id = cua.auth_id
+                  and nvl(cam.user_yn, 'Y') = 'Y'
+                where cua.user_id = #{USER_ID}
+                group by cam.menu_id
+        )
+        ,um as (
+               select distinct m.menu_id
+                 from com_menu m
+                start with m.menu_id in (select ua.menu_id
+                                           from ua
+                                           join com_menu x
+                                             on x.menu_id = ua.menu_id
+                                          where x.child_page_ulr is not null)
+              connect by nocycle prior m.parent_menu_cd = m.child_menu_cd
+        )
         select /* SYS10000M.selectMenuList */
                cm.menu_id
               ,cm.parent_menu_cd
@@ -112,15 +147,24 @@
               ,cm.child_menu_level
               ,cm.child_menu_seq
               ,cm.user_yn
-              ,cm.btn_search_yn
-              ,cm.btn_search_init_yn
-              ,cm.btn_save_yn
-              ,cm.btn_add_row_yn
-              ,cm.btn_del_row_yn
-              ,cm.btn_excel_down_yn
-              ,cm.btn_excel_up_yn
-              ,cm.btn_print_yn
-              ,cm.btn_batch_yn
+              ,case when cm.child_page_ulr is null then cm.btn_search_yn
+                    when ua.btn_search_yn = 'Y' and nvl(cm.btn_search_yn, 'N') = 'Y' then 'Y' else 'N' end              as btn_search_yn
+              ,case when cm.child_page_ulr is null then cm.btn_search_init_yn
+                    when ua.btn_search_init_yn = 'Y' and nvl(cm.btn_search_init_yn, 'N') = 'Y' then 'Y' else 'N' end              as btn_search_init_yn
+              ,case when cm.child_page_ulr is null then cm.btn_save_yn
+                    when ua.btn_save_yn = 'Y' and nvl(cm.btn_save_yn, 'N') = 'Y' then 'Y' else 'N' end              as btn_save_yn
+              ,case when cm.child_page_ulr is null then cm.btn_add_row_yn
+                    when ua.btn_add_row_yn = 'Y' and nvl(cm.btn_add_row_yn, 'N') = 'Y' then 'Y' else 'N' end              as btn_add_row_yn
+              ,case when cm.child_page_ulr is null then cm.btn_del_row_yn
+                    when ua.btn_del_row_yn = 'Y' and nvl(cm.btn_del_row_yn, 'N') = 'Y' then 'Y' else 'N' end              as btn_del_row_yn
+              ,case when cm.child_page_ulr is null then cm.btn_excel_down_yn
+                    when ua.btn_excel_down_yn = 'Y' and nvl(cm.btn_excel_down_yn, 'N') = 'Y' then 'Y' else 'N' end              as btn_excel_down_yn
+              ,case when cm.child_page_ulr is null then cm.btn_excel_up_yn
+                    when ua.btn_excel_up_yn = 'Y' and nvl(cm.btn_excel_up_yn, 'N') = 'Y' then 'Y' else 'N' end              as btn_excel_up_yn
+              ,case when cm.child_page_ulr is null then cm.btn_print_yn
+                    when ua.btn_print_yn = 'Y' and nvl(cm.btn_print_yn, 'N') = 'Y' then 'Y' else 'N' end              as btn_print_yn
+              ,case when cm.child_page_ulr is null then cm.btn_batch_yn
+                    when ua.btn_batch_yn = 'Y' and nvl(cm.btn_batch_yn, 'N') = 'Y' then 'Y' else 'N' end              as btn_batch_yn
               ,cm.remark
               <!-- 2026.11.29 : 도움말 등록 여부 (화면 제목 옆 도움말 아이콘 활성화) -->
               ,case when exists (select 1
@@ -128,6 +172,10 @@
                                   where sh.program_id = regexp_replace(cm.child_page_ulr, '^.*::|\.xfdl$', ''))
                     then 'Y' else 'N' end as help_yn
           from com_menu cm
+          join um
+            on um.menu_id = cm.menu_id
+          left outer join ua
+            on ua.menu_id = cm.menu_id
          where 1=1
 
         <!-- 사용여부 검색 -->
