@@ -44,7 +44,7 @@
   - 공지ID : 시퀀스 sys_notice_s (신규 공지는 CLIENT_KEY 로 저장 후 ID 돌려받음 → outSaveNotice)
   - 첨부파일 : [파일추가] 는 목록에만 추가 → [저장] 때 공지 저장 후 한 개씩 올림 (FileUpTransfer → saveNoticeFile.do), 실패하면 NM-ALT-10420
     · [파일삭제] 는 목록에서 빼고 [저장] 때 DB 행 · 서버 파일 삭제, 공지 삭제 시 첨부 행은 외래키 cascade · 서버 파일은 저장 후 삭제
-    · 크기 · 형식 : 프로파일 NOTICE_FILE_MAX_MB (기본 10) · NOTICE_FILE_EXT (화면 · 서버 둘 다 확인), 저장 폴더 NOTICE_FILE_PATH (기본 Tomcat 폴더\bes-upload\notice)
+    · 크기 · 형식 : 프로파일 NOTICE_FILE_MAX_MB (기본 10) · NOTICE_FILE_EXT (화면 · 서버 둘 다 확인), 저장 폴더 NOTICE_FILE_PATH (기본 웹 루트\WEB-INF\import\sys, 상대 경로는 웹 루트 기준)
     · 서버 파일 : 저장 폴더\yyyyMM\임의값 (확장자 없음, 올린 이름은 DB), 저장 폴더 밖 경로 거부 (erp.core.util.UploadFileStore)
   - 첨부 변경 후 다른 공지 선택 · 신규 · 조회 시 확인 (NM-CNF-10060 · NM-CNF-10020)
  2. 공지사항 팝업 (SYS14010P) 신규
@@ -63,6 +63,14 @@
   - 메뉴 : 14000 공지사항 · 14010 공지사항등록 (메뉴.sql · 메뉴.xlsx), 도움말 · 템플릿 메뉴 순서 +20
   - 메시지 : NM-ALT-10400 ~ 10450, JM-ALT-10300 ~ 10330, JM-ERR-10180 / 도움말 : SYS14010M / 프로파일 : NOTICE_FILE_PATH · NOTICE_FILE_MAX_MB · NOTICE_FILE_EXT
   - 문서 : 기능 설계서 [BES] SYS14010M.공지사항등록_20261204_v1.0.pptx 신규, 프로그램 명세서 1.3, DB 오브젝트 목록 v1.5
+ 6. 수정 (테스트 후)
+  - 첨부가 올라가지 않던 문제 : 조회하면 ds_file · ds_notice 컬럼이 서버 결과로 바뀌어 화면 전용 컬럼(VKEY · CLIENT_KEY)이 사라짐 → 파일추가 · 신규 때 없으면 다시 추가
+  - 첨부 올리기 결과 확인 : HTTP 200 이어도 ErrorCode < 0 이면 실패로 안내 (NM-ALT-10420), 공지ID 를 못 받은 경우도 실패 안내 (조용히 사라지지 않게)
+  - 첨부 저장 폴더 : Tomcat 폴더(이클립스 tmp0)\bes-upload\notice → 웹 루트\WEB-INF\import\sys\yyyyMM (브라우저로 직접 열 수 없음, .gitignore 로 Git 제외)
+    · 폴더 규칙 : WEB-INF\import\{업무 약어 sys · com · hrm}\{년월 yyyyMM}\{임의값}, 다른 업무 첨부도 같은 규칙
+    · UploadFileStore.baseDir : 상대 경로 기준을 웹 루트로 (SYS14010M · SYS14010P 컨트롤러 ServletContext), 웹 루트를 모르면 Tomcat 폴더
+    · ※ 운영 서버는 WAR 재배포 시 WEB-INF 아래가 지워질 수 있으므로 프로파일 NOTICE_FILE_PATH 를 절대 경로(백업 대상 폴더)로 지정
+  - pdc : bsys 계정으로 실행 가능하게 conn 줄 주석 처리
 
 **※ [2026-12-04] 서버(회사 PC)에서 작업할 목록 (dlwmsnw 공지사항)**
  1. 데이터베이스 (순서 지킴)
@@ -70,11 +78,13 @@
   - bsys : 메시지 등록.sql · 도움말 등록.sql · 프로파일 등록.sql 맨 아래 2026.12.04 부분 실행 후 commit
   - bsys : 300.table\com\100.데이터 등록\메뉴.sql 의 14000 · 14010 merge + 맨 아래 2026.12.04 순서 보정 update 실행 후 commit
   - bsys : 300.table\com\100.데이터 등록\권한 등록.sql 다시 실행 (시스템관리자 권한에 공지사항등록 메뉴 추가)
+  - 이미 프로파일을 넣은 PC : 프로파일 등록.sql 의 NOTICE_FILE_PATH update (bes-upload/notice → WEB-INF/import/sys) 실행 후 commit
+    · 그 전에 올린 첨부는 Tomcat 폴더\bes-upload\notice\yyyyMM 폴더를 webapp\WEB-INF\import\sys 아래로 옮기면 그대로 내려받기 가능
  2. 이클립스 · 넥사크로
   - 프로젝트 Refresh(F5) 후 빌드, Tomcat 재시작 (web.xml · dispatcher-servlet.xml 변경)
   - 넥사크로 Studio 에 sys\SYS14010M · SYS14010P 가 보이는지 확인 (안 보이면 Add Existing), Generate, 브라우저 F5 후 다시 로그인
   - 확인 : 공지 등록 · 첨부 올리기 · 내려받기 · 삭제, 홈 공지사항 카드, 로그인 팝업 · 오늘 하루 보지 않기
-  - 운영 서버 : 프로파일 NOTICE_FILE_PATH 를 백업되는 폴더로 지정 (Tomcat 실행 계정에 쓰기 권한)
+  - 운영 서버 : 프로파일 NOTICE_FILE_PATH 를 백업되는 폴더(절대 경로)로 지정 (Tomcat 실행 계정에 쓰기 권한, WAR 재배포 시 WEB-INF 아래는 지워질 수 있음)
 
 **☆ [2026-12-03 : sdaeunn] 권한등록 · 사용자등록 신규, 로그인 메뉴 사용자 권한 적용, 비밀번호 설정 팝업 **
  1. 권한등록 (COM11020M) 신규

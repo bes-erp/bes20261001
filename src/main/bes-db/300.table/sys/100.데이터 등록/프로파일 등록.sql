@@ -253,7 +253,8 @@ commit;
 
 -- ------------------------------------------------------------------------------------------------
 -- [추가] 2026.12.04 공지사항 첨부파일 (공지사항등록 SYS14010M)
---   NOTICE_FILE_PATH   : 서버 저장 폴더 (서버에서만 사용), 상대 경로는 Tomcat 폴더(catalina.base) 기준, 폴더가 없으면 자동 생성
+--   NOTICE_FILE_PATH   : 서버 저장 폴더 (서버에서만 사용), 상대 경로는 웹 루트(webapp) 기준, 폴더가 없으면 자동 생성
+--                        기본 WEB-INF/import/sys (업무 약어 sys · com · hrm 폴더 → 년월 폴더, 브라우저로 직접 열 수 없음, Git 제외)
 --                        운영 서버는 백업 대상 폴더로 지정 (예. D:\BES\upload\notice)
 --   NOTICE_FILE_MAX_MB : 파일 1개 최대 크기(MB), 화면 안내 · 서버 확인 (init_yn Y, 1 ~ 20, nginx client_max_body_size 20M 이하)
 --   NOTICE_FILE_EXT    : 올릴 수 있는 확장자 (쉼표 구분, 소문자), 화면 · 서버 모두 확인 (init_yn Y)
@@ -264,13 +265,21 @@ using (select 'NOTICE_FILE_PATH' profile_cd from dual) src
 when matched then update set
        sp.profile_name = '공지첨부파일저장폴더'
       ,sp.init_yn      = 'N'
-      ,sp.remark       = '공지사항 첨부파일 서버 저장 폴더 (절대 경로 또는 Tomcat 폴더 기준 상대 경로, 폴더 자동 생성), 파일은 yyyyMM 하위 폴더에 임의 이름으로 저장'
+      ,sp.remark       = '공지사항 첨부파일 서버 저장 폴더 (절대 경로 또는 웹 루트 기준 상대 경로, 폴더 자동 생성), 파일은 yyyyMM 하위 폴더에 임의 이름으로 저장'
       ,sp.update_date  = sysdate
       ,sp.update_by    = 'ADMIN'
 when not matched then insert
       (profile_cd, profile_name, profile_value, init_yn, remark, create_date, create_by, update_date, update_by)
 values
-      ('NOTICE_FILE_PATH', '공지첨부파일저장폴더', 'bes-upload/notice', 'N', '공지사항 첨부파일 서버 저장 폴더 (절대 경로 또는 Tomcat 폴더 기준 상대 경로, 폴더 자동 생성), 파일은 yyyyMM 하위 폴더에 임의 이름으로 저장', sysdate, 'ADMIN', sysdate, 'ADMIN')
+      ('NOTICE_FILE_PATH', '공지첨부파일저장폴더', 'WEB-INF/import/sys', 'N', '공지사항 첨부파일 서버 저장 폴더 (절대 경로 또는 웹 루트 기준 상대 경로, 폴더 자동 생성), 파일은 yyyyMM 하위 폴더에 임의 이름으로 저장', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- 2026.12.04 :: 저장 폴더 기본값 변경 (Tomcat 폴더\bes-upload\notice → 웹 루트\WEB-INF\import\sys), 이전 기본값 그대로인 경우만 변경
+update sys_profile
+   set profile_value = 'WEB-INF/import/sys'
+      ,update_date   = sysdate
+      ,update_by     = 'ADMIN'
+ where profile_cd    = 'NOTICE_FILE_PATH'
+   and profile_value in ('bes-upload/notice', 'WEB-INF/import/notice')
 ;
 merge into sys_profile sp
 using (select 'NOTICE_FILE_MAX_MB' profile_cd from dual) src

@@ -11,9 +11,11 @@ import java.util.HashMap;
 import java.util.Map;
 
 import jakarta.annotation.Resource;
+import jakarta.servlet.ServletContext;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.RequestMapping;
 
@@ -50,6 +52,10 @@ public class SYS14010PController {
 
     @Resource(name = "commonService")
     private CommonService commonService;
+
+    // 첨부파일 저장 폴더 상대 경로 기준 (웹 루트)
+    @Autowired
+    private ServletContext servletContext;
 
     /**
      * 게시 중 공지 · 첨부파일 조회
@@ -96,7 +102,7 @@ public class SYS14010PController {
 
         // 3. 서버 파일 (저장 폴더 밖 경로 · 없는 파일은 거부)
         String sBasePath = commonService.selectOne(PROGRAM_ID + ".selectProfileValue", Collections.singletonMap("PROFILE_CD", SYS14010MController.PROFILE_FILE_PATH));
-        File   objBase   = UploadFileStore.baseDir(sBasePath, SYS14010MController.DEFAULT_FILE_PATH);
+        File   objBase   = UploadFileStore.baseDir(sBasePath, SYS14010MController.DEFAULT_FILE_PATH, servletContext);
         File   objFile   = UploadFileStore.resolve(objBase, String.valueOf(row.get("SAVE_FILE_PATH")));
 
         if (objFile == null || !objFile.isFile()) {

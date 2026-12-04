@@ -9,7 +9,9 @@ import java.util.Map;
 import java.util.Set;
 
 import jakarta.annotation.Resource;
+import jakarta.servlet.ServletContext;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.multipart.MultipartFile;
@@ -33,13 +35,14 @@ import lombok.extern.slf4j.Slf4j;
  *          저장이 끝난 뒤 지운 첨부의 서버 파일 삭제 (실패해도 저장은 유지, 로그만 남김)
  *          신규 공지 ID 는 outSaveNotice (CLIENT_KEY → NOTICE_ID) 로 돌려줌 → 화면이 이어서 첨부파일을 올림
  * - 파일 올리기(saveNoticeFile.do) : 넥사크로 FileUpTransfer (multipart), 요청 1건 = 파일 1개 이상
- *          확장자 · 크기 확인 (프로파일 NOTICE_FILE_EXT · NOTICE_FILE_MAX_MB), 저장 폴더 NOTICE_FILE_PATH
+ *          확장자 · 크기 확인 (프로파일 NOTICE_FILE_EXT · NOTICE_FILE_MAX_MB), 저장 폴더 NOTICE_FILE_PATH (기본 웹 루트\WEB-INF\import\sys)
  *          dispatcher-servlet.xml multipartResolver · web.xml action 서블릿 multipart-config 필요
  * - 내려받기 · 게시 중 공지 조회는 SYS14010PController (공지사항 팝업 · 홈 공용)
  *
  * 수정일자      수정자    수정내용
  * ----------  --------  ---------------------------------------------
  * 2026.12.04  Built1    최초 생성
+ * 2026.12.04  Built1    첨부파일 기본 저장 폴더 WEB-INF/import/sys (웹 루트 기준, 업무 약어 → 년월)
  * </pre>
  */
 @Slf4j
@@ -54,7 +57,7 @@ public class SYS14010MController {
     public  static final String PROFILE_FILE_PATH   = "NOTICE_FILE_PATH";
     public  static final String PROFILE_FILE_MAX_MB = "NOTICE_FILE_MAX_MB";
     public  static final String PROFILE_FILE_EXT    = "NOTICE_FILE_EXT";
-    public  static final String DEFAULT_FILE_PATH   = "bes-upload/notice";
+    public  static final String DEFAULT_FILE_PATH   = "WEB-INF/import/sys";   // 웹 루트 기준, 업무 약어(sys · com · hrm) 폴더 (브라우저로 직접 열 수 없는 WEB-INF 아래)
     private static final int    DEFAULT_MAX_MB      = 10;
     private static final int    LIMIT_MAX_MB        = 20;     // web.xml multipart max-file-size · nginx client_max_body_size
     private static final String DEFAULT_FILE_EXT    = "pdf,hwp,hwpx,doc,docx,xls,xlsx,ppt,pptx,txt,csv,zip,jpg,jpeg,png,gif";
@@ -64,6 +67,10 @@ public class SYS14010MController {
 
     @Resource(name = "commonService")
     private CommonService commonService;
+
+    // 첨부파일 저장 폴더 상대 경로 기준 (웹 루트)
+    @Autowired
+    private ServletContext servletContext;
 
     /**
      * 공지 목록 조회 (내용 · 첨부 건수 · 게시상태 포함)
@@ -151,7 +158,7 @@ public class SYS14010MController {
 
         // 5. 지운 첨부의 서버 파일 삭제 (저장이 끝난 뒤, 실패해도 저장 결과는 유지)
         if (!delPaths.isEmpty()) {
-            File objBase = UploadFileStore.baseDir(profile(PROFILE_FILE_PATH), DEFAULT_FILE_PATH);
+            File objBase = UploadFileStore.baseDir(profile(PROFILE_FILE_PATH), DEFAULT_FILE_PATH, servletContext);
             for (String sPath : delPaths) {
                 File objFile = UploadFileStore.resolve(objBase, sPath);
                 if (!UploadFileStore.deleteQuietly(objFile)) {
@@ -209,7 +216,7 @@ public class SYS14010MController {
         }
 
         // 3. 서버 폴더에 저장 → DB 등록 (DB 오류 시 이번에 저장한 파일 삭제)
-        File objBase = UploadFileStore.baseDir(profile(PROFILE_FILE_PATH), DEFAULT_FILE_PATH);
+        File objBase = UploadFileStore.baseDir(profile(PROFILE_FILE_PATH), DEFAULT_FILE_PATH, servletContext);
 
         List<File>                savedFiles = new ArrayList<>();
         List<Map<String, Object>> rows       = new ArrayList<>();
