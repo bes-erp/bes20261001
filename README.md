@@ -32,7 +32,7 @@
 
 **※ [2026-12-04] 서버(회사 PC)에서 작업할 목록 (dlwmsnw 공지사항)**
  1. 데이터베이스 (순서 지킴)
-  - system : 300.table\sys\160.sys_notice.pdc → 161.sys_notice_file.pdc (시퀀스 · 테이블 생성, orcl 은 -orcl.pdc)
+  - bsys (system 계정 없어도 됨) : 300.table\sys\160.sys_notice.pdc → 161.sys_notice_file.pdc (시퀀스 · 테이블 생성, 처음 실행 시 drop 오류는 무시)
   - bsys : 메시지 등록.sql · 도움말 등록.sql · 프로파일 등록.sql 맨 아래 2026.12.04 부분 실행 후 commit
   - bsys : 300.table\com\100.데이터 등록\메뉴.sql 의 14000 · 14010 merge + 맨 아래 2026.12.04 순서 보정 update 실행 후 commit
   - bsys : 300.table\com\100.데이터 등록\권한 등록.sql 다시 실행 (시스템관리자 권한에 공지사항등록 메뉴 추가)

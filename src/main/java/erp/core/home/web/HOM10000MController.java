@@ -15,6 +15,7 @@ import com.nexacro.uiadapter.jakarta.core.data.NexacroResult;
 
 import erp.core.service.CommonService;
 import erp.core.util.SessionUserInfo;
+import lombok.extern.slf4j.Slf4j;
 
 /**
  * 홈 화면(Form_Work) 집계 조회 : sys_log 기준 요약 · 일자별 추이 · 화면별 사용량 · 최근 오류 · 자주 쓰는 화면, 공지사항(sys_notice)
@@ -28,8 +29,10 @@ import erp.core.util.SessionUserInfo;
  * ----------  --------  ---------------------------------------------
  * 2026.11.29  Built1    최초 생성
  * 2026.12.04  Built1    공지사항 카드(NOTICE : selectNoticeList) · 로그인 팝업 공지(POPUP : selectPopupNoticeList) 추가
+ *                       공지 SQL 은 따로 조회 : 공지 테이블이 없는 DB(스크립트 실행 전)에서도 나머지 홈 영역은 조회됨
  * </pre>
  */
+@Slf4j
 @Controller
 @RequestMapping(value = "home/HOM10000M")
 public class HOM10000MController {
@@ -64,17 +67,26 @@ public class HOM10000MController {
         if (isSection(sSection, "TOP"))   sqlNames.add("selectProgramTopList");
         if (isSection(sSection, "ERROR") && isAdmin(param)) sqlNames.add("selectErrorList");
         if (isSection(sSection, "MY"))    sqlNames.add("selectMyProgramList");
-        if (isSection(sSection, "NOTICE")) sqlNames.add("selectNoticeList");
-
-        // 로그인 팝업 공지 : 요청할 때만 (전체 조회에 포함하지 않음)
-        if ("POPUP".equalsIgnoreCase(sSection)) sqlNames.add("selectPopupNoticeList");
 
         // 3. 여러 SQL 한 번에 조회 → out + SQL명 Dataset
         if (!sqlNames.isEmpty()) {
             commonService.select(result, PROGRAM_ID, param, sqlNames.toArray(new String[0]));
         }
 
+        // 4. 공지사항 카드 · 로그인 팝업 공지(요청할 때만) : 따로 조회 (공지 테이블이 없어도 홈 나머지는 표시)
+        if (isSection(sSection, "NOTICE"))      selectNotice(result, param, "selectNoticeList");
+        if ("POPUP".equalsIgnoreCase(sSection)) selectNotice(result, param, "selectPopupNoticeList");
+
         return result;
+    }
+
+    // 공지 조회 : 실패(공지 테이블 미생성 등) 시 로그만 남기고 빈 결과 (화면 공지 카드는 "게시 중인 공지사항이 없습니다.")
+    private void selectNotice(NexacroResult result, Map<String, Object> param, String sSqlName) {
+        try {
+            commonService.select(result, PROGRAM_ID, param, sSqlName);
+        } catch (Exception e) {
+            log.warn("## [ HOM10000M.{} ] 공지 조회 실패 (sys_notice 테이블 생성 스크립트 실행 여부 확인) : {}", sSqlName, e.getMessage());
+        }
     }
 
     // 요청 영역 포함 여부 (빈 값 = 전체)

@@ -193,6 +193,7 @@ this.fv_vkeySeq    = 0;
 this.fv_upQueue    = [];
 this.fv_upNoticeId = "";
 this.fv_upFail     = [];
+this.fv_upMiss     = [];
 
 // 행 이동 확인 (첨부 변경이 있을 때) : true 면 확인 없이 이동
 this.fv_skipCheck  = false;
@@ -478,12 +479,21 @@ this.fn_afterSave = function()
     }
     this.fv_upNoticeId = sId || "";
     this.fv_keepId     = this.fv_upNoticeId;
-    this.fv_upFail     = [];
+    this.fv_upFail     = (this.fv_upMiss || []).slice();
+    this.fv_upMiss     = [];
+    trace("[공지사항] 저장 완료 : 공지ID=" + this.fv_upNoticeId + ", 올릴 파일=" + this.fv_upQueue.length);
 
-    if (this.fv_upQueue.length > 0 && !this.gfn_isNull(this.fv_upNoticeId))
+    if (this.fv_upQueue.length > 0)
     {
-        this.fn_uploadNext();
-        return;
+        if (!this.gfn_isNull(this.fv_upNoticeId))
+        {
+            this.fn_uploadNext();
+            return;
+        }
+
+        // 공지 ID 를 받지 못하면 올리지 못한 파일로 안내 (조용히 사라지지 않게)
+        for (var i = 0; i < this.fv_upQueue.length; i++) this.fv_upFail.push(this.fv_upQueue[i].name);
+        this.fv_upQueue = [];
     }
     this.fn_finishSave();
 };
@@ -625,6 +635,9 @@ this.fn_addNotice = function()
     this.fn_clearFile();
 
     this.fv_skipCheck = true;
+    // 공지 목록을 조회하면 ds_notice 컬럼이 서버 결과로 바뀌어 CLIENT_KEY 가 없어짐 → 없으면 다시 추가
+    if (this.ds_notice.getColumnInfo("CLIENT_KEY") == null) this.ds_notice.addColumn("CLIENT_KEY", "STRING", 50);
+
     var nRow = this.ds_notice.addRow();
     this.ds_notice.setColumn(nRow, "CLIENT_KEY", "N" + (new Date()).getTime() + "_" + nRow);
     this.ds_notice.setColumn(nRow, "START_DATE", this.fn_today());
@@ -662,13 +675,16 @@ this.fn_saveNotice = function()
 
     // 추가한 첨부 (저장 후 올림)
     this.fv_upQueue = [];
+    this.fv_upMiss  = [];
     for (var i = 0; i < this.ds_file.rowcount; i++)
     {
         if (this.ds_file.getRowType(i) != Dataset.ROWTYPE_INSERT) continue;
 
         var objV = this.fv_vfiles[this.ds_file.getColumn(i, "VKEY")];
         if (objV) this.fv_upQueue.push({ vfile : objV, name : this.ds_file.getColumn(i, "FILE_NM") });
+        else      this.fv_upMiss.push(this.ds_file.getColumn(i, "FILE_NM"));   // 고른 파일 정보가 없어 올릴 수 없음 (안내에 포함)
     }
+    trace("[공지사항] 저장 : 공지ID=" + this.fv_upNoticeId + ", CLIENT_KEY=" + this.fv_saveClientKey + ", 올릴 파일=" + this.fv_upQueue.length + ", 파일 정보 없음=" + this.fv_upMiss.length);
 
     this.ds_saveResult.clearData();
     this.gfn_transaction("saveNotice", this.fv_svcUrl + "saveNotice.do", "inNotice=ds_notice:U inFile=ds_file:U", "ds_saveResult=outSaveNotice", "", "fn_callBack");
@@ -907,6 +923,9 @@ this.fn_fdlg_file_onclose = function(obj, e)
     var arrFile = e.virtualfiles;
     if (!arrFile || arrFile.length == 0) return;
 
+    // 첨부 목록을 조회하면 ds_file 컬럼이 서버 결과로 바뀌어 VKEY 가 없어짐 → 없으면 다시 추가
+    if (this.ds_file.getColumnInfo("VKEY") == null) this.ds_file.addColumn("VKEY", "STRING", 20);
+
     var arrBadExt  = [];
     var arrBigSize = [];
 
@@ -970,6 +989,14 @@ this.fn_vfileSize = function(objV)
  */
 this.fn_fut_file_onsuccess = function(obj, e)
 {
+    // HTTP 200 이어도 서버 처리 오류(ErrorCode < 0)면 실패로 처리 (예 : 테이블 없음 · 형식 · 크기 오류)
+    var nErr = parseInt(e.errorcode, 10);
+    if (!isNaN(nErr) && nErr < 0)
+    {
+        this.fn_fut_file_onerror(obj, e);
+        return;
+    }
+
     this.fv_upQueue.shift();
     this.fn_uploadNext();
 };

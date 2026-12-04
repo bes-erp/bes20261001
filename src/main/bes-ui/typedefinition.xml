@@ -37,6 +37,9 @@
     <Component type="JavaScript" id="CheckBoxSet" classname="nexacro.CheckBoxSet" prefixid="chs_"/>
     <Component type="JavaScript" id="MultiCombo" classname="nexacro.MultiCombo" prefixid="mcbo_"/>
     <Component type="JavaScript" id="Graphics" classname="nexacro.Graphics" prefixid="grp_"/>
+    <Component type="JavaScript" id="FileDialog" classname="nexacro.FileDialog" prefixid="fdlg_"/>
+    <Component type="JavaScript" id="FileUpTransfer" classname="nexacro.FileUpTransfer" prefixid="fut_"/>
+    <Component type="JavaScript" id="FileDownTransfer" classname="nexacro.FileDownTransfer" prefixid="fdt_"/>
   </Components>
   <Services>
     <Service prefixid="theme" type="resource" url="./_resource_/_theme_/" version="0" cachelevel="session" include_subdir="true"/>
