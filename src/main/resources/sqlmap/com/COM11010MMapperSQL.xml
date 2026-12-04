@@ -9,6 +9,7 @@
      2026.12.03  Built1  비밀번호 설정(setPassword.do) 추가, 비밀번호 변경 시 로그인 유지 토큰 삭제
      2026.12.04  Built1  비밀번호 설정 삭제 (updatePassword 는 비밀번호 초기화에서 사용)
      2026.12.04  Built1  엑셀다운로드 사용자권한 시트(selectUserAuthExcelList) 추가, 사용자 조회조건 userWhere 로 분리
+     2026.12.04  Built1  저장 전 확인 : 사용하지 않는 권한ID 목록 (selectInactiveAuthIdList)
 ************************************************************* -->
 <mapper namespace="COM11010M">
 
@@ -100,6 +101,14 @@
                to_char(cua.auth_id)
           from com_user_auth cua
          where cua.user_id = #{LOGIN_ID}
+    </select>
+
+    <!-- 저장 전 확인 : 사용하지 않는 권한ID (권한등록 사용여부 N, 새로 지정 불가) -->
+    <select id="selectInactiveAuthIdList" resultType="string">
+        select /* COM11010M.selectInactiveAuthIdList */
+               to_char(ca.auth_id)
+          from com_auth ca
+         where nvl(ca.user_yn, 'Y') = 'N'
     </select>
 
     <!-- 프로파일 값 (USER_INIT_PASSWORD) -->

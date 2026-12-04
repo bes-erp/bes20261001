@@ -136,9 +136,9 @@
               <Band id="body">
                 <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNewNo' : ''" text="expr:currow+1" edittype="none" textAlign="center"/>
                 <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="1" text="bind:CHK" displaytype="checkboxcontrol" edittype="checkbox" textAlign="center" checkboxtruevalue="Y" checkboxfalsevalue="N"/>
-                <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="2" text="bind:AUTH_ID" displaytype="combotext" edittype="expr:dataset.getRowType(currow) == 2 ? 'combo' : 'none'" combodataset="ds_auth_list" combocodecol="AUTH_ID" combodatacol="AUTH_NAME" textAlign="left"/>
-                <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="3" text="bind:AUTH_ID" displaytype="combotext" edittype="none" combodataset="ds_auth_list" combocodecol="AUTH_ID" combodatacol="AUTH_NAME_S" textAlign="left"/>
-                <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="4" text="bind:AUTH_ID" displaytype="combotext" edittype="none" combodataset="ds_auth_list" combocodecol="AUTH_ID" combodatacol="USER_YN_NM" textAlign="center"/>
+                <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="2" text="bind:AUTH_ID" displaytype="combotext" edittype="expr:dataset.getRowType(currow) == 2 ? 'combo' : 'none'" combodataset="ds_auth_grid" combocodecol="AUTH_ID" combodatacol="AUTH_NAME" textAlign="left"/>
+                <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="3" text="bind:AUTH_ID" displaytype="combotext" edittype="none" combodataset="ds_auth_grid" combocodecol="AUTH_ID" combodatacol="AUTH_NAME_S" textAlign="left"/>
+                <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="4" text="bind:AUTH_ID" displaytype="combotext" edittype="none" combodataset="ds_auth_grid" combocodecol="AUTH_ID" combodatacol="USER_YN_NM" textAlign="center"/>
                 <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="5" text="bind:REMARK" edittype="text" textAlign="left" tooltiptext="bind:REMARK"/>
                 <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="6" text="bind:UPDATE_DATE" edittype="none" textAlign="center"/>
                 <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="7" text="bind:UPDATE_BY" edittype="none" textAlign="center"/>
@@ -251,6 +251,7 @@
  * 2026-12-04        Built1            [비밀번호 설정] · 팝업(COM11010P) 삭제, 엑셀다운로드 사용자 · 권한 목록 2개 시트,
  *                                     조회조건 입력칸 넓이 고정 (사용자 · 권한 160, 사용여부 100 : gfn_searchLayout inputW)
  * 2026-12-04        Built1            엑셀다운로드 : 조회한 사용자 전체 (사용자목록 · 사용자권한 시트 2개, selectExcelList.do), 권한 목록 옆 선택 사용자 표시 삭제
+ * 2026-12-04        Built1            권한 콤보에 사용 중인 권한만 표시 (권한등록 사용여부 N 제외, 이미 지정된 미사용 권한은 "(미사용)" 으로 표시만), 서버 JM-ALT-10270
  ***************************************************************************************/
 
 
@@ -546,6 +547,7 @@ this.fn_callBack = function(sSvcID, nErrCd, sErrMsg)
         // 권한 목록 (콤보)
         case "selectAuthList":
             this.fn_setAuthCombo();
+            this.fn_setGridAuthCombo();
             this.fn_searchUser();
             break;
 
@@ -571,6 +573,7 @@ this.fn_callBack = function(sSvcID, nErrCd, sErrMsg)
 
         // 권한 목록 조회
         case "selectUserAuthList":
+            this.fn_setGridAuthCombo();
             this.gfn_gridSearchAfter(this.grd_userAuth, this.div_titleUserAuth.form.sta_titleCnt, false);
             break;
 
@@ -683,6 +686,43 @@ this.fn_setAuthCombo = function()
 
 
 /**
+ * @description  권한 목록 그리드 콤보 구성 (ds_auth_grid)
+ *               - 사용 중인 권한(권한등록 사용여부 Y)만 선택 가능
+ *               - 사용하지 않는 권한은 선택한 사용자에 이미 지정된 경우만 넣고 "권한명 (미사용)" 으로 표시 (기존 지정 내용이 보이도록)
+ *               - 권한 목록 · 사용자 권한을 조회할 때마다 다시 구성
+ */
+this.fn_setGridAuthCombo = function()
+{
+    var objSrc = this.ds_auth_list;
+    var objCbo = this.ds_auth_grid;
+
+    // 선택한 사용자에 지정된 권한ID
+    var objUsed = {};
+    for (var u = 0; u < this.ds_userAuth.rowcount; u++)
+    {
+        objUsed[String(this.ds_userAuth.getColumn(u, "AUTH_ID"))] = true;
+    }
+
+    objCbo.clearData();
+
+    for (var i = 0; i < objSrc.rowcount; i++)
+    {
+        var sId  = String(objSrc.getColumn(i, "AUTH_ID"));
+        var bUse = (objSrc.getColumn(i, "USER_YN") != "N");
+
+        if (!bUse && !objUsed[sId]) continue;
+
+        var nRow = objCbo.addRow();
+        objCbo.setColumn(nRow, "AUTH_ID"    , objSrc.getColumn(i, "AUTH_ID"));
+        objCbo.setColumn(nRow, "AUTH_NAME"  , objSrc.getColumn(i, "AUTH_NAME") + (bUse ? "" : " (미사용)"));
+        objCbo.setColumn(nRow, "AUTH_NAME_S", objSrc.getColumn(i, "AUTH_NAME_S"));
+        objCbo.setColumn(nRow, "USER_YN"    , objSrc.getColumn(i, "USER_YN"));
+        objCbo.setColumn(nRow, "USER_YN_NM" , objSrc.getColumn(i, "USER_YN_NM"));
+    }
+};
+
+
+/**
  * @description  사용자 목록 조회 (변경 확인 없이)
  * @see          gfn_transaction
  */
@@ -709,6 +749,7 @@ this.fn_searchUserAuth = function(nRow)
 {
     this.ds_userAuth.clearData();
     this.gfn_setRowCount(this.ds_userAuth, this.div_titleUserAuth.form.sta_titleCnt);
+    this.fn_setGridAuthCombo();
 
     if (nRow < 0) return;
 
@@ -999,6 +1040,15 @@ this.fn_grd_oncelldblclick = function(obj, e)
         </ColumnInfo>
       </Dataset>
       <Dataset id="ds_auth_list">
+        <ColumnInfo>
+          <Column id="AUTH_ID" type="BIGDECIMAL" size="20"/>
+          <Column id="AUTH_NAME" type="STRING" size="200"/>
+          <Column id="AUTH_NAME_S" type="STRING" size="100"/>
+          <Column id="USER_YN" type="STRING" size="1"/>
+          <Column id="USER_YN_NM" type="STRING" size="20"/>
+        </ColumnInfo>
+      </Dataset>
+      <Dataset id="ds_auth_grid">
         <ColumnInfo>
           <Column id="AUTH_ID" type="BIGDECIMAL" size="20"/>
           <Column id="AUTH_NAME" type="STRING" size="200"/>

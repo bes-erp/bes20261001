@@ -34,6 +34,7 @@ import lombok.extern.slf4j.Slf4j;
  * 2026.12.03    Built1      비밀번호 설정(setPassword.do) 추가
  * 2026.12.04    Built1      비밀번호 설정(setPassword.do) 삭제 (팝업 COM11010P 삭제)
  * 2026.12.04    Built1      엑셀다운로드(selectExcelList.do : 사용자목록 · 사용자권한 전체) 추가
+ * 2026.12.04    Built1      사용하지 않는 권한(권한등록 사용여부 N)은 새로 지정 불가 (JM-ALT-10270)
  * </pre>
  */
 @Slf4j
@@ -241,6 +242,13 @@ public class COM11010MController {
 
         targetUserSet.removeAll(deleteUserSet);
 
+        // 사용하지 않는 권한 (권한등록 사용여부 N) : 새로 지정 불가
+        Set<String> inactiveSet = new LinkedHashSet<>();
+        if (!authMap.isEmpty()) {
+            List<?> inactiveList = commonService.selectList(PROGRAM_ID + ".selectInactiveAuthIdList", new HashMap<String, Object>());
+            if (inactiveList != null) for (Object o : inactiveList) inactiveSet.add(authKey(o));
+        }
+
         for (String sLoginId : targetUserSet) {
 
             // DB 에 저장된 권한
@@ -262,6 +270,9 @@ public class COM11010MController {
                 if (rowType(row) != ROW_INSERT) continue;
 
                 String sAuth = authKey(row.get("AUTH_ID"));
+                if (inactiveSet.contains(sAuth)) {
+                    throw new IllegalArgumentException(MessageFinder.getMessage("JM-ALT-10270", sLoginId, sAuth));   // 사용하지 않는 권한은 지정할 수 없습니다. ({1} 사용자, 권한ID {2})
+                }
                 if (!authSet.add(sAuth)) {
                     throw new IllegalArgumentException(MessageFinder.getMessage("JM-ALT-10200", sLoginId, sAuth));   // {1} 사용자에 같은 권한(권한ID {2})이 두 번 지정되었습니다.
                 }
