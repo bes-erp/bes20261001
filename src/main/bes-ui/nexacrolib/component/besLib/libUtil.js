@@ -829,9 +829,12 @@ function _gfn_isDsChanged(objDs)
  *                  - 화면 fn_init 에서 1회 호출 (gfn_essential 다음)
  * @param           {objDiv   : nexacro.Div} 조회조건 Div (div_search)
  * @param           {arrItems : Array      } 항목 목록 (배치 순서) : [라벨ID, 입력ID] 또는 기간 [라벨ID, 시작ID, 물결ID, 종료ID]
- * @param           {objOpt   : Object     } (생략 가능) { extra : [컴포넌트ID, ...] }
+ * @param           {objOpt   : Object     } (생략 가능) { extra : [컴포넌트ID, ...], inputW : 숫자 또는 [항목별 넓이, ...] }
+ *                                          inputW : 입력칸 넓이 고정 (2026-12-04) → 칸이 왼쪽부터 붙어서 배치, 같은 열은 가장 넓은 칸 기준 정렬
+ *                                                   생략 시 기존과 같음 (한 줄 3칸 균등, 입력칸이 화면 넓이에 맞춰 늘어남)
  * @return          없음
  * @example         this.gfn_searchLayout(this.div_search, [["sta_code_type_txt", "edt_code_type_txt"], ["sta_use_yn", "cbo_use_yn"]]);
+ * @example         this.gfn_searchLayout(this.div_search, [["sta_user_txt", "edt_user_txt"], ["sta_use_yn", "cbo_use_yn"]], { inputW : [160, 100] });
  *                  this.gfn_searchLayout(this.div_search, [["sta_period", "cal_from", "sta_tilde", "cal_to"], ["sta_log_type_cd", "cbo_log_type_cd"]], { extra : ["chk_backup_yn"] });
  * @since           2026-12-02
  */
@@ -880,10 +883,35 @@ pForm.gfn_searchLayout = function(objDiv, arrItems, objOpt)
     var nSlotW  = Math.floor((nBtnLeft - nAreaGap - nLeft + nItemGap) / nCols);
     var nInputW = Math.max(nMinInput, nSlotW - nItemGap - nLabelW - nLabelGap);
 
+    // 2026-12-04 : 입력칸 넓이 고정 (objOpt.inputW) → 열마다 넓이 · 시작 위치 계산 (균등 칸 넓이보다 넓으면 균등 넓이)
+    var vInputW = (objOpt && objOpt.inputW != null) ? objOpt.inputW : null;
+    var arrColW = [];   // 열별 입력칸 넓이
+    var arrColX = [];   // 열별 시작 위치
+
+    if (vInputW != null)
+    {
+        for (var c = 0; c < nCols; c++) arrColW[c] = 0;
+
+        for (var k = 0; k < arrItems.length; k++)
+        {
+            var nW = Array.isArray(vInputW) ? vInputW[k] : vInputW;
+            nW = Math.min(nInputW, Math.max(nMinInput, parseInt(nW, 10) || nInputW));
+            arrColW[k % nCols] = Math.max(arrColW[k % nCols], nW);
+        }
+
+        var nColX = nLeft;
+        for (var c = 0; c < nCols; c++)
+        {
+            arrColX[c] = nColX;
+            nColX += nLabelW + nLabelGap + (arrColW[c] || nInputW) + nItemGap;
+        }
+    }
+
     for (var i = 0; i < arrItems.length; i++)
     {
         var arrId = arrItems[i];
-        var nX    = nLeft + (i % nCols) * nSlotW;
+        var nX    = (vInputW != null) ? arrColX[i % nCols] : nLeft + (i % nCols) * nSlotW;
+        var nItemW = (vInputW != null) ? arrColW[i % nCols] : nInputW;
         var nY    = nTop + Math.floor(i / nCols) * (nRowH + nRowGap);
         var nInX  = nX + nLabelW + nLabelGap;
 
@@ -898,7 +926,7 @@ pForm.gfn_searchLayout = function(objDiv, arrItems, objOpt)
         // 기간 (From ~ To)
         if (arrId.length >= 4)
         {
-            var nCalW = Math.max(nMinInput, Math.floor((nInputW - nTildeW) / 2));
+            var nCalW = Math.max(nMinInput, Math.floor((nItemW - nTildeW) / 2));
 
             if (objF[arrId[1]]) objF[arrId[1]].move(nInX, nY, nCalW, nRowH);
             if (objF[arrId[2]]) objF[arrId[2]].move(nInX + nCalW, nY, nTildeW, nRowH);
@@ -906,7 +934,7 @@ pForm.gfn_searchLayout = function(objDiv, arrItems, objOpt)
             continue;
         }
 
-        if (objF[arrId[1]]) objF[arrId[1]].move(nInX, nY, nInputW, nRowH);
+        if (objF[arrId[1]]) objF[arrId[1]].move(nInX, nY, nItemW, nRowH);
     }
 
     // 추가 항목 (체크박스 등) : 2번째 줄 조회 버튼 아래

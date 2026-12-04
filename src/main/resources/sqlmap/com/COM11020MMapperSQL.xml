@@ -5,8 +5,23 @@
 <!-- ************************************************************
      권한등록 (COM11020M) : 권한(com_auth) · 권한별 메뉴(com_auth_menu)
      2026.12.03  Built1  최초 생성
+     2026.12.04  Built1  엑셀다운로드(selectAuthExcelList · selectAuthMenuExcelList), 엑셀업로드(권한명 기준 MERGE) 추가
+     2026.12.04  Built1  엑셀업로드 : 엑셀에 없는 칸(값 null)은 기존 값 유지 (사용여부 · 비고 · 사용 · 버튼)
 ************************************************************* -->
 <mapper namespace="COM11020M">
+
+    <!-- 권한 조회조건 (권한 목록 · 엑셀다운로드 같음) : AUTH_TXT 권한ID · 권한명 · 약칭, USE_YN 사용여부 -->
+    <sql id="authWhere">
+        <if test='AUTH_TXT != null and AUTH_TXT != ""'>
+            and (to_char(ca.auth_id) like '%' || #{AUTH_TXT} || '%'
+                 or upper(ca.auth_name)   like '%' || upper(#{AUTH_TXT}) || '%'
+                 or upper(ca.auth_name_s) like '%' || upper(#{AUTH_TXT}) || '%')
+        </if>
+
+        <if test='USE_YN != null and USE_YN != ""'>
+            and nvl(ca.user_yn, 'Y') = #{USE_YN}
+        </if>
+    </sql>
 
     <!-- ************************************************************
          권한 목록 조회
@@ -26,15 +41,7 @@
           from com_auth ca
          where 1=1
 
-        <if test='AUTH_TXT != null and AUTH_TXT != ""'>
-            and (to_char(ca.auth_id) like '%' || #{AUTH_TXT} || '%'
-                 or upper(ca.auth_name)   like '%' || upper(#{AUTH_TXT}) || '%'
-                 or upper(ca.auth_name_s) like '%' || upper(#{AUTH_TXT}) || '%')
-        </if>
-
-        <if test='USE_YN != null and USE_YN != ""'>
-            and nvl(ca.user_yn, 'Y') = #{USE_YN}
-        </if>
+        <include refid="authWhere"/>
 
          order by ca.auth_id
     </select>
@@ -166,5 +173,154 @@
                      ,sysdate, #{USER_ID}, sysdate, #{USER_ID})
               where src.use_yn = 'Y'
     </update>
+
+    <!-- ************************************************************
+         엑셀다운로드 : 권한목록 시트 (조회조건 같음)
+    ************************************************************* -->
+    <select id="selectAuthExcelList" resultType="map">
+        select /* COM11020M.selectAuthExcelList */
+               ca.auth_id
+              ,ca.auth_name
+              ,ca.auth_name_s
+              ,nvl(ca.user_yn, 'Y')         as user_yn
+              ,ca.remark
+          from com_auth ca
+         where 1=1
+        <include refid="authWhere"/>
+         order by ca.auth_id
+    </select>
+
+    <!-- ************************************************************
+         엑셀다운로드 : 메뉴목록 시트 (조회한 권한 × 사용 중인 전체 화면 메뉴)
+         - MENU_PATH : 상위 메뉴 > 메뉴 (예 : 공통관리 > 권한관리 > 사용자등록)
+         - 버튼 : 메뉴등록에서 쓰지 않는 버튼은 빈 칸, 쓰는 버튼은 권한 지정 Y / N
+    ************************************************************* -->
+    <select id="selectAuthMenuExcelList" resultType="map">
+        with mp as (
+               select m.menu_id
+                     ,substr(sys_connect_by_path(m.child_menu_nm, ' > '), 4) as menu_path
+                 from com_menu m
+                start with m.child_menu_level = 1
+              connect by nocycle prior m.child_menu_cd = m.parent_menu_cd
+        )
+        select /* COM11020M.selectAuthMenuExcelList */
+               ca.auth_name
+              ,mp.menu_path
+              ,regexp_replace(cm.child_page_ulr, '^.*::|\.xfdl$', '')                as program_id
+              ,case when cam.menu_id is not null and nvl(cam.user_yn, 'Y') = 'Y' then 'Y' else 'N' end as use_yn
+              ,case when nvl(cm.btn_search_yn, 'N') = 'Y' then nvl(cam.btn_search_yn, 'N') end       as btn_search_yn
+              ,case when nvl(cm.btn_search_init_yn, 'N') = 'Y' then nvl(cam.btn_search_init_yn, 'N') end  as btn_search_init_yn
+              ,case when nvl(cm.btn_save_yn, 'N') = 'Y' then nvl(cam.btn_save_yn, 'N') end         as btn_save_yn
+              ,case when nvl(cm.btn_add_row_yn, 'N') = 'Y' then nvl(cam.btn_add_row_yn, 'N') end      as btn_add_row_yn
+              ,case when nvl(cm.btn_del_row_yn, 'N') = 'Y' then nvl(cam.btn_del_row_yn, 'N') end      as btn_del_row_yn
+              ,case when nvl(cm.btn_excel_down_yn, 'N') = 'Y' then nvl(cam.btn_excel_down_yn, 'N') end   as btn_excel_down_yn
+              ,case when nvl(cm.btn_excel_up_yn, 'N') = 'Y' then nvl(cam.btn_excel_up_yn, 'N') end     as btn_excel_up_yn
+              ,case when nvl(cm.btn_print_yn, 'N') = 'Y' then nvl(cam.btn_print_yn, 'N') end        as btn_print_yn
+              ,case when nvl(cm.btn_batch_yn, 'N') = 'Y' then nvl(cam.btn_batch_yn, 'N') end        as btn_batch_yn
+          from com_auth ca
+          join com_menu cm
+            on cm.child_page_ulr is not null
+           and nvl(cm.user_yn, 'Y') = 'Y'
+          left outer join mp
+            on mp.menu_id = cm.menu_id
+          left outer join com_auth_menu cam
+            on cam.auth_id = ca.auth_id
+           and cam.menu_id = cm.menu_id
+         where 1=1
+        <include refid="authWhere"/>
+         order by ca.auth_id, cm.child_menu_seq, cm.menu_id
+    </select>
+
+    <!-- 엑셀업로드 확인 : 등록된 권한명 · 메뉴 프로그램ID -->
+    <select id="selectAuthNameList" resultType="string">
+        select /* COM11020M.selectAuthNameList */ distinct ca.auth_name from com_auth ca
+    </select>
+
+    <select id="selectMenuProgramList" resultType="string">
+        select /* COM11020M.selectMenuProgramList */ distinct upper(regexp_replace(cm.child_page_ulr, '^.*::|\.xfdl$', ''))
+          from com_menu cm
+         where cm.child_page_ulr is not null
+    </select>
+
+    <!-- =========================================================
+         엑셀업로드 : 권한 (권한명 기준 MERGE, 같은 권한명이 여러 개면 가장 작은 권한ID)
+    ========================================================= -->
+    <insert id="insertUploadAuth" parameterType="map">
+        merge /* COM11020M.insertUploadAuth */ into com_auth ca
+        using (select (select min(x.auth_id) from com_auth x where x.auth_name = #{AUTH_NAME}) as auth_id
+                 from dual) src
+           on (ca.auth_id = src.auth_id)
+         when matched then
+              update set ca.auth_name_s = #{AUTH_NAME_S}
+                        ,ca.user_yn     = nvl(#{USER_YN}, ca.user_yn)
+                        ,ca.remark      = case when #{REMARK_KEEP} = 'Y' then ca.remark else #{REMARK} end
+                        ,ca.update_date = sysdate
+                        ,ca.update_by   = #{USER_ID}
+         when not matched then
+              insert (auth_name, auth_name_s, user_yn, remark, create_date, create_by, update_date, update_by)
+              values (#{AUTH_NAME}, #{AUTH_NAME_S}, nvl(#{USER_YN}, 'Y'), case when #{REMARK_KEEP} = 'Y' then null else #{REMARK} end, sysdate, #{USER_ID}, sysdate, #{USER_ID})
+    </insert>
+
+    <!-- =========================================================
+         엑셀업로드 : 권한별 메뉴 (권한명 + 프로그램ID → 권한ID · 메뉴ID)
+         - 사용 Y : 등록 · 수정 / 사용 N : 삭제 / 사용 null (엑셀에 사용 칸 없고 버튼 Y 없음) : 그대로
+         - 버튼 null (엑셀에 그 칸 없음) : 기존 값 유지 (새 메뉴는 N), 메뉴등록에서 쓰지 않는 버튼은 N
+    ========================================================= -->
+    <insert id="insertUploadAuthMenu" parameterType="map">
+        merge /* COM11020M.insertUploadAuthMenu */ into com_auth_menu cam
+        using (select (select min(x.auth_id) from com_auth x where x.auth_name = #{AUTH_NAME}) as auth_id
+                     ,cm.menu_id
+                     ,#{USE_YN} as use_yn
+                     ,nvl(cm.btn_search_yn, 'N') as menu_btn_search_yn
+                     ,#{BTN_SEARCH_YN} as up_btn_search_yn
+                     ,nvl(cm.btn_search_init_yn, 'N') as menu_btn_search_init_yn
+                     ,#{BTN_SEARCH_INIT_YN} as up_btn_search_init_yn
+                     ,nvl(cm.btn_save_yn, 'N') as menu_btn_save_yn
+                     ,#{BTN_SAVE_YN} as up_btn_save_yn
+                     ,nvl(cm.btn_add_row_yn, 'N') as menu_btn_add_row_yn
+                     ,#{BTN_ADD_ROW_YN} as up_btn_add_row_yn
+                     ,nvl(cm.btn_del_row_yn, 'N') as menu_btn_del_row_yn
+                     ,#{BTN_DEL_ROW_YN} as up_btn_del_row_yn
+                     ,nvl(cm.btn_excel_down_yn, 'N') as menu_btn_excel_down_yn
+                     ,#{BTN_EXCEL_DOWN_YN} as up_btn_excel_down_yn
+                     ,nvl(cm.btn_excel_up_yn, 'N') as menu_btn_excel_up_yn
+                     ,#{BTN_EXCEL_UP_YN} as up_btn_excel_up_yn
+                     ,nvl(cm.btn_print_yn, 'N') as menu_btn_print_yn
+                     ,#{BTN_PRINT_YN} as up_btn_print_yn
+                     ,nvl(cm.btn_batch_yn, 'N') as menu_btn_batch_yn
+                     ,#{BTN_BATCH_YN} as up_btn_batch_yn
+                 from com_menu cm
+                where upper(regexp_replace(cm.child_page_ulr, '^.*::|\.xfdl$', '')) = #{PROGRAM_ID}
+                  and rownum = 1) src
+           on (cam.auth_id = src.auth_id and cam.menu_id = src.menu_id)
+         when matched then
+              update set cam.user_yn            = 'Y'
+                        ,cam.btn_search_yn      = case when src.menu_btn_search_yn = 'Y' and nvl(src.up_btn_search_yn, cam.btn_search_yn) = 'Y' then 'Y' else 'N' end
+                        ,cam.btn_search_init_yn = case when src.menu_btn_search_init_yn = 'Y' and nvl(src.up_btn_search_init_yn, cam.btn_search_init_yn) = 'Y' then 'Y' else 'N' end
+                        ,cam.btn_save_yn        = case when src.menu_btn_save_yn = 'Y' and nvl(src.up_btn_save_yn, cam.btn_save_yn) = 'Y' then 'Y' else 'N' end
+                        ,cam.btn_add_row_yn     = case when src.menu_btn_add_row_yn = 'Y' and nvl(src.up_btn_add_row_yn, cam.btn_add_row_yn) = 'Y' then 'Y' else 'N' end
+                        ,cam.btn_del_row_yn     = case when src.menu_btn_del_row_yn = 'Y' and nvl(src.up_btn_del_row_yn, cam.btn_del_row_yn) = 'Y' then 'Y' else 'N' end
+                        ,cam.btn_excel_down_yn  = case when src.menu_btn_excel_down_yn = 'Y' and nvl(src.up_btn_excel_down_yn, cam.btn_excel_down_yn) = 'Y' then 'Y' else 'N' end
+                        ,cam.btn_excel_up_yn    = case when src.menu_btn_excel_up_yn = 'Y' and nvl(src.up_btn_excel_up_yn, cam.btn_excel_up_yn) = 'Y' then 'Y' else 'N' end
+                        ,cam.btn_print_yn       = case when src.menu_btn_print_yn = 'Y' and nvl(src.up_btn_print_yn, cam.btn_print_yn) = 'Y' then 'Y' else 'N' end
+                        ,cam.btn_batch_yn       = case when src.menu_btn_batch_yn = 'Y' and nvl(src.up_btn_batch_yn, cam.btn_batch_yn) = 'Y' then 'Y' else 'N' end
+                        ,cam.update_date        = sysdate
+                        ,cam.update_by          = #{USER_ID}
+              delete where src.use_yn != 'Y'
+         when not matched then
+              insert (auth_id, menu_id, user_yn, btn_search_yn, btn_search_init_yn, btn_save_yn, btn_add_row_yn, btn_del_row_yn, btn_excel_down_yn, btn_excel_up_yn, btn_print_yn, btn_batch_yn, create_date, create_by, update_date, update_by)
+              values (src.auth_id, src.menu_id, 'Y'
+                     ,case when src.menu_btn_search_yn = 'Y' and src.up_btn_search_yn = 'Y' then 'Y' else 'N' end
+                     ,case when src.menu_btn_search_init_yn = 'Y' and src.up_btn_search_init_yn = 'Y' then 'Y' else 'N' end
+                     ,case when src.menu_btn_save_yn = 'Y' and src.up_btn_save_yn = 'Y' then 'Y' else 'N' end
+                     ,case when src.menu_btn_add_row_yn = 'Y' and src.up_btn_add_row_yn = 'Y' then 'Y' else 'N' end
+                     ,case when src.menu_btn_del_row_yn = 'Y' and src.up_btn_del_row_yn = 'Y' then 'Y' else 'N' end
+                     ,case when src.menu_btn_excel_down_yn = 'Y' and src.up_btn_excel_down_yn = 'Y' then 'Y' else 'N' end
+                     ,case when src.menu_btn_excel_up_yn = 'Y' and src.up_btn_excel_up_yn = 'Y' then 'Y' else 'N' end
+                     ,case when src.menu_btn_print_yn = 'Y' and src.up_btn_print_yn = 'Y' then 'Y' else 'N' end
+                     ,case when src.menu_btn_batch_yn = 'Y' and src.up_btn_batch_yn = 'Y' then 'Y' else 'N' end
+                     ,sysdate, #{USER_ID}, sysdate, #{USER_ID})
+              where src.use_yn = 'Y'
+    </insert>
 
 </mapper>

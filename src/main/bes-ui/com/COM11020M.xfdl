@@ -39,8 +39,8 @@
               <Static id="sta_titleCnt" taborder="2" text="| 0건" left="sta_gridTitle:4" top="4" width="40" height="24" cssclass="font_WF_titleCnt" fittocontents="width" verticalAlign="middle"/>
               <Button id="btn_delRow" taborder="6" text="행삭제" top="4" width="68" height="24" right="4" tooltiptext="행삭제" onclick="fn_del_row_auth" cssclass="btn_WF_delRow"/>
               <Button id="btn_addRow" taborder="5" text="행추가" top="4" width="68" height="24" right="btn_delRow:2" tooltiptext="행추가" onclick="fn_add_row_auth" cssclass="btn_WF_addRow"/>
-              <Button id="btn_excel_down" taborder="4" text="엑셀다운로드" top="4" width="100" height="24" right="btn_addRow:2" tooltiptext="엑셀다운로드" onclick="fn_excel_down_auth" cssclass="btn_WF_excelDown"/>
-              <Button id="btn_excel_up" taborder="3" text="엑셀업로드" top="4" width="100" height="24" right="btn_excel_down:2" tooltiptext="엑셀업로드" onclick="fn_excel_up_auth" cssclass="btn_WF_excelUp"/>
+              <Button id="btn_excel_down" taborder="4" text="엑셀다운로드" top="4" width="100" height="24" right="btn_addRow:2" tooltiptext="권한 목록 · 메뉴 목록 전체를 엑셀 시트 2개로 다운로드" onclick="fn_excel_down_auth" cssclass="btn_WF_excelDown"/>
+              <Button id="btn_excel_up" taborder="3" text="엑셀업로드" top="4" width="100" height="24" right="btn_excel_down:2" tooltiptext="엑셀 템플릿 다운로드 · 엑셀 업로드 선택" onclick="fn_excel_up_menu" cssclass="btn_WF_excelUp"/>
             </Layout>
           </Layouts>
         </Div>
@@ -94,7 +94,6 @@
               <Static id="sta_gridTitle" taborder="1" text="메뉴 목록" left="btn_gridTitle:5" top="4" width="68" height="24" cssclass="font_WF_listTitle" fittocontents="width" verticalAlign="middle"/>
               <Static id="sta_titleCnt" taborder="2" text="| 0건" left="sta_gridTitle:4" top="4" width="40" height="24" cssclass="font_WF_titleCnt" fittocontents="width" verticalAlign="middle"/>
               <Static id="sta_selAuth" taborder="3" text="" left="sta_titleCnt:12" top="4" width="400" height="24" cssclass="font_WF_titleCnt" verticalAlign="middle"/>
-              <Button id="btn_excel_down" taborder="4" text="엑셀다운로드" top="4" width="100" height="24" right="4" tooltiptext="엑셀다운로드" onclick="fn_excel_down_menu" cssclass="btn_WF_excelDown"/>
             </Layout>
           </Layouts>
         </Div>
@@ -153,6 +152,95 @@
             </Format>
           </Formats>
         </Grid>
+        <!-- 엑셀업로드 버튼 메뉴 : 템플릿 다운로드 · 엑셀 업로드 (버튼 아래에 표시) -->
+        <PopupMenu id="pmnu_excelUp" taborder="98" left="0" top="0" width="170" height="60" visible="false" innerdataset="ds_pmnuExcelUp" captioncolumn="CAPTION" idcolumn="ID" levelcolumn="LEVEL" onmenuclick="fn_pmnuExcelUp_onmenuclick"/>
+        <!-- 엑셀다운로드 전용 (숨김) : 권한목록 · 메뉴목록 시트 -->
+        <Grid id="grd_excelAuth" taborder="99" left="10" top="10" width="400" height="100" binddataset="ds_excelAuth" visible="false" autofittype="none">
+          <Formats>
+            <Format id="default">
+              <Columns>
+                <Column size="70"/>
+                <Column size="160"/>
+                <Column size="120"/>
+                <Column size="70"/>
+                <Column size="250"/>
+              </Columns>
+              <Rows>
+                <Row size="24" band="head"/>
+                <Row size="24"/>
+              </Rows>
+              <Band id="head">
+                <Cell text="권한ID"/>
+                <Cell col="1" text="권한명"/>
+                <Cell col="2" text="약칭"/>
+                <Cell col="3" text="사용여부"/>
+                <Cell col="4" text="비고"/>
+              </Band>
+              <Band id="body">
+                <Cell text="bind:AUTH_ID"/>
+                <Cell col="1" text="bind:AUTH_NAME"/>
+                <Cell col="2" text="bind:AUTH_NAME_S"/>
+                <Cell col="3" text="bind:USER_YN"/>
+                <Cell col="4" text="bind:REMARK"/>
+              </Band>
+            </Format>
+          </Formats>
+        </Grid>
+        <Grid id="grd_excelMenu" taborder="99" left="10" top="10" width="400" height="100" binddataset="ds_excelMenu" visible="false" autofittype="none">
+          <Formats>
+            <Format id="default">
+              <Columns>
+                <Column size="140"/>
+                <Column size="260"/>
+                <Column size="100"/>
+                <Column size="50"/>
+                <Column size="60"/>
+                <Column size="60"/>
+                <Column size="60"/>
+                <Column size="60"/>
+                <Column size="60"/>
+                <Column size="60"/>
+                <Column size="60"/>
+                <Column size="60"/>
+                <Column size="60"/>
+              </Columns>
+              <Rows>
+                <Row size="24" band="head"/>
+                <Row size="24"/>
+              </Rows>
+              <Band id="head">
+                <Cell text="권한명"/>
+                <Cell col="1" text="메뉴"/>
+                <Cell col="2" text="프로그램ID"/>
+                <Cell col="3" text="사용"/>
+                <Cell col="4" text="조회"/>
+                <Cell col="5" text="초기화"/>
+                <Cell col="6" text="저장"/>
+                <Cell col="7" text="행추가"/>
+                <Cell col="8" text="행삭제"/>
+                <Cell col="9" text="엑셀다운"/>
+                <Cell col="10" text="엑셀업로드"/>
+                <Cell col="11" text="출력"/>
+                <Cell col="12" text="처리"/>
+              </Band>
+              <Band id="body">
+                <Cell text="bind:AUTH_NAME"/>
+                <Cell col="1" text="bind:MENU_PATH"/>
+                <Cell col="2" text="bind:PROGRAM_ID"/>
+                <Cell col="3" text="bind:USE_YN"/>
+                <Cell col="4" text="bind:BTN_SEARCH_YN"/>
+                <Cell col="5" text="bind:BTN_SEARCH_INIT_YN"/>
+                <Cell col="6" text="bind:BTN_SAVE_YN"/>
+                <Cell col="7" text="bind:BTN_ADD_ROW_YN"/>
+                <Cell col="8" text="bind:BTN_DEL_ROW_YN"/>
+                <Cell col="9" text="bind:BTN_EXCEL_DOWN_YN"/>
+                <Cell col="10" text="bind:BTN_EXCEL_UP_YN"/>
+                <Cell col="11" text="bind:BTN_PRINT_YN"/>
+                <Cell col="12" text="bind:BTN_BATCH_YN"/>
+              </Band>
+            </Format>
+          </Formats>
+        </Grid>
       </Layout>
     </Layouts>
     <Script type="xscript5.1"><![CDATA[/***************************************************************************************
@@ -173,6 +261,12 @@
  *---------------------------------------------------------------------------------------
  * 2026-12-03        Built1            최초작성 (코드등록 COM10010M 기준 마스터 · 디테일, 디자인 시안 A : 위 / 아래)
  * 2026-12-03        Built1            폴더 메뉴 사용 체크 숨김 (로그인 메뉴는 사용자등록 COM11010M 권한 기준, 상위 폴더 자동 표시)
+ * 2026-12-04        Built1            조회조건 입력칸 넓이 고정 (권한 160, 사용여부 100 : 사용자등록과 같음), 메뉴 목록 옆 선택 권한 표시 삭제
+ *                                     엑셀다운로드 : 권한목록 · 메뉴목록(조회한 권한 전체) 시트 2개, 메뉴 목록 엑셀다운로드 버튼 삭제
+ *                                     엑셀업로드 : 권한목록 · 메뉴목록 시트 2개 한 번에 저장 (같은 권한명은 덮어쓰기, uploadAuth.do)
+ * 2026-12-04        Built1            엑셀업로드 메뉴목록을 못 읽던 문제 : 권한목록은 XENI, 메뉴목록은 서버에 올라간 같은 파일을 서버(POI)에서 읽음 (readExcelSheet.do)
+ * 2026-12-04        Built1            [엑셀업로드] 버튼 아래 메뉴 : 엑셀 템플릿 다운로드 (template\COM11020M_template.xlsx, 샘플 2줄) · 엑셀 업로드
+ *                                     시트는 이름으로 찾음 (서버에서 두 시트 모두 읽음), [샘플] 줄 제외, 엑셀에 없는 칸은 기존 값 유지
  ***************************************************************************************/
 
 
@@ -198,6 +292,15 @@ this.fv_loading   = false;
 // 메뉴 사용 · 버튼 자동 변경 중 (oncolumnchanged 재호출 방지)
 this.fv_menuSync  = false;
 
+// 엑셀 시트 이름 (다운로드 · 업로드 같은 이름, 공백 없이)
+this.fv_sheetAuth = "권한목록";
+this.fv_sheetMenu = "메뉴목록";
+
+// 엑셀 업로드 템플릿 (src\main\webapp\template, 샘플 줄 2줄 · 노란 바탕 · 권한명 [샘플] 로 시작 → 업로드 제외)
+this.fv_templateUrl  = "svcUrl::template/COM11020M_template.xlsx";
+this.fv_templateName = "권한등록_업로드템플릿.xlsx";
+this.fv_samplePrefix = "[샘플]";
+
 // 버튼 컬럼 (화면 ds_menu · 서버 com_auth_menu 같은 이름, MENU_ + 이름 : 메뉴등록에서 지정한 사용 가능 버튼)
 this.fv_btnCols   = ["BTN_SEARCH_YN", "BTN_SEARCH_INIT_YN", "BTN_SAVE_YN", "BTN_ADD_ROW_YN", "BTN_DEL_ROW_YN",
                      "BTN_EXCEL_DOWN_YN", "BTN_EXCEL_UP_YN", "BTN_PRINT_YN", "BTN_BATCH_YN"];
@@ -217,8 +320,8 @@ this.fn_init = function(obj:Form, e:nexacro.LoadEventInfo)
     // 화면 제목 옆 프로그램ID 표시 (프로파일 PGM_ID_SHOW_USER_LIST 사용자만)
     this.gfn_showProgramId(this);
 
-    // 조회조건 표준 배치 (한 줄 3칸 균등, 공통 gfn_searchLayout)
-    this.gfn_searchLayout(this.div_search, [["sta_auth_txt", "edt_auth_txt"], ["sta_use_yn", "cbo_use_yn"]]);
+    // 조회조건 표준 배치 (공통 gfn_searchLayout), 입력칸 넓이 고정 : 권한 160, 사용여부 100 (사용자등록과 같음)
+    this.gfn_searchLayout(this.div_search, [["sta_auth_txt", "edt_auth_txt"], ["sta_use_yn", "cbo_use_yn"]], { inputW : [160, 100] });
 
     // 조회조건 공통코드
     this.gfn_getCode(this, "ds_cbo_use_yn", "YN_CD", "", "Y");   // 사용여부 (전체 포함)
@@ -369,35 +472,275 @@ this.fn_del_row_auth = function(obj, e)
 
 
 /**
- * @description  권한 목록 엑셀다운로드 (파일명 : 화면 제목_일시.xlsx, 체크박스 컬럼 제외)
+ * @description  엑셀다운로드 : 조회조건에 맞는 권한 전체를 시트 2개로 (파일명 : 화면 제목_일시.xlsx)
+ *               - 권한목록 : 권한ID · 권한명 · 약칭 · 사용여부 · 비고
+ *               - 메뉴목록 : 권한별 전체 화면 메뉴 (권한명 · 메뉴 경로 · 프로그램ID · 사용 · 버튼 9개, 메뉴등록에서 쓰지 않는 버튼은 빈 칸)
+ *               - 서버에서 다시 조회해서 내려받음 (화면에 선택한 권한만이 아니라 전체), 엑셀업로드 양식으로 그대로 사용
  * @event        div_titleAuth.btn_excel_down : onclick
  * @see          gfn_excelExport
  */
 this.fn_excel_down_auth = function(obj, e)
 {
-    this.gfn_excelExport(this.grd_auth);
+    this.fn_setSearch("");
+
+    this.gfn_transaction("selectExcelList", this.fv_svcUrl + "selectExcelList.do", "inSearch=ds_search",
+                         "ds_excelAuth=outSelectAuthExcelList ds_excelMenu=outSelectAuthMenuExcelList", "", "fn_callBack");
 };
 
 
 /**
- * @description  권한 목록 엑셀업로드 (1행 제목 = 그리드 머리글, 엑셀다운로드한 파일을 양식으로 사용), 확인 후 [저장]
+ * @description  [엑셀업로드] 버튼 : 버튼 아래에 메뉴 표시 (엑셀 템플릿 다운로드 · 엑셀 업로드)
  * @event        div_titleAuth.btn_excel_up : onclick
- * @see          gfn_excelImport
+ */
+this.fn_excel_up_menu = function(obj, e)
+{
+    this.pmnu_excelUp.trackPopupByComponent(obj, 0, obj.getOffsetHeight());
+};
+
+
+/**
+ * @description  엑셀업로드 버튼 메뉴 선택
+ *               - TEMPLATE : 엑셀 템플릿 다운로드 (샘플 2줄, 노란 바탕)
+ *               - UPLOAD   : 엑셀 업로드
+ * @event        pmnu_excelUp : onmenuclick
+ */
+this.fn_pmnuExcelUp_onmenuclick = function(obj, e)
+{
+    if (e.id == "TEMPLATE") this.fn_excel_template();
+    if (e.id == "UPLOAD")   this.fn_excel_up_auth();
+};
+
+
+/**
+ * @description  엑셀 템플릿 다운로드 (서버 정적 파일 template\COM11020M_template.xlsx → 권한등록_업로드템플릿.xlsx)
+ *               - 권한목록 · 메뉴목록 시트에 샘플 2줄 (노란 바탕, 권한명 [샘플] 로 시작 : 업로드 제외), 작성방법 시트
+ */
+this.fn_excel_template = function()
+{
+    this.fdn_template.set_downloadfilename(this.fv_templateName);
+    this.fdn_template.download(this.fv_templateUrl);
+};
+
+
+/**
+ * @description  엑셀업로드 : 권한목록 · 메뉴목록 시트 2개를 한 번에 읽어서 확인 후 저장
+ *               - 엑셀다운로드한 파일을 양식으로 사용 (1행 제목, 시트 이름 권한목록 · 메뉴목록)
+ *               - 권한명으로 연결 : 같은 권한명이 있으면 덮어쓰기, 없으면 새로 등록 (권한ID 는 자동 번호)
+ *               - 메뉴는 프로그램ID 로 연결, 사용 N 이면 삭제
+ *               - 저장하지 않은 변경이 있으면 먼저 확인 (NM-CNF-10060, 업로드 후 다시 조회하므로 변경 내용은 취소됨)
+ * @event        pmnu_excelUp : onmenuclick (엑셀 업로드)
  */
 this.fn_excel_up_auth = function(obj, e)
 {
-    this.gfn_excelImport(this.grd_auth, "fn_excelImportCallback");
+    if (this.fn_isChanged())
+    {
+        this.fv_pending = "excelUp";
+        this.gfn_msgBox("NM-CNF-10060", null, "fn_msgCallback", "YN");   // 변경사항이 존재합니다. 계속하시겠습니까?
+        return;
+    }
+
+    this.fn_excelImport();
 };
 
 
 /**
- * @description  메뉴 목록 엑셀다운로드
- * @event        div_titleMenu.btn_excel_down : onclick
- * @see          gfn_excelExport
+ * @description  엑셀 파일 선택 → 서버에 올림 (XENI) → 서버에서 시트 이름으로 두 시트 모두 읽음 (readExcelSheet.do)
+ *               - XENI 는 파일을 올리는 용도 (권한목록 시트 첫 칸만 읽음)
+ *               - XENI 는 두 번째 시트를 첫 시트 줄 수만큼만 읽어서 (2026-12-04 확인) 시트 내용은 서버(POI)에서 읽음
+ *               - 시트는 순서가 아니라 이름(권한목록 · 메뉴목록)으로 찾음
+ * @see          fn_excelImportApply
  */
-this.fn_excel_down_menu = function(obj, e)
+this.fn_excelImport = function()
 {
-    this.gfn_excelExport(this.grd_menu);
+    var objTmp = this._gfn_getTempDs("ds_impUpload", []);
+    objTmp.clearData();
+
+    var objImp = new nexacro.ExcelImportObject("besExcelImpAuth_" + (new Date()).getTime(), this);
+    objImp.set_importurl(this._gfv_excelUrl);
+    objImp.set_importtype(nexacro.ImportTypes.EXCEL2007);
+    objImp.set_filefilter("Excel (*.xlsx)|*.xlsx");
+
+    objImp.addEventHandler("onsuccess", function(obj, e)
+    {
+        trace("[엑셀 업로드] 서버 파일 : " + e.url);
+
+        if (this.gfn_isNull(e.url))
+        {
+            this.gfn_msgBox("NM-ALT-10310");   // 엑셀 파일을 읽을 수 없습니다. 파일명에 특수문자( [ ] ( ) ; 등)가 없는지, xlsx 파일인지 확인해 주세요.
+            return;
+        }
+
+        // 두 시트 모두 서버에서 읽음
+        var objFile = this._gfn_getTempDs("ds_excelFile", ["FILE_URL", "SHEET_NAME"]);
+        objFile.clearData();
+
+        var nRow = objFile.addRow();
+        objFile.setColumn(nRow, "FILE_URL"  , String(e.url));
+        objFile.setColumn(nRow, "SHEET_NAME", this.fv_sheetAuth + "," + this.fv_sheetMenu);
+
+        this._gfn_getTempDs("ds_impAuth", []);
+        this._gfn_getTempDs("ds_impMenu", []);
+        this._gfn_getTempDs("ds_impInfo", []);
+
+        this.gfn_transaction("readExcelSheet", this.fv_svcUrl + "readExcelSheet.do", "inFile=ds_excelFile",
+                             "ds_impAuth=outSheet1 ds_impMenu=outSheet2 ds_impInfo=outSheetInfo", "", "fn_callBack");
+    }, this);
+
+    objImp.addEventHandler("onerror", function(obj, e)
+    {
+        // 권한목록 시트가 없을 때도 여기로 옴 (XENI 가 시트를 찾지 못함)
+        trace("[엑셀 업로드] 오류 : " + e.statuscode + " " + e.errortype + " " + e.errormsg);
+        this.gfn_msgBox("NM-ALT-10370", [this.fv_sheetAuth]);   // 엑셀 파일에서 {1} 시트를 읽을 수 없습니다. 시트 이름과 파일(xlsx, 파일명 특수문자 없음)을 확인해 주세요.
+    }, this);
+
+    objImp.importData("", "[command=getsheetdata;output=output1;body=" + this.fv_sheetAuth + "!A1:A1]", "ds_impUpload=output1");
+};
+
+
+/**
+ * @description  읽은 엑셀 → 저장용 Dataset (ds_upAuth · ds_upMenu) 정리 후 저장 확인 (NM-CNF-10090)
+ *               - 제목(1행)으로 컬럼 연결 (순서 무관, 공백 · * 무시, 모르는 제목 · 남는 칸은 무시), 빈 줄 · [샘플] 줄 제외
+ *               - Y · 1 · TRUE · 예 · 사용 · O · V → Y, 그 외 N / 버튼이 하나라도 Y 이면 사용 Y
+ *               - 엑셀에 없는 칸 : 기존 값 유지 (사용여부 · 비고 · 사용 · 버튼, 새 권한 · 메뉴는 사용여부 Y · 버튼 N)
+ *               - 확인 : 필수 제목 없음 (NM-ALT-10320), 권한명 · 약칭 필수 (NM-ALT-10070), 권한명 중복 (NM-ALT-10120), 데이터 없음 (NM-ALT-10290)
+ */
+this.fn_excelImportApply = function(objAuth, objMenu)
+{
+    var objUpAuth = this.ds_upAuth;
+    var objUpMenu = this.ds_upMenu;
+    objUpAuth.clearData();
+    objUpMenu.clearData();
+
+    // 1) 권한목록 (시트가 없거나 제목만 있으면 건너뜀 : 메뉴만 수정 가능)
+    if (objAuth && objAuth.rowcount >= 2)
+    {
+        var objMap = this.fn_excelHeadMap(objAuth, { "권한명" : "AUTH_NAME", "약칭" : "AUTH_NAME_S", "사용여부" : "USER_YN", "비고" : "REMARK" });
+        if (!objMap["AUTH_NAME"] || !objMap["AUTH_NAME_S"])
+        {
+            this.gfn_msgBox("NM-ALT-10320");   // 엑셀 첫 줄의 제목과 맞는 항목이 없습니다. 엑셀다운로드한 파일을 양식으로 사용해 주세요.
+            return;
+        }
+
+        var objSeen = {};
+        for (var r = 1; r < objAuth.rowcount; r++)
+        {
+            var sName  = this.fn_excelText(objAuth, r, objMap["AUTH_NAME"]);
+            var sShort = this.fn_excelText(objAuth, r, objMap["AUTH_NAME_S"]);
+            var sRemk  = this.fn_excelText(objAuth, r, objMap["REMARK"]);
+            var sUse   = this.fn_excelText(objAuth, r, objMap["USER_YN"]);
+
+            if (sName == "" && sShort == "" && sRemk == "") continue;   // 빈 줄
+            if (sName.indexOf(this.fv_samplePrefix) == 0) continue;     // 샘플 줄
+
+            var sRowTxt = this.fv_sheetAuth + " " + (r + 1);
+            if (sName  == "") { this.gfn_msgBox("NM-ALT-10070", [sRowTxt, "권한명"]); return; }   // {1}행의 {2} 항목은 필수입니다.
+            if (sShort == "") { this.gfn_msgBox("NM-ALT-10070", [sRowTxt, "약칭"]);   return; }   // {1}행의 {2} 항목은 필수입니다.
+
+            if (objSeen[sName]) { this.gfn_msgBox("NM-ALT-10120", ["권한명", sName]); return; }   // 중복된 {1}입니다. {2}
+            objSeen[sName] = true;
+
+            var nRow = objUpAuth.addRow();
+            objUpAuth.setColumn(nRow, "AUTH_NAME"  , sName);
+            objUpAuth.setColumn(nRow, "AUTH_NAME_S", sShort);
+            objUpAuth.setColumn(nRow, "USER_YN"    , (!objMap["USER_YN"] || sUse == "") ? "" : this.fn_excelYn(sUse));   // 칸 없음 · 빈 값 : 기존 값 유지
+            objUpAuth.setColumn(nRow, "REMARK"     , sRemk);
+            objUpAuth.setColumn(nRow, "REMARK_KEEP", objMap["REMARK"] ? "N" : "Y");                                       // 비고 칸 없음 : 기존 비고 유지
+        }
+    }
+
+    // 2) 메뉴목록 (시트가 없거나 제목만 있으면 권한만 저장)
+    if (objMenu && objMenu.rowcount >= 2)
+    {
+        var arrBtn = this.fv_btnCols;
+        var objCol = { "권한명" : "AUTH_NAME", "프로그램ID" : "PROGRAM_ID", "사용" : "USE_YN" };
+        var arrTxt = ["조회", "초기화", "저장", "행추가", "행삭제", "엑셀다운", "엑셀업로드", "출력", "처리"];
+        for (var b = 0; b < arrBtn.length; b++) objCol[arrTxt[b]] = arrBtn[b];
+
+        var objMMap = this.fn_excelHeadMap(objMenu, objCol);
+        if (!objMMap["AUTH_NAME"] || !objMMap["PROGRAM_ID"])
+        {
+            this.gfn_msgBox("NM-ALT-10320");   // 엑셀 첫 줄의 제목과 맞는 항목이 없습니다. 엑셀다운로드한 파일을 양식으로 사용해 주세요.
+            return;
+        }
+
+        for (var m = 1; m < objMenu.rowcount; m++)
+        {
+            var sAuth = this.fn_excelText(objMenu, m, objMMap["AUTH_NAME"]);
+            var sPgm  = this.fn_excelText(objMenu, m, objMMap["PROGRAM_ID"]).toUpperCase();
+            if (sAuth == "" || sPgm == "") continue;                    // 빈 줄 · 폴더
+            if (sAuth.indexOf(this.fv_samplePrefix) == 0) continue;     // 샘플 줄
+
+            var nMRow = objUpMenu.addRow();
+            var bAny  = false;
+
+            objUpMenu.setColumn(nMRow, "AUTH_NAME" , sAuth);
+            objUpMenu.setColumn(nMRow, "PROGRAM_ID", sPgm);
+
+            for (var k = 0; k < arrBtn.length; k++)
+            {
+                // 칸 없음 : 빈 값 (서버에서 기존 값 유지), 칸 있음 : Y / N
+                var sYn = objMMap[arrBtn[k]] ? this.fn_excelYn(this.fn_excelText(objMenu, m, objMMap[arrBtn[k]])) : "";
+                if (sYn == "Y") bAny = true;
+                objUpMenu.setColumn(nMRow, arrBtn[k], sYn);
+            }
+
+            // 사용 : 버튼이 하나라도 Y 이면 Y, 사용 칸이 없으면 그대로 (빈 값)
+            var sUseYn = objMMap["USE_YN"] ? this.fn_excelYn(this.fn_excelText(objMenu, m, objMMap["USE_YN"])) : "";
+            objUpMenu.setColumn(nMRow, "USE_YN", bAny ? "Y" : sUseYn);
+        }
+    }
+
+    if (objUpAuth.rowcount == 0 && objUpMenu.rowcount == 0)
+    {
+        this.gfn_msgBox("NM-ALT-10290");   // 엑셀 파일에 불러올 데이터가 없습니다.
+        return;
+    }
+
+    this.fv_pending = "excelSave";
+    this.gfn_msgBox("NM-CNF-10090", [objUpAuth.rowcount, objUpMenu.rowcount], "fn_msgCallback", "YN");   // 엑셀 파일의 권한 {1}건, 메뉴 {2}건을 저장하시겠습니까? 같은 권한명은 엑셀 내용으로 덮어씁니다.
+};
+
+
+/**
+ * @description  엑셀 제목(1행) → 컬럼 연결
+ * @param        {objDs  : Dataset} 읽은 엑셀 (1행 제목)
+ * @param        {objCol : Object}  { 제목 : 저장 컬럼 }
+ * @return       {Object} { 저장 컬럼 : 엑셀 컬럼ID }
+ */
+this.fn_excelHeadMap = function(objDs, objCol)
+{
+    var objNorm = {};
+    for (var sKey in objCol) objNorm[this._gfn_excelNorm(sKey)] = objCol[sKey];
+
+    var objMap = {};
+    for (var c = 0; c < objDs.getColCount(); c++)
+    {
+        var sId   = objDs.getColID(c);
+        var sHead = this._gfn_excelNorm(objDs.getColumn(0, sId));
+        if (objNorm.hasOwnProperty(sHead) && !objMap[objNorm[sHead]]) objMap[objNorm[sHead]] = sId;
+    }
+    return objMap;
+};
+
+
+/**
+ * @description  엑셀 셀 글자 (앞뒤 공백 제거, 없으면 "")
+ */
+this.fn_excelText = function(objDs, nRow, sColId)
+{
+    if (!sColId) return "";
+    var vVal = objDs.getColumn(nRow, sColId);
+    return this.gfn_isNull(vVal) ? "" : String(vVal).trim();
+};
+
+
+/**
+ * @description  엑셀 값 → Y / N (Y · 1 · TRUE · 예 · 사용 · O · V → Y)
+ */
+this.fn_excelYn = function(sVal)
+{
+    var sUp = String(sVal || "").trim().toUpperCase();
+    return (sUp == "Y" || sUp == "1" || sUp == "TRUE" || sUp == "예" || sUp == "사용" || sUp == "O" || sUp == "V") ? "Y" : "N";
 };
 
 
@@ -433,7 +776,7 @@ this.fn_callBack = function(sSvcID, nErrCd, sErrMsg)
 
             this.ds_menu.clearData();
             this.gfn_setRowCount(this.ds_menu, this.div_titleMenu.form.sta_titleCnt);
-            this.div_titleMenu.form.sta_selAuth.set_text("");
+            this.div_titleMenu.form.sta_selAuth.set_text("");   // 신규 권한 안내 (NM-ALT-10330) 지움
 
             if (this.ds_auth.rowcount > 0)
             {
@@ -454,6 +797,32 @@ this.fn_callBack = function(sSvcID, nErrCd, sErrMsg)
             this.gfn_msgBox("NM-ALT-10000");   // 정상적으로 저장 되었습니다.
             this.fn_searchAuth();
             break;
+
+        // 엑셀다운로드 데이터 조회 → 시트 2개 다운로드
+        case "selectExcelList":
+            this.gfn_excelExport([this.grd_excelAuth, this.grd_excelMenu], "", [this.fv_sheetAuth, this.fv_sheetMenu]);
+            break;
+
+        // 엑셀업로드 : 메뉴목록 시트 (서버에서 읽음) → 저장 확인
+        case "readExcelSheet":
+            trace("[엑셀 업로드] 권한목록 " + this.ds_impAuth.rowcount + "줄, 메뉴목록 " + this.ds_impMenu.rowcount + "줄 (제목 포함)");
+
+            // 권한목록 · 메뉴목록 시트가 둘 다 없으면 안내 (하나만 있으면 있는 시트만 저장)
+            if (this.ds_impInfo.findRow("EXIST_YN", "Y") < 0)
+            {
+                this.gfn_msgBox("NM-ALT-10370", [this.fv_sheetAuth + " · " + this.fv_sheetMenu]);   // 엑셀 파일에서 {1} 시트를 읽을 수 없습니다. ...
+                return;
+            }
+            this.fn_excelImportApply(this.ds_impAuth, this.ds_impMenu);
+            break;
+
+        // 엑셀업로드 저장
+        case "uploadAuth":
+            this.ds_upAuth.clearData();
+            this.ds_upMenu.clearData();
+            this.gfn_msgBox("NM-ALT-10000");   // 정상적으로 저장 되었습니다.
+            this.fn_searchAuth();
+            break;
     }
 };
 
@@ -461,7 +830,8 @@ this.fn_callBack = function(sSvcID, nErrCd, sErrMsg)
 /**
  * @description  메시지 확인 콜백
  *               - NM-CNF-10020 (조회)           : 예 → 재조회
- *               - NM-CNF-10060 (행 이동 · 행추가) : 예 → 메뉴 변경 취소 후 진행
+ *               - NM-CNF-10060 (행 이동 · 행추가 · 엑셀업로드) : 예 → 변경 취소 후 진행
+ *               - NM-CNF-10090 (엑셀업로드 저장) : 예 → uploadAuth.do
  * @param        {sMessageNum : String} 메시지번호
  * @param        {sReturn     : String} Y : 예, N : 아니오
  */
@@ -493,17 +863,17 @@ this.fn_msgCallback = function(sMessageNum, sReturn)
         case "addAuth":
             this.fn_addAuth();
             break;
+
+        // 엑셀업로드 (변경 취소 확인 후 파일 선택)
+        case "excelUp":
+            this.fn_excelImport();
+            break;
+
+        // 엑셀업로드 저장
+        case "excelSave":
+            this.gfn_transaction("uploadAuth", this.fv_svcUrl + "uploadAuth.do", "inAuth=ds_upAuth inAuthMenu=ds_upMenu", "", "", "fn_callBack");
+            break;
     }
-};
-
-
-/**
- * @description  엑셀업로드 완료 후 처리 : 권한 목록 건수 갱신 (공통함수가 건수 안내 NM-INF-10020 후 호출)
- * @param        {nCount : Number} 추가한 행 수
- */
-this.fn_excelImportCallback = function(nCount)
-{
-    this.gfn_setRowCount(this.ds_auth, this.div_titleAuth.form.sta_titleCnt);
 };
 
 
@@ -530,7 +900,7 @@ this.fn_searchAuth = function()
 
 /**
  * @description  선택한 권한의 메뉴 목록 조회 (전체 메뉴 + 이 권한의 사용 · 버튼 지정)
- *               - 신규(저장 전) 권한은 서버 조회 없이 빈 목록 + 안내 (NM-ALT-10330)
+ *               - 신규(저장 전) 권한은 서버 조회 없이 빈 목록 + 메뉴 목록 제목 옆 안내 (NM-ALT-10330), 그 외에는 안내 없음
  * @param        {nRow : Number} 권한 행
  */
 this.fn_searchMenu = function(nRow)
@@ -552,7 +922,7 @@ this.fn_searchMenu = function(nRow)
         return;
     }
 
-    objSel.set_text("[ " + this.ds_auth.getColumn(nRow, "AUTH_ID") + " ] " + (this.ds_auth.getColumn(nRow, "AUTH_NAME") || ""));
+    objSel.set_text("");
 
     this.fn_setSearch(this.ds_auth.getColumn(nRow, "AUTH_ID"));
 
@@ -761,6 +1131,77 @@ this.fn_grd_oncelldblclick = function(obj, e)
         <ColumnInfo>
           <Column id="CODE" type="STRING" size="30"/>
           <Column id="CODE_NM" type="STRING" size="100"/>
+        </ColumnInfo>
+      </Dataset>
+      <Dataset id="ds_excelAuth">
+        <ColumnInfo>
+          <Column id="AUTH_ID" type="STRING" size="20"/>
+          <Column id="AUTH_NAME" type="STRING" size="200"/>
+          <Column id="AUTH_NAME_S" type="STRING" size="100"/>
+          <Column id="USER_YN" type="STRING" size="1"/>
+          <Column id="REMARK" type="STRING" size="4000"/>
+        </ColumnInfo>
+      </Dataset>
+      <Dataset id="ds_excelMenu">
+        <ColumnInfo>
+          <Column id="AUTH_NAME" type="STRING" size="200"/>
+          <Column id="MENU_PATH" type="STRING" size="400"/>
+          <Column id="PROGRAM_ID" type="STRING" size="30"/>
+          <Column id="USE_YN" type="STRING" size="1"/>
+          <Column id="BTN_SEARCH_YN" type="STRING" size="1"/>
+          <Column id="BTN_SEARCH_INIT_YN" type="STRING" size="1"/>
+          <Column id="BTN_SAVE_YN" type="STRING" size="1"/>
+          <Column id="BTN_ADD_ROW_YN" type="STRING" size="1"/>
+          <Column id="BTN_DEL_ROW_YN" type="STRING" size="1"/>
+          <Column id="BTN_EXCEL_DOWN_YN" type="STRING" size="1"/>
+          <Column id="BTN_EXCEL_UP_YN" type="STRING" size="1"/>
+          <Column id="BTN_PRINT_YN" type="STRING" size="1"/>
+          <Column id="BTN_BATCH_YN" type="STRING" size="1"/>
+        </ColumnInfo>
+      </Dataset>
+      <Dataset id="ds_pmnuExcelUp">
+        <ColumnInfo>
+          <Column id="ID" type="STRING" size="20"/>
+          <Column id="CAPTION" type="STRING" size="50"/>
+          <Column id="LEVEL" type="INT" size="4"/>
+        </ColumnInfo>
+        <Rows>
+          <Row>
+            <Col id="ID">TEMPLATE</Col>
+            <Col id="CAPTION">엑셀 템플릿 다운로드</Col>
+            <Col id="LEVEL">0</Col>
+          </Row>
+          <Row>
+            <Col id="ID">UPLOAD</Col>
+            <Col id="CAPTION">엑셀 업로드</Col>
+            <Col id="LEVEL">0</Col>
+          </Row>
+        </Rows>
+      </Dataset>
+      <FileDownTransfer id="fdn_template"/>
+      <Dataset id="ds_upAuth">
+        <ColumnInfo>
+          <Column id="AUTH_NAME" type="STRING" size="200"/>
+          <Column id="AUTH_NAME_S" type="STRING" size="100"/>
+          <Column id="USER_YN" type="STRING" size="1"/>
+          <Column id="REMARK" type="STRING" size="4000"/>
+          <Column id="REMARK_KEEP" type="STRING" size="1"/>
+        </ColumnInfo>
+      </Dataset>
+      <Dataset id="ds_upMenu">
+        <ColumnInfo>
+          <Column id="AUTH_NAME" type="STRING" size="200"/>
+          <Column id="PROGRAM_ID" type="STRING" size="30"/>
+          <Column id="USE_YN" type="STRING" size="1"/>
+          <Column id="BTN_SEARCH_YN" type="STRING" size="1"/>
+          <Column id="BTN_SEARCH_INIT_YN" type="STRING" size="1"/>
+          <Column id="BTN_SAVE_YN" type="STRING" size="1"/>
+          <Column id="BTN_ADD_ROW_YN" type="STRING" size="1"/>
+          <Column id="BTN_DEL_ROW_YN" type="STRING" size="1"/>
+          <Column id="BTN_EXCEL_DOWN_YN" type="STRING" size="1"/>
+          <Column id="BTN_EXCEL_UP_YN" type="STRING" size="1"/>
+          <Column id="BTN_PRINT_YN" type="STRING" size="1"/>
+          <Column id="BTN_BATCH_YN" type="STRING" size="1"/>
         </ColumnInfo>
       </Dataset>
     </Objects>

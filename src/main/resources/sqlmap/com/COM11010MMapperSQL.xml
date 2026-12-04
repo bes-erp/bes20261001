@@ -7,8 +7,28 @@
      - 화면 사용자ID 컬럼 = LOGIN_ID (USER_ID 는 공통 저장이 로그인 사용자로 채움 : 생성자 · 수정자)
      2026.12.03  Built1  최초 생성
      2026.12.03  Built1  비밀번호 설정(setPassword.do) 추가, 비밀번호 변경 시 로그인 유지 토큰 삭제
+     2026.12.04  Built1  비밀번호 설정 삭제 (updatePassword 는 비밀번호 초기화에서 사용)
+     2026.12.04  Built1  엑셀다운로드 사용자권한 시트(selectUserAuthExcelList) 추가, 사용자 조회조건 userWhere 로 분리
 ************************************************************* -->
 <mapper namespace="COM11010M">
+
+    <!-- 사용자 조회조건 (사용자 목록 · 엑셀다운로드 같음) : USER_TXT 사용자ID · 사용자명, AUTH_ID 권한, USE_YN 사용여부 -->
+    <sql id="userWhere">
+        <if test='USER_TXT != null and USER_TXT != ""'>
+            and (upper(cu.user_id) like '%' || upper(#{USER_TXT}) || '%' or upper(cu.user_name) like '%' || upper(#{USER_TXT}) || '%')
+        </if>
+
+        <if test='AUTH_ID != null and AUTH_ID != ""'>
+            and exists (select 1
+                          from com_user_auth cua
+                         where cua.user_id = cu.user_id
+                           and cua.auth_id = #{AUTH_ID})
+        </if>
+
+        <if test='USE_YN != null and USE_YN != ""'>
+            and nvl(cu.user_yn, 'Y') = #{USE_YN}
+        </if>
+    </sql>
 
     <!-- ************************************************************
          권한 목록 (조회조건 · 그리드 콤보, 사용하지 않는 권한 포함)
@@ -53,20 +73,7 @@
           from com_user cu
          where 1=1
 
-        <if test='USER_TXT != null and USER_TXT != ""'>
-            and (upper(cu.user_id) like '%' || upper(#{USER_TXT}) || '%' or upper(cu.user_name) like '%' || upper(#{USER_TXT}) || '%')
-        </if>
-
-        <if test='AUTH_ID != null and AUTH_ID != ""'>
-            and exists (select 1
-                          from com_user_auth cua
-                         where cua.user_id = cu.user_id
-                           and cua.auth_id = #{AUTH_ID})
-        </if>
-
-        <if test='USE_YN != null and USE_YN != ""'>
-            and nvl(cu.user_yn, 'Y') = #{USE_YN}
-        </if>
+        <include refid="userWhere"/>
 
          order by cu.user_id
     </select>
@@ -202,9 +209,8 @@
     </delete>
 
     <!-- =========================================================
-         비밀번호 초기화 · 설정 : 비밀번호(암호화) + 잠금 해제 + 실패 횟수 0 + 로그인 유지 토큰 삭제
-         - resetPassword.do : 초기 비밀번호 (프로파일 USER_INIT_PASSWORD)
-         - setPassword.do   : 관리자가 지정한 비밀번호 (팝업 COM11010P)
+         비밀번호 초기화 (resetPassword.do) : 초기 비밀번호(프로파일 USER_INIT_PASSWORD, 암호화)
+         + 잠금 해제 + 실패 횟수 0 + 로그인 유지 토큰 삭제
     ========================================================= -->
     <update id="updatePassword" parameterType="map">
         begin
@@ -220,5 +226,27 @@
             delete from sys_token where user_id = #{LOGIN_ID};
         end;
     </update>
+
+    <!-- ************************************************************
+         엑셀다운로드 : 사용자권한 시트 (조회한 사용자 전체의 권한)
+    ************************************************************* -->
+    <select id="selectUserAuthExcelList" resultType="map">
+        select /* COM11010M.selectUserAuthExcelList */
+               cu.user_id                                       as login_id
+              ,cu.user_name
+              ,ca.auth_id
+              ,ca.auth_name
+              ,ca.auth_name_s
+              ,nvl(ca.user_yn, 'Y')                             as auth_user_yn
+              ,cua.remark
+          from com_user cu
+          join com_user_auth cua
+            on cua.user_id = cu.user_id
+          join com_auth ca
+            on ca.auth_id = cua.auth_id
+         where 1=1
+        <include refid="userWhere"/>
+         order by cu.user_id, ca.auth_id
+    </select>
 
 </mapper>

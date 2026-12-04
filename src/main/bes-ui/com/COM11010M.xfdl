@@ -41,9 +41,8 @@
               <Static id="sta_titleCnt" taborder="2" text="| 0건" left="sta_gridTitle:4" top="4" width="40" height="24" cssclass="font_WF_titleCnt" fittocontents="width" verticalAlign="middle"/>
               <Button id="btn_delRow" taborder="10" text="행삭제" top="4" width="68" height="24" right="4" tooltiptext="행삭제" onclick="fn_del_row_user" cssclass="btn_WF_delRow"/>
               <Button id="btn_addRow" taborder="9" text="행추가" top="4" width="68" height="24" right="btn_delRow:2" tooltiptext="행추가" onclick="fn_add_row_user" cssclass="btn_WF_addRow"/>
-              <Button id="btn_excel_down" taborder="8" text="엑셀다운로드" top="4" width="100" height="24" right="btn_addRow:2" tooltiptext="엑셀다운로드" onclick="fn_excel_down_user" cssclass="btn_WF_excelDown"/>
+              <Button id="btn_excel_down" taborder="8" text="엑셀다운로드" top="4" width="100" height="24" right="btn_addRow:2" tooltiptext="사용자 목록 · 사용자 권한 전체를 엑셀 시트 2개로 다운로드" onclick="fn_excel_down_user" cssclass="btn_WF_excelDown"/>
               <Button id="btn_resetPw" taborder="7" text="비밀번호 초기화" top="4" width="120" height="24" right="btn_excel_down:2" tooltiptext="비밀번호 초기화" onclick="fn_reset_password" cssclass="btn_WF_process"/>
-              <Button id="btn_setPw" taborder="6" text="비밀번호 설정" top="4" width="110" height="24" right="btn_resetPw:2" tooltiptext="선택한 사용자의 비밀번호를 직접 설정" onclick="fn_set_password" cssclass="btn_WF_process"/>
             </Layout>
           </Layouts>
         </Div>
@@ -102,7 +101,6 @@
               <Button id="btn_gridTitle" taborder="0" left="0" top="4" width="24" height="24" cssclass="btn_WF_gridTitle"/>
               <Static id="sta_gridTitle" taborder="1" text="권한 목록" left="btn_gridTitle:5" top="4" width="68" height="24" cssclass="font_WF_listTitle" fittocontents="width" verticalAlign="middle"/>
               <Static id="sta_titleCnt" taborder="2" text="| 0건" left="sta_gridTitle:4" top="4" width="40" height="24" cssclass="font_WF_titleCnt" fittocontents="width" verticalAlign="middle"/>
-              <Static id="sta_selUser" taborder="3" text="" left="sta_titleCnt:12" top="4" width="400" height="24" cssclass="font_WF_titleCnt" verticalAlign="middle"/>
               <Button id="btn_delRow" taborder="10" text="행삭제" top="4" width="68" height="24" right="4" tooltiptext="행삭제" onclick="fn_del_row_auth" cssclass="btn_WF_delRow"/>
               <Button id="btn_addRow" taborder="9" text="행추가" top="4" width="68" height="24" right="btn_delRow:2" tooltiptext="행추가" onclick="fn_add_row_auth" cssclass="btn_WF_addRow"/>
             </Layout>
@@ -148,6 +146,87 @@
             </Format>
           </Formats>
         </Grid>
+        <!-- 엑셀다운로드 전용 (숨김) : 사용자목록 · 사용자권한 시트 -->
+        <Grid id="grd_excelUser" taborder="99" left="10" top="10" width="400" height="100" binddataset="ds_excelUser" visible="false" autofittype="none">
+          <Formats>
+            <Format id="default">
+              <Columns>
+                <Column size="90"/>
+                <Column size="100"/>
+                <Column size="180"/>
+                <Column size="120"/>
+                <Column size="70"/>
+                <Column size="50"/>
+                <Column size="130"/>
+                <Column size="200"/>
+                <Column size="200"/>
+              </Columns>
+              <Rows>
+                <Row size="24" band="head"/>
+                <Row size="24"/>
+              </Rows>
+              <Band id="head">
+                <Cell text="사용자ID"/>
+                <Cell col="1" text="사용자명"/>
+                <Cell col="2" text="이메일"/>
+                <Cell col="3" text="휴대폰번호"/>
+                <Cell col="4" text="사용여부"/>
+                <Cell col="5" text="잠금"/>
+                <Cell col="6" text="최근로그인"/>
+                <Cell col="7" text="권한"/>
+                <Cell col="8" text="비고"/>
+              </Band>
+              <Band id="body">
+                <Cell text="bind:LOGIN_ID"/>
+                <Cell col="1" text="bind:USER_NAME"/>
+                <Cell col="2" text="bind:EMAIL_ADDRESS"/>
+                <Cell col="3" text="bind:MOBILE_NUMBER"/>
+                <Cell col="4" text="bind:USER_YN"/>
+                <Cell col="5" text="bind:LOCK_YN"/>
+                <Cell col="6" text="bind:LAST_LOGIN_DATE"/>
+                <Cell col="7" text="bind:AUTH_NAMES"/>
+                <Cell col="8" text="bind:REMARK"/>
+              </Band>
+            </Format>
+          </Formats>
+        </Grid>
+        <Grid id="grd_excelUserAuth" taborder="99" left="10" top="10" width="400" height="100" binddataset="ds_excelUserAuth" visible="false" autofittype="none">
+          <Formats>
+            <Format id="default">
+              <Columns>
+                <Column size="90"/>
+                <Column size="100"/>
+                <Column size="70"/>
+                <Column size="160"/>
+                <Column size="120"/>
+                <Column size="90"/>
+                <Column size="200"/>
+              </Columns>
+              <Rows>
+                <Row size="24" band="head"/>
+                <Row size="24"/>
+              </Rows>
+              <Band id="head">
+                <Cell text="사용자ID"/>
+                <Cell col="1" text="사용자명"/>
+                <Cell col="2" text="권한ID"/>
+                <Cell col="3" text="권한명"/>
+                <Cell col="4" text="약칭"/>
+                <Cell col="5" text="권한 사용여부"/>
+                <Cell col="6" text="비고"/>
+              </Band>
+              <Band id="body">
+                <Cell text="bind:LOGIN_ID"/>
+                <Cell col="1" text="bind:USER_NAME"/>
+                <Cell col="2" text="bind:AUTH_ID"/>
+                <Cell col="3" text="bind:AUTH_NAME"/>
+                <Cell col="4" text="bind:AUTH_NAME_S"/>
+                <Cell col="5" text="bind:AUTH_USER_YN"/>
+                <Cell col="6" text="bind:REMARK"/>
+              </Band>
+            </Format>
+          </Formats>
+        </Grid>
       </Layout>
     </Layouts>
     <Script type="xscript5.1"><![CDATA[/***************************************************************************************
@@ -163,13 +242,15 @@
  *                   - 사용자는 권한 1개 이상 필수, 같은 권한 중복 불가 (화면 · 서버 모두 확인)
  *                   - 로그인 메뉴 = 사용자 권한들의 메뉴 · 버튼을 합친 결과 (SYS10000M.selectMenuList)
  *                   - 신규 사용자 비밀번호 : 프로파일 USER_INIT_PASSWORD (서버에서 암호화 저장)
- *                   - [비밀번호 설정] : 저장된 사용자 1명의 비밀번호를 팝업(COM11010P)에서 직접 지정
  *                   - 사용자ID 컬럼은 LOGIN_ID : 공통 저장(saveAll)이 USER_ID 를 로그인 사용자로 채우므로 다른 이름 사용
  *---------------------------------------------------------------------------------------
  * 변경일            변경자            변경내역
  *---------------------------------------------------------------------------------------
  * 2026-12-03        Built1            최초작성 (권한등록 COM11020M 기준 마스터 · 디테일, 위 / 아래)
  * 2026-12-03        Built1            [비밀번호 설정] 버튼 추가 : 비밀번호 설정 팝업(COM11010P) 호출
+ * 2026-12-04        Built1            [비밀번호 설정] · 팝업(COM11010P) 삭제, 엑셀다운로드 사용자 · 권한 목록 2개 시트,
+ *                                     조회조건 입력칸 넓이 고정 (사용자 · 권한 160, 사용여부 100 : gfn_searchLayout inputW)
+ * 2026-12-04        Built1            엑셀다운로드 : 조회한 사용자 전체 (사용자목록 · 사용자권한 시트 2개, selectExcelList.do), 권한 목록 옆 선택 사용자 표시 삭제
  ***************************************************************************************/
 
 
@@ -207,8 +288,9 @@ this.fn_init = function(obj:Form, e:nexacro.LoadEventInfo)
     // 화면 제목 옆 프로그램ID 표시 (프로파일 PGM_ID_SHOW_USER_LIST 사용자만)
     this.gfn_showProgramId(this);
 
-    // 조회조건 표준 배치 (공통 gfn_searchLayout)
-    this.gfn_searchLayout(this.div_search, [["sta_user_txt", "edt_user_txt"], ["sta_auth_id", "cbo_auth_id"], ["sta_use_yn", "cbo_use_yn"]]);
+    // 조회조건 표준 배치 (공통 gfn_searchLayout), 입력칸 넓이 고정 : 사용자 · 권한 160, 사용여부 100
+    this.gfn_searchLayout(this.div_search, [["sta_user_txt", "edt_user_txt"], ["sta_auth_id", "cbo_auth_id"], ["sta_use_yn", "cbo_use_yn"]],
+                          { inputW : [160, 160, 100] });
 
     // 조회조건 공통코드
     this.gfn_getCode(this, "ds_cbo_use_yn", "YN_CD", "", "Y");   // 사용여부 (전체 포함)
@@ -361,13 +443,19 @@ this.fn_del_row_user = function(obj, e)
 
 
 /**
- * @description  사용자 목록 엑셀다운로드 (파일명 : 화면 제목_일시.xlsx, 체크박스 컬럼 제외)
+ * @description  엑셀다운로드 : 조회조건에 맞는 사용자 전체를 시트 2개로 (파일명 : 화면 제목_일시.xlsx)
+ *               - 사용자목록 : 사용자 정보 + 지정 권한명
+ *               - 사용자권한 : 사용자별 권한 (사용자ID · 사용자명 · 권한ID · 권한명 · 약칭 · 권한 사용여부 · 비고)
+ *               - 서버에서 다시 조회해서 내려받음 (화면에 선택한 사용자만이 아니라 전체)
  * @event        div_titleUser.btn_excel_down : onclick
  * @see          gfn_excelExport
  */
 this.fn_excel_down_user = function(obj, e)
 {
-    this.gfn_excelExport(this.grd_user);
+    this.fn_setSearch("");
+
+    this.gfn_transaction("selectExcelList", this.fv_svcUrl + "selectExcelList.do", "inSearch=ds_search",
+                         "ds_excelUser=outSelectUserList ds_excelUserAuth=outSelectUserAuthExcelList", "", "fn_callBack");
 };
 
 
@@ -400,55 +488,6 @@ this.fn_reset_password = function(obj, e)
 
     this.fv_pending = "resetPw";
     this.gfn_msgBox("NM-CNF-10080", [this.ds_reset.rowcount], "fn_msgCallback", "YN");   // 선택한 사용자 {1}명의 비밀번호를 초기화하시겠습니까?
-};
-
-
-/**
- * @description  비밀번호 설정 : 선택한(저장된) 사용자 1명의 비밀번호를 팝업(COM11010P)에서 직접 지정
- *               - 신규(저장 전) 사용자 : NM-ALT-10370 (신규 사용자는 저장 시 초기 비밀번호)
- *               - 설정 완료 : NM-ALT-10380, 저장하지 않은 변경이 없으면 재조회 (잠금 · 실패 횟수 갱신)
- * @event        div_titleUser.btn_setPw : onclick
- */
-this.fn_set_password = function(obj, e)
-{
-    var nRow = this.ds_user.rowposition;
-    if (nRow < 0) return;
-
-    if (this.ds_user.getRowType(nRow) == Dataset.ROWTYPE_INSERT)
-    {
-        this.gfn_msgBox("NM-ALT-10370");   // 저장한 사용자만 비밀번호를 설정할 수 있습니다. (신규 사용자는 초기 비밀번호로 저장)
-        return;
-    }
-
-    var objCF = new ChildFrame();
-    objCF.init("popSetPw_" + (new Date()).getTime(), 0, 0, 420, 290, null, null, "com::COM11010P.xfdl");
-    objCF.set_openalign("center middle");
-    objCF.set_showtitlebar(false);
-    objCF.set_showstatusbar(false);
-    objCF.set_resizable(false);
-    objCF.set_dragmovetype("all");
-    objCF.showModal(this.getOwnerFrame(),
-                    { pLoginId : this.ds_user.getColumn(nRow, "LOGIN_ID"), pUserName : this.ds_user.getColumn(nRow, "USER_NAME") },
-                    this, "fn_setPwCallback");
-};
-
-
-/**
- * @description  비밀번호 설정 팝업 콜백 : CHANGED 이면 완료 안내 (NM-ALT-10380) 후 재조회
- * @param        {sPopupId : String} 팝업 ID
- * @param        {sReturn  : String} CHANGED : 설정 완료
- */
-this.fn_setPwCallback = function(sPopupId, sReturn)
-{
-    if (sReturn != "CHANGED") return;
-
-    this.gfn_msgBox("NM-ALT-10380");   // 비밀번호를 설정했습니다.
-
-    if (!this.fn_isChanged())
-    {
-        this.fv_keepUser = String(this.ds_user.getColumn(this.ds_user.rowposition, "LOGIN_ID") || "");
-        this.fn_searchUser();
-    }
 };
 
 
@@ -520,7 +559,6 @@ this.fn_callBack = function(sSvcID, nErrCd, sErrMsg)
 
             this.ds_userAuth.clearData();
             this.gfn_setRowCount(this.ds_userAuth, this.div_titleUserAuth.form.sta_titleCnt);
-            this.div_titleUserAuth.form.sta_selUser.set_text("");
 
             if (this.ds_user.rowcount > 0)
             {
@@ -534,6 +572,11 @@ this.fn_callBack = function(sSvcID, nErrCd, sErrMsg)
         // 권한 목록 조회
         case "selectUserAuthList":
             this.gfn_gridSearchAfter(this.grd_userAuth, this.div_titleUserAuth.form.sta_titleCnt, false);
+            break;
+
+        // 엑셀다운로드 데이터 조회 → 시트 2개 다운로드
+        case "selectExcelList":
+            this.gfn_excelExport([this.grd_excelUser, this.grd_excelUserAuth], "", ["사용자목록", "사용자권한"]);
             break;
 
         // 저장
@@ -667,15 +710,7 @@ this.fn_searchUserAuth = function(nRow)
     this.ds_userAuth.clearData();
     this.gfn_setRowCount(this.ds_userAuth, this.div_titleUserAuth.form.sta_titleCnt);
 
-    var objSel = this.div_titleUserAuth.form.sta_selUser;
-
-    if (nRow < 0)
-    {
-        objSel.set_text("");
-        return;
-    }
-
-    objSel.set_text(this.fn_userText(nRow));
+    if (nRow < 0) return;
 
     if (this.ds_user.getRowType(nRow) == Dataset.ROWTYPE_INSERT) return;
 
@@ -687,20 +722,6 @@ this.fn_searchUserAuth = function(nRow)
     var sOutDatasets  = "ds_userAuth=outSelectUserAuthList";
 
     this.gfn_transaction(sSvcID, sSvcURL, sInDatasets, sOutDatasets, "", "fn_callBack");
-};
-
-
-/**
- * @description  권한 목록 제목 옆 선택 사용자 표시 : [사용자ID] 사용자명
- * @param        {nRow : Number} 사용자 행
- * @return       {String}
- */
-this.fn_userText = function(nRow)
-{
-    var sId = this.ds_user.getColumn(nRow, "LOGIN_ID") || "";
-    var sNm = this.ds_user.getColumn(nRow, "USER_NAME") || "";
-
-    return (sId == "" && sNm == "") ? "신규 사용자" : "[ " + sId + " ] " + sNm;
 };
 
 
@@ -880,23 +901,18 @@ this.ds_user_onrowposchanged = function(obj, e)
 
 
 /**
- * @description  신규 사용자의 사용자ID · 사용자명 입력 : 권한 목록 사용자ID · 제목 표시 함께 변경
+ * @description  신규 사용자의 사용자ID 입력 : 권한 목록의 사용자ID 함께 변경
  * @event        ds_user : oncolumnchanged
  */
 this.ds_user_oncolumnchanged = function(obj, e)
 {
     if (e.row != obj.rowposition) return;
-    if (e.columnid != "LOGIN_ID" && e.columnid != "USER_NAME") return;
+    if (e.columnid != "LOGIN_ID") return;
 
-    if (e.columnid == "LOGIN_ID")
+    for (var i = 0; i < this.ds_userAuth.rowcount; i++)
     {
-        for (var i = 0; i < this.ds_userAuth.rowcount; i++)
-        {
-            this.ds_userAuth.setColumn(i, "LOGIN_ID", e.newvalue);
-        }
+        this.ds_userAuth.setColumn(i, "LOGIN_ID", e.newvalue);
     }
-
-    this.div_titleUserAuth.form.sta_selUser.set_text(this.fn_userText(e.row));
 };
 
 
@@ -1006,6 +1022,30 @@ this.fn_grd_oncelldblclick = function(obj, e)
       <Dataset id="ds_reset">
         <ColumnInfo>
           <Column id="LOGIN_ID" type="STRING" size="30"/>
+        </ColumnInfo>
+      </Dataset>
+      <Dataset id="ds_excelUser">
+        <ColumnInfo>
+          <Column id="LOGIN_ID" type="STRING" size="30"/>
+          <Column id="USER_NAME" type="STRING" size="50"/>
+          <Column id="EMAIL_ADDRESS" type="STRING" size="128"/>
+          <Column id="MOBILE_NUMBER" type="STRING" size="128"/>
+          <Column id="USER_YN" type="STRING" size="1"/>
+          <Column id="LOCK_YN" type="STRING" size="1"/>
+          <Column id="LAST_LOGIN_DATE" type="STRING" size="20"/>
+          <Column id="AUTH_NAMES" type="STRING" size="4000"/>
+          <Column id="REMARK" type="STRING" size="4000"/>
+        </ColumnInfo>
+      </Dataset>
+      <Dataset id="ds_excelUserAuth">
+        <ColumnInfo>
+          <Column id="LOGIN_ID" type="STRING" size="30"/>
+          <Column id="USER_NAME" type="STRING" size="50"/>
+          <Column id="AUTH_ID" type="STRING" size="20"/>
+          <Column id="AUTH_NAME" type="STRING" size="200"/>
+          <Column id="AUTH_NAME_S" type="STRING" size="100"/>
+          <Column id="AUTH_USER_YN" type="STRING" size="1"/>
+          <Column id="REMARK" type="STRING" size="4000"/>
         </ColumnInfo>
       </Dataset>
     </Objects>

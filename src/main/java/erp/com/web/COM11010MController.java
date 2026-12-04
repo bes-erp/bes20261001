@@ -9,7 +9,6 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.regex.Pattern;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -28,12 +27,13 @@ import lombok.extern.slf4j.Slf4j;
  * - 화면 사용자ID 컬럼은 LOGIN_ID : 공통 저장(saveAll)이 행마다 USER_ID 를 로그인 사용자로 채우므로 다른 이름 사용
  * - 사용자는 권한 1개 이상 필수, 같은 권한 중복 불가 (저장 전 DB 값 + 변경분으로 확인)
  * - 신규 사용자 · 비밀번호 초기화 : 프로파일 USER_INIT_PASSWORD 를 암호화(PasswordHasher)하여 저장
- * - 비밀번호 설정 : 관리자가 비밀번호 직접 지정 (팝업 COM11010P, 마이페이지 비밀번호 변경과 같은 규칙)
  *
  * 수정일자        수정자      수정내용
  * ----------    --------    ---------------------------------------------
  * 2026.12.03    Built1      최초 생성
  * 2026.12.03    Built1      비밀번호 설정(setPassword.do) 추가
+ * 2026.12.04    Built1      비밀번호 설정(setPassword.do) 삭제 (팝업 COM11010P 삭제)
+ * 2026.12.04    Built1      엑셀다운로드(selectExcelList.do : 사용자목록 · 사용자권한 전체) 추가
  * </pre>
  */
 @Slf4j
@@ -46,13 +46,6 @@ public class COM11010MController {
 
     // 초기 비밀번호 프로파일
     private static final String PROFILE_INIT_PASSWORD = "USER_INIT_PASSWORD";
-
-    // 비밀번호 규칙 (SYS10000MServiceimpl.changePassword · 화면 SYS90020P · COM11010P 와 같게 유지)
-    private static final int     PASSWORD_MIN_LENGTH = 8;
-    private static final Pattern PASSWORD_SPECIAL    = Pattern.compile("[!-/:-@\\[-`{-~]");
-    private static final Pattern PASSWORD_LETTER     = Pattern.compile("[A-Za-z]");
-    private static final Pattern PASSWORD_DIGIT      = Pattern.compile("[0-9]");
-    private static final Pattern PASSWORD_REPEAT     = Pattern.compile("(.)\\1");   // 같은 문자 2번 연속
 
     // 행 상태 (넥사크로 UI Adapter List<Map> 변환 키 · 값)
     private static final String ROW_TYPE_KEY = "DataSetRowType";
@@ -103,6 +96,21 @@ public class COM11010MController {
         NexacroResult result = new NexacroResult();
 
         commonService.select(result, PROGRAM_ID, inSearch, "selectUserAuthList");
+
+        return result;
+    }
+
+    /**
+     * 엑셀다운로드 : 조회조건에 맞는 사용자 전체 + 사용자별 권한
+     * @param inSearch 조회조건 (USER_TXT, AUTH_ID, USE_YN)
+     * @return outSelectUserList (사용자목록 시트), outSelectUserAuthExcelList (사용자권한 시트)
+     */
+    @RequestMapping(value = "selectExcelList.do")
+    public NexacroResult selectExcelList(@ParamDataSet(name = "inSearch") Map<String, Object> inSearch) throws Exception {
+
+        NexacroResult result = new NexacroResult();
+
+        commonService.select(result, PROGRAM_ID, inSearch, "selectUserList", "selectUserAuthExcelList");
 
         return result;
     }
@@ -176,55 +184,6 @@ public class COM11010MController {
         int saveCount = commonService.saveList(PROGRAM_ID, "Password", rows);
 
         log.debug("## [ COM11010M.resetPassword ] saveCount : {}", saveCount);
-
-        commonService.addSaveCount(result, saveCount);
-
-        return result;
-    }
-
-    /**
-     * 비밀번호 설정 : 관리자가 선택한 사용자의 비밀번호 직접 지정 + 잠금 해제 + 실패 횟수 0 + 로그인 유지 토큰 삭제
-     * - 규칙 : 8자 이상, 영문 · 숫자 · 특수문자 각 1자 이상, 사용자ID 포함 불가, 같은 문자 연속 불가
-     * @param inPassword LOGIN_ID, NEW_PASSWORD (1건)
-     * @return saveCount
-     */
-    @RequestMapping(value = "setPassword.do")
-    public NexacroResult setPassword(@ParamDataSet(name = "inPassword") Map<String, Object> inPassword) throws Exception {
-
-        NexacroResult result = new NexacroResult();
-
-        String sLoginId  = toStr(inPassword == null ? null : inPassword.get("LOGIN_ID")).toUpperCase();
-        String sPassword = inPassword == null || inPassword.get("NEW_PASSWORD") == null ? "" : String.valueOf(inPassword.get("NEW_PASSWORD"));
-
-        // 1. 규칙 확인 (화면 검증과 별개로 서버에서도 확인)
-        if (sLoginId.isEmpty() || sPassword.isEmpty()) {
-            throw new IllegalArgumentException(MessageFinder.getMessage("JM-ERR-10060"));   // 필수 항목을 입력하시기 바랍니다.
-        }
-        if (sPassword.length() < PASSWORD_MIN_LENGTH
-         || !PASSWORD_LETTER.matcher(sPassword).find()
-         || !PASSWORD_DIGIT.matcher(sPassword).find()
-         || !PASSWORD_SPECIAL.matcher(sPassword).find()) {
-            throw new IllegalArgumentException(MessageFinder.getMessage("JM-ALT-10130", PASSWORD_MIN_LENGTH));   // 비밀번호는 {1}자 이상이며 영문 · 숫자 · 특수문자를 각각 1자 이상 포함해야 합니다.
-        }
-        if (sPassword.toUpperCase().contains(sLoginId)) {
-            throw new IllegalArgumentException(MessageFinder.getMessage("JM-ALT-10150"));   // 사용자ID가 포함된 비밀번호는 사용할 수 없습니다.
-        }
-        if (PASSWORD_REPEAT.matcher(sPassword).find()) {
-            throw new IllegalArgumentException(MessageFinder.getMessage("JM-ALT-10160"));   // 같은 문자가 연속된 비밀번호는 사용할 수 없습니다.
-        }
-
-        // 2. 저장 (updatePassword : 수정 행으로 공통 저장, 한 트랜잭션)
-        Map<String, Object> row = new HashMap<>();
-        row.put("LOGIN_ID", sLoginId);
-        row.put("PASSWORD", PasswordHasher.encode(sPassword));
-        row.put(ROW_TYPE_KEY, ROW_UPDATE);
-
-        List<Map<String, Object>> rows = new ArrayList<>();
-        rows.add(row);
-
-        int saveCount = commonService.saveList(PROGRAM_ID, "Password", rows);
-
-        log.info("## [ COM11010M.setPassword ] 비밀번호 설정 : {} ({}건)", sLoginId, saveCount);
 
         commonService.addSaveCount(result, saveCount);
 

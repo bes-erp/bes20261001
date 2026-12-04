@@ -2141,47 +2141,138 @@ values
 commit;
 
 -- ------------------------------------------------------------------------------------------------
--- [추가] 2026.12.03 사용자등록(COM11010M) 비밀번호 설정 팝업(COM11010P) (이 부분만 실행해도 됨)
+-- [삭제] 2026.12.04 사용자등록(COM11010M) 비밀번호 설정 팝업(COM11010P) 삭제 (이 부분만 실행해도 됨)
+--   2026.12.03 에 추가한 NM-ALT-10370 (저장한 사용자만 비밀번호를 설정할 수 있습니다.) · NM-ALT-10380 (비밀번호를 설정했습니다.) 삭제
+--   등록하지 않았으면 0건 삭제 (오류 없음), 두 번호는 다음 메시지에 다시 사용 가능
+-- ------------------------------------------------------------------------------------------------
+delete from sys_message
+ where message_num in ('NM-ALT-10370', 'NM-ALT-10380')
+;
+
+commit;
+
+-- ------------------------------------------------------------------------------------------------
+-- [추가] 2026.12.04 권한등록(COM11020M) 엑셀업로드 (이 부분만 실행해도 됨)
 -- ------------------------------------------------------------------------------------------------
 
--- NM-ALT-10370 : 저장한 사용자만 비밀번호를 설정할 수 있습니다.
+-- NM-CNF-10090 : 엑셀 파일의 권한 {1}건, 메뉴 {2}건을 저장하시겠습니까? 같은 권한명은 엑셀 내용으로 덮어씁니다.
+merge into sys_message sm
+using (select 'NM-CNF-10090' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'C'
+      ,sm.message_text_ko = '엑셀 파일의 권한 {1}건, 메뉴 {2}건을 저장하시겠습니까? 같은 권한명은 엑셀 내용으로 덮어씁니다.'
+      ,sm.message_text_en = 'Save {1} authorities and {2} menus from the Excel file? Authorities with the same name will be overwritten.'
+      ,sm.message_text_zh = '要保存Excel文件中的权限{1}条、菜单{2}条吗？同名权限将被Excel内容覆盖。'
+      ,sm.message_text_ja = 'Excelファイルの権限{1}件、メニュー{2}件を保存しますか？同じ権限名はExcelの内容で上書きします。'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: COM11020M 엑셀업로드 저장 확인 ({1} 권한 건수, {2} 메뉴 건수)'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('NM-CNF-10090', 'C', '엑셀 파일의 권한 {1}건, 메뉴 {2}건을 저장하시겠습니까? 같은 권한명은 엑셀 내용으로 덮어씁니다.', 'Save {1} authorities and {2} menus from the Excel file? Authorities with the same name will be overwritten.', '要保存Excel文件中的权限{1}条、菜单{2}条吗？同名权限将被Excel内容覆盖。', 'Excelファイルの権限{1}件、メニュー{2}件を保存しますか？同じ権限名はExcelの内容で上書きします。', '기', '시스템 등록 데이터 / 사용: COM11020M 엑셀업로드 저장 확인 ({1} 권한 건수, {2} 메뉴 건수)', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- JM-ALT-10230 : 권한목록에 없는 권한명입니다. ({1})
+merge into sys_message sm
+using (select 'JM-ALT-10230' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'A'
+      ,sm.message_text_ko = '권한목록에 없는 권한명입니다. ({1})'
+      ,sm.message_text_en = 'The authority name is not in the authority list. ({1})'
+      ,sm.message_text_zh = '权限列表中没有该权限名。（{1}）'
+      ,sm.message_text_ja = '権限一覧にない権限名です。（{1}）'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: COM11020MController 엑셀업로드 ({1} 권한명)'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('JM-ALT-10230', 'A', '권한목록에 없는 권한명입니다. ({1})', 'The authority name is not in the authority list. ({1})', '权限列表中没有该权限名。（{1}）', '権限一覧にない権限名です。（{1}）', '기', '시스템 등록 데이터 / 사용: COM11020MController 엑셀업로드 ({1} 권한명)', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- JM-ALT-10240 : 메뉴에 등록되지 않은 프로그램ID입니다. ({1})
+merge into sys_message sm
+using (select 'JM-ALT-10240' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'A'
+      ,sm.message_text_ko = '메뉴에 등록되지 않은 프로그램ID입니다. ({1})'
+      ,sm.message_text_en = 'The program ID is not registered in the menu. ({1})'
+      ,sm.message_text_zh = '该程序ID未在菜单中登记。（{1}）'
+      ,sm.message_text_ja = 'メニューに登録されていないプログラムIDです。（{1}）'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: COM11020MController 엑셀업로드 ({1} 프로그램ID)'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('JM-ALT-10240', 'A', '메뉴에 등록되지 않은 프로그램ID입니다. ({1})', 'The program ID is not registered in the menu. ({1})', '该程序ID未在菜单中登记。（{1}）', 'メニューに登録されていないプログラムIDです。（{1}）', '기', '시스템 등록 데이터 / 사용: COM11020MController 엑셀업로드 ({1} 프로그램ID)', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- JM-ALT-10250 : 엑셀에 같은 권한명이 두 번 이상 있습니다. ({1})
+merge into sys_message sm
+using (select 'JM-ALT-10250' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'A'
+      ,sm.message_text_ko = '엑셀에 같은 권한명이 두 번 이상 있습니다. ({1})'
+      ,sm.message_text_en = 'The same authority name appears more than once in the Excel file. ({1})'
+      ,sm.message_text_zh = 'Excel中有重复的权限名。（{1}）'
+      ,sm.message_text_ja = 'Excelに同じ権限名が2回以上あります。（{1}）'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: COM11020MController 엑셀업로드 ({1} 권한명)'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('JM-ALT-10250', 'A', '엑셀에 같은 권한명이 두 번 이상 있습니다. ({1})', 'The same authority name appears more than once in the Excel file. ({1})', 'Excel中有重复的权限名。（{1}）', 'Excelに同じ権限名が2回以上あります。（{1}）', '기', '시스템 등록 데이터 / 사용: COM11020MController 엑셀업로드 ({1} 권한명)', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- JM-ALT-10260 : 엑셀 파일을 찾을 수 없습니다. ({1})
+merge into sys_message sm
+using (select 'JM-ALT-10260' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'A'
+      ,sm.message_text_ko = '엑셀 파일을 찾을 수 없습니다. ({1})'
+      ,sm.message_text_en = 'The Excel file could not be found. ({1})'
+      ,sm.message_text_zh = '找不到Excel文件。（{1}）'
+      ,sm.message_text_ja = 'Excelファイルが見つかりません。（{1}）'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: COM11020MController.readExcelSheet ({1} 파일 경로)'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('JM-ALT-10260', 'A', '엑셀 파일을 찾을 수 없습니다. ({1})', 'The Excel file could not be found. ({1})', '找不到Excel文件。（{1}）', 'Excelファイルが見つかりません。（{1}）', '기', '시스템 등록 데이터 / 사용: COM11020MController.readExcelSheet ({1} 파일 경로)', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- NM-ALT-10370 : 엑셀 파일에서 {1} 시트를 읽을 수 없습니다. 시트 이름과 파일(xlsx, 파일명 특수문자 없음)을 확인해 주세요.
 merge into sys_message sm
 using (select 'NM-ALT-10370' message_num from dual) src
    on (sm.message_num = src.message_num)
 when matched then update set
        sm.message_type_cd = 'A'
-      ,sm.message_text_ko = '저장한 사용자만 비밀번호를 설정할 수 있습니다.'
-      ,sm.message_text_en = 'You can set the password only for saved users.'
-      ,sm.message_text_zh = '只能为已保存的用户设置密码。'
-      ,sm.message_text_ja = '保存済みのユーザーのみパスワードを設定できます。'
+      ,sm.message_text_ko = '엑셀 파일에서 {1} 시트를 읽을 수 없습니다. 시트 이름과 파일(xlsx, 파일명 특수문자 없음)을 확인해 주세요.'
+      ,sm.message_text_en = 'Unable to read the {1} sheet from the Excel file. Check the sheet name and the file (xlsx, no special characters in the file name).'
+      ,sm.message_text_zh = '无法从Excel文件读取{1}工作表。请确认工作表名称和文件（xlsx，文件名无特殊字符）。'
+      ,sm.message_text_ja = 'Excelファイルから{1}シートを読み込めません。シート名とファイル（xlsx、ファイル名に特殊文字なし）を確認してください。'
       ,sm.message_text_ot = '기'
-      ,sm.remark          = '시스템 등록 데이터 / 사용: COM11010M 비밀번호 설정 (신규 사용자는 저장 시 초기 비밀번호)'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: COM11020M 엑셀업로드 ({1} 시트명)'
       ,sm.update_date     = sysdate
       ,sm.update_by       = 'ADMIN'
 when not matched then insert
       (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
 values
-      ('NM-ALT-10370', 'A', '저장한 사용자만 비밀번호를 설정할 수 있습니다.', 'You can set the password only for saved users.', '只能为已保存的用户设置密码。', '保存済みのユーザーのみパスワードを設定できます。', '기', '시스템 등록 데이터 / 사용: COM11010M 비밀번호 설정 (신규 사용자는 저장 시 초기 비밀번호)', sysdate, 'ADMIN', sysdate, 'ADMIN')
-;
-
--- NM-ALT-10380 : 비밀번호를 설정했습니다.
-merge into sys_message sm
-using (select 'NM-ALT-10380' message_num from dual) src
-   on (sm.message_num = src.message_num)
-when matched then update set
-       sm.message_type_cd = 'A'
-      ,sm.message_text_ko = '비밀번호를 설정했습니다.'
-      ,sm.message_text_en = 'The password has been set.'
-      ,sm.message_text_zh = '密码已设置。'
-      ,sm.message_text_ja = 'パスワードを設定しました。'
-      ,sm.message_text_ot = '기'
-      ,sm.remark          = '시스템 등록 데이터 / 사용: COM11010M 비밀번호 설정 완료'
-      ,sm.update_date     = sysdate
-      ,sm.update_by       = 'ADMIN'
-when not matched then insert
-      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
-values
-      ('NM-ALT-10380', 'A', '비밀번호를 설정했습니다.', 'The password has been set.', '密码已设置。', 'パスワードを設定しました。', '기', '시스템 등록 데이터 / 사용: COM11010M 비밀번호 설정 완료', sysdate, 'ADMIN', sysdate, 'ADMIN')
+      ('NM-ALT-10370', 'A', '엑셀 파일에서 {1} 시트를 읽을 수 없습니다. 시트 이름과 파일(xlsx, 파일명 특수문자 없음)을 확인해 주세요.', 'Unable to read the {1} sheet from the Excel file. Check the sheet name and the file (xlsx, no special characters in the file name).', '无法从Excel文件读取{1}工作表。请确认工作表名称和文件（xlsx，文件名无特殊字符）。', 'Excelファイルから{1}シートを読み込めません。シート名とファイル（xlsx、ファイル名に特殊文字なし）を確認してください。', '기', '시스템 등록 데이터 / 사용: COM11020M 엑셀업로드 ({1} 시트명)', sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
 
 commit;
