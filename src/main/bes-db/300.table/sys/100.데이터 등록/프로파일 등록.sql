@@ -250,3 +250,55 @@ values
 ;
 
 commit;
+
+-- ------------------------------------------------------------------------------------------------
+-- [추가] 2026.12.04 공지사항 첨부파일 (공지사항등록 SYS14010M)
+--   NOTICE_FILE_PATH   : 서버 저장 폴더 (서버에서만 사용), 상대 경로는 Tomcat 폴더(catalina.base) 기준, 폴더가 없으면 자동 생성
+--                        운영 서버는 백업 대상 폴더로 지정 (예. D:\BES\upload\notice)
+--   NOTICE_FILE_MAX_MB : 파일 1개 최대 크기(MB), 화면 안내 · 서버 확인 (init_yn Y, 1 ~ 20, nginx client_max_body_size 20M 이하)
+--   NOTICE_FILE_EXT    : 올릴 수 있는 확장자 (쉼표 구분, 소문자), 화면 · 서버 모두 확인 (init_yn Y)
+--   이미 등록된 경우 값(profile_value)은 바꾸지 않음 → 값 변경은 프로파일등록 화면에서
+merge into sys_profile sp
+using (select 'NOTICE_FILE_PATH' profile_cd from dual) src
+   on (sp.profile_cd = src.profile_cd)
+when matched then update set
+       sp.profile_name = '공지첨부파일저장폴더'
+      ,sp.init_yn      = 'N'
+      ,sp.remark       = '공지사항 첨부파일 서버 저장 폴더 (절대 경로 또는 Tomcat 폴더 기준 상대 경로, 폴더 자동 생성), 파일은 yyyyMM 하위 폴더에 임의 이름으로 저장'
+      ,sp.update_date  = sysdate
+      ,sp.update_by    = 'ADMIN'
+when not matched then insert
+      (profile_cd, profile_name, profile_value, init_yn, remark, create_date, create_by, update_date, update_by)
+values
+      ('NOTICE_FILE_PATH', '공지첨부파일저장폴더', 'bes-upload/notice', 'N', '공지사항 첨부파일 서버 저장 폴더 (절대 경로 또는 Tomcat 폴더 기준 상대 경로, 폴더 자동 생성), 파일은 yyyyMM 하위 폴더에 임의 이름으로 저장', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+merge into sys_profile sp
+using (select 'NOTICE_FILE_MAX_MB' profile_cd from dual) src
+   on (sp.profile_cd = src.profile_cd)
+when matched then update set
+       sp.profile_name = '공지첨부파일최대크기(MB)'
+      ,sp.init_yn      = 'Y'
+      ,sp.remark       = '공지사항 첨부파일 1개 최대 크기(MB), 1 ~ 20 (nginx client_max_body_size 20M), 미등록 · 잘못된 값은 10'
+      ,sp.update_date  = sysdate
+      ,sp.update_by    = 'ADMIN'
+when not matched then insert
+      (profile_cd, profile_name, profile_value, init_yn, remark, create_date, create_by, update_date, update_by)
+values
+      ('NOTICE_FILE_MAX_MB', '공지첨부파일최대크기(MB)', '10', 'Y', '공지사항 첨부파일 1개 최대 크기(MB), 1 ~ 20 (nginx client_max_body_size 20M), 미등록 · 잘못된 값은 10', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+merge into sys_profile sp
+using (select 'NOTICE_FILE_EXT' profile_cd from dual) src
+   on (sp.profile_cd = src.profile_cd)
+when matched then update set
+       sp.profile_name = '공지첨부파일확장자'
+      ,sp.init_yn      = 'Y'
+      ,sp.remark       = '공지사항 첨부파일로 올릴 수 있는 확장자 (쉼표 구분, 대소문자 무관), 미등록이면 기본 목록 사용'
+      ,sp.update_date  = sysdate
+      ,sp.update_by    = 'ADMIN'
+when not matched then insert
+      (profile_cd, profile_name, profile_value, init_yn, remark, create_date, create_by, update_date, update_by)
+values
+      ('NOTICE_FILE_EXT', '공지첨부파일확장자', 'pdf,hwp,hwpx,doc,docx,xls,xlsx,ppt,pptx,txt,csv,zip,jpg,jpeg,png,gif', 'Y', '공지사항 첨부파일로 올릴 수 있는 확장자 (쉼표 구분, 대소문자 무관), 미등록이면 기본 목록 사용', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+commit;

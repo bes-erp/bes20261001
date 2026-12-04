@@ -2,6 +2,46 @@
 **☆ [공통] 매일 작업한 내용을 기록하고 push 바랍니다.**
 **☆ [공통] 최근 작업한 내용이 위로 배치, 금일 이후로 작성합니다.**
 
+**☆ [2026-12-04 : dlwmsnw] 공지사항 신규 (공지사항등록 · 공지사항 팝업 · 첨부파일), 홈 공지사항 카드 실제 데이터, 로그인 팝업 공지 **
+ 1. 공지사항등록 (SYS14010M) 신규 : 시스템관리 > 공지사항 > 공지사항등록
+  - 왼쪽 공지 목록 (제목 · 게시시작 · 게시종료 · 필독 · 팝업 · 첨부 · 상태), 오른쪽 상세 (제목 · 게시기간 · 필독 · 로그인 팝업 · 사용 · 내용 · 첨부파일) : 법인등록 배치
+  - 조회조건 : 검색어(제목 · 내용) · 게시상태(게시중 · 게시예정 · 게시종료 · 미사용, 오늘 기준) · 사용여부, 표준 배치 (gfn_searchLayout)
+  - 버튼 : 미리보기 · 신규 · 저장 · 삭제, 첨부 : 파일추가 · 파일삭제 · 내려받기 (더블클릭 가능)
+  - 공지ID : 시퀀스 sys_notice_s (신규 공지는 CLIENT_KEY 로 저장 후 ID 돌려받음 → outSaveNotice)
+  - 첨부파일 : [파일추가] 는 목록에만 추가 → [저장] 때 공지 저장 후 한 개씩 올림 (FileUpTransfer → saveNoticeFile.do), 실패하면 NM-ALT-10420
+    · [파일삭제] 는 목록에서 빼고 [저장] 때 DB 행 · 서버 파일 삭제, 공지 삭제 시 첨부 행은 외래키 cascade · 서버 파일은 저장 후 삭제
+    · 크기 · 형식 : 프로파일 NOTICE_FILE_MAX_MB (기본 10) · NOTICE_FILE_EXT (화면 · 서버 둘 다 확인), 저장 폴더 NOTICE_FILE_PATH (기본 Tomcat 폴더\bes-upload\notice)
+    · 서버 파일 : 저장 폴더\yyyyMM\임의값 (확장자 없음, 올린 이름은 DB), 저장 폴더 밖 경로 거부 (erp.core.util.UploadFileStore)
+  - 첨부 변경 후 다른 공지 선택 · 신규 · 조회 시 확인 (NM-CNF-10060 · NM-CNF-10020)
+ 2. 공지사항 팝업 (SYS14010P) 신규
+  - 게시 중 공지 (사용 Y · 오늘이 게시 기간 안, 필독 먼저) : 왼쪽 목록 · 오른쪽 제목 · 게시기간 · 내용 · 첨부 내려받기, 1건이면 내용만 넓게
+  - 호출 : 홈 공지사항 카드 제목 클릭 · 더보기, 로그인 팝업 공지, 공지사항등록 미리보기 (게시 기간 · 사용여부와 관계없이 1건)
+  - 내려받기 : downloadNoticeFile.do (로그인 사용자, 올린 파일 이름 UTF-8)
+ 3. 홈 (Form_Work) · 로그인 (SYS10000M)
+  - 공지사항 카드 : 예시 데이터 → 게시 중 공지 10건 (HOM10000M.selectNoticeList, SECTION NOTICE · 새로고침), 필독 태그 · 첨부 건수, 없으면 "게시 중인 공지사항이 없습니다."
+  - 로그인 팝업 공지 : 로그인 직후 SYS10000M.fn_goMain → Form_Work.fn_openLoginNotice (HOM10000M.selectPopupNoticeList, SECTION POPUP)
+    · [오늘 하루 보지 않기] 체크 후 닫으면 그날은 다시 띄우지 않음 (브라우저 저장값 BES_NOTICE_HIDE_{사용자ID} = yyyyMMdd:공지ID, 브라우저별)
+ 4. 서버 설정 (파일 올리기 multipart)
+  - web.xml : action 서블릿 multipart-config (파일 20MB · 요청 25MB, nginx client_max_body_size 20M 과 맞춤)
+  - dispatcher-servlet.xml : multipartResolver (StandardServletMultipartResolver), multipart 가 아닌 넥사크로 요청에는 영향 없음
+ 5. DB · 메시지 · 문서
+  - 테이블 bsys.sys_notice (시퀀스 sys_notice_s) · sys_notice_file (300.table\sys\160.sys_notice.pdc · 161.sys_notice_file.pdc, -orcl.pdc)
+  - 메뉴 : 14000 공지사항 · 14010 공지사항등록 (메뉴.sql · 메뉴.xlsx), 도움말 · 템플릿 메뉴 순서 +20
+  - 메시지 : NM-ALT-10400 ~ 10450, JM-ALT-10300 ~ 10330, JM-ERR-10180 / 도움말 : SYS14010M / 프로파일 : NOTICE_FILE_PATH · NOTICE_FILE_MAX_MB · NOTICE_FILE_EXT
+  - 문서 : 기능 설계서 [BES] SYS14010M.공지사항등록_20261204_v1.0.pptx 신규, 프로그램 명세서 1.3, DB 오브젝트 목록 v1.5
+
+**※ [2026-12-04] 서버(회사 PC)에서 작업할 목록 (dlwmsnw 공지사항)**
+ 1. 데이터베이스 (순서 지킴)
+  - system : 300.table\sys\160.sys_notice.pdc → 161.sys_notice_file.pdc (시퀀스 · 테이블 생성, orcl 은 -orcl.pdc)
+  - bsys : 메시지 등록.sql · 도움말 등록.sql · 프로파일 등록.sql 맨 아래 2026.12.04 부분 실행 후 commit
+  - bsys : 300.table\com\100.데이터 등록\메뉴.sql 의 14000 · 14010 merge + 맨 아래 2026.12.04 순서 보정 update 실행 후 commit
+  - bsys : 300.table\com\100.데이터 등록\권한 등록.sql 다시 실행 (시스템관리자 권한에 공지사항등록 메뉴 추가)
+ 2. 이클립스 · 넥사크로
+  - 프로젝트 Refresh(F5) 후 빌드, Tomcat 재시작 (web.xml · dispatcher-servlet.xml 변경)
+  - 넥사크로 Studio 에 sys\SYS14010M · SYS14010P 가 보이는지 확인 (안 보이면 Add Existing), Generate, 브라우저 F5 후 다시 로그인
+  - 확인 : 공지 등록 · 첨부 올리기 · 내려받기 · 삭제, 홈 공지사항 카드, 로그인 팝업 · 오늘 하루 보지 않기
+  - 운영 서버 : 프로파일 NOTICE_FILE_PATH 를 백업되는 폴더로 지정 (Tomcat 실행 계정에 쓰기 권한)
+
 **☆ [2026-12-03 : sdaeunn] 권한등록 · 사용자등록 신규, 로그인 메뉴 사용자 권한 적용, 비밀번호 설정 팝업 **
  1. 권한등록 (COM11020M) 신규
   - 위 : 권한 목록 (권한ID 자동 번호 com_auth_s, 권한명 · 약칭 · 사용여부 · 비고), 아래 : 선택한 권한의 전체 메뉴 트리 + 사용 · 버튼 9개 체크

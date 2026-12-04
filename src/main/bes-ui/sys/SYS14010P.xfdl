@@ -1,0 +1,399 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<FDL version="2.1">
+  <Form id="SYS14010P" width="900" height="560" titletext="공지사항 팝업" cssclass="frm_POP_msgBox" onload="fn_init" onkeydown="SYS14010P_onkeydown">
+    <Objects>
+      <Dataset id="ds_search">
+        <ColumnInfo>
+          <Column id="POPUP_YN" type="STRING" size="1"/>
+          <Column id="PREVIEW_ID" type="STRING" size="20"/>
+        </ColumnInfo>
+      </Dataset>
+      <Dataset id="ds_list" onrowposchanged="fn_ds_list_onrowposchanged">
+        <ColumnInfo>
+          <Column id="NOTICE_ID" type="STRING" size="20"/>
+          <Column id="NOTICE_TITLE" type="STRING" size="300"/>
+          <Column id="NOTICE_CONTENT" type="STRING" size="4000"/>
+          <Column id="START_DATE" type="STRING" size="10"/>
+          <Column id="END_DATE" type="STRING" size="10"/>
+          <Column id="MUST_YN" type="STRING" size="1"/>
+          <Column id="POPUP_YN" type="STRING" size="1"/>
+          <Column id="FILE_CNT" type="INT" size="10"/>
+          <Column id="UPDATE_BY" type="STRING" size="50"/>
+          <Column id="UPDATE_DATE" type="STRING" size="10"/>
+        </ColumnInfo>
+      </Dataset>
+      <Dataset id="ds_file">
+        <ColumnInfo>
+          <Column id="NOTICE_ID" type="STRING" size="20"/>
+          <Column id="FILE_SEQ" type="STRING" size="10"/>
+          <Column id="FILE_NM" type="STRING" size="300"/>
+          <Column id="FILE_SIZE" type="BIGDECIMAL" size="20"/>
+          <Column id="FILE_SIZE_TXT" type="STRING" size="30"/>
+        </ColumnInfo>
+      </Dataset>
+      <FileDownTransfer id="fdt_file" onerror="fn_fdt_file_onerror"/>
+    </Objects>
+    <Script type="xscript5.1"><![CDATA[/***************************************************************************************
+ * 프로젝트        : Built1 Enterprise System 구축 프로젝트
+ * 업무구분        : 시스템관리
+ * 파일명          : SYS14010P.xfdl
+ * 작성자          : Built1
+ * 작성일          : 2026-12-04
+ *
+ * 화면            : 공지사항 팝업
+ * 설명            : 게시 중 공지사항 보기 (왼쪽 목록 · 오른쪽 제목 · 게시기간 · 내용 · 첨부파일 내려받기)
+ *                   - 호출 : 홈 공지사항 카드 (제목 클릭 · 더보기), 로그인 직후 로그인 팝업 공지, 공지사항등록(SYS14010M) 미리보기
+ *                   - 공지 · 첨부 : sys/SYS14010P/selectPostList.do (게시 중 = 사용 · 오늘이 게시 기간 안, 필독 먼저)
+ *                   - 공지가 1건이면 목록 없이 내용만 넓게 표시
+ *                   - 로그인 팝업 : [오늘 하루 보지 않기] 체크 후 닫으면 오늘은 이 공지들을 다시 띄우지 않음
+ *                     (브라우저 저장값 BES_NOTICE_HIDE_{사용자ID} = yyyyMMdd:공지ID,공지ID → 홈 Form_Work.fn_openLoginNotice 에서 확인)
+ *---------------------------------------------------------------------------------------
+ * [호출 매개변수] showModal 의 objArgs
+ *   pNoticeId    : 처음 선택할 공지ID          (생략 시 첫 공지)
+ *   pPopupYn     : Y 로그인 팝업 (로그인 팝업 공지만, 오늘 하루 보지 않기 표시)
+ *   pNoticeIds   : 로그인 팝업에서 보여줄 공지ID (쉼표 구분, 오늘 하루 보지 않기 한 공지 제외)
+ *   pPreviewId   : 미리보기 공지ID (게시 기간 · 사용여부와 관계없이 1건)
+ *---------------------------------------------------------------------------------------
+ * 변경일            변경자            변경내역
+ *---------------------------------------------------------------------------------------
+ * 2026-12-04        Built1            최초작성 (도움말 팝업 SYS90010P 모양)
+ ***************************************************************************************/
+
+/***************************************************************************************
+ * 1. FORM 변수 선언
+ ***************************************************************************************/
+
+// 서버 URL 접두어 (SYS14010PController)
+this.fv_svcUrl   = "svcUrl::sys/SYS14010P/";
+
+// 호출 매개변수
+this.fv_noticeId = "";
+this.fv_popupYn  = "N";
+this.fv_ids      = "";      // 로그인 팝업 대상 (,1,2,3, 형태)
+this.fv_preview  = "";
+
+// 오늘 하루 보지 않기 저장 키 (+ 사용자ID)
+this.fv_hideKey  = "BES_NOTICE_HIDE_";
+
+// 배치 : 목록 넓이 · 여백, 첨부 영역 높이
+this.fv_listW    = 260;
+this.fv_pad      = 16;
+this.fv_fileH    = 104;    // 첨부 제목(24) + 간격(4) + 목록(76)
+this.fv_bodyTop  = 58;
+this.fv_bodyBtm  = 67;
+
+
+/***************************************************************************************
+ * 2. FORM LOAD
+ ***************************************************************************************/
+/**
+ * @description  화면 초기화 : 매개변수 · 제목 설정 후 공지 조회
+ * @event        Form : onload
+ */
+this.fn_init = function(obj:nexacro.Form, e:nexacro.LoadEventInfo)
+{
+    var objFrame = this.parent;
+
+    this.fv_noticeId = this.gfn_isNull(objFrame.pNoticeId)  ? "" : String(objFrame.pNoticeId);
+    this.fv_popupYn  = (objFrame.pPopupYn == "Y") ? "Y" : "N";
+    this.fv_ids      = this.gfn_isNull(objFrame.pNoticeIds) ? "" : "," + String(objFrame.pNoticeIds).replace(/\s/g, "") + ",";
+    this.fv_preview  = this.gfn_isNull(objFrame.pPreviewId) ? "" : String(objFrame.pPreviewId);
+
+    this.sta_title.set_text(this.gfn_isNull(this.fv_preview) ? "공지사항" : "공지사항 미리보기");
+    this.chk_today.set_visible(this.fv_popupYn == "Y");
+    this.chk_today.set_value("N");
+    this.sta_count.set_text("");
+
+    this.fn_showDetail(-1);
+    this.btn_ok.setFocus();
+
+    // 공지 · 첨부 조회
+    this.ds_search.clearData();
+    var nRow = this.ds_search.addRow();
+    this.ds_search.setColumn(nRow, "POPUP_YN"  , this.fv_popupYn);
+    this.ds_search.setColumn(nRow, "PREVIEW_ID", this.fv_preview);
+
+    this.gfn_transaction("selectPostList", this.fv_svcUrl + "selectPostList.do", "inSearch=ds_search", "ds_list=outSelectPostList ds_file=outSelectPostFileList", "", "fn_callBack");
+};
+
+
+/***************************************************************************************
+ * 3. 공통 버튼
+ ***************************************************************************************/
+/**
+ * @description  닫기 : 로그인 팝업에서 [오늘 하루 보지 않기] 체크 시 오늘 날짜 · 공지ID 저장
+ * @event        btn_ok · btn_close : onclick
+ */
+this.fn_close = function(obj, e)
+{
+    if (this.fv_popupYn == "Y" && this.chk_today.value == "Y")
+    {
+        var arrId = [];
+        for (var i = 0; i < this.ds_list.rowcount; i++) arrId.push(this.ds_list.getColumn(i, "NOTICE_ID"));
+
+        try { nexacro.setPrivateProfile(this.fv_hideKey + this.fn_userId(), this.fn_today() + ":" + arrId.join(",")); } catch (ex) {}
+    }
+    this.close();
+};
+
+
+/**
+ * @description  첨부 내려받기 : 선택한 첨부 (FileDownTransfer)
+ * @event        btn_fileDown : onclick
+ */
+this.fn_fileDown = function(obj, e)
+{
+    var nRow = this.ds_file.rowposition;
+    if (nRow < 0)
+    {
+        this.gfn_msgBox("NM-ALT-10440");   // 첨부파일을 선택해 주세요.
+        return;
+    }
+    this.fn_download(nRow);
+};
+
+
+/***************************************************************************************
+ * 4. TRANSACTION, CALLBACK
+ ***************************************************************************************/
+/**
+ * @description  공지 조회 콜백 : 로그인 팝업은 대상 공지만 남김, 없으면 NM-ALT-10430 후 닫기, 처음 공지 선택
+ */
+this.fn_callBack = function(sSvcID, nErrCd, sErrMsg)
+{
+    if (nErrCd < 0)
+    {
+        this.gfn_msgBox("NM-ERR-10030", [sErrMsg]);   // 처리 중 오류가 발생했습니다. {1}
+        return;
+    }
+
+    // 로그인 팝업 : 오늘 하루 보지 않기 한 공지 제외 (홈에서 넘긴 공지ID 만)
+    if (this.fv_popupYn == "Y" && !this.gfn_isNull(this.fv_ids))
+    {
+        for (var r = this.ds_list.rowcount - 1; r >= 0; r--)
+        {
+            if (this.fv_ids.indexOf("," + this.ds_list.getColumn(r, "NOTICE_ID") + ",") < 0) this.ds_list.deleteRow(r);
+        }
+        this.ds_list.applyChange();
+    }
+
+    if (this.ds_list.rowcount == 0)
+    {
+        if (this.fv_popupYn == "Y") { this.close(); return; }   // 로그인 팝업은 조용히 닫음
+
+        this.gfn_msgBox("NM-ALT-10430", null, "fn_close");   // 게시 중인 공지사항이 없습니다.
+        return;
+    }
+
+    this.fn_layout();
+
+    var nRow = this.gfn_isNull(this.fv_noticeId) ? 0 : this.ds_list.findRow("NOTICE_ID", this.fv_noticeId);
+    if (nRow < 0) nRow = 0;
+
+    if (this.ds_list.rowposition == nRow) this.fn_showDetail(nRow);
+    else                                   this.ds_list.set_rowposition(nRow);
+};
+
+
+/***************************************************************************************
+ * 6. 기타 함수
+ ***************************************************************************************/
+/**
+ * @description  배치 : 공지가 1건이면 목록 숨기고 내용을 넓게, 여러 건이면 왼쪽 목록
+ */
+this.fn_layout = function()
+{
+    var bList = this.ds_list.rowcount > 1;
+    var nLeft = bList ? this.fv_pad + this.fv_listW + this.fv_pad : this.fv_pad + 8;
+
+    this.grd_list.set_visible(bList);
+
+    var arrComp = [this.sta_nTitle, this.sta_nMeta, this.sta_nLine, this.txa_content, this.sta_fileTitle, this.grd_file];
+    for (var i = 0; i < arrComp.length; i++) arrComp[i].set_left(nLeft);
+};
+
+
+/**
+ * @description  선택한 공지 표시 : 제목 · 게시기간 · 내용 · 첨부 (없으면 첨부 영역 숨기고 내용 넓게)
+ * @param        {nRow : Number} ds_list 행 (-1 : 비움)
+ */
+this.fn_showDetail = function(nRow)
+{
+    if (nRow < 0)
+    {
+        this.sta_nTitle.set_text("");
+        this.sta_nMeta.set_text("");
+        this.txa_content.set_value("");
+        this.ds_file.filter("NOTICE_ID == '__none__'");
+        this.fn_setFileArea(false);
+        return;
+    }
+
+    var ds     = this.ds_list;
+    var sId    = String(ds.getColumn(nRow, "NOTICE_ID"));
+    var sStart = ds.getColumn(nRow, "START_DATE") || "";
+    var sEnd   = ds.getColumn(nRow, "END_DATE")   || "";
+    var sUpd   = ds.getColumn(nRow, "UPDATE_DATE") || "";
+
+    this.sta_nTitle.set_text((ds.getColumn(nRow, "MUST_YN") == "Y" ? "[필독] " : "") + (ds.getColumn(nRow, "NOTICE_TITLE") || ""));
+    this.sta_nMeta.set_text("게시 " + sStart + " ~ " + (this.gfn_isNull(sEnd) ? "" : sEnd)
+                          + (this.gfn_isNull(sUpd) ? "" : "   ·   수정 " + sUpd + " " + (ds.getColumn(nRow, "UPDATE_BY") || "")));
+    this.txa_content.set_value(ds.getColumn(nRow, "NOTICE_CONTENT") || "");
+
+    // 첨부 : 선택한 공지만
+    this.ds_file.filter("NOTICE_ID == '" + sId.replace(/'/g, "") + "'");
+    this.fn_setFileArea(this.ds_file.rowcount > 0);
+
+    this.sta_count.set_text(ds.rowcount > 1 ? (nRow + 1) + " / " + ds.rowcount : "");
+};
+
+
+/**
+ * @description  첨부 영역 표시 여부 : 없으면 내용을 아래까지
+ */
+this.fn_setFileArea = function(bShow)
+{
+    this.sta_fileTitle.set_visible(bShow);
+    this.btn_fileDown.set_visible(bShow);
+    this.grd_file.set_visible(bShow);
+    this.txa_content.set_bottom(this.fv_bodyBtm + (bShow ? this.fv_fileH + 8 : 0));
+
+    if (bShow) this.sta_fileTitle.set_text("첨부파일 (" + this.ds_file.rowcount + ")");
+};
+
+
+/**
+ * @description  첨부 내려받기 (FileDownTransfer : SYS14010P.downloadNoticeFile)
+ * @param        {nRow : Number} ds_file 행 (필터 적용된 행)
+ */
+this.fn_download = function(nRow)
+{
+    this.fdt_file.clearPostDataList();
+    this.fdt_file.setPostData("NOTICE_ID", String(this.ds_file.getColumn(nRow, "NOTICE_ID")));
+    this.fdt_file.setPostData("FILE_SEQ" , String(this.ds_file.getColumn(nRow, "FILE_SEQ")));
+    this.fdt_file.download(this.fv_svcUrl + "downloadNoticeFile.do");
+};
+
+
+/**
+ * @description  로그인 사용자ID (대문자, 없으면 빈 값)
+ */
+this.fn_userId = function()
+{
+    var s = this.gfn_getUserInfo("USER_ID");
+    return this.gfn_isNull(s) ? "" : String(s).trim().toUpperCase();
+};
+
+
+/**
+ * @description  오늘 날짜 (yyyyMMdd)
+ */
+this.fn_today = function()
+{
+    var d = new Date();
+    return String(d.getFullYear()) + ("0" + (d.getMonth() + 1)).slice(-2) + ("0" + d.getDate()).slice(-2);
+};
+
+
+/***************************************************************************************
+ * 7. 이벤트
+ ***************************************************************************************/
+/**
+ * @description  공지 선택 : 내용 표시
+ * @event        ds_list : onrowposchanged
+ */
+this.fn_ds_list_onrowposchanged = function(obj, e)
+{
+    this.fn_showDetail(e.newrow);
+};
+
+
+/**
+ * @description  첨부 목록 더블클릭 : 내려받기
+ * @event        grd_file : oncelldblclick
+ */
+this.fn_grd_file_oncelldblclick = function(obj, e)
+{
+    if (e.row >= 0) this.fn_download(e.row);
+};
+
+
+/**
+ * @description  내려받기 오류 (파일 없음 등)
+ * @event        fdt_file : onerror
+ */
+this.fn_fdt_file_onerror = function(obj, e)
+{
+    this.gfn_msgBox("NM-ERR-10030", [String(e.errormsg || e.statuscode || "")]);   // 처리 중 오류가 발생했습니다. {1}
+};
+
+
+/**
+ * @description  키보드 : ESC 닫기
+ * @event        Form : onkeydown
+ */
+this.SYS14010P_onkeydown = function(obj:nexacro.Form, e:nexacro.KeyEventInfo)
+{
+    if (e.keycode == 27) this.fn_close();
+};
+]]></Script>
+    <Layouts>
+      <Layout height="560" width="900">
+        <Static id="sta_frame" taborder="0" left="0" top="0" right="0" bottom="0" cssclass="sta_POP_msgFrame"/>
+        <Static id="sta_head" taborder="1" left="1" top="1" right="1" height="44" cssclass="sta_POP_helpHead"/>
+        <Static id="sta_foot" taborder="2" left="1" right="1" bottom="1" height="53" cssclass="sta_POP_msgFoot"/>
+        <Static id="sta_icon" taborder="3" left="19" top="12" width="20" height="20" text="!" textAlign="center" verticalAlign="middle" cssclass="sta_POP_helpIcon"/>
+        <Static id="sta_title" taborder="4" left="47" top="10" width="300" height="24" text="공지사항" verticalAlign="middle" cssclass="sta_POP_helpTitle" fittocontents="width"/>
+        <Grid id="grd_list" taborder="5" left="16" top="58" width="260" bottom="67" binddataset="ds_list" selecttype="row" autoenter="none" autofittype="col" cssclass="font_WF_grid">
+          <Formats>
+            <Format id="default">
+              <Columns>
+                <Column size="180"/>
+                <Column size="78"/>
+              </Columns>
+              <Rows>
+                <Row size="28" band="head"/>
+                <Row size="30"/>
+              </Rows>
+              <Band id="head">
+                <Cell text="제목"/>
+                <Cell col="1" text="게시일"/>
+              </Band>
+              <Band id="body">
+                <Cell text="expr:(MUST_YN == 'Y' ? '[필독] ' : '') + NOTICE_TITLE" textAlign="left" tooltiptext="bind:NOTICE_TITLE" color="expr:MUST_YN == 'Y' ? '#D64545' : ''"/>
+                <Cell col="1" text="bind:START_DATE" textAlign="center"/>
+              </Band>
+            </Format>
+          </Formats>
+        </Grid>
+        <Static id="sta_nTitle" taborder="6" left="292" top="58" right="16" height="26" text="" verticalAlign="middle" cssclass="sta_POP_helpTitle" wordWrap="none"/>
+        <Static id="sta_nMeta" taborder="7" left="292" top="86" right="16" height="20" text="" verticalAlign="middle" cssclass="sta_POP_msgNum"/>
+        <Static id="sta_nLine" taborder="8" left="292" top="110" right="16" height="1" text="" cssclass="sta_POP_helpLine"/>
+        <TextArea id="txa_content" taborder="9" left="292" top="118" right="16" bottom="67" readonly="true" wordWrap="char" scrollbartype="auto" cssclass="font_WF"/>
+        <Static id="sta_fileTitle" taborder="10" left="292" bottom="147" width="200" height="24" text="첨부파일" verticalAlign="middle" cssclass="sta_POP_helpSec"/>
+        <Button id="btn_fileDown" taborder="11" right="16" bottom="147" width="76" height="24" text="내려받기" onclick="fn_fileDown" tooltiptext="선택한 첨부파일 내려받기 (더블클릭도 가능)" cssclass="btn_WF_searchClear"/>
+        <Grid id="grd_file" taborder="12" left="292" right="16" bottom="67" height="76" binddataset="ds_file" selecttype="row" autoenter="none" autofittype="col" cssclass="font_WF_grid" oncelldblclick="fn_grd_file_oncelldblclick">
+          <Formats>
+            <Format id="default">
+              <Columns>
+                <Column size="420"/>
+                <Column size="90"/>
+              </Columns>
+              <Rows>
+                <Row size="24"/>
+              </Rows>
+              <Band id="body">
+                <Cell text="bind:FILE_NM" textAlign="left" tooltiptext="더블클릭 : 내려받기"/>
+                <Cell col="1" text="bind:FILE_SIZE_TXT" textAlign="right"/>
+              </Band>
+            </Format>
+          </Formats>
+        </Grid>
+        <CheckBox id="chk_today" taborder="13" left="20" bottom="15" width="200" height="24" text="오늘 하루 보지 않기" truevalue="Y" falsevalue="N" value="N" cssclass="font_WF" visible="false"/>
+        <Static id="sta_count" taborder="14" left="230" bottom="15" width="120" height="24" text="" verticalAlign="middle" cssclass="sta_POP_msgNum"/>
+        <Button id="btn_ok" taborder="15" bottom="12" right="16" width="80" height="30" text="닫기" cssclass="btn_POP_yes" onclick="fn_close"/>
+        <Button id="btn_close" taborder="16" top="10" right="13" width="24" height="24" text="×" cssclass="btn_POP_msgClose" onclick="fn_close"/>
+      </Layout>
+    </Layouts>
+  </Form>
+</FDL>

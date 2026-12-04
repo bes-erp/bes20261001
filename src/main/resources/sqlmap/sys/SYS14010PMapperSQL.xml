@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+                     "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!-- ************************************************************
+     공지사항 팝업 (SYS14010P) : 게시 중 공지 · 첨부파일, 첨부 내려받기
+     2026.12.04  Built1  최초 생성
+     - 게시 중 : 사용(use_yn Y) 이고 오늘이 게시시작일 ~ 게시종료일(없으면 계속) 안
+     - POPUP_YN = Y : 로그인 팝업 공지만, PREVIEW_ID : 미리보기 (게시 조건 없이 해당 공지 1건)
+     - 정렬 : 필독 먼저, 게시시작일 최근 순
+************************************************************* -->
+<mapper namespace="SYS14010P">
+
+    <!-- 대상 공지 조건 -->
+    <sql id="postWhere">
+        <choose>
+            <when test='PREVIEW_ID != null and PREVIEW_ID != ""'>
+                and sn.notice_id = #{PREVIEW_ID}
+            </when>
+            <otherwise>
+                and sn.use_yn = 'Y'
+                and sn.start_date &lt;= trunc(sysdate)
+                and (sn.end_date is null or sn.end_date &gt;= trunc(sysdate))
+                <if test='POPUP_YN == "Y"'>
+                and sn.popup_yn = 'Y'
+                </if>
+            </otherwise>
+        </choose>
+    </sql>
+
+    <!-- 게시 중 공지 (내용 포함) -->
+    <select id="selectPostList" parameterType="map" resultType="map">
+        select /* SYS14010P.selectPostList */
+               sn.notice_id
+              ,sn.notice_title
+              ,sn.notice_content
+              ,to_char(sn.start_date, 'yyyy-mm-dd')               as start_date
+              ,to_char(sn.end_date, 'yyyy-mm-dd')                 as end_date
+              ,sn.must_yn
+              ,sn.popup_yn
+              ,(select count(*) from sys_notice_file snf
+                 where snf.notice_id = sn.notice_id)              as file_cnt
+              ,sn.update_by
+              ,to_char(sn.update_date, 'yyyy-mm-dd')              as update_date
+          from sys_notice sn
+         where 1=1
+           <include refid="postWhere"/>
+         order by case when sn.must_yn = 'Y' then 0 else 1 end
+                 ,sn.start_date desc
+                 ,sn.notice_id desc
+    </select>
+
+    <!-- 게시 중 공지의 첨부파일 (화면에서 공지별로 나눠 표시) -->
+    <select id="selectPostFileList" parameterType="map" resultType="map">
+        select /* SYS14010P.selectPostFileList */
+               snf.notice_id
+              ,snf.file_seq
+              ,snf.file_nm
+              ,snf.file_size
+              ,case when snf.file_size is null              then null
+                    when snf.file_size &lt; 1024                 then snf.file_size || ' B'
+                    when snf.file_size &lt; 1048576              then rtrim(to_char(round(snf.file_size / 1024, 1), 'FM999990.9'), '.') || ' KB'
+                    else rtrim(to_char(round(snf.file_size / 1048576, 1), 'FM999990.9'), '.') || ' MB'
+               end                                                as file_size_txt
+          from sys_notice_file snf
+              ,sys_notice      sn
+         where snf.notice_id = sn.notice_id
+           <include refid="postWhere"/>
+         order by snf.notice_id
+                 ,snf.file_seq
+    </select>
+
+    <!-- 첨부 1건 (내려받기) -->
+    <select id="selectNoticeFile" parameterType="map" resultType="map">
+        select /* SYS14010P.selectNoticeFile */
+               snf.notice_id
+              ,snf.file_seq
+              ,snf.file_nm
+              ,snf.save_file_path
+          from sys_notice_file snf
+         where snf.notice_id = #{NOTICE_ID}
+           and snf.file_seq  = #{FILE_SEQ}
+    </select>
+
+    <!-- 프로파일 값 (NOTICE_FILE_PATH) -->
+    <select id="selectProfileValue" parameterType="map" resultType="string">
+        select /* SYS14010P.selectProfileValue */
+               sp.profile_value
+          from sys_profile sp
+         where sp.profile_cd = #{PROFILE_CD}
+    </select>
+
+</mapper>

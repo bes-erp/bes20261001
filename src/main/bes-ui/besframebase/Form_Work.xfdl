@@ -162,6 +162,7 @@
               <Static id="sta_sub" taborder="1" text="" left="sta_title:8" top="12" width="200" height="22" cssclass="besHomeSub" fittocontents="width" verticalAlign="middle"/>
               <Button id="btn_refresh" taborder="2" text="⟳" top="12" right="14" width="22" height="22" cssclass="besHomeRefresh" tooltiptext="새로고침" onclick="fn_refresh_onclick"/>
               <Static id="sta_more" taborder="3" text="더보기 ›" top="12" right="btn_refresh:10" width="80" height="22" cssclass="besHomeMore" textAlign="right" verticalAlign="middle" fittocontents="width" onclick="fn_more_onclick"/>
+              <Static id="sta_empty" taborder="4" text="게시 중인 공지사항이 없습니다." left="0" right="0" top="70" height="24" cssclass="besHomeSmall" textAlign="center" visible="false"/>
             </Layout>
           </Layouts>
         </Div>
@@ -279,32 +280,17 @@
       </Dataset>
       <Dataset id="ds_notice">
         <ColumnInfo>
+          <Column id="NOTICE_ID" type="STRING" size="20"/>
+          <Column id="NOTICE_TITLE" type="STRING" size="300"/>
           <Column id="MUST_YN" type="STRING" size="1"/>
-          <Column id="TITLE" type="STRING" size="200"/>
           <Column id="NOTICE_DATE" type="STRING" size="10"/>
+          <Column id="FILE_CNT" type="INT" size="10"/>
         </ColumnInfo>
-        <Rows>
-          <Row>
-            <Col id="MUST_YN">Y</Col>
-            <Col id="TITLE">12월 정기 점검 안내 (12/06 22:00 ~ 24:00)</Col>
-            <Col id="NOTICE_DATE">11-29</Col>
-          </Row>
-          <Row>
-            <Col id="MUST_YN">N</Col>
-            <Col id="TITLE">BES 2차 오픈 일정 공유</Col>
-            <Col id="NOTICE_DATE">11-27</Col>
-          </Row>
-          <Row>
-            <Col id="MUST_YN">N</Col>
-            <Col id="TITLE">메시지 등록 화면 프로그램ID 변경 (COM12010M)</Col>
-            <Col id="NOTICE_DATE">11-29</Col>
-          </Row>
-          <Row>
-            <Col id="MUST_YN">N</Col>
-            <Col id="TITLE">비밀번호 정책 변경 안내</Col>
-            <Col id="NOTICE_DATE">11-20</Col>
-          </Row>
-        </Rows>
+      </Dataset>
+      <Dataset id="ds_popupNotice">
+        <ColumnInfo>
+          <Column id="NOTICE_ID" type="STRING" size="20"/>
+        </ColumnInfo>
       </Dataset>
     </Objects>
     <Script type="xscript5.1"><![CDATA[/***************************************************************************************
@@ -318,7 +304,9 @@
  * 설명            : 로그인 후 기본 화면 (상단 로고 · 홈 탭 클릭 시 표시)
  *                   요약 카드, 일자별 사용 추이, 화면별 사용량 TOP 7, 화면 수정요청, 최근 오류, 공지사항, 자주 쓰는 화면
  *                   - 실제 데이터 : sys_log (home/HOM10000M/selectHomeData.do)
- *                   - 예시 데이터 : 화면 수정요청 · 공지사항 · 수정요청 카드 (테이블 생성 전, ds_request · ds_notice)
+ *                   - 예시 데이터 : 화면 수정요청 · 수정요청 카드 (테이블 생성 전, ds_request)
+ *                   - 공지사항 : bsys.sys_notice 게시 중 공지 (HOM10000M.selectNoticeList), 제목 클릭 · 더보기 → 공지사항 팝업(SYS14010P)
+ *                   - 로그인 팝업 공지 : 로그인 직후 SYS10000M.fn_goMain → fn_openLoginNotice (오늘 하루 보지 않기 제외)
  *---------------------------------------------------------------------------------------
  * 변경일            변경자            변경내역
  *---------------------------------------------------------------------------------------
@@ -331,6 +319,7 @@
  * 2026-11-30        Built1            요약 카드 숫자 · 단위(건 · 명) 겹침 수정 (fn_placeUnit : 숫자 실제 폭 뒤에 단위 배치)
  * 2026-11-30        Built1            그래프 색 통일 : 화면열기 #5BB8AE (청록) · 저장 #8EA6CF → #E8A33D (주황), 화면별 사용량 막대 · 범례 · 일자별 추이 모두 fv_series 기준 (fn_seriesColor)
  * 2026-12-01        Built1            카드 순서 변경 : 공지사항 · 자주 쓰는 화면을 일자별 추이 · 화면별 사용량 위로, 자주 쓰는 화면 카드 낮을 때 글자 겹침 수정
+ * 2026-12-04        Built1            공지사항 카드 실제 데이터 (sys_notice : 필독 · 첨부 표시, 제목 클릭 · 더보기 → SYS14010P), 로그인 팝업 공지(fn_openLoginNotice) 추가
  ***************************************************************************************/
 
 
@@ -367,7 +356,7 @@ this.fv_series  = [
 // 새로고침 버튼이 있는 카드 → 조회 영역 (빈 값 : 화면에서 다시 그리기만)
 this.fv_section = {
     div_kpiLogin : "KPI", div_kpiSave : "KPI", div_kpiError : "KPI", div_kpiRequest : "",
-    div_daily : "DAILY", div_top : "TOP", div_request : "", div_error : "ERROR", div_notice : "", div_fav : "MY"
+    div_daily : "DAILY", div_top : "TOP", div_request : "", div_error : "ERROR", div_notice : "NOTICE", div_fav : "MY"
 };
 
 // 조회 일수 (프로파일 HOME_DAYS)
@@ -378,7 +367,7 @@ this.fv_days    = 7;
  * 2. 폼 오픈
  ***************************************************************************************/
 /**
- * @description  홈 화면 초기화 : 배치, 범례, 예시 데이터 표시 후 로그인 상태면 조회
+ * @description  홈 화면 초기화 : 배치, 범례, 예시 데이터 · 빈 공지 표시 후 로그인 상태면 조회
  * @event        Form : onload
  */
 this.fn_init = function(obj:Form, e:nexacro.LoadEventInfo)
@@ -411,7 +400,7 @@ this.fn_onsize = function(obj, e)
  ***************************************************************************************/
 /**
  * @description  홈 데이터 조회
- * @param        {sSection : String} 영역 (KPI, DAILY, TOP, ERROR, MY, 빈 값 = 전체)
+ * @param        {sSection : String} 영역 (KPI, DAILY, TOP, ERROR, MY, NOTICE, 빈 값 = 전체)
  */
 this.fn_search = function(sSection)
 {
@@ -430,6 +419,7 @@ this.fn_search = function(sSection)
     if (sSection == "" || sSection == "TOP")   arrOut.push("ds_top=outSelectProgramTopList");
     if (sSection == "" || sSection == "ERROR") arrOut.push("ds_error=outSelectErrorList");
     if (sSection == "" || sSection == "MY")    arrOut.push("ds_my=outSelectMyProgramList");
+    if (sSection == "" || sSection == "NOTICE") arrOut.push("ds_notice=outSelectNoticeList");
 
     // 관리자가 아니면 오류 목록은 서버에서 보내지 않음
     if (sSection == "" || sSection == "ERROR") this.ds_error.clearData();
@@ -448,6 +438,13 @@ this.fn_callBack = function(sSvcID, nErrCd, sErrMsg)
         return;
     }
 
+    // 로그인 팝업 공지
+    if (sSvcID == "homePopupNotice")
+    {
+        this.fn_showLoginNotice();
+        return;
+    }
+
     var sSection = sSvcID.replace("home_", "");
     var bAll     = (sSection == "ALL");
 
@@ -456,6 +453,7 @@ this.fn_callBack = function(sSvcID, nErrCd, sErrMsg)
     if (bAll || sSection == "TOP")   this.fn_drawTop();
     if (bAll || sSection == "ERROR") this.fn_drawError();
     if (bAll || sSection == "MY")    this.fn_drawFav();
+    if (bAll || sSection == "NOTICE") this.fn_drawNotice();
 };
 
 
@@ -756,7 +754,9 @@ this.fn_drawRequest = function()
 };
 
 /**
- * @description  공지사항 목록 (예시 데이터 : 공지 테이블 생성 전)
+ * @description  공지사항 목록 : 게시 중 공지 (필독 먼저), 카드 높이에 맞는 건수만 표시
+ *               - 필독 태그, 제목 (첨부가 있으면 · 첨부 n), 게시시작일 (MM-DD)
+ *               - 제목 클릭 : 공지사항 팝업(SYS14010P) 에서 해당 공지 열기
  */
 this.fn_drawNotice = function()
 {
@@ -766,10 +766,16 @@ this.fn_drawNotice = function()
     var ds    = this.ds_notice;
     var nRowH = Math.max(22, Math.min(30, Math.floor((this.div_notice.getOffsetHeight() - 50) / 4)));
     var nShow = Math.min(ds.rowcount, Math.max(1, Math.floor((this.div_notice.getOffsetHeight() - 50) / nRowH)));
+
+    objF.sta_sub.set_text(ds.rowcount > 0 ? "게시 중 " + ds.rowcount + "건 · 클릭 시 내용 보기" : "");
+    objF.sta_empty.set_visible(ds.rowcount == 0);
+    objF.sta_empty.set_top(Math.max(46, Math.floor((this.div_notice.getOffsetHeight() - 24) / 2) + 10));
+
     for (var r = 0; r < nShow; r++)
     {
         var nTop  = 44 + r * nRowH;
         var nLeft = 16;
+        var sId   = String(ds.getColumn(r, "NOTICE_ID"));
 
         if (ds.getColumn(r, "MUST_YN") == "Y")
         {
@@ -778,11 +784,17 @@ this.fn_drawNotice = function()
             nLeft = 52;
         }
 
+        var nFile = parseInt(ds.getColumn(r, "FILE_CNT"), 10) || 0;
+
         var objTit = new nexacro.Static("dyn_tit" + r, nLeft, nTop, null, nRowH - 2, 70, null, null, null, null, null, objF);
         objF.addChild("dyn_tit" + r, objTit);
-        objTit.set_text(ds.getColumn(r, "TITLE"));
+        objTit.set_text((ds.getColumn(r, "NOTICE_TITLE") || "") + (nFile > 0 ? "  · 첨부 " + nFile : ""));
         objTit.set_cssclass("besHomeText");
         objTit.set_verticalAlign("middle");
+        objTit.set_cursor("pointer");
+        objTit.set_tooltiptext(ds.getColumn(r, "NOTICE_TITLE") || "");
+        objTit.noticeId = sId;
+        objTit.addEventHandler("onclick", this.fn_notice_onclick, this);
         objTit.show();
 
         var objDt = new nexacro.Static("dyn_dt" + r, null, nTop, 50, nRowH - 2, 16, null, null, null, null, null, objF);
@@ -858,7 +870,7 @@ this.fn_drawFav = function()
  * 6. 이벤트
  ***************************************************************************************/
 /**
- * @description  카드 새로고침 : 카드에 해당하는 영역만 다시 조회 (예시 데이터 카드는 다시 그리기)
+ * @description  카드 새로고침 : 카드에 해당하는 영역만 다시 조회 (예시 데이터 카드는 다시 그리기, 공지사항 NOTICE)
  */
 this.fn_refresh_onclick = function(obj, e)
 {
@@ -867,19 +879,29 @@ this.fn_refresh_onclick = function(obj, e)
 
     if (this.gfn_isNull(sSection))
     {
-        if (objDiv.name == "div_notice") this.fn_drawNotice();
-        else                             this.fn_drawRequest();
+        this.fn_drawRequest();
         return;
     }
     this.fn_search(sSection);
 };
 
 /**
- * @description  더보기 · 이동 : 최근 오류 → 로그정보조회(SYS12010M), 그 외 개발 예정
+ * @description  더보기 · 이동 : 최근 오류 → 로그정보조회(SYS12010M), 공지사항 → 공지사항 팝업(SYS14010P), 그 외 개발 예정
  */
 this.fn_more_onclick = function(obj, e)
 {
     var objDiv = obj.parent.parent;
+
+    if (objDiv.name == "div_notice")
+    {
+        if (this.ds_notice.rowcount == 0)
+        {
+            this.gfn_msgBox("NM-ALT-10430");   // 게시 중인 공지사항이 없습니다.
+            return;
+        }
+        this.fn_openNoticePopup({});
+        return;
+    }
 
     if (objDiv.name == "div_error")
     {
@@ -905,6 +927,79 @@ this.fn_kpiError_onclick = function(obj, e)
 this.fn_program_onclick = function(obj, e)
 {
     if (obj.pgmId) this.fn_openProgram(obj.pgmId);
+};
+
+
+/**
+ * @description  공지사항 제목 클릭 : 공지사항 팝업에서 해당 공지 열기
+ */
+this.fn_notice_onclick = function(obj, e)
+{
+    if (obj.noticeId) this.fn_openNoticePopup({ pNoticeId : obj.noticeId });
+};
+
+
+/***************************************************************************************
+ * 6-1. 공지사항 팝업 · 로그인 팝업 공지
+ ***************************************************************************************/
+/**
+ * @description  공지사항 팝업(SYS14010P) 열기
+ * @param        {objArgs : Object} pNoticeId · pPopupYn · pNoticeIds (SYS14010P 호출 매개변수)
+ */
+this.fn_openNoticePopup = function(objArgs)
+{
+    var objParent = this.getOwnerFrame() || nexacro.getApplication().mainframe;
+
+    var objCF = new ChildFrame();
+    objCF.init("popNotice_" + (new Date()).getTime(), 0, 0, 900, 560, null, null, "sys::SYS14010P.xfdl");
+    objCF.set_openalign("center middle");
+    objCF.set_showtitlebar(false);
+    objCF.set_showstatusbar(false);
+    objCF.set_resizable(false);
+    objCF.set_dragmovetype("all");
+    objCF.showModal(objParent, objArgs || {}, this);
+};
+
+/**
+ * @description  로그인 팝업 공지 조회 (로그인 직후 1번 : SYS10000M.fn_goMain 에서 호출)
+ *               - 게시 중 · 로그인 팝업 공지 ID 조회 → fn_showLoginNotice
+ */
+this.fn_openLoginNotice = function()
+{
+    if (!this.gfn_isLogin()) return;
+
+    this.ds_home.clearData();
+    this.ds_home.setColumn(this.ds_home.addRow(), "SECTION", "POPUP");
+
+    this.ds_popupNotice.clearData();
+    this.gfn_transaction("homePopupNotice", this.fv_svcUrl, "inHome=ds_home", "ds_popupNotice=outSelectPopupNoticeList", "", "fn_callBack");
+};
+
+/**
+ * @description  로그인 팝업 공지 표시 : 오늘 하루 보지 않기 한 공지를 빼고 남은 공지가 있으면 팝업
+ *               - 저장값 BES_NOTICE_HIDE_{사용자ID} = yyyyMMdd:공지ID,공지ID (SYS14010P 닫을 때 저장, 오늘 날짜만 적용)
+ */
+this.fn_showLoginNotice = function()
+{
+    if (this.ds_popupNotice.rowcount == 0) return;
+
+    var sUserId = String(this.gfn_getUserInfo("USER_ID") || "").trim().toUpperCase();
+    var sHide   = "";
+    try { sHide = String(nexacro.getPrivateProfile("BES_NOTICE_HIDE_" + sUserId) || ""); } catch (ex) {}
+
+    var d      = new Date();
+    var sToday = String(d.getFullYear()) + ("0" + (d.getMonth() + 1)).slice(-2) + ("0" + d.getDate()).slice(-2);
+    var sHideIds = (sHide.indexOf(sToday + ":") == 0) ? "," + sHide.substring(sToday.length + 1) + "," : "";
+
+    var arrId = [];
+    for (var r = 0; r < this.ds_popupNotice.rowcount; r++)
+    {
+        var sId = String(this.ds_popupNotice.getColumn(r, "NOTICE_ID"));
+        if (sHideIds.indexOf("," + sId + ",") < 0) arrId.push(sId);
+    }
+    if (arrId.length == 0) return;
+
+    this.fn_openNoticePopup({ pPopupYn : "Y", pNoticeIds : arrId.join(",") });
 };
 
 

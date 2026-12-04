@@ -17,15 +17,17 @@ import erp.core.service.CommonService;
 import erp.core.util.SessionUserInfo;
 
 /**
- * 홈 화면(Form_Work) 집계 조회 : sys_log 기준 요약 · 일자별 추이 · 화면별 사용량 · 최근 오류 · 자주 쓰는 화면
+ * 홈 화면(Form_Work) 집계 조회 : sys_log 기준 요약 · 일자별 추이 · 화면별 사용량 · 최근 오류 · 자주 쓰는 화면, 공지사항(sys_notice)
  * <pre>
  * - 공통 서비스 select 로 여러 SQL 을 한 번에 조회 (출력 Dataset = out + SQL명)
  * - 조회 일수 : 프로파일 HOME_DAYS (기본 7), 관리자 영역(최근 오류) : 프로파일 HOME_ADMIN_USER_LIST
- * - 영역별 새로고침 : inHome.SECTION (KPI, DAILY, TOP, ERROR, MY, 빈 값 = 전체)
+ * - 영역별 새로고침 : inHome.SECTION (KPI, DAILY, TOP, ERROR, MY, NOTICE, 빈 값 = 전체)
+ * - 로그인 팝업 공지 : inHome.SECTION = POPUP (로그인 직후 1번, 전체 조회에는 포함하지 않음)
  *
  * 수정일자      수정자    수정내용
  * ----------  --------  ---------------------------------------------
  * 2026.11.29  Built1    최초 생성
+ * 2026.12.04  Built1    공지사항 카드(NOTICE : selectNoticeList) · 로그인 팝업 공지(POPUP : selectPopupNoticeList) 추가
  * </pre>
  */
 @Controller
@@ -41,7 +43,8 @@ public class HOM10000MController {
     /**
      * 홈 화면 데이터 조회
      * @param inHome SECTION (생략 시 전체)
-     * @return outSelectKpi, outSelectDailyList, outSelectProgramTopList, outSelectErrorList(관리자), outSelectMyProgramList
+     * @return outSelectKpi, outSelectDailyList, outSelectProgramTopList, outSelectErrorList(관리자), outSelectMyProgramList, outSelectNoticeList
+     *         (SECTION = POPUP : outSelectPopupNoticeList 만)
      */
     @RequestMapping(value = "selectHomeData.do")
     public NexacroResult selectHomeData(@ParamDataSet(name = "inHome") Map<String, Object> inHome) throws Exception {
@@ -61,6 +64,10 @@ public class HOM10000MController {
         if (isSection(sSection, "TOP"))   sqlNames.add("selectProgramTopList");
         if (isSection(sSection, "ERROR") && isAdmin(param)) sqlNames.add("selectErrorList");
         if (isSection(sSection, "MY"))    sqlNames.add("selectMyProgramList");
+        if (isSection(sSection, "NOTICE")) sqlNames.add("selectNoticeList");
+
+        // 로그인 팝업 공지 : 요청할 때만 (전체 조회에 포함하지 않음)
+        if ("POPUP".equalsIgnoreCase(sSection)) sqlNames.add("selectPopupNoticeList");
 
         // 3. 여러 SQL 한 번에 조회 → out + SQL명 Dataset
         if (!sqlNames.isEmpty()) {

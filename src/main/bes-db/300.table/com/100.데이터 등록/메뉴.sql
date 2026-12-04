@@ -21,6 +21,7 @@ select cm.*
 --   2026.11.30 :: 최초 작성 (메뉴등록 COM11030M 포함)
 --   2026.12.02 :: 인사관리(HRM) 메뉴 추가 : 조직관리 · 인사체계 · 인력운영 (법인등록 HRM11010M 포함)
 --   2026.12.02 :: HRM 화면 경로 보정 update 추가 (com::HRM → hrm::HRM)
+--   2026.12.04 :: 시스템관리 > 공지사항 메뉴 추가 (14000 공지사항, 14010 공지사항등록 SYS14010M), 도움말 · 템플릿 순서 +20 (맨 아래 순서 보정 update)
 -- ------------------------------------------------------------------------------------------------
 
 -- [시스템관리]
@@ -141,6 +142,32 @@ values
       ,'Y', 'Y', 'N', 'N', 'N', 'Y', 'N', 'N', 'N'
       ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
+-- 14000 : 공지사항
+merge into com_menu cm
+using (select 'SYS_TOP' parent_menu_cd, 'SYS_NTC' child_menu_cd from dual) src
+   on (cm.parent_menu_cd = src.parent_menu_cd and cm.child_menu_cd = src.child_menu_cd)
+when not matched then insert
+      (menu_id, parent_menu_cd, child_menu_cd, child_menu_nm, child_page_ulr, child_menu_level, child_menu_seq, user_yn
+      ,btn_search_yn, btn_search_init_yn, btn_save_yn, btn_add_row_yn, btn_del_row_yn, btn_excel_down_yn, btn_excel_up_yn, btn_print_yn, btn_batch_yn
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      (14000, 'SYS_TOP', 'SYS_NTC', '공지사항', null, 2, 10090, 'Y'
+      ,'N', 'N', 'N', 'N', 'N', 'N', 'N', 'N', 'N'
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- 14010 : 공지사항등록 (sys::SYS14010M.xfdl)
+merge into com_menu cm
+using (select 'SYS_NTC' parent_menu_cd, 'SYS_NTC_10010' child_menu_cd from dual) src
+   on (cm.parent_menu_cd = src.parent_menu_cd and cm.child_menu_cd = src.child_menu_cd)
+when not matched then insert
+      (menu_id, parent_menu_cd, child_menu_cd, child_menu_nm, child_page_ulr, child_menu_level, child_menu_seq, user_yn
+      ,btn_search_yn, btn_search_init_yn, btn_save_yn, btn_add_row_yn, btn_del_row_yn, btn_excel_down_yn, btn_excel_up_yn, btn_print_yn, btn_batch_yn
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      (14010, 'SYS_NTC', 'SYS_NTC_10010', '공지사항등록', 'sys::SYS14010M.xfdl', 3, 10100, 'Y'
+      ,'Y', 'Y', 'Y', 'N', 'N', 'N', 'N', 'N', 'N'
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
 -- 19000 : 도움말
 merge into com_menu cm
 using (select 'SYS_TOP' parent_menu_cd, 'SYS_HLP' child_menu_cd from dual) src
@@ -150,7 +177,7 @@ when not matched then insert
       ,btn_search_yn, btn_search_init_yn, btn_save_yn, btn_add_row_yn, btn_del_row_yn, btn_excel_down_yn, btn_excel_up_yn, btn_print_yn, btn_batch_yn
       ,remark, create_date, create_by, update_date, update_by)
 values
-      (19000, 'SYS_TOP', 'SYS_HLP', '도움말', null, 2, 10090, 'Y'
+      (19000, 'SYS_TOP', 'SYS_HLP', '도움말', null, 2, 10110, 'Y'
       ,'N', 'N', 'N', 'N', 'N', 'N', 'N', 'N', 'N'
       ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
@@ -163,7 +190,7 @@ when not matched then insert
       ,btn_search_yn, btn_search_init_yn, btn_save_yn, btn_add_row_yn, btn_del_row_yn, btn_excel_down_yn, btn_excel_up_yn, btn_print_yn, btn_batch_yn
       ,remark, create_date, create_by, update_date, update_by)
 values
-      (19010, 'SYS_HLP', 'SYS_HLP_10010', '도움말등록', 'sys::SYS19010M.xfdl', 3, 10100, 'Y'
+      (19010, 'SYS_HLP', 'SYS_HLP_10010', '도움말등록', 'sys::SYS19010M.xfdl', 3, 10120, 'Y'
       ,'Y', 'Y', 'Y', 'Y', 'Y', 'Y', 'N', 'N', 'N'
       ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
@@ -176,7 +203,7 @@ when not matched then insert
       ,btn_search_yn, btn_search_init_yn, btn_save_yn, btn_add_row_yn, btn_del_row_yn, btn_excel_down_yn, btn_excel_up_yn, btn_print_yn, btn_batch_yn
       ,remark, create_date, create_by, update_date, update_by)
 values
-      (90000, 'SYS_TOP', 'SYS_TPL', '템플릿', null, 2, 10110, 'Y'
+      (90000, 'SYS_TOP', 'SYS_TPL', '템플릿', null, 2, 10130, 'Y'
       ,'N', 'N', 'N', 'N', 'N', 'N', 'N', 'N', 'N'
       ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
@@ -189,7 +216,7 @@ when not matched then insert
       ,btn_search_yn, btn_search_init_yn, btn_save_yn, btn_add_row_yn, btn_del_row_yn, btn_excel_down_yn, btn_excel_up_yn, btn_print_yn, btn_batch_yn
       ,remark, create_date, create_by, update_date, update_by)
 values
-      (90010, 'SYS_TPL', 'SYS_TPL_90010', '템플릿-조회', 'tpl::TPL10000M.xfdl', 3, 10120, 'Y'
+      (90010, 'SYS_TPL', 'SYS_TPL_90010', '템플릿-조회', 'tpl::TPL10000M.xfdl', 3, 10140, 'Y'
       ,'Y', 'Y', 'Y', 'Y', 'Y', 'Y', 'N', 'N', 'N'
       ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
@@ -202,7 +229,7 @@ when not matched then insert
       ,btn_search_yn, btn_search_init_yn, btn_save_yn, btn_add_row_yn, btn_del_row_yn, btn_excel_down_yn, btn_excel_up_yn, btn_print_yn, btn_batch_yn
       ,remark, create_date, create_by, update_date, update_by)
 values
-      (90020, 'SYS_TPL', 'SYS_TPL_90020', '공통기능-테스트', 'tpl::TPL90000M.xfdl', 3, 10130, 'Y'
+      (90020, 'SYS_TPL', 'SYS_TPL_90020', '공통기능-테스트', 'tpl::TPL90000M.xfdl', 3, 10150, 'Y'
       ,'Y', 'Y', 'Y', 'Y', 'Y', 'Y', 'Y', 'Y', 'Y'
       ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
@@ -539,6 +566,26 @@ update com_menu
       ,update_by      = 'ADMIN'
  where parent_menu_cd = 'SYS_TPL'
    and child_menu_cd  = 'SYS_TPL_90020'
+;
+
+commit;
+
+-- ------------------------------------------------------------------------------------------------
+-- [추가] 2026.12.04 공지사항 메뉴 (시스템관리 > 공지사항 > 공지사항등록 SYS14010M)
+--   새 메뉴 등록은 위 14000 · 14010 merge 문 (파일 전체 실행 또는 두 문장만 실행)
+--   기존 DB 는 메뉴 순서가 겹치므로 아래 update 로 도움말 · 템플릿 순서를 20 씩 뒤로 (여러 번 실행해도 같은 결과)
+--   실행 후 com\100.데이터 등록\권한 등록.sql 다시 실행 (시스템관리자 권한에 새 메뉴 추가) → 다시 로그인
+update com_menu
+   set child_menu_seq = case child_menu_cd
+                            when 'SYS_HLP'       then 10110
+                            when 'SYS_HLP_10010' then 10120
+                            when 'SYS_TPL'       then 10130
+                            when 'SYS_TPL_90010' then 10140
+                            when 'SYS_TPL_90020' then 10150
+                        end
+      ,update_date    = sysdate
+      ,update_by      = 'ADMIN'
+ where child_menu_cd in ('SYS_HLP', 'SYS_HLP_10010', 'SYS_TPL', 'SYS_TPL_90010', 'SYS_TPL_90020')
 ;
 
 commit;

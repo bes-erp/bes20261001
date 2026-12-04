@@ -51,6 +51,11 @@
     <bean id="loginCheckInterceptor" class="erp.core.web.LoginCheckInterceptor" />
 
     <bean id="localeResolver" class="org.springframework.web.servlet.i18n.SessionLocaleResolver" />
+
+    <!-- 2026.12.04 :: 파일 올리기 (multipart) : 서블릿 표준 방식 (web.xml action 서블릿 multipart-config 와 함께 사용)
+         사용 : sys/SYS14010M/saveNoticeFile.do (공지사항 첨부파일, MultipartHttpServletRequest)
+         이름은 multipartResolver 고정 (DispatcherServlet 이 이 이름으로 찾음) -->
+    <bean id="multipartResolver" class="org.springframework.web.multipart.support.StandardServletMultipartResolver" />
     <!-- 쿠키를 이용한 Locale 이용시 <bean id="localeResolver" class="org.springframework.web.servlet.i18n.CookieLocaleResolver"/> -->
     <bean id="localeChangeInterceptor" class="org.springframework.web.servlet.i18n.LocaleChangeInterceptor">
         <property name="paramName" value="language" />

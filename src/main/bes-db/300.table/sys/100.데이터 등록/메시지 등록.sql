@@ -2276,3 +2276,230 @@ values
 ;
 
 commit;
+
+-- ------------------------------------------------------------------------------------------------
+-- [신규] 2026.12.04 공지사항(SYS14010M 등록 · SYS14010P 팝업 · 홈 공지사항 · 로그인 팝업) (이 부분만 실행해도 됨)
+--   삭제 확인 NM-CNF-10000, 필수 NM-ALT-10010, 게시기간 NM-ALT-10170, 다른 공지 선택 시 첨부 변경 NM-CNF-10060 은 기존 메시지 사용
+--   번호는 2026.12.04 권한등록 엑셀 메시지(NM-ALT-10370 · JM-ALT-10260) 뒤 간격을 두고 NM-ALT-10400 · JM-ALT-10300 · JM-ERR-10180 부터 사용
+-- ------------------------------------------------------------------------------------------------
+-- NM-ALT-10400 : 첨부파일은 {1}MB 이하만 올릴 수 있습니다. ({2})
+merge into sys_message sm
+using (select 'NM-ALT-10400' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'A'
+      ,sm.message_text_ko = '첨부파일은 {1}MB 이하만 올릴 수 있습니다. ({2})'
+      ,sm.message_text_en = 'Attachments must be {1}MB or smaller. ({2})'
+      ,sm.message_text_zh = '附件不能超过{1}MB。（{2}）'
+      ,sm.message_text_ja = '添付ファイルは{1}MB以下のみアップロードできます。（{2}）'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: SYS14010M 파일추가 ({1} 최대 MB, {2} 파일명)'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('NM-ALT-10400', 'A', '첨부파일은 {1}MB 이하만 올릴 수 있습니다. ({2})', 'Attachments must be {1}MB or smaller. ({2})', '附件不能超过{1}MB。（{2}）', '添付ファイルは{1}MB以下のみアップロードできます。（{2}）', '기', '시스템 등록 데이터 / 사용: SYS14010M 파일추가 ({1} 최대 MB, {2} 파일명)', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- NM-ALT-10410 : 올릴 수 없는 파일 형식입니다. ({1}) 가능한 형식 : {2}
+merge into sys_message sm
+using (select 'NM-ALT-10410' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'A'
+      ,sm.message_text_ko = '올릴 수 없는 파일 형식입니다. ({1}) 가능한 형식 : {2}'
+      ,sm.message_text_en = 'This file type cannot be uploaded. ({1}) Allowed types: {2}'
+      ,sm.message_text_zh = '无法上传该文件格式。（{1}）可用格式：{2}'
+      ,sm.message_text_ja = 'アップロードできないファイル形式です。（{1}）使用可能な形式：{2}'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: SYS14010M 파일추가 ({1} 파일명, {2} 프로파일 NOTICE_FILE_EXT)'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('NM-ALT-10410', 'A', '올릴 수 없는 파일 형식입니다. ({1}) 가능한 형식 : {2}', 'This file type cannot be uploaded. ({1}) Allowed types: {2}', '无法上传该文件格式。（{1}）可用格式：{2}', 'アップロードできないファイル形式です。（{1}）使用可能な形式：{2}', '기', '시스템 등록 데이터 / 사용: SYS14010M 파일추가 ({1} 파일명, {2} 프로파일 NOTICE_FILE_EXT)', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- NM-ALT-10420 : 공지사항은 저장했지만 첨부파일 {1}개를 올리지 못했습니다. {2}
+merge into sys_message sm
+using (select 'NM-ALT-10420' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'A'
+      ,sm.message_text_ko = '공지사항은 저장했지만 첨부파일 {1}개를 올리지 못했습니다. {2}'
+      ,sm.message_text_en = 'The notice was saved, but {1} attachment(s) could not be uploaded. {2}'
+      ,sm.message_text_zh = '公告已保存，但有{1}个附件未能上传。{2}'
+      ,sm.message_text_ja = 'お知らせは保存しましたが、添付ファイル{1}件をアップロードできませんでした。{2}'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: SYS14010M 저장 후 첨부파일 올리기 실패 ({1} 건수, {2} 파일명 · 사유)'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('NM-ALT-10420', 'A', '공지사항은 저장했지만 첨부파일 {1}개를 올리지 못했습니다. {2}', 'The notice was saved, but {1} attachment(s) could not be uploaded. {2}', '公告已保存，但有{1}个附件未能上传。{2}', 'お知らせは保存しましたが、添付ファイル{1}件をアップロードできませんでした。{2}', '기', '시스템 등록 데이터 / 사용: SYS14010M 저장 후 첨부파일 올리기 실패 ({1} 건수, {2} 파일명 · 사유)', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- NM-ALT-10430 : 게시 중인 공지사항이 없습니다.
+merge into sys_message sm
+using (select 'NM-ALT-10430' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'A'
+      ,sm.message_text_ko = '게시 중인 공지사항이 없습니다.'
+      ,sm.message_text_en = 'There are no notices currently posted.'
+      ,sm.message_text_zh = '没有正在发布的公告。'
+      ,sm.message_text_ja = '掲載中のお知らせはありません。'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: SYS14010P 공지사항 팝업, Form_Work 홈 공지사항 더보기'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('NM-ALT-10430', 'A', '게시 중인 공지사항이 없습니다.', 'There are no notices currently posted.', '没有正在发布的公告。', '掲載中のお知らせはありません。', '기', '시스템 등록 데이터 / 사용: SYS14010P 공지사항 팝업, Form_Work 홈 공지사항 더보기', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- NM-ALT-10440 : 첨부파일을 선택해 주세요.
+merge into sys_message sm
+using (select 'NM-ALT-10440' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'A'
+      ,sm.message_text_ko = '첨부파일을 선택해 주세요.'
+      ,sm.message_text_en = 'Please select an attachment.'
+      ,sm.message_text_zh = '请选择附件。'
+      ,sm.message_text_ja = '添付ファイルを選択してください。'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: SYS14010M 파일삭제 · 내려받기, SYS14010P 내려받기'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('NM-ALT-10440', 'A', '첨부파일을 선택해 주세요.', 'Please select an attachment.', '请选择附件。', '添付ファイルを選択してください。', '기', '시스템 등록 데이터 / 사용: SYS14010M 파일삭제 · 내려받기, SYS14010P 내려받기', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- NM-ALT-10450 : 저장하지 않은 첨부파일은 내려받을 수 없습니다. 저장한 뒤 내려받아 주세요.
+merge into sys_message sm
+using (select 'NM-ALT-10450' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'A'
+      ,sm.message_text_ko = '저장하지 않은 첨부파일은 내려받을 수 없습니다. 저장한 뒤 내려받아 주세요.'
+      ,sm.message_text_en = 'Unsaved attachments cannot be downloaded. Please save first.'
+      ,sm.message_text_zh = '未保存的附件无法下载。请保存后再下载。'
+      ,sm.message_text_ja = '保存していない添付ファイルはダウンロードできません。保存してからダウンロードしてください。'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: SYS14010M 내려받기 (추가만 하고 저장 전 파일)'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('NM-ALT-10450', 'A', '저장하지 않은 첨부파일은 내려받을 수 없습니다. 저장한 뒤 내려받아 주세요.', 'Unsaved attachments cannot be downloaded. Please save first.', '未保存的附件无法下载。请保存后再下载。', '保存していない添付ファイルはダウンロードできません。保存してからダウンロードしてください。', '기', '시스템 등록 데이터 / 사용: SYS14010M 내려받기 (추가만 하고 저장 전 파일)', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- JM-ALT-10300 : 첨부파일 크기가 {1}MB를 넘습니다. ({2})
+merge into sys_message sm
+using (select 'JM-ALT-10300' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'A'
+      ,sm.message_text_ko = '첨부파일 크기가 {1}MB를 넘습니다. ({2})'
+      ,sm.message_text_en = 'The attachment exceeds {1}MB. ({2})'
+      ,sm.message_text_zh = '附件大小超过{1}MB。（{2}）'
+      ,sm.message_text_ja = '添付ファイルのサイズが{1}MBを超えています。（{2}）'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: SYS14010MController.saveNoticeFile ({1} 최대 MB, {2} 파일명)'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('JM-ALT-10300', 'A', '첨부파일 크기가 {1}MB를 넘습니다. ({2})', 'The attachment exceeds {1}MB. ({2})', '附件大小超过{1}MB。（{2}）', '添付ファイルのサイズが{1}MBを超えています。（{2}）', '기', '시스템 등록 데이터 / 사용: SYS14010MController.saveNoticeFile ({1} 최대 MB, {2} 파일명)', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- JM-ALT-10310 : 허용되지 않은 첨부파일 형식입니다. ({1})
+merge into sys_message sm
+using (select 'JM-ALT-10310' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'A'
+      ,sm.message_text_ko = '허용되지 않은 첨부파일 형식입니다. ({1})'
+      ,sm.message_text_en = 'The attachment file type is not allowed. ({1})'
+      ,sm.message_text_zh = '不允许的附件格式。（{1}）'
+      ,sm.message_text_ja = '許可されていない添付ファイル形式です。（{1}）'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: SYS14010MController.saveNoticeFile ({1} 파일명)'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('JM-ALT-10310', 'A', '허용되지 않은 첨부파일 형식입니다. ({1})', 'The attachment file type is not allowed. ({1})', '不允许的附件格式。（{1}）', '許可されていない添付ファイル形式です。（{1}）', '기', '시스템 등록 데이터 / 사용: SYS14010MController.saveNoticeFile ({1} 파일명)', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- JM-ALT-10320 : 첨부파일을 찾을 수 없습니다. ({1})
+merge into sys_message sm
+using (select 'JM-ALT-10320' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'A'
+      ,sm.message_text_ko = '첨부파일을 찾을 수 없습니다. ({1})'
+      ,sm.message_text_en = 'The attachment could not be found. ({1})'
+      ,sm.message_text_zh = '找不到附件。（{1}）'
+      ,sm.message_text_ja = '添付ファイルが見つかりません。（{1}）'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: SYS14010MController.downloadNoticeFile ({1} 파일명 또는 번호)'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('JM-ALT-10320', 'A', '첨부파일을 찾을 수 없습니다. ({1})', 'The attachment could not be found. ({1})', '找不到附件。（{1}）', '添付ファイルが見つかりません。（{1}）', '기', '시스템 등록 데이터 / 사용: SYS14010MController.downloadNoticeFile ({1} 파일명 또는 번호)', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- JM-ALT-10330 : 공지사항을 찾을 수 없습니다. 다시 조회해 주세요.
+merge into sys_message sm
+using (select 'JM-ALT-10330' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'A'
+      ,sm.message_text_ko = '공지사항을 찾을 수 없습니다. 다시 조회해 주세요.'
+      ,sm.message_text_en = 'The notice could not be found. Please search again.'
+      ,sm.message_text_zh = '找不到公告。请重新查询。'
+      ,sm.message_text_ja = 'お知らせが見つかりません。もう一度検索してください。'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: SYS14010MController.saveNoticeFile (삭제된 공지 · 잘못된 공지ID)'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('JM-ALT-10330', 'A', '공지사항을 찾을 수 없습니다. 다시 조회해 주세요.', 'The notice could not be found. Please search again.', '找不到公告。请重新查询。', 'お知らせが見つかりません。もう一度検索してください。', '기', '시스템 등록 데이터 / 사용: SYS14010MController.saveNoticeFile (삭제된 공지 · 잘못된 공지ID)', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- JM-ERR-10180 : 첨부파일 저장 폴더를 사용할 수 없습니다. ({1})
+merge into sys_message sm
+using (select 'JM-ERR-10180' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'E'
+      ,sm.message_text_ko = '첨부파일 저장 폴더를 사용할 수 없습니다. ({1})'
+      ,sm.message_text_en = 'The attachment storage folder cannot be used. ({1})'
+      ,sm.message_text_zh = '无法使用附件保存文件夹。（{1}）'
+      ,sm.message_text_ja = '添付ファイルの保存フォルダを使用できません。（{1}）'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: SYS14010MController (프로파일 NOTICE_FILE_PATH, {1} 폴더)'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('JM-ERR-10180', 'E', '첨부파일 저장 폴더를 사용할 수 없습니다. ({1})', 'The attachment storage folder cannot be used. ({1})', '无法使用附件保存文件夹。（{1}）', '添付ファイルの保存フォルダを使用できません。（{1}）', '기', '시스템 등록 데이터 / 사용: SYS14010MController (프로파일 NOTICE_FILE_PATH, {1} 폴더)', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+commit;

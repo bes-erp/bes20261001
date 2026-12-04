@@ -50,6 +50,15 @@
 			<param-value>/WEB-INF/config/erp/springmvc/dispatcher-servlet.xml</param-value>
 		</init-param>
 		<load-on-startup>1</load-on-startup>
+		<!-- 2026.12.04 :: 공지사항 첨부파일 올리기 (sys/SYS14010M/saveNoticeFile.do, 넥사크로 FileUpTransfer multipart)
+		     dispatcher-servlet.xml multipartResolver(StandardServletMultipartResolver) 와 함께 사용
+		     최대 파일 20MB · 요청 25MB (nginx client_max_body_size 20M 과 맞춤, 업무 제한은 프로파일 NOTICE_FILE_MAX_MB), 메모리 1MB 넘으면 임시 파일
+		     multipart 가 아닌 일반 넥사크로 요청(text/xml)에는 영향 없음 -->
+		<multipart-config>
+			<max-file-size>20971520</max-file-size>
+			<max-request-size>26214400</max-request-size>
+			<file-size-threshold>1048576</file-size-threshold>
+		</multipart-config>
 	</servlet>
     
 	<servlet-mapping>

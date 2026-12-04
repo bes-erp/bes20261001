@@ -8,6 +8,7 @@
     - 로그인 · 로그인 결과는 SYS10000M, 화면 열기 로그는 LOG10000M 로 기록되므로 화면 사용량에서 제외
     2026.11.29  Built1  최초 생성
     2026.11.30  Built1  화면별 사용량 TOP 10 → TOP 7, 즐겨찾기 저장(SYS00000M) 제외
+    2026.12.04  Built1  공지사항 카드(selectNoticeList) · 로그인 팝업 공지(selectPopupNoticeList) 추가 : bsys.sys_notice
 -->
 <mapper namespace="HOM10000M">
 
@@ -105,6 +106,42 @@
                  group by sl.program_id
                  order by count(*) desc, sl.program_id) t
          where rownum &lt;= 5
+    </select>
+
+    <!-- 공지사항 카드 : 게시 중 공지 10건 (필독 먼저, 게시시작일 최근 순), 공지 게시 조건은 SYS14010P.selectPostList 와 같음 -->
+    <select id="selectNoticeList" parameterType="map" resultType="map">
+        select /* HOM10000M.selectNoticeList */
+               t.notice_id
+              ,t.notice_title
+              ,t.must_yn
+              ,t.notice_date
+              ,t.file_cnt
+          from (select sn.notice_id
+                      ,sn.notice_title
+                      ,sn.must_yn
+                      ,to_char(sn.start_date, 'mm-dd')                        as notice_date
+                      ,(select count(*) from sys_notice_file snf
+                         where snf.notice_id = sn.notice_id)                  as file_cnt
+                  from sys_notice sn
+                 where sn.use_yn = 'Y'
+                   and sn.start_date &lt;= trunc(sysdate)
+                   and (sn.end_date is null or sn.end_date &gt;= trunc(sysdate))
+                 order by case when sn.must_yn = 'Y' then 0 else 1 end
+                         ,sn.start_date desc
+                         ,sn.notice_id desc) t
+         where rownum &lt;= 10
+    </select>
+
+    <!-- 로그인 팝업 공지 : 게시 중이고 로그인 팝업(popup_yn Y) 인 공지 ID (화면에서 오늘 하루 보지 않기 제외 후 팝업) -->
+    <select id="selectPopupNoticeList" parameterType="map" resultType="map">
+        select /* HOM10000M.selectPopupNoticeList */
+               sn.notice_id
+          from sys_notice sn
+         where sn.use_yn   = 'Y'
+           and sn.popup_yn = 'Y'
+           and sn.start_date &lt;= trunc(sysdate)
+           and (sn.end_date is null or sn.end_date &gt;= trunc(sysdate))
+         order by sn.notice_id
     </select>
 
     <!-- 프로파일 값 조회 (HOME_ADMIN_USER_LIST) -->
