@@ -2503,3 +2503,29 @@ values
 ;
 
 commit;
+
+-- ------------------------------------------------------------------------------------------------
+-- [추가] 2026.12.04 사용자등록(COM11010M) 사용하지 않는 권한 지정 불가 (이 부분만 실행해도 됨)
+-- ------------------------------------------------------------------------------------------------
+
+-- JM-ALT-10270 : 사용하지 않는 권한은 지정할 수 없습니다. ({1} 사용자, 권한ID {2})
+merge into sys_message sm
+using (select 'JM-ALT-10270' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'A'
+      ,sm.message_text_ko = '사용하지 않는 권한은 지정할 수 없습니다. ({1} 사용자, 권한ID {2})'
+      ,sm.message_text_en = 'An authority that is not in use cannot be assigned. (user {1}, authority ID {2})'
+      ,sm.message_text_zh = '不能指定未使用的权限。（用户{1}，权限ID {2}）'
+      ,sm.message_text_ja = '使用していない権限は指定できません。（ユーザー{1}、権限ID {2}）'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: COM11010MController 저장 검증 ({1} 사용자ID, {2} 권한ID)'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('JM-ALT-10270', 'A', '사용하지 않는 권한은 지정할 수 없습니다. ({1} 사용자, 권한ID {2})', 'An authority that is not in use cannot be assigned. (user {1}, authority ID {2})', '不能指定未使用的权限。（用户{1}，权限ID {2}）', '使用していない権限は指定できません。（ユーザー{1}、権限ID {2}）', '기', '시스템 등록 데이터 / 사용: COM11010MController 저장 검증 ({1} 사용자ID, {2} 권한ID)', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+commit;
