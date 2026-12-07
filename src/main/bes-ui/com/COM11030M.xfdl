@@ -112,15 +112,15 @@
                 <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="7" text="bind:CHILD_MENU_LEVEL" edittype="text" editinputtype="digit" textAlign="center"/>
                 <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="8" text="bind:CHILD_MENU_SEQ" displaytype="text" edittype="text" editinputtype="digit" textAlign="center"/>
                 <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="9" text="bind:USER_YN" displaytype="checkboxcontrol" edittype="checkbox" textAlign="center" checkboxtruevalue="Y" checkboxfalsevalue="N"/>
-                <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="10" text="bind:BTN_SEARCH_YN" displaytype="checkboxcontrol" edittype="checkbox" textAlign="center" checkboxtruevalue="Y" checkboxfalsevalue="N"/>
-                <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="11" text="bind:BTN_SEARCH_INIT_YN" displaytype="checkboxcontrol" edittype="checkbox" textAlign="center" checkboxtruevalue="Y" checkboxfalsevalue="N"/>
-                <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="12" text="bind:BTN_SAVE_YN" displaytype="checkboxcontrol" edittype="checkbox" textAlign="center" checkboxtruevalue="Y" checkboxfalsevalue="N"/>
-                <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="13" text="bind:BTN_ADD_ROW_YN" displaytype="checkboxcontrol" edittype="checkbox" textAlign="center" checkboxtruevalue="Y" checkboxfalsevalue="N"/>
-                <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="14" text="bind:BTN_DEL_ROW_YN" displaytype="checkboxcontrol" edittype="checkbox" textAlign="center" checkboxtruevalue="Y" checkboxfalsevalue="N"/>
-                <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="15" text="bind:BTN_EXCEL_DOWN_YN" displaytype="checkboxcontrol" edittype="checkbox" textAlign="center" checkboxtruevalue="Y" checkboxfalsevalue="N"/>
-                <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="16" text="bind:BTN_EXCEL_UP_YN" displaytype="checkboxcontrol" edittype="checkbox" textAlign="center" checkboxtruevalue="Y" checkboxfalsevalue="N"/>
-                <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="17" text="bind:BTN_PRINT_YN" displaytype="checkboxcontrol" edittype="checkbox" textAlign="center" checkboxtruevalue="Y" checkboxfalsevalue="N"/>
-                <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="18" text="bind:BTN_BATCH_YN" displaytype="checkboxcontrol" edittype="checkbox" textAlign="center" checkboxtruevalue="Y" checkboxfalsevalue="N"/>
+                <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="10" text="bind:BTN_SEARCH_YN" displaytype="expr:CHILD_MENU_LEVEL &gt; 2 ? 'checkboxcontrol' : 'none'" edittype="expr:CHILD_MENU_LEVEL &gt; 2 ? 'checkbox' : 'none'" textAlign="center" checkboxtruevalue="Y" checkboxfalsevalue="N"/>
+                <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="11" text="bind:BTN_SEARCH_INIT_YN" displaytype="expr:CHILD_MENU_LEVEL &gt; 2 ? 'checkboxcontrol' : 'none'" edittype="expr:CHILD_MENU_LEVEL &gt; 2 ? 'checkbox' : 'none'" textAlign="center" checkboxtruevalue="Y" checkboxfalsevalue="N"/>
+                <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="12" text="bind:BTN_SAVE_YN" displaytype="expr:CHILD_MENU_LEVEL &gt; 2 ? 'checkboxcontrol' : 'none'" edittype="expr:CHILD_MENU_LEVEL &gt; 2 ? 'checkbox' : 'none'" textAlign="center" checkboxtruevalue="Y" checkboxfalsevalue="N"/>
+                <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="13" text="bind:BTN_ADD_ROW_YN" displaytype="expr:CHILD_MENU_LEVEL &gt; 2 ? 'checkboxcontrol' : 'none'" edittype="expr:CHILD_MENU_LEVEL &gt; 2 ? 'checkbox' : 'none'" textAlign="center" checkboxtruevalue="Y" checkboxfalsevalue="N"/>
+                <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="14" text="bind:BTN_DEL_ROW_YN" displaytype="expr:CHILD_MENU_LEVEL &gt; 2 ? 'checkboxcontrol' : 'none'" edittype="expr:CHILD_MENU_LEVEL &gt; 2 ? 'checkbox' : 'none'" textAlign="center" checkboxtruevalue="Y" checkboxfalsevalue="N"/>
+                <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="15" text="bind:BTN_EXCEL_DOWN_YN" displaytype="expr:CHILD_MENU_LEVEL &gt; 2 ? 'checkboxcontrol' : 'none'" edittype="expr:CHILD_MENU_LEVEL &gt; 2 ? 'checkbox' : 'none'" textAlign="center" checkboxtruevalue="Y" checkboxfalsevalue="N"/>
+                <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="16" text="bind:BTN_EXCEL_UP_YN" displaytype="expr:CHILD_MENU_LEVEL &gt; 2 ? 'checkboxcontrol' : 'none'" edittype="expr:CHILD_MENU_LEVEL &gt; 2 ? 'checkbox' : 'none'" textAlign="center" checkboxtruevalue="Y" checkboxfalsevalue="N"/>
+                <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="17" text="bind:BTN_PRINT_YN" displaytype="expr:CHILD_MENU_LEVEL &gt; 2 ? 'checkboxcontrol' : 'none'" edittype="expr:CHILD_MENU_LEVEL &gt; 2 ? 'checkbox' : 'none'" textAlign="center" checkboxtruevalue="Y" checkboxfalsevalue="N"/>
+                <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="18" text="bind:BTN_BATCH_YN" displaytype="expr:CHILD_MENU_LEVEL &gt; 2 ? 'checkboxcontrol' : 'none'" edittype="expr:CHILD_MENU_LEVEL &gt; 2 ? 'checkbox' : 'none'" textAlign="center" checkboxtruevalue="Y" checkboxfalsevalue="N"/>
                 <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="19" text="bind:REMARK" edittype="textarea" textareascrollbartype="none" textareaacceptsenter="true" textAlign="left" tooltiptext="bind:REMARK"/>
                 <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="20" text="bind:CHILD_CNT" edittype="none" textAlign="center"/>
                 <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="21" text="bind:UPDATE_DATE" edittype="none" textAlign="center"/>
@@ -156,6 +156,9 @@
  * 2026-12-02        Built1            순서 : 쉼표 제거 (displaytype text)
  * 2026-12-02        Built1            순서 : 가운데 정렬, ds_menu useclientlayout="true" (모든 행의 비고가 비어 있으면 서버 결과에 REMARK 컬럼이 빠져 비고 입력 · 저장이 안 되던 문제)
  * 2026-12-02        Built1            화면 크기 1007 × 720 → 1080 × 705 (1280 × 960 기준 work 영역)
+ * 2026-12-07        Built1            행추가 : 선택한 행 바로 아래에 추가 (상위메뉴코드 · 레벨 · 순서+1 은 선택 행 기준)
+ *                                     1 · 2레벨(폴더) 메뉴는 사용만 체크 (버튼 체크박스 숨김, 버튼 N 저장)
+ *                                     행삭제 : 저장된 메뉴는 확인 메시지 (NM-CNF-10110, 권한별 메뉴에서도 함께 삭제)
  ***************************************************************************************/
 
 
@@ -165,6 +168,16 @@
 
 // 서버 URL 접두어 : [업무구분ID]/[프로그램ID]/ (COM11030MController)
 this.fv_svcUrl = "svcUrl::com/COM11030M/";
+
+// 버튼 컬럼 · 신규 기본값 (com_menu 테이블 기본값과 같음 : 조회 ~ 엑셀다운로드 Y, 엑셀업로드 · 출력 · 처리 N)
+this.fv_btnY = ["BTN_SEARCH_YN", "BTN_SEARCH_INIT_YN", "BTN_SAVE_YN", "BTN_ADD_ROW_YN", "BTN_DEL_ROW_YN", "BTN_EXCEL_DOWN_YN"];
+this.fv_btnN = ["BTN_EXCEL_UP_YN", "BTN_PRINT_YN", "BTN_BATCH_YN"];
+
+// 확인 후 처리 (delRow : 행삭제)
+this.fv_pending = "";
+
+// 레벨 변경에 따른 버튼 자동 변경 중 (oncolumnchanged 재호출 방지)
+this.fv_levelSync = false;
 
 
 /***************************************************************************************
@@ -277,37 +290,104 @@ this.fn_save = function(obj:nexacro.Button, e:nexacro.ClickEventInfo)
  ***************************************************************************************/
 /**
  * @description  행추가
- *               - 그리드 첫 행 추가 후 기본값 설정 (3레벨, 사용 Y, 버튼 : 조회 ~ 엑셀다운로드 Y / 엑셀업로드 · 출력 · 처리 N)
+ *               - 선택한 행 바로 아래에 추가 (선택 행이 없으면 첫 행)
+ *               - 기본값 : 상위메뉴코드 · 레벨은 선택 행과 같게, 순서는 선택 행 + 1 (없으면 3레벨)
+ *                          사용 Y, 버튼 : 조회 ~ 엑셀다운로드 Y / 엑셀업로드 · 출력 · 처리 N (1 · 2레벨은 버튼 모두 N)
  * @event        div_title.btn_addRow : onclick
- * @see          gfn_gridAddRow
+ * @see          fn_setBtnDefault
  */
 this.fn_add_row = function(obj, e)
 {
-    this.gfn_gridAddRow(this.grd_menu, this.div_title.form.sta_titleCnt);
+    var objDs  = this.ds_menu;
+    var objGrd = this.grd_menu;
+    var nCur   = objDs.rowposition;
 
-    var nRow = this.ds_menu.rowposition;
-    if (nRow < 0) return;
+    var nRow = (nCur < 0) ? objDs.insertRow(0) : objDs.insertRow(nCur + 1);
+    objDs.set_rowposition(nRow);
 
-    // 기본값 (com_menu 테이블 기본값과 같음)
-    var arrY = ["USER_YN", "BTN_SEARCH_YN", "BTN_SEARCH_INIT_YN", "BTN_SAVE_YN", "BTN_ADD_ROW_YN", "BTN_DEL_ROW_YN", "BTN_EXCEL_DOWN_YN"];
-    var arrN = ["BTN_EXCEL_UP_YN", "BTN_PRINT_YN", "BTN_BATCH_YN"];
+    this.fv_levelSync = true;
 
-    for (var i = 0; i < arrY.length; i++) this.ds_menu.setColumn(nRow, arrY[i], "Y");
-    for (var j = 0; j < arrN.length; j++) this.ds_menu.setColumn(nRow, arrN[j], "N");
+    if (nCur >= 0)
+    {
+        var nCurIdx = nCur;   // 아래에 넣으므로 선택 행 번호는 그대로
+        objDs.setColumn(nRow, "PARENT_MENU_CD"  , objDs.getColumn(nCurIdx, "PARENT_MENU_CD"));
+        objDs.setColumn(nRow, "CHILD_MENU_LEVEL", objDs.getColumn(nCurIdx, "CHILD_MENU_LEVEL"));
 
-    this.ds_menu.setColumn(nRow, "CHILD_MENU_LEVEL", 3);
-    this.ds_menu.setColumn(nRow, "CHILD_CNT"       , 0);
+        var nSeq = nexacro.toNumber(objDs.getColumn(nCurIdx, "CHILD_MENU_SEQ"), 0);
+        if (nSeq > 0) objDs.setColumn(nRow, "CHILD_MENU_SEQ", nSeq + 1);
+    }
+    else
+    {
+        objDs.setColumn(nRow, "CHILD_MENU_LEVEL", 3);
+    }
+
+    objDs.setColumn(nRow, "USER_YN"  , "Y");
+    objDs.setColumn(nRow, "CHILD_CNT", 0);
+    this.fn_setBtnDefault(nRow);
+
+    this.fv_levelSync = false;
+
+    // 편집 가능한 첫 셀(메뉴ID)로 이동
+    objGrd.setFocus();
+    var nCell = objGrd.getBindCellIndex("body", "MENU_ID");
+    if (nCell >= 0)
+    {
+        objGrd.setCellPos(nCell);
+        objGrd.showEditor(true);
+    }
+
+    this.gfn_setRowCount(objDs, this.div_title.form.sta_titleCnt);
+};
+
+
+/**
+ * @description  버튼 기본값 : 3레벨 이상은 조회 ~ 엑셀다운로드 Y / 엑셀업로드 · 출력 · 처리 N, 1 · 2레벨(폴더)은 모두 N
+ * @param        {nRow : Number} 행
+ */
+this.fn_setBtnDefault = function(nRow)
+{
+    var objDs   = this.ds_menu;
+    var bFolder = nexacro.toNumber(objDs.getColumn(nRow, "CHILD_MENU_LEVEL"), 0) <= 2;
+
+    for (var i = 0; i < this.fv_btnY.length; i++) objDs.setColumn(nRow, this.fv_btnY[i], bFolder ? "N" : "Y");
+    for (var j = 0; j < this.fv_btnN.length; j++) objDs.setColumn(nRow, this.fv_btnN[j], "N");
 };
 
 
 /**
  * @description  행삭제
- *               - 그리드에서 체크된 행 삭제 (저장 시 서버 반영), 목록 건수 갱신
+ *               - 체크된 행이 없으면 NM-ALT-10060
+ *               - 저장된 메뉴가 있으면 확인 (NM-CNF-10110 : 권한별 메뉴에서도 함께 삭제), 신규 행만이면 바로 삭제
+ *               - 저장해야 서버 반영 (메뉴 + 권한등록의 권한별 메뉴 함께 삭제)
  * @event        div_title.btn_delRow : onclick
  * @see          gfn_gridDelRow
  */
 this.fn_del_row = function(obj, e)
 {
+    var objDs   = this.ds_menu;
+    var nChk    = 0;
+    var nSaved  = 0;
+
+    for (var i = 0; i < objDs.rowcount; i++)
+    {
+        if (objDs.getColumn(i, "CHK") != "Y") continue;
+        nChk++;
+        if (objDs.getRowType(i) != Dataset.ROWTYPE_INSERT) nSaved++;
+    }
+
+    if (nChk == 0)
+    {
+        this.gfn_msgBox("NM-ALT-10060");   // 삭제할 데이터를 선택하세요.
+        return;
+    }
+
+    if (nSaved > 0)
+    {
+        this.fv_pending = "delRow";
+        this.gfn_msgBox("NM-CNF-10110", [nChk], "fn_msgCallback", "YN");   // 선택한 메뉴 {1}건을 일괄 삭제하시겠습니까? 저장하면 권한등록의 권한별 메뉴에서도 함께 삭제됩니다.
+        return;
+    }
+
     this.gfn_gridDelRow(this.grd_menu, this.div_title.form.sta_titleCnt);
 };
 
@@ -365,6 +445,26 @@ this.fn_callBack = function(sSvcID, nErrCd, sErrMsg)
             this.gfn_msgBox("NM-ALT-10000");   // 정상적으로 저장 되었습니다.
             this.fn_search();
             break;
+    }
+};
+
+
+/**
+ * @description  메시지 확인 콜백
+ *               - NM-CNF-10110 (행삭제) : 예 → 체크된 행 삭제
+ * @param        {sMessageNum : String} 메시지번호
+ * @param        {sReturn     : String} Y : 예, N : 아니오
+ */
+this.fn_msgCallback = function(sMessageNum, sReturn)
+{
+    var sPending = this.fv_pending;
+    this.fv_pending = "";
+
+    if (sReturn != "Y") return;
+
+    if (sPending == "delRow")
+    {
+        this.gfn_gridDelRow(this.grd_menu, this.div_title.form.sta_titleCnt);
     }
 };
 
@@ -487,6 +587,27 @@ this.fn_grd_oncelldblclick = function(obj, e)
     this.gfn_gridCopyCell(obj, e, "CHILD_MENU_CD");
 };
 
+
+/**
+ * @description  레벨 변경 : 1 · 2레벨(폴더)로 바꾸면 버튼 모두 N, 폴더에서 3레벨 이상으로 바꾸면 버튼 기본값
+ * @event        ds_menu : oncolumnchanged
+ * @see          fn_setBtnDefault
+ */
+this.ds_menu_oncolumnchanged = function(obj, e)
+{
+    if (this.fv_levelSync || e.columnid != "CHILD_MENU_LEVEL") return;
+
+    var nOld = nexacro.toNumber(e.oldvalue, 0);
+    var nNew = nexacro.toNumber(e.newvalue, 0);
+
+    // 폴더 ↔ 화면 메뉴 사이를 바꿀 때만 (3 → 4 처럼 화면 메뉴끼리는 그대로)
+    if ((nOld <= 2) == (nNew <= 2)) return;
+
+    this.fv_levelSync = true;
+    this.fn_setBtnDefault(e.row);
+    this.fv_levelSync = false;
+};
+
 ]]></Script>
     <Objects>
       <Dataset id="ds_search">
@@ -498,7 +619,7 @@ this.fn_grd_oncelldblclick = function(obj, e)
           <Row/>
         </Rows>
       </Dataset>
-      <Dataset id="ds_menu" useclientlayout="true">
+      <Dataset id="ds_menu" useclientlayout="true" oncolumnchanged="ds_menu_oncolumnchanged">
         <ColumnInfo>
           <Column id="CHK" type="STRING" size="1"/>
           <Column id="MENU_ID" type="INT" size="12"/>

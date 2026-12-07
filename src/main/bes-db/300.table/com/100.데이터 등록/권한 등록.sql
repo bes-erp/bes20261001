@@ -49,3 +49,28 @@ when not matched then insert
 values
       (src.auth_id, src.menu_id, 'Y', src.btn_search_yn, src.btn_search_init_yn, src.btn_save_yn, src.btn_add_row_yn, src.btn_del_row_yn, src.btn_excel_down_yn, src.btn_excel_up_yn, src.btn_print_yn, src.btn_batch_yn, '시스템 등록 데이터', sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
+
+-- ------------------------------------------------------------------------------------------------
+-- 4. [추가] 2026.12.07 기존 권한 : 권한등록 화면 메뉴 목록 유지용 (한 번만 실행, 다시 실행해도 됨)
+--   권한등록(COM11020M) 메뉴 목록은 이제 권한에 등록된 메뉴(com_auth_menu)만 표시
+--   (새 권한은 저장할 때 전체 메뉴가 기본값으로 자동 등록, 나중에 메뉴등록에서 추가한 메뉴는 [신규 메뉴 가져오기])
+--   → 기존 권한에 아직 없는 화면 메뉴를 사용 N (체크 안 함) 으로 등록 : 지금 화면에 보이던 그대로 유지, 로그인 메뉴 변화 없음
+--   메뉴등록에서 새 메뉴를 추가하기 전에 실행 (실행 뒤 추가한 메뉴부터 [신규 메뉴 가져오기] 대상)
+-- ------------------------------------------------------------------------------------------------
+insert into com_auth_menu
+      (auth_id, menu_id, user_yn, btn_search_yn, btn_search_init_yn, btn_save_yn, btn_add_row_yn, btn_del_row_yn, btn_excel_down_yn, btn_excel_up_yn, btn_print_yn, btn_batch_yn, remark, create_date, create_by, update_date, update_by)
+select ca.auth_id
+      ,cm.menu_id
+      ,'N', 'N', 'N', 'N', 'N', 'N', 'N', 'N', 'N', 'N'
+      ,'2026.12.07 기존 권한 메뉴 목록 등록', sysdate, 'ADMIN', sysdate, 'ADMIN'
+  from com_auth ca
+ cross join com_menu cm
+ where cm.child_page_ulr is not null
+   and nvl(cm.user_yn, 'Y') = 'Y'
+   and not exists (select 1
+                     from com_auth_menu cam
+                    where cam.auth_id = ca.auth_id
+                      and cam.menu_id = cm.menu_id)
+;
+
+commit;

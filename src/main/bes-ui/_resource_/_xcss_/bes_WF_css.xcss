@@ -815,6 +815,13 @@
     background : #FFFFFF;
 }
 
+/* 셀 마스크 입력 가운데 정렬 : 테마 기본(cellmaskedit 오른쪽 정렬, 숫자용) 대신 셀 cssclass="cellEditCenter" 인 셀만 가운데
+   (예. 휴대폰번호 000-0000-0000) */
+.Grid .body .row .cell.cellEditCenter .cellmaskedit
+{
+    -nexa-text-align : center;
+}
+
 /* 스크롤 바 : 연한 트랙 #F4F6F9 + 회청 막대 #C5CEDB (마우스 오버 #A9B6C8) */
 .Grid .vscrollbar,
 .Grid .hscrollbar

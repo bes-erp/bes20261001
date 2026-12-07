@@ -22,6 +22,7 @@ import erp.core.service.CommonService;
  * 수정일자      수정자    수정내용
  * ----------  --------  ---------------------------------------------
  * 2026.11.30  Built1    최초 생성
+ * 2026.12.07  Built1    1 · 2레벨 메뉴 버튼 N 저장, 메뉴 삭제 시 권한별 메뉴(com_auth_menu)도 함께 삭제 (Mapper)
  * </pre>
  */
 @Controller
@@ -50,7 +51,7 @@ public class COM11030MController {
     }
 
     /**
-     * 메뉴 저장 : 행 상태별 deleteMenu → updateMenu → insertMenu
+     * 메뉴 저장 : 행 상태별 deleteMenu(권한별 메뉴도 함께 삭제) → updateMenu → insertMenu
      * @param inMenu 메뉴 목록 (변경 행, ds_menu:U)
      * @return saveCount
      */

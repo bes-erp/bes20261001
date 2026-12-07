@@ -50,7 +50,6 @@
               <Columns>
                 <Column size="44"/>
                 <Column size="42"/>
-                <Column size="90"/>
                 <Column size="180"/>
                 <Column size="120"/>
                 <Column size="70"/>
@@ -65,24 +64,22 @@
               <Band id="head">
                 <Cell text="No"/>
                 <Cell col="1" text="0" edittype="checkbox" displaytype="checkboxcontrol" checkboxtruevalue="Y" checkboxfalsevalue="N"/>
-                <Cell col="2" text="권한ID"/>
-                <Cell col="3" text="*권한명"/>
-                <Cell col="4" text="*약칭"/>
-                <Cell col="5" text="사용여부"/>
-                <Cell col="6" text="비고"/>
-                <Cell col="7" text="수정일시"/>
-                <Cell col="8" text="수정자"/>
+                <Cell col="2" text="*권한명"/>
+                <Cell col="3" text="*약칭"/>
+                <Cell col="4" text="사용여부"/>
+                <Cell col="5" text="비고"/>
+                <Cell col="6" text="수정일시"/>
+                <Cell col="7" text="수정자"/>
               </Band>
               <Band id="body">
                 <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNewNo' : ''" text="expr:currow+1" edittype="none" textAlign="center"/>
                 <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="1" text="bind:CHK" displaytype="checkboxcontrol" edittype="checkbox" textAlign="center" checkboxtruevalue="Y" checkboxfalsevalue="N"/>
-                <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="2" text="bind:AUTH_ID" edittype="none" textAlign="center"/>
-                <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="3" text="bind:AUTH_NAME" edittype="text" textAlign="left"/>
-                <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="4" text="bind:AUTH_NAME_S" edittype="text" textAlign="left"/>
-                <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="5" text="bind:USER_YN" displaytype="checkboxcontrol" edittype="checkbox" textAlign="center" checkboxtruevalue="Y" checkboxfalsevalue="N"/>
-                <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="6" text="bind:REMARK" edittype="text" textAlign="left" tooltiptext="bind:REMARK"/>
-                <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="7" text="bind:UPDATE_DATE" edittype="none" textAlign="center"/>
-                <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="8" text="bind:UPDATE_BY" edittype="none" textAlign="center"/>
+                <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="2" text="bind:AUTH_NAME" edittype="text" textAlign="left"/>
+                <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="3" text="bind:AUTH_NAME_S" edittype="text" textAlign="left"/>
+                <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="4" text="bind:USER_YN" displaytype="checkboxcontrol" edittype="checkbox" textAlign="center" checkboxtruevalue="Y" checkboxfalsevalue="N"/>
+                <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="5" text="bind:REMARK" edittype="text" textAlign="left" tooltiptext="bind:REMARK"/>
+                <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="6" text="bind:UPDATE_DATE" edittype="none" textAlign="center"/>
+                <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="7" text="bind:UPDATE_BY" edittype="none" textAlign="center"/>
               </Band>
             </Format>
           </Formats>
@@ -94,6 +91,8 @@
               <Static id="sta_gridTitle" taborder="1" text="메뉴 목록" left="btn_gridTitle:5" top="4" width="68" height="24" cssclass="font_WF_listTitle" fittocontents="width" verticalAlign="middle"/>
               <Static id="sta_titleCnt" taborder="2" text="| 0건" left="sta_gridTitle:4" top="4" width="40" height="24" cssclass="font_WF_titleCnt" fittocontents="width" verticalAlign="middle"/>
               <Static id="sta_selAuth" taborder="3" text="" left="sta_titleCnt:12" top="4" width="400" height="24" cssclass="font_WF_titleCnt" verticalAlign="middle"/>
+              <Button id="btn_menuReset" taborder="5" text="초기화" top="4" width="68" height="24" right="4" tooltiptext="사용 · 버튼 체크를 기본값으로 초기화 (메뉴등록에서 체크한 버튼, 시스템 메뉴는 체크 안 함)" onclick="fn_menu_reset" cssclass="btn_WF_searchClear"/>
+              <Button id="btn_menuNew" taborder="4" text="신규 메뉴 가져오기" top="4" width="130" height="24" right="btn_menuReset:2" tooltiptext="메뉴등록에서 새로 추가한 메뉴를 목록에 가져오기 (저장해야 반영)" onclick="fn_menu_new" cssclass="btn_WF_new"/>
             </Layout>
           </Layouts>
         </Div>
@@ -252,7 +251,10 @@
  *
  * 화면            : 권한등록
  * 설명            : 권한(com_auth)을 등록하고, 권한별로 사용할 메뉴 · 버튼(com_auth_menu)을 지정
- *                   - 위 : 권한 목록 (5행), 아래 : 선택한 권한의 메뉴 목록 (전체 메뉴 트리 + 사용 · 버튼 체크)
+ *                   - 위 : 권한 목록 (5행), 아래 : 선택한 권한의 메뉴 목록 (등록된 메뉴 트리 + 사용 · 버튼 체크)
+ *                   - 메뉴 목록 : 권한을 저장할 때 그때 있는 전체 메뉴가 기본값으로 함께 등록되어 그대로 보임
+ *                     메뉴등록에서 나중에 새로 추가한 메뉴만 [신규 메뉴 가져오기] 를 눌러야 보임
+ *                     기본값 = 메뉴등록에서 체크한 버튼 모두 체크 + 사용 (시스템 메뉴는 체크 안 함), [초기화] 로 기본값 복원
  *                   - 저장 : 권한 · 메뉴 변경분을 한 번에 저장 (서버 한 트랜잭션)
  *                   - 신규(저장 전) 권한은 메뉴 지정 불가 : 권한ID 는 저장할 때 자동 번호로 생성 (NM-ALT-10330)
  *                   - 폴더 메뉴는 사용 체크 없음 : 로그인 시 사용하는 화면의 상위 폴더가 자동으로 보임
@@ -269,6 +271,10 @@
  *                                     시트는 이름으로 찾음 (서버에서 두 시트 모두 읽음), [샘플] 줄 제외, 엑셀에 없는 칸은 기존 값 유지
  * 2026-12-04        Built1            화면이 열리지 않던 문제 : Objects 의 FileDownTransfer 삭제 (TypeDefinition 미등록) → 스크립트에서 생성
  * 2026-12-04        Built1            템플릿 파일명 COM11020M_template.xlsx → 권한등록_템플릿.xlsx (다운로드 파일명)
+ * 2026-12-07        Built1            권한ID 컬럼 숨김 (그리드에서 삭제, 셀 더블클릭 복사는 권한명)
+ *                                     메뉴 목록 : 권한에 등록된 메뉴 표시 (권한 저장 시 전체 메뉴 기본값 등록), 나중에 추가된 메뉴는 [신규 메뉴 가져오기] (fn_menu_new) · [초기화] (fn_menu_reset) 추가
+ *                                     기본값 : 메뉴등록 체크 버튼 + 사용 Y, 시스템 메뉴(SYS_TOP 아래, SYS_YN) 제외, 사용 해제도 N 으로 저장 (목록 유지)
+ * 2026-12-07        Built1            신규 메뉴 가져오기 후 저장 시 "변경된 데이터가 존재하지 않습니다" : setRowType 을 updatecontrol false 로 감싸서 적용
  ***************************************************************************************/
 
 
@@ -293,6 +299,10 @@ this.fv_loading   = false;
 
 // 메뉴 사용 · 버튼 자동 변경 중 (oncolumnchanged 재호출 방지)
 this.fv_menuSync  = false;
+
+// [신규 메뉴 가져오기] 전 메뉴 목록 : 가져오기 전 메뉴ID (신규 건수 계산), 저장하지 않은 변경 (다시 조회 후 그대로 적용)
+this.fv_menuBefore  = {};
+this.fv_menuChanged = {};
 
 // 엑셀 시트 이름 (다운로드 · 업로드 같은 이름, 공백 없이)
 this.fv_sheetAuth = "권한목록";
@@ -329,8 +339,8 @@ this.fn_init = function(obj:Form, e:nexacro.LoadEventInfo)
     // 조회조건 공통코드
     this.gfn_getCode(this, "ds_cbo_use_yn", "YN_CD", "", "Y");   // 사용여부 (전체 포함)
 
-    // 권한 목록 : 권한명 · 약칭 · 비고만 늘어남 (나머지 넓이 고정 + 가운데)
-    this.gfn_gridFitCol(this.grd_auth, [0, 1, 2, 5, 7, 8]);
+    // 권한 목록 : 권한명 · 약칭 · 비고만 늘어남 (나머지 넓이 고정 + 가운데), 권한ID 는 표시 안 함 (2026-12-07)
+    this.gfn_gridFitCol(this.grd_auth, [0, 1, 4, 6, 7]);
 
     // 메뉴 목록 : 메뉴명만 늘어남, 메뉴명은 트리라 왼쪽 정렬 유지
     this.gfn_gridFitCol(this.grd_menu, [0, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]);
@@ -538,7 +548,7 @@ this.fn_excel_template = function()
  * @description  엑셀업로드 : 권한목록 · 메뉴목록 시트 2개를 한 번에 읽어서 확인 후 저장
  *               - 엑셀다운로드한 파일을 양식으로 사용 (1행 제목, 시트 이름 권한목록 · 메뉴목록)
  *               - 권한명으로 연결 : 같은 권한명이 있으면 덮어쓰기, 없으면 새로 등록 (권한ID 는 자동 번호)
- *               - 메뉴는 프로그램ID 로 연결, 사용 N 이면 삭제
+ *               - 메뉴는 프로그램ID 로 연결, 사용 N 이면 사용 N 으로 저장 (삭제 안 함)
  *               - 저장하지 않은 변경이 있으면 먼저 확인 (NM-CNF-10060, 업로드 후 다시 조회하므로 변경 내용은 취소됨)
  * @event        pmnu_excelUp : onmenuclick (엑셀 업로드)
  */
@@ -799,9 +809,16 @@ this.fn_callBack = function(sSvcID, nErrCd, sErrMsg)
             }
             break;
 
-        // 메뉴 목록 조회
+        // 메뉴 목록 조회 : 등록된 메뉴가 없으면 제목 옆 안내 (NM-ALT-10470)
         case "selectAuthMenuList":
             this.gfn_gridSearchAfter(this.grd_menu, this.div_titleMenu.form.sta_titleCnt, false);
+            this.div_titleMenu.form.sta_selAuth.set_text(this.ds_menu.rowcount == 0 ? this._gfn_selMessage("NM-ALT-10470") : "");   // 가져온 메뉴가 없습니다. [신규 메뉴 가져오기] 로 메뉴를 추가해 주세요.
+            break;
+
+        // 신규 메뉴 가져오기 : 신규 메뉴는 기본값으로 변경 행 표시, 저장하지 않았던 변경은 다시 적용
+        case "selectNewMenuList":
+            this.gfn_gridSearchAfter(this.grd_menu, this.div_titleMenu.form.sta_titleCnt, false);
+            this.fn_menuNewApply();
             break;
 
         // 저장
@@ -844,6 +861,7 @@ this.fn_callBack = function(sSvcID, nErrCd, sErrMsg)
  *               - NM-CNF-10020 (조회)           : 예 → 재조회
  *               - NM-CNF-10060 (행 이동 · 행추가 · 엑셀업로드) : 예 → 변경 취소 후 진행
  *               - NM-CNF-10090 (엑셀업로드 저장) : 예 → uploadAuth.do
+ *               - NM-CNF-10100 (메뉴 목록 초기화) : 예 → 사용 · 버튼 기본값
  * @param        {sMessageNum : String} 메시지번호
  * @param        {sReturn     : String} Y : 예, N : 아니오
  */
@@ -881,11 +899,186 @@ this.fn_msgCallback = function(sMessageNum, sReturn)
             this.fn_excelImport();
             break;
 
+        // 메뉴 목록 초기화 (기본값)
+        case "menuReset":
+            this.fn_menuResetApply();
+            break;
+
         // 엑셀업로드 저장
         case "excelSave":
             this.gfn_transaction("uploadAuth", this.fv_svcUrl + "uploadAuth.do", "inAuth=ds_upAuth inAuthMenu=ds_upMenu", "", "", "fn_callBack");
             break;
     }
+};
+
+
+/**
+ * @description  [신규 메뉴 가져오기] : 메뉴등록에서 나중에 새로 추가한 (이 권한에 아직 없는) 화면 메뉴를 목록에 추가
+ *               - 서버에서 가져온 메뉴 + 신규 메뉴(NEW_YN = Y, 기본값)를 트리 순서대로 다시 조회
+ *               - 저장하지 않은 변경은 그대로 유지, 신규 메뉴는 저장해야 반영 (사용 해제한 메뉴도 N 으로 저장되어 목록에 남음)
+ *               - 신규(저장 전) 권한 : NM-ALT-10330
+ * @event        div_titleMenu.btn_menuNew : onclick
+ * @see          fn_menuNewApply
+ */
+this.fn_menu_new = function(obj, e)
+{
+    var nRow = this.ds_auth.rowposition;
+    if (nRow < 0) return;
+
+    if (this.ds_auth.getRowType(nRow) == Dataset.ROWTYPE_INSERT)
+    {
+        this.gfn_msgBox("NM-ALT-10330");   // 권한을 저장한 뒤 메뉴를 지정할 수 있습니다.
+        return;
+    }
+
+    // 가져오기 전 목록 · 저장하지 않은 변경 기억
+    var objDs   = this.ds_menu;
+    var arrCols = ["USE_YN"].concat(this.fv_btnCols);
+
+    this.fv_menuBefore  = {};
+    this.fv_menuChanged = {};
+
+    for (var i = 0; i < objDs.rowcount; i++)
+    {
+        var sMenuId = String(objDs.getColumn(i, "MENU_ID"));
+        this.fv_menuBefore[sMenuId] = true;
+
+        if (objDs.getRowType(i) == Dataset.ROWTYPE_UPDATE || objDs.getRowType(i) == Dataset.ROWTYPE_INSERT)
+        {
+            var objVal = {};
+            for (var j = 0; j < arrCols.length; j++) objVal[arrCols[j]] = objDs.getColumn(i, arrCols[j]);
+            this.fv_menuChanged[sMenuId] = objVal;
+        }
+    }
+
+    this.fn_setSearch(this.ds_auth.getColumn(nRow, "AUTH_ID"), "Y");
+
+    this.gfn_transaction("selectNewMenuList", this.fv_svcUrl + "selectAuthMenuList.do", "inSearch=ds_search",
+                         "ds_menu=outSelectAuthMenuList", "", "fn_callBack");
+};
+
+
+/**
+ * @description  신규 메뉴 가져오기 후 처리
+ *               - 신규 화면 메뉴(NEW_YN = Y) : 서버 기본값 그대로 두고 변경 행으로 표시 (저장 대상)
+ *               - 가져오기 전 저장하지 않았던 변경 : 다시 적용
+ *               - 새로 추가된 메뉴 건수 안내 (없으면 NM-ALT-10390, 있으면 NM-ALT-10460)
+ */
+this.fn_menuNewApply = function()
+{
+    var objDs   = this.ds_menu;
+    var arrCols = ["USE_YN"].concat(this.fv_btnCols);
+    var nNew    = 0;
+
+    this.fv_menuSync = true;
+
+    for (var i = 0; i < objDs.rowcount; i++)
+    {
+        if (objDs.getColumn(i, "LEAF_YN") != "Y") continue;
+
+        var sMenuId = String(objDs.getColumn(i, "MENU_ID"));
+        var objVal  = this.fv_menuChanged[sMenuId];
+
+        if (objVal)
+        {
+            for (var j = 0; j < arrCols.length; j++) objDs.setColumn(i, arrCols[j], objVal[arrCols[j]]);
+        }
+
+        if (objDs.getColumn(i, "NEW_YN") == "Y")
+        {
+            this.fn_setRowChanged(objDs, i);
+            if (!this.fv_menuBefore[sMenuId]) nNew++;
+        }
+        else if (objVal)
+        {
+            this.fn_setRowChanged(objDs, i);
+        }
+    }
+
+    this.fv_menuSync    = false;
+    this.fv_menuBefore  = {};
+    this.fv_menuChanged = {};
+
+    this.div_titleMenu.form.sta_selAuth.set_text(objDs.rowcount == 0 ? this._gfn_selMessage("NM-ALT-10470") : "");
+
+    if (nNew == 0)
+    {
+        this.gfn_msgBox("NM-ALT-10390");   // 새로 추가된 메뉴가 없습니다.
+    }
+    else
+    {
+        this.gfn_msgBox("NM-ALT-10460", [nNew]);   // 신규 메뉴 {1}건을 가져왔습니다. 저장해야 반영됩니다.
+    }
+};
+
+
+/**
+ * @description  행을 변경 행(저장 대상)으로 표시 : 값이 같아도 저장되도록
+ * @param        {objDs : Dataset} 데이터셋
+ * @param        {nRow  : Number}  행
+ */
+this.fn_setRowChanged = function(objDs, nRow)
+{
+    if (objDs.getRowType(nRow) == Dataset.ROWTYPE_UPDATE || objDs.getRowType(nRow) == Dataset.ROWTYPE_INSERT) return;
+
+    // setRowType 은 updatecontrol = false 일 때만 적용됨 (true 면 무시 → 저장 시 "변경된 데이터가 존재하지 않습니다")
+    var bUpdateControl = objDs.updatecontrol;
+    objDs.set_updatecontrol(false);
+
+    try
+    {
+        objDs.setRowType(nRow, Dataset.ROWTYPE_UPDATE);
+    }
+    finally
+    {
+        objDs.set_updatecontrol(bUpdateControl);
+    }
+};
+
+
+/**
+ * @description  메뉴 목록 [초기화] : 사용 · 버튼 체크를 기본값으로 (확인 NM-CNF-10100)
+ *               - 기본값 : 메뉴등록에서 체크한 버튼 모두 체크 + 사용 Y, 시스템 메뉴(SYS_YN = Y)는 모두 해제
+ *               - 저장해야 반영
+ * @event        div_titleMenu.btn_menuReset : onclick
+ * @see          fn_menuResetApply
+ */
+this.fn_menu_reset = function(obj, e)
+{
+    if (this.ds_menu.rowcount == 0) return;
+
+    this.fv_pending = "menuReset";
+    this.gfn_msgBox("NM-CNF-10100", null, "fn_msgCallback", "YN");   // 메뉴 목록의 사용 · 버튼 체크를 기본값으로 초기화하시겠습니까? ...
+};
+
+
+/**
+ * @description  메뉴 목록 초기화 실행 : 화면 메뉴 행마다 기본값 적용 (값이 바뀐 행만 변경 행)
+ */
+this.fn_menuResetApply = function()
+{
+    var objDs  = this.ds_menu;
+    var arrBtn = this.fv_btnCols;
+
+    this.fv_menuSync = true;
+    objDs.set_enableevent(false);
+
+    for (var i = 0; i < objDs.rowcount; i++)
+    {
+        if (objDs.getColumn(i, "LEAF_YN") != "Y") continue;
+
+        var bUse = (objDs.getColumn(i, "SYS_YN") != "Y");
+
+        objDs.setColumn(i, "USE_YN", bUse ? "Y" : "N");
+
+        for (var j = 0; j < arrBtn.length; j++)
+        {
+            objDs.setColumn(i, arrBtn[j], (bUse && objDs.getColumn(i, "MENU_" + arrBtn[j]) == "Y") ? "Y" : "N");
+        }
+    }
+
+    objDs.set_enableevent(true);
+    this.fv_menuSync = false;
 };
 
 
@@ -911,7 +1104,7 @@ this.fn_searchAuth = function()
 
 
 /**
- * @description  선택한 권한의 메뉴 목록 조회 (전체 메뉴 + 이 권한의 사용 · 버튼 지정)
+ * @description  선택한 권한의 메뉴 목록 조회 (이 권한에 등록된 메뉴 + 상위 폴더, 사용 · 버튼 지정)
  *               - 신규(저장 전) 권한은 서버 조회 없이 빈 목록 + 메뉴 목록 제목 옆 안내 (NM-ALT-10330), 그 외에는 안내 없음
  * @param        {nRow : Number} 권한 행
  */
@@ -950,8 +1143,9 @@ this.fn_searchMenu = function(nRow)
 /**
  * @description  조회조건 Dataset 설정
  * @param        {sAuthId : String} 권한ID (메뉴 조회 시)
+ * @param        {sNewYn  : String} Y : 신규 메뉴(아직 가져오지 않은 메뉴)도 함께 조회 ([신규 메뉴 가져오기])
  */
-this.fn_setSearch = function(sAuthId)
+this.fn_setSearch = function(sAuthId, sNewYn)
 {
     var objForm = this.div_search.form;
 
@@ -961,6 +1155,7 @@ this.fn_setSearch = function(sAuthId)
     this.ds_search.setColumn(nRow, "AUTH_TXT", objForm.edt_auth_txt.value);
     this.ds_search.setColumn(nRow, "USE_YN"  , objForm.cbo_use_yn.value);
     this.ds_search.setColumn(nRow, "AUTH_ID" , this.gfn_isNull(sAuthId) ? null : sAuthId);
+    this.ds_search.setColumn(nRow, "NEW_YN"  , sNewYn == "Y" ? "Y" : "N");
 };
 
 
@@ -1076,13 +1271,13 @@ this.fn_grd_onheadclick = function(obj, e)
 
 
 /**
- * @description  그리드 셀 더블클릭 : 권한ID · 프로그램ID 복사 (풍선 도움말 5초)
+ * @description  그리드 셀 더블클릭 : 권한명 · 프로그램ID 복사 (풍선 도움말 5초)
  * @event        grd_auth · grd_menu : oncelldblclick
  * @see          gfn_gridCopyCell
  */
 this.fn_grd_oncelldblclick = function(obj, e)
 {
-    this.gfn_gridCopyCell(obj, e, obj.name == "grd_auth" ? "AUTH_ID" : "PROGRAM_ID");
+    this.gfn_gridCopyCell(obj, e, obj.name == "grd_auth" ? "AUTH_NAME" : "PROGRAM_ID");
 };
 
 ]]></Script>
@@ -1092,6 +1287,7 @@ this.fn_grd_oncelldblclick = function(obj, e)
           <Column id="AUTH_TXT" type="STRING" size="200"/>
           <Column id="USE_YN" type="STRING" size="10"/>
           <Column id="AUTH_ID" type="BIGDECIMAL" size="20"/>
+          <Column id="NEW_YN" type="STRING" size="1"/>
         </ColumnInfo>
         <Rows>
           <Row/>
@@ -1118,6 +1314,8 @@ this.fn_grd_oncelldblclick = function(obj, e)
           <Column id="TREE_LEVEL" type="INT" size="10"/>
           <Column id="PROGRAM_ID" type="STRING" size="30"/>
           <Column id="LEAF_YN" type="STRING" size="1"/>
+          <Column id="NEW_YN" type="STRING" size="1"/>
+          <Column id="SYS_YN" type="STRING" size="1"/>
           <Column id="USE_YN" type="STRING" size="1"/>
           <Column id="BTN_SEARCH_YN" type="STRING" size="1"/>
           <Column id="BTN_SEARCH_INIT_YN" type="STRING" size="1"/>

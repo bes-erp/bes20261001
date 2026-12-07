@@ -2529,3 +2529,143 @@ values
 ;
 
 commit;
+
+-- ------------------------------------------------------------------------------------------------
+-- [추가] 2026.12.07 사용자등록(COM11010M) 이메일 · 휴대폰번호 형식 서버 확인 (이 부분만 실행해도 됨)
+--   화면 확인은 기존 NM-ALT-10230 (이메일) · NM-ALT-10280 ({1} 형식이 올바르지 않습니다. {2}) 사용
+-- ------------------------------------------------------------------------------------------------
+
+-- JM-ALT-10280 : {1} 사용자의 {2} 형식이 올바르지 않습니다.
+merge into sys_message sm
+using (select 'JM-ALT-10280' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'A'
+      ,sm.message_text_ko = '{1} 사용자의 {2} 형식이 올바르지 않습니다.'
+      ,sm.message_text_en = 'The {2} format of user {1} is invalid.'
+      ,sm.message_text_zh = '用户{1}的{2}格式不正确。'
+      ,sm.message_text_ja = 'ユーザー{1}の{2}の形式が正しくありません。'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: COM11010MController 저장 검증 ({1} 사용자ID, {2} 이메일 · 휴대폰번호)'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('JM-ALT-10280', 'A', '{1} 사용자의 {2} 형식이 올바르지 않습니다.', 'The {2} format of user {1} is invalid.', '用户{1}的{2}格式不正确。', 'ユーザー{1}の{2}の形式が正しくありません。', '기', '시스템 등록 데이터 / 사용: COM11010MController 저장 검증 ({1} 사용자ID, {2} 이메일 · 휴대폰번호)', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+commit;
+
+-- ------------------------------------------------------------------------------------------------
+-- [추가] 2026.12.07 권한등록(COM11020M) 신규 메뉴 가져오기 · 메뉴 목록 초기화 (이 부분만 실행해도 됨)
+--   NM-ALT-10400 ~ 10450 은 공지사항(팀원) 사용 중 → NM-ALT-10460 부터 사용
+-- ------------------------------------------------------------------------------------------------
+
+-- NM-ALT-10390 : 새로 추가된 메뉴가 없습니다.
+merge into sys_message sm
+using (select 'NM-ALT-10390' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'A'
+      ,sm.message_text_ko = '새로 추가된 메뉴가 없습니다.'
+      ,sm.message_text_en = 'There are no newly added menus.'
+      ,sm.message_text_zh = '没有新增的菜单。'
+      ,sm.message_text_ja = '新しく追加されたメニューはありません。'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: COM11020M [신규 메뉴 가져오기]'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('NM-ALT-10390', 'A', '새로 추가된 메뉴가 없습니다.', 'There are no newly added menus.', '没有新增的菜单。', '新しく追加されたメニューはありません。', '기', '시스템 등록 데이터 / 사용: COM11020M [신규 메뉴 가져오기]', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- NM-ALT-10460 : 신규 메뉴 {1}건을 가져왔습니다. 저장해야 반영됩니다.
+merge into sys_message sm
+using (select 'NM-ALT-10460' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'A'
+      ,sm.message_text_ko = '신규 메뉴 {1}건을 가져왔습니다. 저장해야 반영됩니다.'
+      ,sm.message_text_en = '{1} new menus have been loaded. Save to apply the changes.'
+      ,sm.message_text_zh = '已加载{1}个新菜单。保存后生效。'
+      ,sm.message_text_ja = '新規メニューを{1}件取り込みました。保存すると反映されます。'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: COM11020M [신규 메뉴 가져오기] ({1} 건수)'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('NM-ALT-10460', 'A', '신규 메뉴 {1}건을 가져왔습니다. 저장해야 반영됩니다.', '{1} new menus have been loaded. Save to apply the changes.', '已加载{1}个新菜单。保存后生效。', '新規メニューを{1}件取り込みました。保存すると反映されます。', '기', '시스템 등록 데이터 / 사용: COM11020M [신규 메뉴 가져오기] ({1} 건수)', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- NM-ALT-10470 : 가져온 메뉴가 없습니다. [신규 메뉴 가져오기]로 메뉴를 추가해 주세요.
+merge into sys_message sm
+using (select 'NM-ALT-10470' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'A'
+      ,sm.message_text_ko = '가져온 메뉴가 없습니다. [신규 메뉴 가져오기]로 메뉴를 추가해 주세요.'
+      ,sm.message_text_en = 'No menus have been loaded. Please add menus with [Load New Menus].'
+      ,sm.message_text_zh = '没有已加载的菜单。请通过[获取新菜单]添加菜单。'
+      ,sm.message_text_ja = '取り込んだメニューがありません。[新規メニュー取込]でメニューを追加してください。'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: COM11020M 메뉴 목록 제목 옆 안내'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('NM-ALT-10470', 'A', '가져온 메뉴가 없습니다. [신규 메뉴 가져오기]로 메뉴를 추가해 주세요.', 'No menus have been loaded. Please add menus with [Load New Menus].', '没有已加载的菜单。请通过[获取新菜单]添加菜单。', '取り込んだメニューがありません。[新規メニュー取込]でメニューを追加してください。', '기', '시스템 등록 데이터 / 사용: COM11020M 메뉴 목록 제목 옆 안내', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- NM-CNF-10100 : 메뉴 목록의 사용 · 버튼 체크를 기본값으로 초기화하시겠습니까? (메뉴등록에서 체크한 버튼, 시스템 메뉴는 해제)
+merge into sys_message sm
+using (select 'NM-CNF-10100' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'C'
+      ,sm.message_text_ko = '메뉴 목록의 사용 · 버튼 체크를 기본값으로 초기화하시겠습니까? (메뉴등록에서 체크한 버튼, 시스템 메뉴는 해제)'
+      ,sm.message_text_en = 'Reset the use and button checks in the menu list to the defaults? (buttons checked in Menu Registration; system menus are cleared)'
+      ,sm.message_text_zh = '要将菜单列表的使用 · 按钮勾选重置为默认值吗？（菜单登记中勾选的按钮，系统菜单取消勾选）'
+      ,sm.message_text_ja = 'メニュー一覧の使用 · ボタンのチェックを初期値に戻しますか？（メニュー登録でチェックしたボタン、システムメニューは解除）'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: COM11020M 메뉴 목록 [초기화]'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('NM-CNF-10100', 'C', '메뉴 목록의 사용 · 버튼 체크를 기본값으로 초기화하시겠습니까? (메뉴등록에서 체크한 버튼, 시스템 메뉴는 해제)', 'Reset the use and button checks in the menu list to the defaults? (buttons checked in Menu Registration; system menus are cleared)', '要将菜单列表的使用 · 按钮勾选重置为默认值吗？（菜单登记中勾选的按钮，系统菜单取消勾选）', 'メニュー一覧の使用 · ボタンのチェックを初期値に戻しますか？（メニュー登録でチェックしたボタン、システムメニューは解除）', '기', '시스템 등록 데이터 / 사용: COM11020M 메뉴 목록 [초기화]', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+commit;
+
+-- ------------------------------------------------------------------------------------------------
+-- [추가] 2026.12.07 메뉴등록(COM11030M) 행삭제 확인 (이 부분만 실행해도 됨)
+-- ------------------------------------------------------------------------------------------------
+
+-- NM-CNF-10110 : 선택한 메뉴 {1}건을 일괄 삭제하시겠습니까? 저장하면 권한등록의 권한별 메뉴에서도 함께 삭제됩니다.
+merge into sys_message sm
+using (select 'NM-CNF-10110' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'C'
+      ,sm.message_text_ko = '선택한 메뉴 {1}건을 일괄 삭제하시겠습니까? 저장하면 권한등록의 권한별 메뉴에서도 함께 삭제됩니다.'
+      ,sm.message_text_en = 'Delete the {1} selected menus at once? When saved, they will also be removed from the authority menus in Authority Registration.'
+      ,sm.message_text_zh = '要批量删除所选的{1}个菜单吗？保存后，权限登记中的权限菜单也将一并删除。'
+      ,sm.message_text_ja = '選択したメニュー{1}件を一括削除しますか？保存すると権限登録の権限別メニューからも削除されます。'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: COM11030M 메뉴등록 행삭제 ({1} 선택 건수)'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('NM-CNF-10110', 'C', '선택한 메뉴 {1}건을 일괄 삭제하시겠습니까? 저장하면 권한등록의 권한별 메뉴에서도 함께 삭제됩니다.', 'Delete the {1} selected menus at once? When saved, they will also be removed from the authority menus in Authority Registration.', '要批量删除所选的{1}个菜单吗？保存后，权限登记中的权限菜单也将一并删除。', '選択したメニュー{1}件を一括削除しますか？保存すると権限登録の権限別メニューからも削除されます。', '기', '시스템 등록 데이터 / 사용: COM11030M 메뉴등록 행삭제 ({1} 선택 건수)', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+commit;

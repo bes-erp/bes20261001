@@ -233,20 +233,41 @@ commit;
 --   사용자등록(COM11010M) 신규 사용자 · 비밀번호 초기화에 사용 (서버에서 암호화하여 저장)
 --   서버에서만 사용 (init_yn N), 운영에서는 프로파일등록 화면에서 값을 바꿔 사용
 --   이미 등록된 경우 값(profile_value)은 바꾸지 않음 → 값 변경은 프로파일등록 화면 또는 아래 update 사용
---   (예) update sys_profile set profile_value = 'Test1234!' where profile_cd = 'USER_INIT_PASSWORD'; commit;
+--   2026.12.07 부터 값은 암호화(PBKDF2-SHA256)하여 저장 → 아래 값은 Test1234! 를 암호화한 값 (프로파일등록 화면에도 암호화된 값만 표시)
+--   값 변경은 프로파일등록 화면에서 새 비밀번호(평문)를 입력하고 저장 → 서버에서 비밀번호 정책 확인 후 암호화하여 저장
 merge into sys_profile sp
 using (select 'USER_INIT_PASSWORD' profile_cd from dual) src
    on (sp.profile_cd = src.profile_cd)
 when matched then update set
        sp.profile_name = '사용자초기비밀번호'
       ,sp.init_yn      = 'N'
-      ,sp.remark       = '사용자등록(COM11010M) 신규 사용자 · 비밀번호 초기화 시 초기 비밀번호 (서버에서 암호화 저장, 화면으로 보내지 않음)'
+      ,sp.remark       = '사용자등록(COM11010M) 신규 사용자 · 비밀번호 초기화 시 초기 비밀번호 (암호화 저장 : 프로파일등록에서 새 값 입력 시 암호화, 원래 값은 볼 수 없음)'
       ,sp.update_date  = sysdate
       ,sp.update_by    = 'ADMIN'
 when not matched then insert
       (profile_cd, profile_name, profile_value, init_yn, remark, create_date, create_by, update_date, update_by)
 values
-      ('USER_INIT_PASSWORD', '사용자초기비밀번호', 'Test1234!', 'N', '사용자등록(COM11010M) 신규 사용자 · 비밀번호 초기화 시 초기 비밀번호 (서버에서 암호화 저장, 화면으로 보내지 않음)', sysdate, 'ADMIN', sysdate, 'ADMIN')
+      ('USER_INIT_PASSWORD', '사용자초기비밀번호', 'PBKDF2-SHA256$210000$281CC19F4604D46EEC92CF994511A81A$EF013C467CCC6DBE036BA3F4E11158D1D0120EB3993C558CE3E21121291FD6C6', 'N', '사용자등록(COM11010M) 신규 사용자 · 비밀번호 초기화 시 초기 비밀번호 (암호화 저장 : 프로파일등록에서 새 값 입력 시 암호화, 원래 값은 볼 수 없음)', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+commit;
+
+-- ------------------------------------------------------------------------------------------------
+-- [변경] 2026.12.07 USER_INIT_PASSWORD 암호화 저장 (이미 등록된 DB 는 이 부분만 실행)
+--   profile_value 컬럼 길이 : varchar2(1000) → 암호화 값 118자 이므로 길이 변경(alter) 필요 없음
+--   (확인) select column_name, data_type, data_length from all_tab_columns
+--           where owner = 'BSYS' and table_name = 'SYS_PROFILE' and column_name = 'PROFILE_VALUE';
+--   (참고) 1000 보다 작게 만들어진 DB 만 : alter table bsys.sys_profile modify (profile_value varchar2(1000));
+--   아래 update : 평문으로 저장된 값만 Test1234! 암호화 값으로 변경 (이미 암호화된 값은 그대로)
+--     평문을 다른 값으로 쓰고 있었다면 실행하지 말고 프로파일등록 화면에서 그 값을 다시 입력 · 저장
+--     (평문이 남아 있어도 사용자등록은 저장 시 암호화하여 사용하므로 동작에는 문제 없음)
+update sys_profile
+   set profile_value = 'PBKDF2-SHA256$210000$281CC19F4604D46EEC92CF994511A81A$EF013C467CCC6DBE036BA3F4E11158D1D0120EB3993C558CE3E21121291FD6C6'
+      ,remark        = '사용자등록(COM11010M) 신규 사용자 · 비밀번호 초기화 시 초기 비밀번호 (암호화 저장 : 프로파일등록에서 새 값 입력 시 암호화, 원래 값은 볼 수 없음)'
+      ,update_date   = sysdate
+      ,update_by     = 'ADMIN'
+ where profile_cd    = 'USER_INIT_PASSWORD'
+   and profile_value not like 'PBKDF2-SHA256$%'
 ;
 
 commit;

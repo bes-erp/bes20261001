@@ -10,6 +10,7 @@
      2026.12.04  Built1  비밀번호 설정 삭제 (updatePassword 는 비밀번호 초기화에서 사용)
      2026.12.04  Built1  엑셀다운로드 사용자권한 시트(selectUserAuthExcelList) 추가, 사용자 조회조건 userWhere 로 분리
      2026.12.04  Built1  저장 전 확인 : 사용하지 않는 권한ID 목록 (selectInactiveAuthIdList)
+     2026.12.07  Built1  휴대폰번호 : DB 는 000-0000-0000 형식 저장, 화면(마스크 입력)에는 숫자만 조회 (엑셀은 MOBILE_NUMBER_DISP)
 ************************************************************* -->
 <mapper namespace="COM11010M">
 
@@ -58,7 +59,9 @@
               ,cu.user_id                                           as login_id
               ,cu.user_name
               ,cu.email_address
-              ,cu.mobile_number
+              ,regexp_replace(cu.mobile_number, '[^0-9]', '')      as mobile_number
+              ,regexp_replace(regexp_replace(cu.mobile_number, '[^0-9]', ''), '^([0-9]{3})([0-9]{3,4})([0-9]{4})$', '\1-\2-\3')
+                                                                    as mobile_number_disp
               ,nvl(cu.user_yn, 'Y')                                 as user_yn
               ,nvl(cu.lock_yn, 'N')                                 as lock_yn
               ,nvl(cu.login_fail_count, 0)                          as login_fail_count
@@ -144,7 +147,7 @@
             ,#{USER_NAME}
             ,#{PASSWORD}
             ,trim(#{EMAIL_ADDRESS})
-            ,trim(#{MOBILE_NUMBER})
+            ,regexp_replace(regexp_replace(trim(#{MOBILE_NUMBER}), '[^0-9]', ''), '^([0-9]{3})([0-9]{3,4})([0-9]{4})$', '\1-\2-\3')
             ,nvl(#{USER_YN}, 'Y')
             ,nvl(#{LOCK_YN}, 'N')
             ,0
@@ -160,7 +163,7 @@
         update /* COM11010M.updateUser */ com_user cu
            set cu.user_name        = #{USER_NAME}
               ,cu.email_address    = trim(#{EMAIL_ADDRESS})
-              ,cu.mobile_number    = trim(#{MOBILE_NUMBER})
+              ,cu.mobile_number    = regexp_replace(regexp_replace(trim(#{MOBILE_NUMBER}), '[^0-9]', ''), '^([0-9]{3})([0-9]{3,4})([0-9]{4})$', '\1-\2-\3')
               ,cu.user_yn          = nvl(#{USER_YN}, 'Y')
               ,cu.login_fail_count = case when nvl(#{LOCK_YN}, 'N') = 'N' and nvl(cu.lock_yn, 'N') = 'Y' then 0 else cu.login_fail_count end
               ,cu.lock_yn          = nvl(#{LOCK_YN}, 'N')

@@ -38,6 +38,7 @@ import lombok.extern.slf4j.Slf4j;
  * 2026.12.04    Built1      엑셀다운로드(selectExcelList.do : 권한목록 · 메뉴목록 전체), 엑셀업로드(uploadAuth.do : 권한명 기준 덮어쓰기) 추가
  * 2026.12.04    Built1      엑셀 시트 읽기(readExcelSheet.do) 추가 : XENI 가 두 번째 시트를 첫 시트 줄 수만큼만 읽어서, 메뉴목록 시트는 서버에서 POI 로 직접 읽음
  * 2026.12.04    Built1      readExcelSheet.do 시트 여러 개 (쉼표 구분 → outSheet1, outSheet2 …, outSheetInfo), 엑셀업로드 빠진 칸은 기존 값 유지
+ * 2026.12.07    Built1      메뉴 목록 : 이 권한에 가져온 메뉴만 (NEW_YN = Y : 신규 메뉴 가져오기), 사용 N 도 삭제하지 않고 N 으로 저장
  * </pre>
  */
 @Slf4j
@@ -74,8 +75,8 @@ public class COM11020MController {
     }
 
     /**
-     * 메뉴 목록 조회 (전체 메뉴 + 선택한 권한의 사용 · 버튼 지정)
-     * @param inSearch 조회조건 (AUTH_ID)
+     * 메뉴 목록 조회 (선택한 권한에 가져온 메뉴 + 상위 폴더, 사용 · 버튼 지정)
+     * @param inSearch 조회조건 (AUTH_ID, NEW_YN : Y 면 아직 가져오지 않은 신규 메뉴도 기본값으로 함께)
      * @return outSelectAuthMenuList
      */
     @RequestMapping(value = "selectAuthMenuList.do")
@@ -91,7 +92,7 @@ public class COM11020MController {
     /**
      * 권한 · 메뉴 저장 (한 트랜잭션)
      * - 권한   : insert/update/deleteAuth (삭제 시 권한별 메뉴도 함께 삭제)
-     * - 메뉴   : updateAuthMenu (MERGE : 사용 Y → 등록/수정, 사용 N → 삭제)
+     * - 메뉴   : updateAuthMenu (MERGE : 있으면 수정, 없으면 등록, 사용 N 은 버튼 모두 N 으로 저장)
      * @param inAuth     권한 목록 (변경 행)
      * @param inAuthMenu 메뉴 목록 (변경 행)
      * @return saveCount
@@ -134,7 +135,7 @@ public class COM11020MController {
     /**
      * 엑셀업로드 : 권한목록 · 메뉴목록 시트를 한 트랜잭션으로 저장
      * - 권한 : 권한명으로 찾아 있으면 수정(약칭 · 사용여부 · 비고), 없으면 등록 (insertUploadAuth MERGE), 엑셀에 없는 칸은 기존 값 유지
-     * - 메뉴 : 권한명 + 프로그램ID 로 찾아 사용 Y → 등록 · 수정, 사용 N → 삭제 (mergeUploadAuthMenu, 메뉴등록에서 쓰지 않는 버튼은 N)
+     * - 메뉴 : 권한명 + 프로그램ID 로 찾아 사용 Y → 등록 · 수정, 사용 N → 사용 N 으로 수정 (mergeUploadAuthMenu, 메뉴등록에서 쓰지 않는 버튼은 N)
      * - 확인 : 권한명 · 약칭 필수 (JM-ERR-10060), 권한명 중복 (JM-ALT-10250), 없는 권한명 (JM-ALT-10230), 없는 프로그램ID (JM-ALT-10240)
      * @param inAuth     권한목록 (AUTH_NAME, AUTH_NAME_S, USER_YN, REMARK)
      * @param inAuthMenu 메뉴목록 (AUTH_NAME, PROGRAM_ID, USE_YN, BTN_*)

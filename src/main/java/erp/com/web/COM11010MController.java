@@ -9,6 +9,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.regex.Pattern;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -26,7 +27,9 @@ import lombok.extern.slf4j.Slf4j;
  * <pre>
  * - 화면 사용자ID 컬럼은 LOGIN_ID : 공통 저장(saveAll)이 행마다 USER_ID 를 로그인 사용자로 채우므로 다른 이름 사용
  * - 사용자는 권한 1개 이상 필수, 같은 권한 중복 불가 (저장 전 DB 값 + 변경분으로 확인)
- * - 신규 사용자 · 비밀번호 초기화 : 프로파일 USER_INIT_PASSWORD 를 암호화(PasswordHasher)하여 저장
+ * - 신규 사용자 · 비밀번호 초기화 : 프로파일 USER_INIT_PASSWORD 값으로 저장
+ *   (프로파일등록에서 암호화하여 저장된 값은 그대로 사용, 예전 평문 값이면 암호화하여 저장)
+ * - 이메일 · 휴대폰번호 형식 확인 (화면 확인 + 서버 한 번 더), 휴대폰번호는 DB 에 000-0000-0000 형식으로 저장
  *
  * 수정일자        수정자      수정내용
  * ----------    --------    ---------------------------------------------
@@ -35,6 +38,7 @@ import lombok.extern.slf4j.Slf4j;
  * 2026.12.04    Built1      비밀번호 설정(setPassword.do) 삭제 (팝업 COM11010P 삭제)
  * 2026.12.04    Built1      엑셀다운로드(selectExcelList.do : 사용자목록 · 사용자권한 전체) 추가
  * 2026.12.04    Built1      사용하지 않는 권한(권한등록 사용여부 N)은 새로 지정 불가 (JM-ALT-10270)
+ * 2026.12.07    Built1      이메일 · 휴대폰번호 형식 확인 (JM-ALT-10280), 초기 비밀번호 : 프로파일 암호화 값 그대로 사용
  * </pre>
  */
 @Slf4j
@@ -53,6 +57,10 @@ public class COM11010MController {
     private static final int    ROW_INSERT   = DataSet.ROW_TYPE_INSERTED;
     private static final int    ROW_UPDATE   = DataSet.ROW_TYPE_UPDATED;
     private static final int    ROW_DELETE   = DataSet.ROW_TYPE_DELETED;
+
+    // 형식 확인 : 이메일, 휴대폰번호 (숫자만 11자리, 01 로 시작)
+    private static final Pattern EMAIL_PATTERN  = Pattern.compile("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$");
+    private static final Pattern MOBILE_PATTERN = Pattern.compile("^01[0-9]{9}$");
 
     @Resource(name = "commonService")
     private CommonService commonService;
@@ -133,13 +141,16 @@ public class COM11010MController {
         // 1. 로그인한 본인은 삭제 불가
         checkSelfDelete(inUser);
 
-        // 2. 권한 1개 이상 · 중복 불가 (DB 값 + 변경분)
+        // 2. 이메일 · 휴대폰번호 형식
+        checkUserFormat(inUser);
+
+        // 3. 권한 1개 이상 · 중복 불가 (DB 값 + 변경분)
         checkUserAuth(inUser, inUserAuth);
 
-        // 3. 신규 사용자 : 초기 비밀번호 암호화
+        // 4. 신규 사용자 : 초기 비밀번호
         setInitPassword(inUser);
 
-        // 4. 저장 : 사용자 → 권한
+        // 5. 저장 : 사용자 → 권한
         Map<String, Integer> saveMap = commonService.saveAll(PROGRAM_ID, "User", inUser, "UserAuth", inUserAuth);
 
         int saveCount = 0;
@@ -176,7 +187,7 @@ public class COM11010MController {
 
                 Map<String, Object> map = new HashMap<>();
                 map.put("LOGIN_ID", sLoginId);
-                map.put("PASSWORD", PasswordHasher.encode(sInitPassword));
+                map.put("PASSWORD", toStoredPassword(sInitPassword));
                 map.put(ROW_TYPE_KEY, ROW_UPDATE);
                 rows.add(map);
             }
@@ -296,7 +307,37 @@ public class COM11010MController {
 
             if (sInitPassword == null) sInitPassword = getInitPassword();
 
-            row.put("PASSWORD", PasswordHasher.encode(sInitPassword));
+            row.put("PASSWORD", toStoredPassword(sInitPassword));
+        }
+    }
+
+    /** 저장할 비밀번호 : 프로파일 값이 이미 암호화된 값이면 그대로, 평문(예전 값)이면 암호화 */
+    private String toStoredPassword(String sInitPassword) {
+        return PasswordHasher.isEncoded(sInitPassword) ? sInitPassword : PasswordHasher.encode(sInitPassword);
+    }
+
+    /**
+     * 이메일 · 휴대폰번호 형식 확인 (신규 · 수정 행), 틀리면 JM-ALT-10280
+     * - 휴대폰번호 : 숫자만 남겨 01 로 시작하는 11자리인지 확인 (DB 저장은 Mapper 에서 000-0000-0000 형식)
+     */
+    private void checkUserFormat(List<Map<String, Object>> inUser) {
+
+        if (inUser == null) return;
+
+        for (Map<String, Object> row : inUser) {
+            int nType = rowType(row);
+            if (nType != ROW_INSERT && nType != ROW_UPDATE) continue;
+
+            String sLoginId = toStr(row.get("LOGIN_ID"));
+            String sEmail   = toStr(row.get("EMAIL_ADDRESS"));
+            String sMobile  = toStr(row.get("MOBILE_NUMBER")).replaceAll("[^0-9]", "");
+
+            if (!sEmail.isEmpty() && !EMAIL_PATTERN.matcher(sEmail).matches()) {
+                throw new IllegalArgumentException(MessageFinder.getMessage("JM-ALT-10280", sLoginId, "이메일"));     // {1} 사용자의 {2} 형식이 올바르지 않습니다.
+            }
+            if (!sMobile.isEmpty() && !MOBILE_PATTERN.matcher(sMobile).matches()) {
+                throw new IllegalArgumentException(MessageFinder.getMessage("JM-ALT-10280", sLoginId, "휴대폰번호")); // {1} 사용자의 {2} 형식이 올바르지 않습니다.
+            }
         }
     }
 

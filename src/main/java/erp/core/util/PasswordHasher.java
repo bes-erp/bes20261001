@@ -34,6 +34,16 @@ public final class PasswordHasher {
 	             + "$" + Hex.encodeHexString(hash, false);
 	    }
 
+	    /** 이미 암호화된 저장 문자열인지 (PBKDF2-SHA256$반복$salt$hash 형식) */
+	    public static boolean isEncoded(String value) {
+	        if (value == null) {
+	            return false;
+	        }
+	        String[] parts = value.trim().split("\\$");
+	        return parts.length == 4 && ALGORITHM.equals(parts[0]) && parts[1].matches("[0-9]+")
+	            && parts[2].matches("[0-9A-Fa-f]+") && parts[3].matches("[0-9A-Fa-f]+");
+	    }
+
 	    /** 저장된 비밀번호 검증 */
 	    public static boolean verify(String password, String stored) {
 	        if (password == null || stored == null) {

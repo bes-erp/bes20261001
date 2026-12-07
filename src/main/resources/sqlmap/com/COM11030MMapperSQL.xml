@@ -8,6 +8,7 @@
     - #{USER_ID} : 세션 사용자 ID 자동 설정 (화면에서 보내지 않음)
     - 메뉴ID · 상위메뉴코드 · 하위메뉴코드는 신규 행에서만 입력 (수정 불가)
     2026.11.30  Built1  최초 생성
+    2026.12.07  Built1  1 · 2레벨(폴더) 메뉴는 버튼 모두 N 으로 저장, 메뉴 삭제 시 권한별 메뉴(com_auth_menu)도 함께 삭제
 -->
 <mapper namespace="COM11030M">
 
@@ -87,15 +88,15 @@
             ,#{CHILD_MENU_LEVEL}
             ,#{CHILD_MENU_SEQ}
             ,nvl(#{USER_YN}           , 'Y')
-            ,nvl(#{BTN_SEARCH_YN}     , 'Y')
-            ,nvl(#{BTN_SEARCH_INIT_YN}, 'Y')
-            ,nvl(#{BTN_SAVE_YN}       , 'Y')
-            ,nvl(#{BTN_ADD_ROW_YN}    , 'Y')
-            ,nvl(#{BTN_DEL_ROW_YN}    , 'Y')
-            ,nvl(#{BTN_EXCEL_DOWN_YN} , 'Y')
-            ,nvl(#{BTN_EXCEL_UP_YN}   , 'N')
-            ,nvl(#{BTN_PRINT_YN}      , 'N')
-            ,nvl(#{BTN_BATCH_YN}      , 'N')
+            ,case when #{CHILD_MENU_LEVEL} &lt;= 2 then 'N' else nvl(#{BTN_SEARCH_YN}, 'Y') end
+            ,case when #{CHILD_MENU_LEVEL} &lt;= 2 then 'N' else nvl(#{BTN_SEARCH_INIT_YN}, 'Y') end
+            ,case when #{CHILD_MENU_LEVEL} &lt;= 2 then 'N' else nvl(#{BTN_SAVE_YN}, 'Y') end
+            ,case when #{CHILD_MENU_LEVEL} &lt;= 2 then 'N' else nvl(#{BTN_ADD_ROW_YN}, 'Y') end
+            ,case when #{CHILD_MENU_LEVEL} &lt;= 2 then 'N' else nvl(#{BTN_DEL_ROW_YN}, 'Y') end
+            ,case when #{CHILD_MENU_LEVEL} &lt;= 2 then 'N' else nvl(#{BTN_EXCEL_DOWN_YN}, 'Y') end
+            ,case when #{CHILD_MENU_LEVEL} &lt;= 2 then 'N' else nvl(#{BTN_EXCEL_UP_YN}, 'N') end
+            ,case when #{CHILD_MENU_LEVEL} &lt;= 2 then 'N' else nvl(#{BTN_PRINT_YN}, 'N') end
+            ,case when #{CHILD_MENU_LEVEL} &lt;= 2 then 'N' else nvl(#{BTN_BATCH_YN}, 'N') end
             ,#{REMARK}
             ,sysdate
             ,#{USER_ID}
@@ -112,28 +113,39 @@
               ,child_menu_level   = #{CHILD_MENU_LEVEL}
               ,child_menu_seq     = #{CHILD_MENU_SEQ}
               ,user_yn            = nvl(#{USER_YN}           , 'Y')
-              ,btn_search_yn      = nvl(#{BTN_SEARCH_YN}     , 'N')
-              ,btn_search_init_yn = nvl(#{BTN_SEARCH_INIT_YN}, 'N')
-              ,btn_save_yn        = nvl(#{BTN_SAVE_YN}       , 'N')
-              ,btn_add_row_yn     = nvl(#{BTN_ADD_ROW_YN}    , 'N')
-              ,btn_del_row_yn     = nvl(#{BTN_DEL_ROW_YN}    , 'N')
-              ,btn_excel_down_yn  = nvl(#{BTN_EXCEL_DOWN_YN} , 'N')
-              ,btn_excel_up_yn    = nvl(#{BTN_EXCEL_UP_YN}   , 'N')
-              ,btn_print_yn       = nvl(#{BTN_PRINT_YN}      , 'N')
-              ,btn_batch_yn       = nvl(#{BTN_BATCH_YN}      , 'N')
+              ,btn_search_yn      = case when #{CHILD_MENU_LEVEL} &lt;= 2 then 'N' else nvl(#{BTN_SEARCH_YN}, 'N') end
+              ,btn_search_init_yn = case when #{CHILD_MENU_LEVEL} &lt;= 2 then 'N' else nvl(#{BTN_SEARCH_INIT_YN}, 'N') end
+              ,btn_save_yn        = case when #{CHILD_MENU_LEVEL} &lt;= 2 then 'N' else nvl(#{BTN_SAVE_YN}, 'N') end
+              ,btn_add_row_yn     = case when #{CHILD_MENU_LEVEL} &lt;= 2 then 'N' else nvl(#{BTN_ADD_ROW_YN}, 'N') end
+              ,btn_del_row_yn     = case when #{CHILD_MENU_LEVEL} &lt;= 2 then 'N' else nvl(#{BTN_DEL_ROW_YN}, 'N') end
+              ,btn_excel_down_yn  = case when #{CHILD_MENU_LEVEL} &lt;= 2 then 'N' else nvl(#{BTN_EXCEL_DOWN_YN}, 'N') end
+              ,btn_excel_up_yn    = case when #{CHILD_MENU_LEVEL} &lt;= 2 then 'N' else nvl(#{BTN_EXCEL_UP_YN}, 'N') end
+              ,btn_print_yn       = case when #{CHILD_MENU_LEVEL} &lt;= 2 then 'N' else nvl(#{BTN_PRINT_YN}, 'N') end
+              ,btn_batch_yn       = case when #{CHILD_MENU_LEVEL} &lt;= 2 then 'N' else nvl(#{BTN_BATCH_YN}, 'N') end
               ,remark             = #{REMARK}
               ,update_date        = sysdate
               ,update_by          = #{USER_ID}
          where menu_id            = #{MENU_ID}
     </update>
 
-    <!-- 메뉴 삭제 : 하위 메뉴가 있으면 삭제하지 않음 (화면에서도 확인) -->
+    <!-- 메뉴 삭제 : 하위 메뉴가 있으면 삭제하지 않음 (화면에서도 확인)
+         - 권한별 메뉴(com_auth_menu)도 함께 삭제 (권한등록 메뉴 목록 · 로그인 메뉴에서 빠짐) (2026.12.07) -->
     <delete id="deleteMenu" parameterType="map">
-        delete /* COM11030M.deleteMenu */ from com_menu cm
-         where cm.menu_id = #{MENU_ID}
-           and not exists (select 1
-                             from com_menu sub
-                            where sub.parent_menu_cd = cm.child_menu_cd)
+        begin
+            delete /* COM11030M.deleteMenu */ from com_auth_menu cam
+             where cam.menu_id = #{MENU_ID}
+               and not exists (select 1
+                                 from com_menu cm
+                                 join com_menu sub
+                                   on sub.parent_menu_cd = cm.child_menu_cd
+                                where cm.menu_id = #{MENU_ID});
+
+            delete from com_menu cm
+             where cm.menu_id = #{MENU_ID}
+               and not exists (select 1
+                                 from com_menu sub
+                                where sub.parent_menu_cd = cm.child_menu_cd);
+        end;
     </delete>
 
 </mapper>
