@@ -2,73 +2,46 @@
 **☆ [공통] 매일 작업한 내용을 기록하고 push 바랍니다.**
 **☆ [공통] 최근 작업한 내용이 위로 배치, 금일 이후로 작성합니다.**
 
-**☆ [2026-12-07] 공지사항 첨부파일 체크 · 여러 개 내려받기(zip) · 빼기, 필독 빨간색, 첨부 버튼 · 그리드 정리 **
- 1. 공지사항 팝업 (SYS14010P)
-  - 필독 제목 빨간색 : 색 수식이 필독이 아니면 빈 값이라 색 지정 전체가 적용되지 않던 문제 → 기본 글자색 #1A2333
-  - 첨부 목록 체크 칸 : 체크한 파일 [내려받기] 한 번에 (체크가 없으면 선택한 파일, 체크 칸 더블클릭은 내려받기 안 함)
- 2. 공지사항등록 (SYS14010M)
-  - 첨부 목록 체크 칸 + 헤더 전체 체크 (gfn_gridCheckAll) : 체크한 파일 [파일삭제] · [내려받기] 한 번에 (체크가 없으면 선택한 파일)
-  - 저장하지 않은 파일이 섞여 있으면 내려받지 않음 (NM-ALT-10450)
-  - [파일추가] · [파일삭제] · [내려받기] 넓이 72 → 90
-  - 첨부 그리드 오른쪽 빈 칸 없앰 : 파일명이 남는 폭까지 늘어남 (gfn_gridFitCol 이 this.grd_file 을 못 찾던 문제 → div_edit.form.grd_file)
- 3. 서버 : SYS14010P.downloadNoticeFile.do
-  - FILE_SEQ 쉼표 구분 여러 개 → zip 1개 (공지제목_첨부.zip, 같은 이름은 이름(2).확장자), 1개면 원래 파일 그대로
-  - 하나라도 없는 파일이 있으면 전체 거부 (JM-ALT-10320)
+**☆ [2026-12-07 : dlwmsnw] 리포트(재스퍼) 출력 공통 적용 · 사용자등록 [출력], 공지사항 팝업 · 공지사항등록 수정 (첨부 체크 · 여러 개 내려받기 zip) **
+ 1. 리포트(재스퍼) 출력 공통 (PoC : 사용자등록 [출력])
+  - 라이브러리 (pom.xml) : JasperReports 7.0.3 · jasperreports-pdf (OpenPDF) · jasperreports-jdt, commons-logging 제외 (spring-jcl 사용)
+    · 두드림 문서의 6.11.0 + itext 2.1.7 은 사용하지 않음 (보안 점검 · Java 17)
+  - 서버 공통 (erp.core.report)
+    · ReportRegistry : 출력 가능한 리포트 목록 (리포트ID · 양식 · 제목 · 조회 SQL · 조회조건 이름), 등록 안 된 ID 는 출력 불가
+    · ReportService : 양식(jrxml) 컴파일 · 캐시 (local 은 매번 다시 읽음) → 업무 Mapper SQL 조회 → 채우기 → PDF · XLSX
+    · 양식에 SQL · DB 접속정보 없음 (MyBatis 결과를 넘김, 필드명 = SQL 컬럼명 대문자), 공통 파라미터 P_TITLE · P_PRINT_USER · P_PRINT_DATE + 조회조건
+    · ReportController (core/report/print.do) : REPORT_ID · OUT_TYPE(PDF · XLSX) · DOWN_YN + 조회조건, 서버에 파일 저장 없이 응답에 바로 씀, 오류는 HTML 안내 (local 만 상세)
+  - 글꼴 : 나눔고딕 (OFL) resources\report\fonts (fonts.xml · jasperreports_extension.properties), PDF 에 글꼴 포함
+    · jasperreports.properties : 기본 글꼴 NanumGothic, Identity-H (jar 재압축 안 함)
+  - 넥사크로 공통 (libUtil.js) : gfn_report(리포트ID, 조회조건(객체 · Dataset), { type : "PDF" | "XLSX", down : true | false })
+    · 미리보기 : 새 브라우저 창 (브라우저 PDF 뷰어로 보기 · 인쇄), 내려받기 : FileDownTransfer, 클릭 이벤트에서 바로 호출 (콜백 안에서 부르면 팝업 차단)
+  - 사용자등록 (COM11010M) : [출력] 버튼 → 사용자 목록 PDF (COM11010R01, resources\report\com\COM11010R01.jrxml, A4 가로)
+  - .gitignore : *.jasper 제외 (양식은 jrxml 만 관리)
+  - 리포트 추가 방법
+    · 양식 : Jaspersoft Studio 7.x 로 resources\report\{업무}\{프로그램ID}R{순번}.jrxml 작성 (글꼴 NanumGothic, 필드명 대문자)
+    · 등록 : ReportRegistry static 블록에 한 줄, 화면 : this.gfn_report("리포트ID", this.ds_search);
+ 2. 공지사항 팝업 (SYS14010P) : 시안 A 적용
+  - 공지 목록 : 제목 왼쪽 No 칸 (위에서부터 큰 번호), 필독 제목 빨간색 (cssclass cellMust)
+    · 셀 color 수식은 공통 그리드 CSS 글자색에 가려져 적용되지 않음 → cssclass 방식 사용
+  - 본문 : 도움말 팝업 주의 사항 박스와 같은 모양 (연한 주황 배경 · 왼쪽 주황 선, 13px/1.65) → bes_POP_css.xcss txa_POP_notice
+  - 첨부파일 : 5줄 표시 (높이 76 → 122, 본문 높이 그만큼 축소), No · 체크 · 파일명 · 크기, 체크한 파일 [내려받기] 한 번에 (체크 없으면 선택한 파일)
+  - 시안 : bes-doc\100.디자인 시안\160.공지사항 팝업 ([확정] 시안 A, 시안 B)
+ 3. 공지사항등록 (SYS14010M)
+  - 첨부 체크 칸 + 헤더 전체 체크 (gfn_gridCheckAll) : 체크한 파일 [파일삭제] · [내려받기] 한 번에 (체크 없으면 선택한 파일)
+    · 저장하지 않은 파일이 섞여 있으면 내려받지 않음 (NM-ALT-10450)
+  - 첨부 목록 5줄 표시 (높이 98 → 146, 내용 칸 그만큼 축소), 첨부 버튼 넓이 72 → 90
+  - 첨부 그리드 오른쪽 빈 칸 제거 : 파일명이 남는 폭까지 늘어남 (gfn_gridFitCol 이 this.grd_file 을 못 찾던 문제 → div_edit.form.grd_file)
+  - 공지 목록 넓이 500 → 486 : No ~ 첨부 칸 합계 484 + 테두리 2, 첨부 칸 오른쪽 끝에서 잘림 (상태 칸은 가로 스크롤)
+ 4. 서버 · SQL (공지사항)
+  - SYS14010P.downloadNoticeFile.do : FILE_SEQ 쉼표 구분 여러 개 → zip 1개 (공지제목_첨부.zip, 같은 이름은 이름(2).확장자), 1개면 원래 파일 그대로
+    · 하나라도 없는 파일이 있으면 전체 거부 (JM-ALT-10320), 서버에 zip 파일을 만들지 않고 응답에 바로 씀
   - SQL : selectNoticeTitle 추가, 첨부 목록 조회에 CHK('N') 컬럼 추가 (SYS14010P · SYS14010M)
-
- 4. 추가 (10:50) : 공지사항 팝업 첨부 목록 맨 앞 No 칸, 공지사항등록 첨부 목록 5줄 표시 (높이 98 → 146, 내용 칸 그만큼 줄임)
-
- 5. 추가 (10:57) : 공지사항 팝업 필독 제목 빨간색이 여전히 안 나오던 문제 → 셀 color 수식 대신 cssclass cellMust (bes_WF_css.xcss) 사용
-
- 6. 추가 (11:26) : 공지사항등록 공지 목록 넓이 500 → 486 (No ~ 첨부 칸 합계 484 + 테두리 2, 첨부 칸 오른쪽 끝에서 잘리게, 상태 칸은 가로 스크롤)
-
-**※ [2026-12-07] 각자 PC 에서 작업할 목록 (공지사항 첨부)**
- 1. 프로젝트 Refresh(F5), Studio Generate (SYS14010P · SYS14010M), Tomcat 재시작 (Controller · Mapper 변경), 브라우저 Ctrl+F5 후 로그인
- 2. 확인 : 공지사항등록 첨부 2개 이상 체크 → [내려받기] zip, [파일삭제] 후 [저장] / 홈 공지 팝업 필독 빨간색, 첨부 체크 → [내려받기]
-  - DB 변경 없음
-
-**☆ [2026-12-07] 공지사항 팝업 (SYS14010P) 시안 A 적용 : 목록 No · 본문 주의 사항 스타일 · 첨부파일 5줄 **
- 1. 왼쪽 목록 : 제목 왼쪽에 No 칸 (위에서부터 큰 번호, 34 · 제목 146 · 게시일 78)
- 2. 본문 : 도움말 팝업 주의 사항 박스와 같은 모양 (연한 주황 배경 · 왼쪽 주황 선, 글자 13px/1.65) → bes_POP_css.xcss txa_POP_notice 추가
- 3. 첨부파일 목록 5줄 표시 (높이 76 → 122), 본문 높이는 그만큼 줄임 (6개 이상은 목록 스크롤)
- 4. 시안 : bes-doc\100.디자인 시안\160.공지사항 팝업 ([확정] 시안 A, 시안 B)
-
-**※ [2026-12-07] 각자 PC 에서 작업할 목록 (공지사항 팝업)**
- 1. 프로젝트 Refresh(F5), Studio Generate (SYS14010P · bes_POP_css.xcss), 브라우저 Ctrl+F5 (DB · Tomcat 재시작 필요 없음)
- 2. 확인 : 홈 공지사항 카드 제목 클릭 → 목록 No, 본문 주황 박스, 첨부 5줄
-
-**☆ [2026-12-07] 리포트(재스퍼) 출력 공통 적용 + 사용자등록 [출력] (PoC) **
- 1. 라이브러리 (pom.xml)
-  - JasperReports 7.0.3 : jasperreports · jasperreports-pdf (OpenPDF) · jasperreports-jdt, commons-logging 제외 (spring-jcl 사용)
-  - 두드림 문서의 6.11.0 + itext 2.1.7 은 사용하지 않음 (보안 점검 · Java 17)
- 2. 서버 공통 (erp.core.report)
-  - ReportRegistry : 출력 가능한 리포트 목록 (리포트ID · 양식 · 제목 · 조회 SQL · 조회조건 이름), 등록 안 된 ID 는 출력 불가
-  - ReportService : 양식(jrxml) 컴파일 · 캐시 (local 은 매번 다시 읽음) → 업무 Mapper SQL 조회 → 채우기 → PDF · XLSX (byte[])
-    · 양식에 SQL · DB 접속정보 없음 (데이터는 MyBatis 결과를 넘김, 필드명 = SQL 컬럼명 대문자)
-    · 공통 양식 파라미터 : P_TITLE, P_PRINT_USER, P_PRINT_DATE + 조회조건
-  - ReportController (core/report/print.do) : REPORT_ID · OUT_TYPE(PDF · XLSX) · DOWN_YN + 조회조건, 서버에 파일 저장 안 하고 응답에 바로 씀
-    · 오류는 HTML 안내 문구 (local 만 상세 오류 표시)
- 3. 글꼴 : 나눔고딕 (OFL) src/main/resources/report/fonts (fonts.xml, jasperreports_extension.properties), PDF 에 글꼴 포함
-  - jasperreports.properties : 기본 글꼴 NanumGothic, Identity-H (jar 재압축 안 함)
- 4. 넥사크로 공통 (libUtil.js) : gfn_report(리포트ID, 조회조건(객체 · Dataset), { type : "PDF" | "XLSX", down : true | false })
-  - 미리보기 : 새 브라우저 창 (브라우저 PDF 뷰어로 보기 · 인쇄, pdf.js 사용 안 함), 내려받기 : FileDownTransfer
-  - 클릭 이벤트에서 바로 호출 (transaction 콜백 안에서 부르면 팝업 차단)
- 5. 사용자등록 (COM11010M) : [출력] 버튼 → 사용자 목록 PDF (리포트 COM11010R01, report/com/COM11010R01.jrxml, A4 가로)
- 6. .gitignore : *.jasper 제외 (양식은 jrxml 만 관리)
- 7. 리포트 추가 방법
-  - 양식 : Jaspersoft Studio 7.x 로 src/main/resources/report/{업무}/{프로그램ID}R{순번}.jrxml 작성 (글꼴 NanumGothic, 필드명 대문자)
-  - 등록 : ReportRegistry static 블록에 한 줄 (조회 SQL 은 기존 Mapper 재사용 또는 추가)
-  - 화면 : this.gfn_report("리포트ID", this.ds_search);
-
-**※ [2026-12-07] 각자 PC 에서 작업할 목록 (리포트 출력)**
- 1. 이클립스 : pull 후 Maven Update Project (Force Update) → Maven Dependencies 에 jasperreports-7.0.3 · jasperreports-pdf · openpdf 확인
-  - 7.0.3 을 받지 못하면 pom.xml jasperreports.version 을 Maven Central 의 7.0.x 최신 정식으로 변경
-  - jasperreports-jdt 를 받지 못하면 그 dependency 만 지우기 (JDK 내장 javac 로 자동 전환)
- 2. Tomcat VM arguments 끝에 -Dfile.encoding=UTF-8 추가 (윈도우 Java 17 기본 MS949 → 양식 컴파일 한글 오류 방지)
-  - 리눅스 서버 : CATALINA_OPTS 에 -Djava.awt.headless=true -Dfile.encoding=UTF-8
- 3. 프로젝트 Refresh(F5), Studio Generate (libUtil.js · COM11010M), Tomcat 재시작, 브라우저 Ctrl+F5 후 로그인
- 4. 확인 : 사용자등록 → [출력] → 새 창에 PDF (한글 · 조회조건 · 쪽 번호), 브라우저 팝업 차단 시 허용
-  - DB · 메시지 변경 없음
+  - 공통 CSS : bes_POP_css.xcss txa_POP_notice, bes_WF_css.xcss cellMust
+ 5. 각자 PC 에서 작업할 목록
+  - pull 후 Maven Update Project (Force Update) → Maven Dependencies 에 jasperreports-7.0.3 · jasperreports-pdf · openpdf 확인
+  - Tomcat VM arguments 끝에 -Dfile.encoding=UTF-8 (없으면 추가, 윈도우 Java 17 기본 MS949), 리눅스 서버 CATALINA_OPTS 에 -Djava.awt.headless=true -Dfile.encoding=UTF-8
+  - 프로젝트 Refresh(F5), Studio Generate, Tomcat 재시작, 브라우저 Ctrl+F5 후 로그인 (DB · 메시지 변경 없음)
+  - 확인 : 사용자등록 [출력] PDF, 홈 공지 팝업 (No · 필독 빨간색 · 본문 박스 · 첨부 5줄 · 체크 내려받기), 공지사항등록 (첨부 체크 · 여러 개 삭제 후 저장 · zip 내려받기)
 
 **☆ [2026-12-04 : sdaeunn] 권한등록 · 사용자등록 수정 (엑셀 전체 다운로드 · 권한 엑셀업로드, 조회조건 입력칸 넓이, 비밀번호 설정 삭제) **
  1. 권한등록 (COM11020M)
