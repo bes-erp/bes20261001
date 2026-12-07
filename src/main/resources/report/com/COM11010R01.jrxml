@@ -1,0 +1,133 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- ************************************************************
+     COM11010R01 : 사용자등록(COM11010M) 사용자 목록 출력 (재스퍼 리포트 7.x 양식)
+     - 데이터 : COM11010M.selectUserList 결과 (ReportService 가 넘김, 양식 안에 SQL 없음)
+     - 필드명 : SQL 컬럼명 대문자
+     - 공통 파라미터 : P_TITLE 제목, P_PRINT_USER 출력자, P_PRINT_DATE 출력일시 / 조회조건 : USER_TXT, AUTH_ID, USE_YN
+     - 글꼴 : NanumGothic (report/fonts/fonts.xml)
+     - 수정 : Jaspersoft Studio 7.x 로 열어서 수정 (6.x Studio 로 저장하면 서버에서 읽지 못함)
+     2026.12.07  Built1  최초 생성
+************************************************************* -->
+<jasperReport name="COM11010R01" language="java" pageWidth="842" pageHeight="595" orientation="Landscape" whenNoDataType="AllSectionsNoDetail" columnWidth="802" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20">
+	<property name="net.sf.jasperreports.export.xlsx.detect.cell.type" value="true"/>
+	<property name="net.sf.jasperreports.export.xls.remove.empty.space.between.rows" value="true"/>
+	<style name="Base" default="true" fontName="NanumGothic" fontSize="9.0"/>
+	<style name="Header" style="Base" mode="Opaque" backcolor="#EEF1F6" hTextAlign="Center" vTextAlign="Middle" bold="true">
+		<box><pen lineWidth="0.5" lineColor="#B8C0CC"/></box>
+	</style>
+	<style name="Cell" style="Base" vTextAlign="Middle">
+		<box topPadding="2" leftPadding="3" bottomPadding="2" rightPadding="3"><pen lineWidth="0.5" lineColor="#B8C0CC"/></box>
+	</style>
+	<parameter name="P_TITLE" class="java.lang.String"/>
+	<parameter name="P_PRINT_USER" class="java.lang.String"/>
+	<parameter name="P_PRINT_DATE" class="java.lang.String"/>
+	<parameter name="USER_TXT" class="java.lang.String"/>
+	<parameter name="AUTH_ID" class="java.lang.String"/>
+	<parameter name="USE_YN" class="java.lang.String"/>
+	<field name="LOGIN_ID" class="java.lang.String"/>
+	<field name="USER_NAME" class="java.lang.String"/>
+	<field name="EMAIL_ADDRESS" class="java.lang.String"/>
+	<field name="MOBILE_NUMBER" class="java.lang.String"/>
+	<field name="USER_YN" class="java.lang.String"/>
+	<field name="LOCK_YN" class="java.lang.String"/>
+	<field name="LOGIN_FAIL_COUNT" class="java.lang.Number"/>
+	<field name="AUTH_NAMES" class="java.lang.String"/>
+	<field name="LAST_LOGIN_DATE" class="java.lang.String"/>
+	<field name="REMARK" class="java.lang.String"/>
+	<title height="56">
+		<element kind="textField" x="0" y="0" width="802" height="30" fontSize="16.0" bold="true" hTextAlign="Center" vTextAlign="Middle">
+			<expression><![CDATA[$P{P_TITLE}]]></expression>
+		</element>
+		<element kind="textField" x="0" y="34" width="500" height="16" vTextAlign="Middle" blankWhenNull="true">
+			<expression><![CDATA["조회조건 : 사용자 " + ($P{USER_TXT} == null ? "전체" : $P{USER_TXT}) + " / 권한 " + ($P{AUTH_ID} == null ? "전체" : $P{AUTH_ID}) + " / 사용여부 " + ($P{USE_YN} == null ? "전체" : $P{USE_YN})]]></expression>
+		</element>
+		<element kind="textField" x="502" y="34" width="300" height="16" hTextAlign="Right" vTextAlign="Middle" blankWhenNull="true">
+			<expression><![CDATA["출력자 : " + ($P{P_PRINT_USER} == null ? "" : $P{P_PRINT_USER}) + "   출력일시 : " + $P{P_PRINT_DATE}]]></expression>
+		</element>
+	</title>
+	<columnHeader height="22">
+		<element kind="staticText" x="0" y="0" width="30" height="22" style="Header">
+			<text><![CDATA[No]]></text>
+		</element>
+		<element kind="staticText" x="30" y="0" width="85" height="22" style="Header">
+			<text><![CDATA[사용자ID]]></text>
+		</element>
+		<element kind="staticText" x="115" y="0" width="75" height="22" style="Header">
+			<text><![CDATA[사용자명]]></text>
+		</element>
+		<element kind="staticText" x="190" y="0" width="135" height="22" style="Header">
+			<text><![CDATA[이메일]]></text>
+		</element>
+		<element kind="staticText" x="325" y="0" width="85" height="22" style="Header">
+			<text><![CDATA[휴대전화]]></text>
+		</element>
+		<element kind="staticText" x="410" y="0" width="35" height="22" style="Header">
+			<text><![CDATA[사용]]></text>
+		</element>
+		<element kind="staticText" x="445" y="0" width="35" height="22" style="Header">
+			<text><![CDATA[잠금]]></text>
+		</element>
+		<element kind="staticText" x="480" y="0" width="35" height="22" style="Header">
+			<text><![CDATA[실패]]></text>
+		</element>
+		<element kind="staticText" x="515" y="0" width="145" height="22" style="Header">
+			<text><![CDATA[권한]]></text>
+		</element>
+		<element kind="staticText" x="660" y="0" width="92" height="22" style="Header">
+			<text><![CDATA[최근 로그인]]></text>
+		</element>
+		<element kind="staticText" x="752" y="0" width="50" height="22" style="Header">
+			<text><![CDATA[비고]]></text>
+		</element>
+	</columnHeader>
+	<detail>
+		<band height="20">
+			<element kind="textField" x="0" y="0" width="30" height="20" style="Cell" stretchType="ContainerHeight" textAdjust="StretchHeight" hTextAlign="Center" blankWhenNull="true">
+				<expression><![CDATA[$V{REPORT_COUNT}]]></expression>
+			</element>
+			<element kind="textField" x="30" y="0" width="85" height="20" style="Cell" stretchType="ContainerHeight" textAdjust="StretchHeight" hTextAlign="Left" blankWhenNull="true">
+				<expression><![CDATA[$F{LOGIN_ID}]]></expression>
+			</element>
+			<element kind="textField" x="115" y="0" width="75" height="20" style="Cell" stretchType="ContainerHeight" textAdjust="StretchHeight" hTextAlign="Left" blankWhenNull="true">
+				<expression><![CDATA[$F{USER_NAME}]]></expression>
+			</element>
+			<element kind="textField" x="190" y="0" width="135" height="20" style="Cell" stretchType="ContainerHeight" textAdjust="StretchHeight" hTextAlign="Left" blankWhenNull="true">
+				<expression><![CDATA[$F{EMAIL_ADDRESS}]]></expression>
+			</element>
+			<element kind="textField" x="325" y="0" width="85" height="20" style="Cell" stretchType="ContainerHeight" textAdjust="StretchHeight" hTextAlign="Center" blankWhenNull="true">
+				<expression><![CDATA[$F{MOBILE_NUMBER}]]></expression>
+			</element>
+			<element kind="textField" x="410" y="0" width="35" height="20" style="Cell" stretchType="ContainerHeight" textAdjust="StretchHeight" hTextAlign="Center" blankWhenNull="true">
+				<expression><![CDATA[$F{USER_YN}]]></expression>
+			</element>
+			<element kind="textField" x="445" y="0" width="35" height="20" style="Cell" stretchType="ContainerHeight" textAdjust="StretchHeight" hTextAlign="Center" blankWhenNull="true">
+				<expression><![CDATA[$F{LOCK_YN}]]></expression>
+			</element>
+			<element kind="textField" x="480" y="0" width="35" height="20" style="Cell" stretchType="ContainerHeight" textAdjust="StretchHeight" hTextAlign="Right" blankWhenNull="true">
+				<expression><![CDATA[$F{LOGIN_FAIL_COUNT}]]></expression>
+			</element>
+			<element kind="textField" x="515" y="0" width="145" height="20" style="Cell" stretchType="ContainerHeight" textAdjust="StretchHeight" hTextAlign="Left" blankWhenNull="true">
+				<expression><![CDATA[$F{AUTH_NAMES}]]></expression>
+			</element>
+			<element kind="textField" x="660" y="0" width="92" height="20" style="Cell" stretchType="ContainerHeight" textAdjust="StretchHeight" hTextAlign="Center" blankWhenNull="true">
+				<expression><![CDATA[$F{LAST_LOGIN_DATE}]]></expression>
+			</element>
+			<element kind="textField" x="752" y="0" width="50" height="20" style="Cell" stretchType="ContainerHeight" textAdjust="StretchHeight" hTextAlign="Left" blankWhenNull="true">
+				<expression><![CDATA[$F{REMARK}]]></expression>
+			</element>
+		</band>
+	</detail>
+	<pageFooter height="20">
+		<element kind="textField" x="301" y="4" width="100" height="16" hTextAlign="Right" vTextAlign="Middle">
+			<expression><![CDATA[$V{PAGE_NUMBER} + " / "]]></expression>
+		</element>
+		<element kind="textField" x="401" y="4" width="100" height="16" evaluationTime="Report" hTextAlign="Left" vTextAlign="Middle">
+			<expression><![CDATA[" " + $V{PAGE_NUMBER}]]></expression>
+		</element>
+	</pageFooter>
+	<summary height="24">
+		<element kind="textField" x="0" y="6" width="802" height="16" hTextAlign="Right" vTextAlign="Middle">
+			<expression><![CDATA["총 " + $V{REPORT_COUNT} + "건"]]></expression>
+		</element>
+	</summary>
+</jasperReport>

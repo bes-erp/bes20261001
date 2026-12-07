@@ -53,7 +53,8 @@
     <!-- 게시 중 공지의 첨부파일 (화면에서 공지별로 나눠 표시) -->
     <select id="selectPostFileList" parameterType="map" resultType="map">
         select /* SYS14010P.selectPostFileList */
-               snf.notice_id
+               'N'                                                as chk
+              ,snf.notice_id
               ,snf.file_seq
               ,snf.file_nm
               ,snf.file_size
@@ -80,6 +81,14 @@
           from sys_notice_file snf
          where snf.notice_id = #{NOTICE_ID}
            and snf.file_seq  = #{FILE_SEQ}
+    </select>
+
+    <!-- 공지 제목 (첨부 여러 개 zip 파일 이름) -->
+    <select id="selectNoticeTitle" parameterType="map" resultType="string">
+        select /* SYS14010P.selectNoticeTitle */
+               sn.notice_title
+          from sys_notice sn
+         where sn.notice_id = #{NOTICE_ID}
     </select>
 
     <!-- 프로파일 값 (NOTICE_FILE_PATH) -->

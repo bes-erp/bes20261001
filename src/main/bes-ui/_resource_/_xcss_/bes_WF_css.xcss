@@ -27,6 +27,7 @@
  * 2026-12-02  Built1  화면 구역 제목 아이콘 추가 : btn_WF_pageSubTitle (세로 막대 #4E6A99), 이미지 theme://bes_image/pageTitle/
  * 2026-12-02  Built1  도움말 내용 항목 아이콘 : sta_WF_helpDesc · Step · Note (남색 마름모 #1F3F73), 이미지 theme://bes_image/pageTitle/
  * 2026-12-02  Built1  공통 버튼 높이 보정 : 비활성 바탕 #F4F6F9 → #F1F3F6, 라인 #DDE2E8 → #BFC7D2 (같은 회청색 계열), 초기화 라인 #C2C9D4 → #8E9AAD, 조회 · 저장 · 처리 라인을 바탕보다 한 단계 진하게 (두께 1px 유지)
+ * 2026-12-07  Built1  그리드 필독 셀 : cellMust (빨간 글자 #D64545, 선택 · 마우스 올림 행에서도 유지) - 공지사항 팝업(SYS14010P) 목록 제목
  ***************************************************************************************/
 
 /* =========================================================
@@ -1003,6 +1004,16 @@
 
 /* 오류 메시지 셀 */
 .Grid .body .row .cell.besHomeErr { color : #B23A3A; }
+
+/* 필독 셀 (공지사항 팝업 목록 제목 등) : 빨간 글자, 선택 · 마우스 올림 행에서도 유지
+   - 사용 : body 셀 cssclass="expr:MUST_YN == 'Y' ? 'cellMust' : ''" (셀 color 수식은 위 공통 글자색에 가려져 적용되지 않음) */
+.Grid .body .row .cell.cellMust,
+.Grid .body .row .cell.cellMust[status=mouseover],
+.Grid .body .row .cell.cellMust[userstatus=selected],
+.Grid .body .row .cell.cellMust[status=mouseover][userstatus=selected]
+{
+    color : #D64545;
+}
 
 /* =========================================================
    WF - 화면 도움말 아이콘 (2026-11-29, 공통 gfn_showProgramId 에서 생성)

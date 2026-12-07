@@ -73,7 +73,8 @@
     <!-- 선택한 공지의 첨부파일 목록 -->
     <select id="selectNoticeFileList" parameterType="map" resultType="map">
         select /* SYS14010M.selectNoticeFileList */
-               snf.notice_id
+               'N'                                                as chk
+              ,snf.notice_id
               ,snf.file_seq
               ,snf.file_nm
               ,snf.file_size

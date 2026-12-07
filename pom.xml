@@ -53,6 +53,9 @@
 		<nexacro.uiadapter.excel.version>1.5.4.3-20251212.041706-2</nexacro.uiadapter.excel.version>
 		<!-- 2026.12.01 :: p6spy(SQL 로그) 범위 : 기본 provided(war 제외), local · dev 프로파일에서만 compile (아래 profiles 참고) -->
 		<p6spy.scope>provided</p6spy.scope>
+		<!-- 2026.12.07 :: 리포트(재스퍼) 라이브러리 : 7.0.x 최신 정식 (Java 17 기준, PDF 는 OpenPDF 사용 · itext 2.1.7 미사용)
+		     양식(jrxml)은 Jaspersoft Studio 7.x 로 작성 (6.x 양식과 형식이 다름). 버전 변경 시 아래 한 줄만 교체 -->
+		<jasperreports.version>7.0.3</jasperreports.version>
 		
 		<!-- Eclipse(m2e-wtp) 전용: Update Project 시 Context Root를 built1로 고정 -->
 		<m2eclipse.wtp.contextRoot>built1</m2eclipse.wtp.contextRoot>
@@ -363,6 +366,36 @@
 	        <scope>${p6spy.scope}</scope>
 	    </dependency>
 
+
+	    <!--
+	        2026.12.07 :: 리포트(재스퍼) 출력 (사용 : erp.core.report.ReportService, 화면 gfn_report)
+	        - jasperreports     : 코어 (양식 컴파일 · 데이터 채우기 · XLSX 변환)
+	        - jasperreports-pdf : PDF 변환 (OpenPDF)
+	        - jasperreports-jdt : 양식 컴파일러 (없으면 JDK 내장 javac 사용, ReportService.init)
+	        - commons-logging 제외 : spring-jcl 이 같은 패키지를 제공 (전자정부 의존성과 같은 처리)
+	        - jasperreports-excel-poi(XLS) · fonts(DejaVu) 는 넣지 않음 : 넥사크로 엑셀 POI 와 버전 충돌 방지, 글꼴은 나눔고딕 직접 등록
+	    -->
+	    <dependency>
+	        <groupId>net.sf.jasperreports</groupId>
+	        <artifactId>jasperreports</artifactId>
+	        <version>${jasperreports.version}</version>
+	        <exclusions>
+	            <exclusion>
+	                <groupId>commons-logging</groupId>
+	                <artifactId>commons-logging</artifactId>
+	            </exclusion>
+	        </exclusions>
+	    </dependency>
+	    <dependency>
+	        <groupId>net.sf.jasperreports</groupId>
+	        <artifactId>jasperreports-pdf</artifactId>
+	        <version>${jasperreports.version}</version>
+	    </dependency>
+	    <dependency>
+	        <groupId>net.sf.jasperreports</groupId>
+	        <artifactId>jasperreports-jdt</artifactId>
+	        <version>${jasperreports.version}</version>
+	    </dependency>
 
 	</dependencies>
 
