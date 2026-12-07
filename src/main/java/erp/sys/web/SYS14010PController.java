@@ -6,9 +6,16 @@ import java.io.OutputStream;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.HashSet;
+import java.util.LinkedHashSet;
+import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipOutputStream;
 
 import jakarta.annotation.Resource;
 import jakarta.servlet.ServletContext;
@@ -35,11 +42,13 @@ import lombok.extern.slf4j.Slf4j;
  * - 게시 중 : 사용(use_yn Y) 이고 오늘이 게시시작일 ~ 게시종료일(없으면 계속) 안
  * - 미리보기(PREVIEW_ID) : 게시 기간 · 사용여부와 관계없이 해당 공지 1건
  * - 내려받기 : 로그인 사용자 (POST 값 NOTICE_ID, FILE_SEQ), 파일 이름은 올린 이름 그대로
+ *              FILE_SEQ 를 쉼표로 여러 개 보내면 zip 1개 (공지제목_첨부.zip, 같은 이름은 뒤에 (2) · (3))
  *              응답에 직접 씀 (NexacroFileView 는 파일명 공백을 + 로 바꾸므로 사용하지 않음, filename* UTF-8 인코딩)
  *
  * 수정일자      수정자    수정내용
  * ----------  --------  ---------------------------------------------
  * 2026.12.04  Built1    최초 생성
+ * 2026.12.07  Built1    첨부 여러 개 내려받기 : FILE_SEQ 쉼표 구분 → zip 1개로 묶어서 응답
  * </pre>
  */
 @Slf4j
@@ -76,8 +85,10 @@ public class SYS14010PController {
 
     /**
      * 첨부파일 내려받기 (넥사크로 FileDownTransfer)
-     * @param request POST 값 NOTICE_ID, FILE_SEQ
-     * @param response 파일 (Content-Disposition attachment, 올린 파일 이름)
+     * - FILE_SEQ 1개 : 원래 파일 그대로
+     * - FILE_SEQ 여러 개 (쉼표 구분) : zip 1개 (공지제목_첨부.zip), 하나라도 없으면 전체 거부 (JM-ALT-10320)
+     * @param request POST 값 NOTICE_ID, FILE_SEQ (예 : 3 또는 1,3,5)
+     * @param response 파일 (Content-Disposition attachment)
      */
     @RequestMapping(value = "downloadNoticeFile.do")
     public void downloadNoticeFile(HttpServletRequest request, HttpServletResponse response) throws Exception {
@@ -85,43 +96,115 @@ public class SYS14010PController {
         // 1. 로그인 확인 (없으면 JM-ERR-10000)
         SessionUserInfo.getLoginUserRequired();
 
-        Map<String, Object> param = new HashMap<>();
-        param.put("NOTICE_ID", toLong(request.getParameter("NOTICE_ID")));
-        param.put("FILE_SEQ",  toLong(request.getParameter("FILE_SEQ")));
+        Long          nNoticeId = toLong(request.getParameter("NOTICE_ID"));
+        List<Long>    seqList   = toLongList(request.getParameter("FILE_SEQ"));
 
-        String sKey = param.get("NOTICE_ID") + "-" + param.get("FILE_SEQ");
-
-        // 2. 첨부 행 확인
-        Map<String, Object> row = (param.get("NOTICE_ID") == null || param.get("FILE_SEQ") == null)
-                                ? null : commonService.selectOne(PROGRAM_ID + ".selectNoticeFile", param);
-        if (row == null) {
-            throw new IllegalArgumentException(MessageFinder.getMessage("JM-ALT-10320", sKey));   // 첨부파일을 찾을 수 없습니다. ({1})
+        if (nNoticeId == null || seqList.isEmpty()) {
+            throw new IllegalArgumentException(MessageFinder.getMessage("JM-ALT-10320", nNoticeId + "-" + request.getParameter("FILE_SEQ")));   // 첨부파일을 찾을 수 없습니다. ({1})
         }
 
-        String sName = String.valueOf(row.get("FILE_NM"));
-
-        // 3. 서버 파일 (저장 폴더 밖 경로 · 없는 파일은 거부)
+        // 2. 첨부 행 · 서버 파일 확인 (모두 있어야 내려받음)
         String sBasePath = commonService.selectOne(PROGRAM_ID + ".selectProfileValue", Collections.singletonMap("PROFILE_CD", SYS14010MController.PROFILE_FILE_PATH));
         File   objBase   = UploadFileStore.baseDir(sBasePath, SYS14010MController.DEFAULT_FILE_PATH, servletContext);
-        File   objFile   = UploadFileStore.resolve(objBase, String.valueOf(row.get("SAVE_FILE_PATH")));
 
-        if (objFile == null || !objFile.isFile()) {
-            log.warn("## [ SYS14010P.downloadNoticeFile ] 서버 파일 없음 : {} ({})", sKey, row.get("SAVE_FILE_PATH"));
-            throw new IllegalArgumentException(MessageFinder.getMessage("JM-ALT-10320", sName));   // 첨부파일을 찾을 수 없습니다. ({1})
+        List<String> nameList = new ArrayList<>();
+        List<File>   fileList = new ArrayList<>();
+
+        for (Long nSeq : seqList) {
+            Map<String, Object> param = new HashMap<>();
+            param.put("NOTICE_ID", nNoticeId);
+            param.put("FILE_SEQ",  nSeq);
+
+            String sKey = nNoticeId + "-" + nSeq;
+
+            Map<String, Object> row = commonService.selectOne(PROGRAM_ID + ".selectNoticeFile", param);
+            if (row == null) {
+                throw new IllegalArgumentException(MessageFinder.getMessage("JM-ALT-10320", sKey));   // 첨부파일을 찾을 수 없습니다. ({1})
+            }
+
+            String sName   = String.valueOf(row.get("FILE_NM"));
+            File   objFile = UploadFileStore.resolve(objBase, String.valueOf(row.get("SAVE_FILE_PATH")));
+
+            if (objFile == null || !objFile.isFile()) {
+                log.warn("## [ SYS14010P.downloadNoticeFile ] 서버 파일 없음 : {} ({})", sKey, row.get("SAVE_FILE_PATH"));
+                throw new IllegalArgumentException(MessageFinder.getMessage("JM-ALT-10320", sName));   // 첨부파일을 찾을 수 없습니다. ({1})
+            }
+
+            nameList.add(sName);
+            fileList.add(objFile);
         }
 
-        // 4. 내려받기 : 파일명 UTF-8 (공백 %20), 캐시 안 함
+        // 3. 1개 : 원래 파일
+        if (fileList.size() == 1) {
+            writeHeader(response, nameList.get(0), "application/octet-stream");
+            response.setContentLengthLong(fileList.get(0).length());
+
+            try (InputStream in = Files.newInputStream(fileList.get(0).toPath()); OutputStream out = response.getOutputStream()) {
+                in.transferTo(out);
+                out.flush();
+            }
+            return;
+        }
+
+        // 4. 여러 개 : zip 1개 (항목 이름 UTF-8, 같은 이름은 뒤에 (2) · (3))
+        String sTitle = commonService.selectOne(PROGRAM_ID + ".selectNoticeTitle", Collections.singletonMap("NOTICE_ID", nNoticeId));
+        String sZip   = safeFileName(sTitle == null ? "공지사항" : sTitle) + "_첨부.zip";
+
+        writeHeader(response, sZip, "application/zip");
+
+        Set<String> used = new HashSet<>();
+        try (ZipOutputStream zip = new ZipOutputStream(response.getOutputStream(), StandardCharsets.UTF_8)) {
+            for (int i = 0; i < fileList.size(); i++) {
+                zip.putNextEntry(new ZipEntry(uniqueName(nameList.get(i), used)));
+                Files.copy(fileList.get(i).toPath(), zip);
+                zip.closeEntry();
+            }
+            zip.finish();
+        }
+
+        log.debug("## [ SYS14010P.downloadNoticeFile ] zip : {} ({}개)", sZip, fileList.size());
+    }
+
+    // 내려받기 응답 머리글 : 파일명 UTF-8 (공백 %20), 캐시 안 함
+    private void writeHeader(HttpServletResponse response, String sName, String sContentType) {
         String sEnc = URLEncoder.encode(sName, StandardCharsets.UTF_8).replace("+", "%20");
 
-        response.setContentType("application/octet-stream");
+        response.setContentType(sContentType);
         response.setHeader("Content-Disposition", "attachment; filename=\"" + sEnc + "\"; filename*=UTF-8''" + sEnc);
         response.setHeader("Cache-Control", "no-store");
-        response.setContentLengthLong(objFile.length());
+    }
 
-        try (InputStream in = Files.newInputStream(objFile.toPath()); OutputStream out = response.getOutputStream()) {
-            in.transferTo(out);
-            out.flush();
+    // 파일 이름에 쓸 수 없는 문자 → _ (윈도우 기준), 너무 길면 자름
+    private String safeFileName(String s) {
+        String sName = s.replaceAll("[\\\\/:*?\"<>|\\r\\n\\t]", "_").trim();
+        if (sName.isEmpty()) sName = "공지사항";
+        return sName.length() > 80 ? sName.substring(0, 80) : sName;
+    }
+
+    // zip 안 같은 이름 : 이름(2).확장자
+    private String uniqueName(String sName, Set<String> used) {
+        String sResult = sName;
+        int    nDot    = sName.lastIndexOf('.');
+        String sBase   = nDot > 0 ? sName.substring(0, nDot) : sName;
+        String sExt    = nDot > 0 ? sName.substring(nDot) : "";
+
+        for (int n = 2; used.contains(sResult.toLowerCase()); n++) {
+            sResult = sBase + "(" + n + ")" + sExt;
         }
+        used.add(sResult.toLowerCase());
+        return sResult;
+    }
+
+    // 쉼표 구분 숫자 목록 (잘못된 값 · 중복 제외, 순서 유지)
+    private List<Long> toLongList(String s) {
+        Set<Long> set = new LinkedHashSet<>();
+        if (s != null) {
+            for (String sPart : s.split(",")) {
+                Long n = toLong(sPart);
+                if (n != null) set.add(n);
+            }
+        }
+        return new ArrayList<>(set);
     }
 
     // 숫자 변환 (잘못된 값 null)

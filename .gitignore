@@ -138,3 +138,10 @@ src/main/resources/config/database/database-*.properties
 *.pem
 *.p12
 *.jks
+
+# ========================================
+# 리포트(재스퍼) (2026.12.07)
+#  - 양식은 .jrxml 만 Git 관리, Studio 가 자동으로 만드는 컴파일 파일(.jasper)은 제외
+#    (서버는 jrxml 을 직접 컴파일 : Studio · 서버 재스퍼 버전이 달라도 문제 없음)
+# ========================================
+*.jasper

@@ -42,7 +42,8 @@
               <Button id="btn_delRow" taborder="10" text="행삭제" top="4" width="68" height="24" right="4" tooltiptext="행삭제" onclick="fn_del_row_user" cssclass="btn_WF_delRow"/>
               <Button id="btn_addRow" taborder="9" text="행추가" top="4" width="68" height="24" right="btn_delRow:2" tooltiptext="행추가" onclick="fn_add_row_user" cssclass="btn_WF_addRow"/>
               <Button id="btn_excel_down" taborder="8" text="엑셀다운로드" top="4" width="100" height="24" right="btn_addRow:2" tooltiptext="사용자 목록 · 사용자 권한 전체를 엑셀 시트 2개로 다운로드" onclick="fn_excel_down_user" cssclass="btn_WF_excelDown"/>
-              <Button id="btn_resetPw" taborder="7" text="비밀번호 초기화" top="4" width="120" height="24" right="btn_excel_down:2" tooltiptext="비밀번호 초기화" onclick="fn_reset_password" cssclass="btn_WF_process"/>
+              <Button id="btn_print" taborder="11" text="출력" top="4" width="68" height="24" right="btn_excel_down:2" tooltiptext="조회조건에 맞는 사용자 목록을 PDF 로 미리보기 (새 창에서 인쇄 · 저장)" onclick="fn_print_user" cssclass="btn_WF_process"/>
+              <Button id="btn_resetPw" taborder="7" text="비밀번호 초기화" top="4" width="120" height="24" right="btn_print:2" tooltiptext="비밀번호 초기화" onclick="fn_reset_password" cssclass="btn_WF_process"/>
             </Layout>
           </Layouts>
         </Div>
@@ -253,6 +254,7 @@
  * 2026-12-04        Built1            엑셀다운로드 : 조회한 사용자 전체 (사용자목록 · 사용자권한 시트 2개, selectExcelList.do), 권한 목록 옆 선택 사용자 표시 삭제
  * 2026-12-04        Built1            권한 콤보에 사용 중인 권한만 표시 (권한등록 사용여부 N 제외, 이미 지정된 미사용 권한은 "(미사용)" 으로 표시만), 서버 JM-ALT-10270
  * 2026-12-04        Built1            [조회] 할 때 권한 목록(콤보)도 다시 조회 (화면을 연 뒤 권한등록에서 바꾼 사용여부 반영, 조회조건 권한 선택은 유지)
+ * 2026-12-07        Built1            [출력] 버튼 추가 : 사용자 목록 PDF 미리보기 (재스퍼 리포트 COM11010R01, gfn_report)
  ***************************************************************************************/
 
 
@@ -459,6 +461,21 @@ this.fn_excel_down_user = function(obj, e)
 
     this.gfn_transaction("selectExcelList", this.fv_svcUrl + "selectExcelList.do", "inSearch=ds_search",
                          "ds_excelUser=outSelectUserList ds_excelUserAuth=outSelectUserAuthExcelList", "", "fn_callBack");
+};
+
+
+/**
+ * @description  출력 : 조회조건에 맞는 사용자 전체를 PDF 로 미리보기 (새 창, 브라우저에서 인쇄 · 저장)
+ *               - 리포트 COM11010R01 (서버에서 COM11010M.selectUserList 로 다시 조회, 화면 변경 내용은 반영 안 됨)
+ *               - 조회조건 : 사용자 · 권한 · 사용여부 (ds_search)
+ * @event        div_titleUser.btn_print : onclick
+ * @see          gfn_report
+ */
+this.fn_print_user = function(obj, e)
+{
+    this.fn_setSearch("");
+
+    this.gfn_report("COM11010R01", this.ds_search);
 };
 
 

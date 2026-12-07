@@ -21,6 +21,7 @@
  ● this.gfn_isWorkChanged           : 열려 있는 업무 탭 전체 중 변경사항이 있는 화면이 있는지 확인
  ● this.gfn_msgConfirm              : 확인(예 · 아니오) 메시지 표시 후 [예] 선택 시 함수 실행 (메시지 미등록 시 기본 문구)
  ● this.gfn_searchLayout            : 조회조건 표준 배치 (한 줄 3칸 균등, 라벨 90, 기간 From ~ To, 2줄 이상 · 추가 체크박스, 화면 크기 변경 시 자동) - 2026-12-02
+ ● this.gfn_report                  : 리포트(재스퍼) 출력 : PDF 미리보기(새 창) · 내려받기 (서버 core/report/print.do) - 2026-12-07
  ● _gfn_setBrowserIcon (자동 실행)  : 브라우저 탭 · 작업표시줄 아이콘(favicon, manifest) 및 제목 설정
  ● _gfn_setLeaveGuard  (자동 실행)  : 새로고침(F5 · Ctrl+R) · 창 닫기 시 변경사항 확인
  ● _gfn_setHelpKey     (자동 실행)  : F1 키 → 현재 업무 화면 도움말 (브라우저 도움말 열림 차단)
@@ -960,4 +961,101 @@ pForm.gfn_searchLayout = function(objDiv, arrItems, objOpt)
     }
 
     objDiv._gfv_searchLayout = { items : arrItems, opt : objOpt };
+};
+
+
+/**
+ * @description  리포트(재스퍼) 출력 - 2026-12-07
+ *               - 서버 : core/report/print.do (ReportController, 리포트ID 는 서버 ReportRegistry 에 등록된 것만)
+ *               - 미리보기(기본) : 새 브라우저 창에서 PDF 열기 → 브라우저 PDF 뷰어로 보기 · 인쇄 · 저장
+ *                 (클릭 이벤트 안에서 바로 호출해야 팝업 차단에 걸리지 않음, transaction 콜백 안에서 호출 금지)
+ *               - 내려받기(down : true) : FileDownTransfer (POST), 오류 시 공통 메시지 대신 서버 안내 문구 표시
+ *               - 조회조건 : { 이름 : 값 } 또는 Dataset (첫 행 컬럼 전체), 서버는 리포트에 등록한 이름만 사용
+ * @param        {sReportId : String}  리포트ID (예 : "COM11010R01")
+ * @param        {objParam  : Object}  조회조건 ({ USER_TXT : "kim" } 또는 this.ds_search)
+ * @param        {objOpt    : Object}  선택 { type : "PDF"(기본) | "XLSX", down : true(내려받기) | false(미리보기) }
+ * @example      this.gfn_report("COM11010R01", this.ds_search);                          // PDF 미리보기
+ *               this.gfn_report("COM11010R01", this.ds_search, { type : "XLSX", down : true });   // 엑셀 내려받기
+ */
+pForm.gfn_report = function(sReportId, objParam, objOpt)
+{
+    if (this.gfn_isNull(sReportId)) return;
+
+    var sType = (objOpt && objOpt.type) ? String(objOpt.type).toUpperCase() : "PDF";
+    var bDown = (objOpt && objOpt.down) ? true : false;
+
+    // 1. 보낼 값 : 리포트ID · 출력형식 · 내려받기 + 조회조건
+    var arrKey = ["REPORT_ID", "OUT_TYPE", "DOWN_YN"];
+    var arrVal = [sReportId, sType, (bDown ? "Y" : "N")];
+
+    if (objParam instanceof nexacro.NormalDataset)
+    {
+        for (var i = 0; i < objParam.getColCount(); i++)
+        {
+            var sColId = objParam.getColID(i);
+            arrKey.push(sColId);
+            arrVal.push(objParam.rowcount > 0 ? objParam.getColumn(0, sColId) : null);
+        }
+    }
+    else if (objParam)
+    {
+        for (var sKey in objParam)
+        {
+            if (!objParam.hasOwnProperty(sKey)) continue;
+            arrKey.push(sKey);
+            arrVal.push(objParam[sKey]);
+        }
+    }
+
+    // 2. 내려받기 : FileDownTransfer (화면마다 1개 생성해서 다시 사용)
+    if (bDown)
+    {
+        var objFdt = this._gfv_reportFdt;
+        if (!objFdt)
+        {
+            objFdt = new nexacro.FileDownTransfer("_gfv_reportFdt", this);
+            this.addChild("_gfv_reportFdt", objFdt);
+            objFdt.addEventHandler("onerror", function(obj, e)
+            {
+                this.alert("리포트 내려받기 중 오류가 발생했습니다. (" + e.statuscode + ")");
+            }, this);
+            this._gfv_reportFdt = objFdt;
+        }
+
+        objFdt.clearPostDataList();
+        for (var k = 0; k < arrKey.length; k++)
+        {
+            objFdt.setPostData(arrKey[k], this.gfn_isNull(arrVal[k]) ? "" : String(arrVal[k]));
+        }
+        objFdt.download("svcUrl::core/report/print.do");
+        return;
+    }
+
+    // 3. 미리보기 : 새 창 (svcUrl 기준 주소, 같은 도메인이라 로그인 세션 그대로)
+    var arrQuery = [];
+    for (var q = 0; q < arrKey.length; q++)
+    {
+        arrQuery.push(encodeURIComponent(arrKey[q]) + "=" + encodeURIComponent(this.gfn_isNull(arrVal[q]) ? "" : String(arrVal[q])));
+    }
+
+    var objSvc  = nexacro.getEnvironment().services ? nexacro.getEnvironment().services["svcUrl"] : null;
+    var sSvcUrl = (objSvc && objSvc.url) ? objSvc.url : "../bes/";
+    var sUrl    = sSvcUrl + "core/report/print.do?" + arrQuery.join("&");
+
+    if (typeof window != "undefined" && window.open)
+    {
+        sUrl = new URL(sUrl, window.location.href).href;
+
+        var nW = Math.min(1100, screen.availWidth  - 40);
+        var nH = Math.min(900 , screen.availHeight - 60);
+        var sFeature = "width=" + nW + ",height=" + nH + ",left=" + Math.max(0, (screen.availWidth - nW) / 2)
+                     + ",top=" + Math.max(0, (screen.availHeight - nH) / 2) + ",resizable=yes,scrollbars=yes";
+
+        var objWin = window.open(sUrl, "bes_report_" + sReportId, sFeature);
+        if (!objWin) this.alert("팝업이 차단되었습니다. 브라우저 주소창 오른쪽에서 팝업을 허용해 주세요.");
+    }
+    else
+    {
+        system.execBrowser(sUrl);
+    }
 };

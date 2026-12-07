@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- ************************************************************
+     리포트(재스퍼) 글꼴 등록 : 나눔고딕 (SIL Open Font License, 서버 · PDF 포함 사용 가능)
+     - 등록 : classpath 최상위 jasperreports_extension.properties
+     - PDF : 글꼴을 파일 안에 포함 (Identity-H) → 서버에 한글 글꼴이 없어도, 받는 PC 에 글꼴이 없어도 한글 표시
+     - 양식에서 fontName="NanumGothic" 사용 (Jaspersoft Studio 에도 같은 글꼴을 설치 · 등록)
+     - 맑은 고딕은 MS 글꼴이라 서버 배포 · PDF 포함 시 라이선스 문제가 있어 사용하지 않음
+     2026.12.07  Built1  최초 생성
+************************************************************* -->
+<fontFamilies>
+    <fontFamily name="NanumGothic">
+        <normal><![CDATA[report/fonts/NanumGothic.ttf]]></normal>
+        <bold><![CDATA[report/fonts/NanumGothicBold.ttf]]></bold>
+        <italic><![CDATA[report/fonts/NanumGothic.ttf]]></italic>
+        <boldItalic><![CDATA[report/fonts/NanumGothicBold.ttf]]></boldItalic>
+        <pdfEncoding><![CDATA[Identity-H]]></pdfEncoding>
+        <pdfEmbedded><![CDATA[true]]></pdfEmbedded>
+        <exportFonts>
+            <export key="net.sf.jasperreports.html"><![CDATA['NanumGothic', 'Malgun Gothic', sans-serif]]></export>
+            <export key="net.sf.jasperreports.xhtml"><![CDATA['NanumGothic', 'Malgun Gothic', sans-serif]]></export>
+        </exportFonts>
+    </fontFamily>
+</fontFamilies>

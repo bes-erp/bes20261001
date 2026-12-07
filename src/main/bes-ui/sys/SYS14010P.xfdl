@@ -24,6 +24,7 @@
       </Dataset>
       <Dataset id="ds_file">
         <ColumnInfo>
+          <Column id="CHK" type="STRING" size="1"/>
           <Column id="NOTICE_ID" type="STRING" size="20"/>
           <Column id="FILE_SEQ" type="STRING" size="10"/>
           <Column id="FILE_NM" type="STRING" size="300"/>
@@ -57,6 +58,11 @@
  * 변경일            변경자            변경내역
  *---------------------------------------------------------------------------------------
  * 2026-12-04        Built1            최초작성 (도움말 팝업 SYS90010P 모양)
+ * 2026-12-07        Built1            시안 A 적용 : 목록 No 칸 (위에서부터 큰 번호), 본문 도움말 주의 사항 스타일 (txa_POP_notice),
+ *                                     첨부파일 목록 5줄 표시 (높이 76 → 122, 본문 높이는 그만큼 줄임)
+ * 2026-12-07        Built1            필독 제목 빨간색 안 나오던 문제 (색 수식 빈 값 → 기본 글자색), 첨부 체크 칸 : 체크한 파일 한 번에 내려받기 (2개 이상 zip)
+ * 2026-12-07        Built1            첨부 목록 맨 앞에 No 칸 (No · 체크 · 파일명 · 크기)
+ * 2026-12-07        Built1            필독 제목 빨간색 : 셀 color 수식은 공통 그리드 CSS 글자색에 가려져 적용되지 않음 → cssclass cellMust (bes_WF_css) 로 변경
  ***************************************************************************************/
 
 /***************************************************************************************
@@ -78,7 +84,7 @@ this.fv_hideKey  = "BES_NOTICE_HIDE_";
 // 배치 : 목록 넓이 · 여백, 첨부 영역 높이
 this.fv_listW    = 260;
 this.fv_pad      = 16;
-this.fv_fileH    = 104;    // 첨부 제목(24) + 간격(4) + 목록(76)
+this.fv_fileH    = 150;    // 첨부 제목(24) + 간격(4) + 목록(122 : 5줄 x 24 + 테두리)
 this.fv_bodyTop  = 58;
 this.fv_bodyBtm  = 67;
 
@@ -143,13 +149,20 @@ this.fn_close = function(obj, e)
  */
 this.fn_fileDown = function(obj, e)
 {
-    var nRow = this.ds_file.rowposition;
-    if (nRow < 0)
+    // 체크한 파일 (체크가 없으면 선택한 행)
+    var arrRow = [];
+    for (var i = 0; i < this.ds_file.rowcount; i++)
+    {
+        if (this.ds_file.getColumn(i, "CHK") == "Y") arrRow.push(i);
+    }
+    if (arrRow.length == 0 && this.ds_file.rowposition >= 0) arrRow.push(this.ds_file.rowposition);
+
+    if (arrRow.length == 0)
     {
         this.gfn_msgBox("NM-ALT-10440");   // 첨부파일을 선택해 주세요.
         return;
     }
-    this.fn_download(nRow);
+    this.fn_download(arrRow);
 };
 
 
@@ -264,13 +277,19 @@ this.fn_setFileArea = function(bShow)
 
 /**
  * @description  첨부 내려받기 (FileDownTransfer : SYS14010P.downloadNoticeFile)
- * @param        {nRow : Number} ds_file 행 (필터 적용된 행)
+ *               - 1개 : 원래 파일, 2개 이상 : 서버에서 zip 1개로 묶음 (공지제목_첨부.zip)
+ * @param        {arrRow : Array} ds_file 행 목록 (필터 적용된 행, 숫자 1개도 가능)
  */
-this.fn_download = function(nRow)
+this.fn_download = function(arrRow)
 {
+    if (!(arrRow instanceof Array)) arrRow = [arrRow];
+
+    var arrSeq = [];
+    for (var i = 0; i < arrRow.length; i++) arrSeq.push(String(this.ds_file.getColumn(arrRow[i], "FILE_SEQ")));
+
     this.fdt_file.clearPostDataList();
-    this.fdt_file.setPostData("NOTICE_ID", String(this.ds_file.getColumn(nRow, "NOTICE_ID")));
-    this.fdt_file.setPostData("FILE_SEQ" , String(this.ds_file.getColumn(nRow, "FILE_SEQ")));
+    this.fdt_file.setPostData("NOTICE_ID", String(this.ds_file.getColumn(arrRow[0], "NOTICE_ID")));
+    this.fdt_file.setPostData("FILE_SEQ" , arrSeq.join(","));
     this.fdt_file.download(this.fv_svcUrl + "downloadNoticeFile.do");
 };
 
@@ -314,7 +333,7 @@ this.fn_ds_list_onrowposchanged = function(obj, e)
  */
 this.fn_grd_file_oncelldblclick = function(obj, e)
 {
-    if (e.row >= 0) this.fn_download(e.row);
+    if (e.row >= 0 && e.cell != 1) this.fn_download([e.row]);   // 체크 칸은 제외
 };
 
 
@@ -348,7 +367,8 @@ this.SYS14010P_onkeydown = function(obj:nexacro.Form, e:nexacro.KeyEventInfo)
           <Formats>
             <Format id="default">
               <Columns>
-                <Column size="180"/>
+                <Column size="34"/>
+                <Column size="146"/>
                 <Column size="78"/>
               </Columns>
               <Rows>
@@ -356,12 +376,14 @@ this.SYS14010P_onkeydown = function(obj:nexacro.Form, e:nexacro.KeyEventInfo)
                 <Row size="30"/>
               </Rows>
               <Band id="head">
-                <Cell text="제목"/>
-                <Cell col="1" text="게시일"/>
+                <Cell text="No"/>
+                <Cell col="1" text="제목"/>
+                <Cell col="2" text="게시일"/>
               </Band>
               <Band id="body">
-                <Cell text="expr:(MUST_YN == 'Y' ? '[필독] ' : '') + NOTICE_TITLE" textAlign="left" tooltiptext="bind:NOTICE_TITLE" color="expr:MUST_YN == 'Y' ? '#D64545' : ''"/>
-                <Cell col="1" text="bind:START_DATE" textAlign="center"/>
+                <Cell text="expr:dataset.rowcount - currow" textAlign="center"/>
+                <Cell col="1" text="expr:(MUST_YN == 'Y' ? '[필독] ' : '') + NOTICE_TITLE" textAlign="left" tooltiptext="bind:NOTICE_TITLE" cssclass="expr:MUST_YN == 'Y' ? 'cellMust' : ''"/>
+                <Cell col="2" text="bind:START_DATE" textAlign="center"/>
               </Band>
             </Format>
           </Formats>
@@ -369,22 +391,26 @@ this.SYS14010P_onkeydown = function(obj:nexacro.Form, e:nexacro.KeyEventInfo)
         <Static id="sta_nTitle" taborder="6" left="292" top="58" right="16" height="26" text="" verticalAlign="middle" cssclass="sta_POP_helpTitle" wordWrap="none"/>
         <Static id="sta_nMeta" taborder="7" left="292" top="86" right="16" height="20" text="" verticalAlign="middle" cssclass="sta_POP_msgNum"/>
         <Static id="sta_nLine" taborder="8" left="292" top="110" right="16" height="1" text="" cssclass="sta_POP_helpLine"/>
-        <TextArea id="txa_content" taborder="9" left="292" top="118" right="16" bottom="67" readonly="true" wordWrap="char" scrollbartype="auto" cssclass="font_WF"/>
-        <Static id="sta_fileTitle" taborder="10" left="292" bottom="147" width="200" height="24" text="첨부파일" verticalAlign="middle" cssclass="sta_POP_helpSec"/>
-        <Button id="btn_fileDown" taborder="11" right="16" bottom="147" width="76" height="24" text="내려받기" onclick="fn_fileDown" tooltiptext="선택한 첨부파일 내려받기 (더블클릭도 가능)" cssclass="btn_WF_searchClear"/>
-        <Grid id="grd_file" taborder="12" left="292" right="16" bottom="67" height="76" binddataset="ds_file" selecttype="row" autoenter="none" autofittype="col" cssclass="font_WF_grid" oncelldblclick="fn_grd_file_oncelldblclick">
+        <TextArea id="txa_content" taborder="9" left="292" top="118" right="16" bottom="67" readonly="true" wordWrap="char" scrollbartype="auto" cssclass="txa_POP_notice"/>
+        <Static id="sta_fileTitle" taborder="10" left="292" bottom="193" width="200" height="24" text="첨부파일" verticalAlign="middle" cssclass="sta_POP_helpSec"/>
+        <Button id="btn_fileDown" taborder="11" right="16" bottom="193" width="76" height="24" text="내려받기" onclick="fn_fileDown" tooltiptext="체크한 첨부파일 내려받기 (여러 개는 zip 1개, 체크가 없으면 선택한 파일 · 더블클릭도 가능)" cssclass="btn_WF_searchClear"/>
+        <Grid id="grd_file" taborder="12" left="292" right="16" bottom="67" height="122" binddataset="ds_file" selecttype="row" autoenter="none" autofittype="col" cssclass="font_WF_grid" oncelldblclick="fn_grd_file_oncelldblclick">
           <Formats>
             <Format id="default">
               <Columns>
-                <Column size="420"/>
+                <Column size="36"/>
+                <Column size="30"/>
+                <Column size="364"/>
                 <Column size="90"/>
               </Columns>
               <Rows>
                 <Row size="24"/>
               </Rows>
               <Band id="body">
-                <Cell text="bind:FILE_NM" textAlign="left" tooltiptext="더블클릭 : 내려받기"/>
-                <Cell col="1" text="bind:FILE_SIZE_TXT" textAlign="right"/>
+                <Cell text="expr:currow + 1" textAlign="center"/>
+                <Cell col="1" text="bind:CHK" displaytype="checkboxcontrol" edittype="checkbox" textAlign="center" checkboxtruevalue="Y" checkboxfalsevalue="N"/>
+                <Cell col="2" text="bind:FILE_NM" textAlign="left" tooltiptext="더블클릭 : 내려받기"/>
+                <Cell col="3" text="bind:FILE_SIZE_TXT" textAlign="right"/>
               </Band>
             </Format>
           </Formats>
