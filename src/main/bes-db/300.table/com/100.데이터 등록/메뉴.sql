@@ -22,6 +22,7 @@ select cm.*
 --   2026.12.02 :: 인사관리(HRM) 메뉴 추가 : 조직관리 · 인사체계 · 인력운영 (법인등록 HRM11010M 포함)
 --   2026.12.02 :: HRM 화면 경로 보정 update 추가 (com::HRM → hrm::HRM)
 --   2026.12.04 :: 시스템관리 > 공지사항 메뉴 추가 (14000 공지사항, 14010 공지사항등록 SYS14010M), 도움말 · 템플릿 순서 +20 (맨 아래 순서 보정 update)
+--   2026.12.08 :: 공통관리 > 요청관리 메뉴 추가 (24000 요청관리, 24010 화면수정요청 COM13010M)
 -- ------------------------------------------------------------------------------------------------
 
 -- [시스템관리]
@@ -353,6 +354,33 @@ values
       ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
 
+-- 24000 : 요청관리
+merge into com_menu cm
+using (select 'COM_TOP' parent_menu_cd, 'COM_REQ' child_menu_cd from dual) src
+   on (cm.parent_menu_cd = src.parent_menu_cd and cm.child_menu_cd = src.child_menu_cd)
+when not matched then insert
+      (menu_id, parent_menu_cd, child_menu_cd, child_menu_nm, child_page_ulr, child_menu_level, child_menu_seq, user_yn
+      ,btn_search_yn, btn_search_init_yn, btn_save_yn, btn_add_row_yn, btn_del_row_yn, btn_excel_down_yn, btn_excel_up_yn, btn_print_yn, btn_batch_yn
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      (24000, 'COM_TOP', 'COM_REQ', '요청관리', null, 2, 20090, 'Y'
+      ,'N', 'N', 'N', 'N', 'N', 'N', 'N', 'N', 'N'
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- 24010 : 화면수정요청 (com::COM13010M.xfdl)
+merge into com_menu cm
+using (select 'COM_REQ' parent_menu_cd, 'COM_REQ_10010' child_menu_cd from dual) src
+   on (cm.parent_menu_cd = src.parent_menu_cd and cm.child_menu_cd = src.child_menu_cd)
+when not matched then insert
+      (menu_id, parent_menu_cd, child_menu_cd, child_menu_nm, child_page_ulr, child_menu_level, child_menu_seq, user_yn
+      ,btn_search_yn, btn_search_init_yn, btn_save_yn, btn_add_row_yn, btn_del_row_yn, btn_excel_down_yn, btn_excel_up_yn, btn_print_yn, btn_batch_yn
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      (24010, 'COM_REQ', 'COM_REQ_10010', '화면수정요청', 'com::COM13010M.xfdl', 3, 20100, 'Y'
+      ,'Y', 'Y', 'Y', 'N', 'N', 'N', 'N', 'N', 'N'
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
 -- [인사관리]
 -- 30000 : 인사관리
 merge into com_menu cm
@@ -589,3 +617,10 @@ update com_menu
 ;
 
 commit;
+
+-- ------------------------------------------------------------------------------------------------
+-- [추가] 2026.12.08 요청관리 메뉴 (공통관리 > 요청관리 > 화면수정요청 COM13010M)
+--   새 메뉴 등록은 위 24000 · 24010 merge 문 (파일 전체 실행 또는 두 문장만 실행, 순서 20090 · 20100 : 메시지관리 다음, 겹치는 메뉴 없음)
+--   실행 후 com\100.데이터 등록\권한 등록.sql 2번 다시 실행 (시스템관리자 권한에 새 메뉴 추가) → 다시 로그인
+--   다른 권한(일반 사용자 등)은 권한등록 화면 [신규 메뉴 가져오기] 로 추가 후 저장 (요청은 누구나 등록 가능하게 사용 체크)
+-- ------------------------------------------------------------------------------------------------

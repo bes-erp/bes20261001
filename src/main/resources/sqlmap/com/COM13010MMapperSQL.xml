@@ -1,0 +1,236 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+                     "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!-- ************************************************************
+     화면수정요청 (COM13010M) : 요청(com_request, 요청유형 SCR 화면수정)
+     2026.12.08  Built1  최초 생성
+     2026.12.08  Built1  희망완료일(due_date) · 완료예정일(plan_date) · 담당일시(take_date), 처리 버튼 updateProcess,
+                         상태 · 담당자는 updateProcess 로만 변경 (updateRequest 에서 제외), 내 담당 조회 (MY_YN H)
+     - 날짜 : 목록 · 상세는 yyyy-mm-dd (hh24:mi) 문자로 표시 (화면에서 수정하지 않음)
+     - 신규 요청 ID : 시퀀스 com_request_s (selectKey → 행의 REQ_ID, 컨트롤러가 화면에 돌려줌)
+     - 요청자 · 담당자 · 완료일시 · 상태 기본값은 컨트롤러가 정함 (화면 값 그대로 저장하지 않음)
+     - 코드명 : 공통코드 REQ_TYPE_CD · REQ_STATUS_CD · REQ_PRIORITY_CD (com_code)
+************************************************************* -->
+<mapper namespace="COM13010M">
+
+    <!-- ************************************************************
+         요청 목록 조회
+         - REQ_TYPE_CD : 요청유형 (화면 고정 SCR)
+         - SEARCH_TXT  : 제목 · 내용 · 프로그램ID · 화면명
+         - STATUS_CD   : 상태 (빈 값 전체, OPEN : 미처리 = 접수 · 처리중)
+         - MY_YN       : Y 내 요청 · H 내 담당 · 그 외 전체 (USER_ID = 세션 사용자, 컨트롤러가 채움)
+         - FROM_DATE · TO_DATE : 요청일 (yyyymmdd, 빈 값이면 제한 없음)
+         - 정렬 : 요청일 최근 순
+    ************************************************************* -->
+    <select id="selectRequestList" parameterType="map" resultType="map">
+        select /* COM13010M.selectRequestList */
+               cr.req_id
+              ,cr.req_type_cd
+              ,cr.program_id
+              ,nvl((select min(cm.child_menu_nm)
+                      from com_menu cm
+                     where cm.child_page_ulr like '%::' || cr.program_id || '.xfdl'), cr.program_id)   as program_nm
+              ,cr.req_title
+              ,cr.req_content
+              ,cr.priority_cd
+              ,(select cc.code_nm from com_code cc where cc.code_type = 'REQ_PRIORITY_CD' and cc.code = cr.priority_cd) as priority_nm
+              ,cr.req_user_id
+              ,nvl((select cu.user_name from com_user cu where cu.user_id = cr.req_user_id), cr.req_user_id)          as req_user_nm
+              ,to_char(cr.req_date, 'yyyy-mm-dd')                                                                     as req_date
+              ,to_char(cr.req_date, 'yyyy-mm-dd hh24:mi')                                                             as req_date_time
+              ,cr.status_cd
+              ,(select cc.code_nm from com_code cc where cc.code_type = 'REQ_STATUS_CD' and cc.code = cr.status_cd)   as status_nm
+              ,cr.handler_user_id
+              ,(select cu.user_name from com_user cu where cu.user_id = cr.handler_user_id)                         as handler_user_nm
+              ,cr.process_content
+              ,to_char(cr.complete_date, 'yyyy-mm-dd')                                                                as complete_date
+              ,to_char(cr.due_date, 'yyyymmdd')                                                                       as due_date
+              ,to_char(cr.plan_date, 'yyyymmdd')                                                                      as plan_date
+              ,to_char(cr.take_date, 'yyyy-mm-dd hh24:mi')                                                            as take_date
+              ,case when cr.status_cd in ('1', '2') and cr.due_date &lt; trunc(sysdate) then 'Y' else 'N' end          as delay_yn
+              ,cr.remark
+              ,cr.create_by
+              ,to_char(cr.create_date, 'yyyy-mm-dd hh24:mi')                                                          as create_date
+              ,cr.update_by
+              ,to_char(cr.update_date, 'yyyy-mm-dd hh24:mi')                                                          as update_date
+          from com_request cr
+         where cr.req_type_cd = nvl(#{REQ_TYPE_CD,jdbcType=VARCHAR}, 'SCR')
+
+        <!-- 제목 · 내용 · 프로그램ID · 화면명 -->
+        <if test='SEARCH_TXT != null and SEARCH_TXT != ""'>
+            and (cr.req_title    like '%' || #{SEARCH_TXT} || '%'
+                 or cr.req_content like '%' || #{SEARCH_TXT} || '%'
+                 or upper(cr.program_id) like '%' || upper(#{SEARCH_TXT}) || '%'
+                 or exists (select 1 from com_menu cm
+                             where cm.child_page_ulr like '%::' || cr.program_id || '.xfdl'
+                               and cm.child_menu_nm like '%' || #{SEARCH_TXT} || '%'))
+        </if>
+
+        <!-- 상태 (OPEN : 접수 · 처리중) -->
+        <if test='STATUS_CD != null and STATUS_CD != "" and STATUS_CD != "OPEN"'>
+            and cr.status_cd = #{STATUS_CD}
+        </if>
+        <if test='STATUS_CD == "OPEN"'>
+            and cr.status_cd in ('1', '2')
+        </if>
+
+        <!-- 내 요청만 -->
+        <if test='MY_YN == "Y"'>
+            and cr.req_user_id = #{USER_ID}
+        </if>
+        <!-- 내 담당만 -->
+        <if test='MY_YN == "H"'>
+            and cr.handler_user_id = #{USER_ID}
+        </if>
+
+        <!-- 요청일 -->
+        <if test='FROM_DATE != null and FROM_DATE != ""'>
+            and cr.req_date &gt;= to_date(#{FROM_DATE}, 'yyyymmdd')
+        </if>
+        <if test='TO_DATE != null and TO_DATE != ""'>
+            and cr.req_date &lt;  to_date(#{TO_DATE}, 'yyyymmdd') + 1
+        </if>
+
+         order by cr.req_date desc
+                 ,cr.req_id desc
+    </select>
+
+    <!-- 화면 목록 (요청 대상 화면 콤보) : 메뉴에 등록된 화면 (메뉴 순서) -->
+    <select id="selectProgramList" parameterType="map" resultType="map">
+        select /* COM13010M.selectProgramList */
+               t.program_id
+              ,t.program_id || ' ' || t.child_menu_nm         as program_nm
+          from (select regexp_substr(cm.child_page_ulr, '[A-Z]{3}[0-9]{5}[MP]')   as program_id
+                      ,cm.child_menu_nm
+                      ,cm.child_menu_seq
+                  from com_menu cm
+                 where cm.child_page_ulr is not null
+                   and nvl(cm.user_yn, 'Y') = 'Y') t
+         where t.program_id is not null
+         order by t.child_menu_seq
+    </select>
+
+    <!-- 요청 1건 (저장 · 처리 전 권한 · 상태 확인 : 화면 값이 아닌 DB 값 기준, 권한 없는 항목은 이 값으로 되돌림) -->
+    <select id="selectRequest" parameterType="map" resultType="map">
+        select /* COM13010M.selectRequest */
+               cr.req_id
+              ,cr.program_id
+              ,cr.req_title
+              ,cr.req_content
+              ,cr.priority_cd
+              ,to_char(cr.due_date, 'yyyymmdd')     as due_date
+              ,cr.remark
+              ,cr.req_user_id
+              ,cr.status_cd
+              ,cr.handler_user_id
+              ,to_char(cr.plan_date, 'yyyymmdd')    as plan_date
+              ,cr.process_content
+          from com_request cr
+         where cr.req_id = #{REQ_ID}
+    </select>
+
+    <!-- 프로파일 값 (REQ_ADMIN_USER_LIST) -->
+    <select id="selectProfileValue" parameterType="map" resultType="string">
+        select /* COM13010M.selectProfileValue */
+               sp.profile_value
+          from sys_profile sp
+         where sp.profile_cd = #{PROFILE_CD}
+    </select>
+
+
+    <!-- =========================================================
+         요청 등록 · 수정 · 삭제 (공통 서비스 saveAll : 이름 Request)
+         - 요청자는 컨트롤러가 정한 값, 신규는 접수 상태
+         - 수정 : 요청 항목 · 완료예정일 · 처리내용만 (상태 · 담당자 · 담당일시 · 완료일시는 updateProcess)
+    ========================================================= -->
+    <insert id="insertRequest" parameterType="map">
+        <selectKey keyProperty="REQ_ID" resultType="long" order="BEFORE">
+            select com_request_s.nextval from dual
+        </selectKey>
+        insert /* COM13010M.insertRequest */ into com_request (
+             req_id
+            ,req_type_cd
+            ,program_id
+            ,req_title
+            ,req_content
+            ,priority_cd
+            ,due_date
+            ,req_user_id
+            ,req_date
+            ,status_cd
+            ,handler_user_id
+            ,process_content
+            ,complete_date
+            ,remark
+            ,create_date
+            ,create_by
+            ,update_date
+            ,update_by
+        ) values (
+             #{REQ_ID}
+            ,nvl(#{REQ_TYPE_CD,jdbcType=VARCHAR}, 'SCR')
+            ,#{PROGRAM_ID,jdbcType=VARCHAR}
+            ,#{REQ_TITLE}
+            ,#{REQ_CONTENT}
+            ,nvl(#{PRIORITY_CD,jdbcType=VARCHAR}, 'M')
+            ,to_date(#{DUE_DATE,jdbcType=VARCHAR}, 'yyyymmdd')
+            ,#{REQ_USER_ID}
+            ,sysdate
+            ,'1'
+            ,null
+            ,null
+            ,null
+            ,#{REMARK,jdbcType=VARCHAR}
+            ,sysdate
+            ,#{USER_ID}
+            ,sysdate
+            ,#{USER_ID}
+        )
+    </insert>
+
+    <update id="updateRequest" parameterType="map">
+        update /* COM13010M.updateRequest */ com_request
+           set program_id      = #{PROGRAM_ID,jdbcType=VARCHAR}
+              ,req_title       = #{REQ_TITLE}
+              ,req_content     = #{REQ_CONTENT}
+              ,priority_cd     = nvl(#{PRIORITY_CD,jdbcType=VARCHAR}, 'M')
+              ,due_date        = to_date(#{DUE_DATE,jdbcType=VARCHAR}, 'yyyymmdd')
+              ,plan_date       = to_date(#{PLAN_DATE,jdbcType=VARCHAR}, 'yyyymmdd')
+              ,process_content = #{PROCESS_CONTENT,jdbcType=VARCHAR}
+              ,remark          = #{REMARK,jdbcType=VARCHAR}
+              ,update_date     = sysdate
+              ,update_by       = #{USER_ID}
+         where req_id          = #{REQ_ID}
+    </update>
+
+    <delete id="deleteRequest" parameterType="map">
+        delete /* COM13010M.deleteRequest */ from com_request
+         where req_id = #{REQ_ID}
+    </delete>
+
+
+    <!-- =========================================================
+         요청 처리 (공통 서비스 saveList : 이름 Process, 컨트롤러 processRequest)
+         - FROM_STATUS : 처리 전 DB 상태 (그 사이 다른 사람이 처리했으면 0건 → 컨트롤러 JM-ALT-10360)
+         - TO_STATUS   : 담당하기 2 · 담당취소 1 · 완료 3 · 반려 4 · 다시 열기 1 / 2
+         - TAKE_YN Y   : 담당일시 = 지금 (담당하기), 접수로 돌아가면 담당일시 비움
+         - 완료 · 반려 : 완료일시 = 지금, 그 외 비움
+    ========================================================= -->
+    <update id="updateProcess" parameterType="map">
+        update /* COM13010M.updateProcess */ com_request
+           set status_cd       = #{TO_STATUS}
+              ,handler_user_id = #{HANDLER_USER_ID,jdbcType=VARCHAR}
+              ,take_date       = case when #{TAKE_YN,jdbcType=VARCHAR} = 'Y' then sysdate
+                                      when #{TO_STATUS} = '1'                 then null
+                                      else take_date end
+              ,plan_date       = to_date(#{PLAN_DATE,jdbcType=VARCHAR}, 'yyyymmdd')
+              ,process_content = #{PROCESS_CONTENT,jdbcType=VARCHAR}
+              ,complete_date   = case when #{TO_STATUS} in ('3', '4') then sysdate end
+              ,update_date     = sysdate
+              ,update_by       = #{USER_ID}
+         where req_id          = #{REQ_ID}
+           and status_cd       = #{FROM_STATUS}
+    </update>
+
+</mapper>

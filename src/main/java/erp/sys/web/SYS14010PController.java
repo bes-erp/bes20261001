@@ -44,11 +44,15 @@ import lombok.extern.slf4j.Slf4j;
  * - 내려받기 : 로그인 사용자 (POST 값 NOTICE_ID, FILE_SEQ), 파일 이름은 올린 이름 그대로
  *              FILE_SEQ 를 쉼표로 여러 개 보내면 zip 1개 (공지제목_첨부.zip, 같은 이름은 뒤에 (2) · (3))
  *              응답에 직접 씀 (NexacroFileView 는 파일명 공백을 + 로 바꾸므로 사용하지 않음, filename* UTF-8 인코딩)
+ * - 내려받기 전 확인(checkNoticeFile.do) : 서버에 없는 파일 이름을 돌려줌 → 화면에서 NM-ALT-10480 안내
+ *              (FileDownTransfer 는 오류 응답을 화면에 알려주지 않아, 파일이 없으면 아무 반응이 없었음)
  *
  * 수정일자      수정자    수정내용
  * ----------  --------  ---------------------------------------------
  * 2026.12.04  Built1    최초 생성
  * 2026.12.07  Built1    첨부 여러 개 내려받기 : FILE_SEQ 쉼표 구분 → zip 1개로 묶어서 응답
+ * 2026.12.08  Built1    내려받기 전 서버 파일 확인 checkNoticeFile.do 추가 (다른 PC · 서버에서 올린 파일은 DB 에만 있고 파일이 없음),
+ *                       내려받기 실패 응답을 상태 404 · 안내 문구로 (넥사크로 오류 XML 대신)
  * </pre>
  */
 @Slf4j
@@ -84,6 +88,50 @@ public class SYS14010PController {
     }
 
     /**
+     * 내려받기 전 서버 파일 확인 (넥사크로 transaction)
+     * - 첨부 행은 DB 에 있어도 파일은 올린 서버의 저장 폴더에만 있음
+     *   (로컬 PC 마다 Tomcat 이 따로 있고 DB 는 같이 쓰므로, 다른 사람이 올린 파일은 내 PC 에 없음)
+     * @param inSearch NOTICE_ID, FILE_SEQ (쉼표 구분 여러 개)
+     * @return outMissingFileList : 서버에 없는 첨부 (FILE_SEQ, FILE_NM), 0건이면 모두 있음
+     */
+    @RequestMapping(value = "checkNoticeFile.do")
+    public NexacroResult checkNoticeFile(@ParamDataSet(name = "inSearch", required = false) Map<String, Object> inSearch) throws Exception {
+
+        SessionUserInfo.getLoginUserRequired();
+
+        Map<String, Object> param     = inSearch == null ? new HashMap<>() : inSearch;
+        Long                nNoticeId = toLong(param.get("NOTICE_ID") == null ? null : String.valueOf(param.get("NOTICE_ID")));
+        List<Long>          seqList   = toLongList(param.get("FILE_SEQ") == null ? null : String.valueOf(param.get("FILE_SEQ")));
+
+        String sBasePath = commonService.selectOne(PROGRAM_ID + ".selectProfileValue", Collections.singletonMap("PROFILE_CD", SYS14010MController.PROFILE_FILE_PATH));
+        File   objBase   = UploadFileStore.baseDir(sBasePath, SYS14010MController.DEFAULT_FILE_PATH, servletContext);
+
+        List<Map<String, Object>> missing = new ArrayList<>();
+
+        for (Long nSeq : seqList) {
+            Map<String, Object> key = new HashMap<>();
+            key.put("NOTICE_ID", nNoticeId);
+            key.put("FILE_SEQ",  nSeq);
+
+            Map<String, Object> row   = nNoticeId == null ? null : commonService.selectOne(PROGRAM_ID + ".selectNoticeFile", key);
+            File                objFile = row == null ? null : UploadFileStore.resolve(objBase, String.valueOf(row.get("SAVE_FILE_PATH")));
+
+            if (objFile == null || !objFile.isFile()) {
+                Map<String, Object> m = new HashMap<>();
+                m.put("FILE_SEQ", nSeq);
+                m.put("FILE_NM",  row == null ? String.valueOf(nSeq) : String.valueOf(row.get("FILE_NM")));
+                missing.add(m);
+
+                log.warn("## [ SYS14010P.checkNoticeFile ] 서버 파일 없음 : {}-{} ({})", nNoticeId, nSeq, row == null ? "DB 행 없음" : row.get("SAVE_FILE_PATH"));
+            }
+        }
+
+        NexacroResult result = new NexacroResult();
+        result.addDataSet("outMissingFileList", missing);
+        return result;
+    }
+
+    /**
      * 첨부파일 내려받기 (넥사크로 FileDownTransfer)
      * - FILE_SEQ 1개 : 원래 파일 그대로
      * - FILE_SEQ 여러 개 (쉼표 구분) : zip 1개 (공지제목_첨부.zip), 하나라도 없으면 전체 거부 (JM-ALT-10320)
@@ -92,6 +140,22 @@ public class SYS14010PController {
      */
     @RequestMapping(value = "downloadNoticeFile.do")
     public void downloadNoticeFile(HttpServletRequest request, HttpServletResponse response) throws Exception {
+        try {
+            writeNoticeFile(request, response);
+        } catch (IllegalArgumentException e) {
+            // 파일 없음 : 넥사크로 오류 XML 대신 상태 404 + 안내 문구 (화면은 checkNoticeFile.do 로 먼저 확인)
+            log.warn("## [ SYS14010P.downloadNoticeFile ] {}", e.getMessage());
+            if (!response.isCommitted()) {
+                response.reset();
+                response.setStatus(HttpServletResponse.SC_NOT_FOUND);
+                response.setContentType("text/plain; charset=UTF-8");
+                response.getWriter().write(e.getMessage() == null ? "" : e.getMessage());
+            }
+        }
+    }
+
+    // 내려받기 본 처리 (1개 원래 파일 · 여러 개 zip)
+    private void writeNoticeFile(HttpServletRequest request, HttpServletResponse response) throws Exception {
 
         // 1. 로그인 확인 (없으면 JM-ERR-10000)
         SessionUserInfo.getLoginUserRequired();

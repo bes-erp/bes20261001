@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import com.nexacro.uiadapter.jakarta.core.annotation.ParamDataSet;
 import com.nexacro.uiadapter.jakarta.core.data.NexacroResult;
 
+import erp.com.web.COM13010MController;
 import erp.core.service.CommonService;
 import erp.core.util.SessionUserInfo;
 import lombok.extern.slf4j.Slf4j;
@@ -22,13 +23,15 @@ import lombok.extern.slf4j.Slf4j;
  * <pre>
  * - 공통 서비스 select 로 여러 SQL 을 한 번에 조회 (출력 Dataset = out + SQL명)
  * - 조회 일수 : 프로파일 HOME_DAYS (기본 7), 관리자 영역(최근 오류) : 프로파일 HOME_ADMIN_USER_LIST
- * - 영역별 새로고침 : inHome.SECTION (KPI, DAILY, TOP, ERROR, MY, NOTICE, 빈 값 = 전체)
+ * - 영역별 새로고침 : inHome.SECTION (KPI, DAILY, TOP, ERROR, MY, NOTICE, REQ, 빈 값 = 전체)
  * - 로그인 팝업 공지 : inHome.SECTION = POPUP (로그인 직후 1번, 전체 조회에는 포함하지 않음)
  *
  * 수정일자      수정자    수정내용
  * ----------  --------  ---------------------------------------------
  * 2026.11.29  Built1    최초 생성
  * 2026.12.04  Built1    공지사항 카드(NOTICE : selectNoticeList) · 로그인 팝업 공지(POPUP : selectPopupNoticeList) 추가
+ * 2026.12.08  Built1    화면수정사항요청 카드 · 요약 수정요청 (REQ : selectRequestKpi · selectRequestList) 추가, 예시 데이터 대신 bcom.com_request
+ *                       관리자(프로파일 REQ_ADMIN_USER_LIST) 전체 · 그 외 내 요청, 요청 테이블이 없어도 나머지 홈 영역은 조회
  *                       공지 SQL 은 따로 조회 : 공지 테이블이 없는 DB(스크립트 실행 전)에서도 나머지 홈 영역은 조회됨
  * </pre>
  */
@@ -77,6 +80,9 @@ public class HOM10000MController {
         if (isSection(sSection, "NOTICE"))      selectNotice(result, param, "selectNoticeList");
         if ("POPUP".equalsIgnoreCase(sSection)) selectNotice(result, param, "selectPopupNoticeList");
 
+        // 5. 화면수정사항요청 카드 · 요약 수정요청 : 따로 조회 (요청 테이블이 없어도 홈 나머지는 표시)
+        if (isSection(sSection, "REQ")) selectRequest(result, param);
+
         return result;
     }
 
@@ -86,6 +92,17 @@ public class HOM10000MController {
             commonService.select(result, PROGRAM_ID, param, sSqlName);
         } catch (Exception e) {
             log.warn("## [ HOM10000M.{} ] 공지 조회 실패 (sys_notice 테이블 생성 스크립트 실행 여부 확인) : {}", sSqlName, e.getMessage());
+        }
+    }
+
+    // 화면수정사항요청 조회 : 관리자(REQ_ADMIN_USER_LIST) 전체 · 그 외 내 요청, 실패(테이블 미생성 등) 시 로그만 남기고 빈 결과
+    private void selectRequest(NexacroResult result, Map<String, Object> param) {
+        try {
+            Map<String, Object> reqParam = new HashMap<>(param);
+            reqParam.put("ADMIN_YN", COM13010MController.isAdmin(String.valueOf(param.get("USER_ID")), commonService) ? "Y" : "N");
+            commonService.select(result, PROGRAM_ID, reqParam, "selectRequestKpi", "selectRequestList");
+        } catch (Exception e) {
+            log.warn("## [ HOM10000M.selectRequest ] 요청 조회 실패 (com_request 테이블 생성 스크립트 실행 여부 확인) : {}", e.getMessage());
         }
     }
 

@@ -7,6 +7,7 @@
      - 글꼴 : NanumGothic (report/fonts/fonts.xml)
      - 수정 : Jaspersoft Studio 7.x 로 열어서 수정 (6.x Studio 로 저장하면 서버에서 읽지 못함)
      2026.12.07  Built1  최초 생성
+     2026.12.08  Built1  첫 장 우측 상단 결재(서명)란 추가 : 담당 · 검토 · 승인 (title 밴드, x 600 ~ 802, y 0 ~ 70)
 ************************************************************* -->
 <jasperReport name="COM11010R01" language="java" pageWidth="842" pageHeight="595" orientation="Landscape" whenNoDataType="AllSectionsNoDetail" columnWidth="802" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20">
 	<property name="net.sf.jasperreports.export.xlsx.detect.cell.type" value="true"/>
@@ -34,14 +35,37 @@
 	<field name="AUTH_NAMES" class="java.lang.String"/>
 	<field name="LAST_LOGIN_DATE" class="java.lang.String"/>
 	<field name="REMARK" class="java.lang.String"/>
-	<title height="56">
-		<element kind="textField" x="0" y="0" width="802" height="30" fontSize="16.0" bold="true" hTextAlign="Center" vTextAlign="Middle">
+	<title height="98">
+		<!-- 결재(서명)란 : 첫 장 우측 상단, 칸 추가 · 이름 변경은 x 를 54 씩 옮겨서 복사 -->
+		<element kind="staticText" x="600" y="0" width="40" height="70" style="Header">
+			<text><![CDATA[결
+재]]></text>
+		</element>
+		<element kind="staticText" x="640" y="0" width="54" height="18" style="Header">
+			<text><![CDATA[담당]]></text>
+		</element>
+		<element kind="staticText" x="640" y="18" width="54" height="52" style="Cell">
+			<text><![CDATA[]]></text>
+		</element>
+		<element kind="staticText" x="694" y="0" width="54" height="18" style="Header">
+			<text><![CDATA[검토]]></text>
+		</element>
+		<element kind="staticText" x="694" y="18" width="54" height="52" style="Cell">
+			<text><![CDATA[]]></text>
+		</element>
+		<element kind="staticText" x="748" y="0" width="54" height="18" style="Header">
+			<text><![CDATA[승인]]></text>
+		</element>
+		<element kind="staticText" x="748" y="18" width="54" height="52" style="Cell">
+			<text><![CDATA[]]></text>
+		</element>
+		<element kind="textField" x="202" y="20" width="398" height="30" fontSize="16.0" bold="true" hTextAlign="Center" vTextAlign="Middle">
 			<expression><![CDATA[$P{P_TITLE}]]></expression>
 		</element>
-		<element kind="textField" x="0" y="34" width="500" height="16" vTextAlign="Middle" blankWhenNull="true">
+		<element kind="textField" x="0" y="78" width="500" height="16" vTextAlign="Middle" blankWhenNull="true">
 			<expression><![CDATA["조회조건 : 사용자 " + ($P{USER_TXT} == null ? "전체" : $P{USER_TXT}) + " / 권한 " + ($P{AUTH_ID} == null ? "전체" : $P{AUTH_ID}) + " / 사용여부 " + ($P{USE_YN} == null ? "전체" : $P{USE_YN})]]></expression>
 		</element>
-		<element kind="textField" x="502" y="34" width="300" height="16" hTextAlign="Right" vTextAlign="Middle" blankWhenNull="true">
+		<element kind="textField" x="502" y="78" width="300" height="16" hTextAlign="Right" vTextAlign="Middle" blankWhenNull="true">
 			<expression><![CDATA["출력자 : " + ($P{P_PRINT_USER} == null ? "" : $P{P_PRINT_USER}) + "   출력일시 : " + $P{P_PRINT_DATE}]]></expression>
 		</element>
 	</title>

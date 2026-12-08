@@ -32,6 +32,18 @@
           <Column id="FILE_SIZE_TXT" type="STRING" size="30"/>
         </ColumnInfo>
       </Dataset>
+      <Dataset id="ds_fileChk">
+        <ColumnInfo>
+          <Column id="NOTICE_ID" type="STRING" size="20"/>
+          <Column id="FILE_SEQ" type="STRING" size="2000"/>
+        </ColumnInfo>
+      </Dataset>
+      <Dataset id="ds_fileMissing">
+        <ColumnInfo>
+          <Column id="FILE_SEQ" type="STRING" size="20"/>
+          <Column id="FILE_NM" type="STRING" size="500"/>
+        </ColumnInfo>
+      </Dataset>
       <FileDownTransfer id="fdt_file" onerror="fn_fdt_file_onerror"/>
     </Objects>
     <Script type="xscript5.1"><![CDATA[/***************************************************************************************
@@ -63,6 +75,7 @@
  * 2026-12-07        Built1            필독 제목 빨간색 안 나오던 문제 (색 수식 빈 값 → 기본 글자색), 첨부 체크 칸 : 체크한 파일 한 번에 내려받기 (2개 이상 zip)
  * 2026-12-07        Built1            첨부 목록 맨 앞에 No 칸 (No · 체크 · 파일명 · 크기)
  * 2026-12-07        Built1            필독 제목 빨간색 : 셀 color 수식은 공통 그리드 CSS 글자색에 가려져 적용되지 않음 → cssclass cellMust (bes_WF_css) 로 변경
+ * 2026-12-08        Built1            내려받기 전 서버 파일 확인 (checkNoticeFile.do) : 없으면 NM-ALT-10480 안내 (전에는 아무 반응 없음)
  ***************************************************************************************/
 
 /***************************************************************************************
@@ -287,9 +300,46 @@ this.fn_download = function(arrRow)
     var arrSeq = [];
     for (var i = 0; i < arrRow.length; i++) arrSeq.push(String(this.ds_file.getColumn(arrRow[i], "FILE_SEQ")));
 
+    // 서버에 파일이 있는지 먼저 확인 → 콜백에서 내려받기 (없으면 NM-ALT-10480)
+    this.fv_downNoticeId = String(this.ds_file.getColumn(arrRow[0], "NOTICE_ID"));
+    this.fv_downSeq      = arrSeq.join(",");
+
+    this.ds_fileChk.clearData();
+    this.ds_fileChk.addRow();
+    this.ds_fileChk.setColumn(0, "NOTICE_ID", this.fv_downNoticeId);
+    this.ds_fileChk.setColumn(0, "FILE_SEQ" , this.fv_downSeq);
+
+    this.gfn_transaction("checkNoticeFile", this.fv_svcUrl + "checkNoticeFile.do", "inSearch=ds_fileChk", "ds_fileMissing=outMissingFileList", "", "fn_checkFileCallback");
+};
+
+
+/**
+ * @description  내려받기 전 서버 파일 확인 결과 : 모두 있으면 내려받기, 없으면 안내 (2026-12-08)
+ *               - 첨부 행은 DB 에 있어도 파일은 올린 서버(PC)의 저장 폴더에만 있음
+ *               - FileDownTransfer 는 서버 오류를 화면에 알려주지 않아 미리 확인
+ */
+this.fn_checkFileCallback = function(sSvcID, nErrCd, sErrMsg)
+{
+    if (nErrCd < 0)
+    {
+        this.gfn_msgBox("NM-ERR-10030", [sErrMsg]);   // 처리 중 오류가 발생했습니다. {1}
+        return;
+    }
+
+    var nMiss = this.ds_fileMissing.rowcount;
+    if (nMiss > 0)
+    {
+        var arrNm = [];
+        for (var i = 0; i < nMiss && i < 3; i++) arrNm.push(this.ds_fileMissing.getColumn(i, "FILE_NM"));
+        var sNm = arrNm.join(", ") + (nMiss > 3 ? " 외 " + (nMiss - 3) + "건" : "");
+
+        this.gfn_msgBox("NM-ALT-10480", [sNm]);   // 서버에서 첨부파일을 찾을 수 없습니다. ({1}) ...
+        return;
+    }
+
     this.fdt_file.clearPostDataList();
-    this.fdt_file.setPostData("NOTICE_ID", String(this.ds_file.getColumn(arrRow[0], "NOTICE_ID")));
-    this.fdt_file.setPostData("FILE_SEQ" , arrSeq.join(","));
+    this.fdt_file.setPostData("NOTICE_ID", this.fv_downNoticeId);
+    this.fdt_file.setPostData("FILE_SEQ" , this.fv_downSeq);
     this.fdt_file.download(this.fv_svcUrl + "downloadNoticeFile.do");
 };
 

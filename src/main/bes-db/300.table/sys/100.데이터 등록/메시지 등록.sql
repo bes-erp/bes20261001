@@ -2669,3 +2669,278 @@ values
 ;
 
 commit;
+
+
+-- ------------------------------------------------------------------------------------------------
+-- [추가] 2026.12.08 공지 첨부 서버 파일 없음 안내 · 화면수정요청(COM13010M) (이 부분만 실행해도 됨)
+-- ------------------------------------------------------------------------------------------------
+
+-- NM-ALT-10480 : 서버에서 첨부파일을 찾을 수 없습니다. ({1}) 파일을 올린 서버에만 있거나 삭제된 파일입니다.
+merge into sys_message sm
+using (select 'NM-ALT-10480' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'A'
+      ,sm.message_text_ko = '서버에서 첨부파일을 찾을 수 없습니다. ({1}) 파일을 올린 서버에만 있거나 삭제된 파일입니다.'
+      ,sm.message_text_en = 'The attachment could not be found on the server. ({1}) It exists only on the server where it was uploaded, or it was deleted.'
+      ,sm.message_text_zh = '服务器上找不到附件。（{1}）该文件仅存在于上传它的服务器上，或已被删除。'
+      ,sm.message_text_ja = 'サーバーで添付ファイルが見つかりません。（{1}）アップロードしたサーバーにのみ存在するか、削除されたファイルです。'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: SYS14010P · SYS14010M 내려받기 전 확인 (checkNoticeFile.do, {1} 파일명 최대 3개)'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('NM-ALT-10480', 'A', '서버에서 첨부파일을 찾을 수 없습니다. ({1}) 파일을 올린 서버에만 있거나 삭제된 파일입니다.', 'The attachment could not be found on the server. ({1}) It exists only on the server where it was uploaded, or it was deleted.', '服务器上找不到附件。（{1}）该文件仅存在于上传它的服务器上，或已被删除。', 'サーバーで添付ファイルが見つかりません。（{1}）アップロードしたサーバーにのみ存在するか、削除されたファイルです。', '기', '시스템 등록 데이터 / 사용: SYS14010P · SYS14010M 내려받기 전 확인 (checkNoticeFile.do, {1} 파일명 최대 3개)', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- NM-ALT-10490 : 접수 상태인 본인 요청만 수정 · 삭제할 수 있습니다.
+merge into sys_message sm
+using (select 'NM-ALT-10490' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'A'
+      ,sm.message_text_ko = '접수 상태인 본인 요청만 수정 · 삭제할 수 있습니다.'
+      ,sm.message_text_en = 'You can only modify or delete your own requests in Received status.'
+      ,sm.message_text_zh = '只能修改 · 删除处于受理状态的本人请求。'
+      ,sm.message_text_ja = '受付状態の本人の要請のみ修正 · 削除できます。'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: COM13010M 화면수정요청 삭제'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('NM-ALT-10490', 'A', '접수 상태인 본인 요청만 수정 · 삭제할 수 있습니다.', 'You can only modify or delete your own requests in Received status.', '只能修改 · 删除处于受理状态的本人请求。', '受付状態の本人の要請のみ修正 · 削除できます。', '기', '시스템 등록 데이터 / 사용: COM13010M 화면수정요청 삭제', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- JM-ALT-10340 : 수정할 수 없는 요청입니다. ({1}) 접수 상태인 본인 요청 · 처리중인 본인 담당 요청만 수정할 수 있습니다.
+merge into sys_message sm
+using (select 'JM-ALT-10340' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'A'
+      ,sm.message_text_ko = '수정할 수 없는 요청입니다. ({1}) 접수 상태인 본인 요청 · 처리중인 본인 담당 요청만 수정할 수 있습니다.'
+      ,sm.message_text_en = 'This request cannot be modified. ({1}) Only your own requests in Received status or requests you are handling can be modified.'
+      ,sm.message_text_zh = '无法修改该请求。（{1}）只能修改处于受理状态的本人请求或本人负责的处理中请求。'
+      ,sm.message_text_ja = 'この要請は修正できません。（{1}）受付状態の本人の要請、または本人担当の処理中の要請のみ修正できます。'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: COM13010MController.saveRequest 수정 · 삭제 권한 ({1} 요청 제목)'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('JM-ALT-10340', 'A', '수정할 수 없는 요청입니다. ({1}) 접수 상태인 본인 요청 · 처리중인 본인 담당 요청만 수정할 수 있습니다.', 'This request cannot be modified. ({1}) Only your own requests in Received status or requests you are handling can be modified.', '无法修改该请求。（{1}）只能修改处于受理状态的本人请求或本人负责的处理中请求。', 'この要請は修正できません。（{1}）受付状態の本人の要請、または本人担当の処理中の要請のみ修正できます。', '기', '시스템 등록 데이터 / 사용: COM13010MController.saveRequest 수정 · 삭제 권한 ({1} 요청 제목)', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- JM-ALT-10350 : 요청을 찾을 수 없습니다. 다시 조회해 주세요.
+merge into sys_message sm
+using (select 'JM-ALT-10350' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'A'
+      ,sm.message_text_ko = '요청을 찾을 수 없습니다. 다시 조회해 주세요.'
+      ,sm.message_text_en = 'The request could not be found. Please search again.'
+      ,sm.message_text_zh = '找不到请求。请重新查询。'
+      ,sm.message_text_ja = '要請が見つかりません。再度照会してください。'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: COM13010MController.saveRequest (수정 · 삭제 대상 없음)'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('JM-ALT-10350', 'A', '요청을 찾을 수 없습니다. 다시 조회해 주세요.', 'The request could not be found. Please search again.', '找不到请求。请重新查询。', '要請が見つかりません。再度照会してください。', '기', '시스템 등록 데이터 / 사용: COM13010MController.saveRequest (수정 · 삭제 대상 없음)', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+commit;
+
+
+-- ------------------------------------------------------------------------------------------------
+-- [추가] 2026.12.08 화면수정요청 처리 흐름 (담당하기 · 담당취소 · 완료 · 반려 · 다시 열기, 이 부분만 실행해도 됨)
+--   JM-ALT-10340 문구 변경은 위 [추가] 2026.12.08 공지 첨부 · 화면수정요청 부분에 반영 (그 부분도 다시 실행)
+-- ------------------------------------------------------------------------------------------------
+
+-- NM-ALT-10500 : 저장하지 않은 변경사항이 있습니다. 먼저 저장해 주세요.
+merge into sys_message sm
+using (select 'NM-ALT-10500' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'A'
+      ,sm.message_text_ko = '저장하지 않은 변경사항이 있습니다. 먼저 저장해 주세요.'
+      ,sm.message_text_en = 'There are unsaved changes. Please save first.'
+      ,sm.message_text_zh = '有未保存的更改。请先保存。'
+      ,sm.message_text_ja = '保存されていない変更があります。先に保存してください。'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: COM13010M 처리 버튼 전 확인'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('NM-ALT-10500', 'A', '저장하지 않은 변경사항이 있습니다. 먼저 저장해 주세요.', 'There are unsaved changes. Please save first.', '有未保存的更改。请先保存。', '保存されていない変更があります。先に保存してください。', '기', '시스템 등록 데이터 / 사용: COM13010M 처리 버튼 전 확인', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- NM-ALT-10510 : 반려 사유를 처리내용에 입력해 주세요.
+merge into sys_message sm
+using (select 'NM-ALT-10510' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'A'
+      ,sm.message_text_ko = '반려 사유를 처리내용에 입력해 주세요.'
+      ,sm.message_text_en = 'Please enter the reason for rejection in the processing details.'
+      ,sm.message_text_zh = '请在处理内容中输入驳回原因。'
+      ,sm.message_text_ja = '差戻し理由を処理内容に入力してください。'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: COM13010M [반려]'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('NM-ALT-10510', 'A', '반려 사유를 처리내용에 입력해 주세요.', 'Please enter the reason for rejection in the processing details.', '请在处理内容中输入驳回原因。', '差戻し理由を処理内容に入力してください。', '기', '시스템 등록 데이터 / 사용: COM13010M [반려]', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- NM-CNF-10120 : 선택한 요청을 담당하시겠습니까? (담당자 = 나, 처리중)
+merge into sys_message sm
+using (select 'NM-CNF-10120' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'C'
+      ,sm.message_text_ko = '선택한 요청을 담당하시겠습니까? (담당자 = 나, 처리중)'
+      ,sm.message_text_en = 'Do you want to take charge of the selected request? (Handler = me, In progress)'
+      ,sm.message_text_zh = '要负责所选请求吗？（负责人 = 本人，处理中）'
+      ,sm.message_text_ja = '選択した要請を担当しますか？（担当者 = 自分、処理中）'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: COM13010M [담당하기]'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('NM-CNF-10120', 'C', '선택한 요청을 담당하시겠습니까? (담당자 = 나, 처리중)', 'Do you want to take charge of the selected request? (Handler = me, In progress)', '要负责所选请求吗？（负责人 = 本人，处理中）', '選択した要請を担当しますか？（担当者 = 自分、処理中）', '기', '시스템 등록 데이터 / 사용: COM13010M [담당하기]', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- NM-CNF-10130 : 담당을 취소하시겠습니까? (접수 상태로 돌아갑니다.)
+merge into sys_message sm
+using (select 'NM-CNF-10130' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'C'
+      ,sm.message_text_ko = '담당을 취소하시겠습니까? (접수 상태로 돌아갑니다.)'
+      ,sm.message_text_en = 'Do you want to cancel your assignment? (It returns to Received status.)'
+      ,sm.message_text_zh = '要取消负责吗？（将恢复为受理状态。）'
+      ,sm.message_text_ja = '担当を取り消しますか？（受付状態に戻ります。）'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: COM13010M [담당취소]'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('NM-CNF-10130', 'C', '담당을 취소하시겠습니까? (접수 상태로 돌아갑니다.)', 'Do you want to cancel your assignment? (It returns to Received status.)', '要取消负责吗？（将恢复为受理状态。）', '担当を取り消しますか？（受付状態に戻ります。）', '기', '시스템 등록 데이터 / 사용: COM13010M [담당취소]', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- NM-CNF-10140 : 선택한 요청을 완료 처리하시겠습니까?
+merge into sys_message sm
+using (select 'NM-CNF-10140' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'C'
+      ,sm.message_text_ko = '선택한 요청을 완료 처리하시겠습니까?'
+      ,sm.message_text_en = 'Do you want to mark the selected request as completed?'
+      ,sm.message_text_zh = '要将所选请求处理为完成吗？'
+      ,sm.message_text_ja = '選択した要請を完了処理しますか？'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: COM13010M [완료]'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('NM-CNF-10140', 'C', '선택한 요청을 완료 처리하시겠습니까?', 'Do you want to mark the selected request as completed?', '要将所选请求处理为完成吗？', '選択した要請を完了処理しますか？', '기', '시스템 등록 데이터 / 사용: COM13010M [완료]', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- NM-CNF-10150 : 선택한 요청을 반려하시겠습니까?
+merge into sys_message sm
+using (select 'NM-CNF-10150' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'C'
+      ,sm.message_text_ko = '선택한 요청을 반려하시겠습니까?'
+      ,sm.message_text_en = 'Do you want to reject the selected request?'
+      ,sm.message_text_zh = '要驳回所选请求吗？'
+      ,sm.message_text_ja = '選択した要請を差戻しますか？'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: COM13010M [반려]'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('NM-CNF-10150', 'C', '선택한 요청을 반려하시겠습니까?', 'Do you want to reject the selected request?', '要驳回所选请求吗？', '選択した要請を差戻しますか？', '기', '시스템 등록 데이터 / 사용: COM13010M [반려]', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- NM-CNF-10160 : 선택한 요청을 다시 처리 상태로 되돌리시겠습니까?
+merge into sys_message sm
+using (select 'NM-CNF-10160' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'C'
+      ,sm.message_text_ko = '선택한 요청을 다시 처리 상태로 되돌리시겠습니까?'
+      ,sm.message_text_en = 'Do you want to reopen the selected request?'
+      ,sm.message_text_zh = '要将所选请求恢复为处理状态吗？'
+      ,sm.message_text_ja = '選択した要請を処理状態に戻しますか？'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: COM13010M [다시 열기]'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('NM-CNF-10160', 'C', '선택한 요청을 다시 처리 상태로 되돌리시겠습니까?', 'Do you want to reopen the selected request?', '要将所选请求恢复为处理状态吗？', '選択した要請を処理状態に戻しますか？', '기', '시스템 등록 데이터 / 사용: COM13010M [다시 열기]', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- JM-ALT-10360 : 처리할 수 없는 요청입니다. ({1}) 다시 조회해 주세요.
+merge into sys_message sm
+using (select 'JM-ALT-10360' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'A'
+      ,sm.message_text_ko = '처리할 수 없는 요청입니다. ({1}) 다시 조회해 주세요.'
+      ,sm.message_text_en = 'This request cannot be processed. ({1}) Please search again.'
+      ,sm.message_text_zh = '无法处理该请求。（{1}）请重新查询。'
+      ,sm.message_text_ja = 'この要請は処理できません。（{1}）再度照会してください。'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: COM13010MController.processRequest 권한 · 상태 불일치 ({1} 요청 제목)'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('JM-ALT-10360', 'A', '처리할 수 없는 요청입니다. ({1}) 다시 조회해 주세요.', 'This request cannot be processed. ({1}) Please search again.', '无法处理该请求。（{1}）请重新查询。', 'この要請は処理できません。（{1}）再度照会してください。', '기', '시스템 등록 데이터 / 사용: COM13010MController.processRequest 권한 · 상태 불일치 ({1} 요청 제목)', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- JM-ALT-10370 : 반려 사유를 처리내용에 입력해 주세요.
+merge into sys_message sm
+using (select 'JM-ALT-10370' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'A'
+      ,sm.message_text_ko = '반려 사유를 처리내용에 입력해 주세요.'
+      ,sm.message_text_en = 'Please enter the reason for rejection in the processing details.'
+      ,sm.message_text_zh = '请在处理内容中输入驳回原因。'
+      ,sm.message_text_ja = '差戻し理由を処理内容に入力してください。'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: COM13010MController.processRequest 반려'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('JM-ALT-10370', 'A', '반려 사유를 처리내용에 입력해 주세요.', 'Please enter the reason for rejection in the processing details.', '请在处理内容中输入驳回原因。', '差戻し理由を処理内容に入力してください。', '기', '시스템 등록 데이터 / 사용: COM13010MController.processRequest 반려', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+commit;

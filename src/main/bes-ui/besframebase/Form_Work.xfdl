@@ -75,11 +75,11 @@
         <Div id="div_request" taborder="6" left="18" top="26" width="300" height="114" cssclass="besHomeCard" formscrolltype="none" formscrollbartype="none" text="">
           <Layouts>
             <Layout>
-              <Static id="sta_title" taborder="0" text="화면 수정요청 현황" left="16" top="12" width="120" height="22" cssclass="besHomeTitle" fittocontents="width" verticalAlign="middle"/>
+              <Static id="sta_title" taborder="0" text="화면 수정사항 요청" left="16" top="12" width="120" height="22" cssclass="besHomeTitle" fittocontents="width" verticalAlign="middle"/>
               <Static id="sta_sub" taborder="1" text="관리자 : 전체 · 사용자 : 내 요청" left="sta_title:8" top="12" width="200" height="22" cssclass="besHomeSub" fittocontents="width" verticalAlign="middle"/>
               <Button id="btn_refresh" taborder="2" text="⟳" top="12" right="14" width="22" height="22" cssclass="besHomeRefresh" tooltiptext="새로고침" onclick="fn_refresh_onclick"/>
               <Static id="sta_more" taborder="3" text="더보기 ›" top="12" right="btn_refresh:10" width="80" height="22" cssclass="besHomeMore" textAlign="right" verticalAlign="middle" fittocontents="width" onclick="fn_more_onclick"/>
-              <Grid id="grd_request" taborder="4" left="16" top="44" right="16" bottom="14" binddataset="ds_request" autofittype="col" selecttype="row" cssclass="font_WF_grid" nodatatext="기록이 없습니다.">
+              <Grid id="grd_request" taborder="4" left="16" top="44" right="16" bottom="14" binddataset="ds_request" autofittype="col" selecttype="row" cssclass="font_WF_grid" nodatatext="요청이 없습니다." oncelldblclick="fn_request_oncelldblclick" tooltiptext="더블클릭 : 화면수정요청 화면 열기">
                 <Formats>
                   <Format id="default">
                     <Columns>
@@ -228,55 +228,21 @@
       </Dataset>
       <Dataset id="ds_request">
         <ColumnInfo>
+          <Column id="REQ_ID" type="STRING" size="20"/>
           <Column id="REQ_DATE" type="STRING" size="10"/>
           <Column id="PROGRAM_NM" type="STRING" size="100"/>
           <Column id="REQ_USER" type="STRING" size="50"/>
-          <Column id="TITLE" type="STRING" size="200"/>
-          <Column id="STATUS_CD" type="STRING" size="1"/>
+          <Column id="TITLE" type="STRING" size="300"/>
+          <Column id="STATUS_CD" type="STRING" size="10"/>
           <Column id="STATUS_NM" type="STRING" size="20"/>
         </ColumnInfo>
-        <Rows>
-          <Row>
-            <Col id="REQ_DATE">11-29</Col>
-            <Col id="PROGRAM_NM">COM12010M 메시지등록</Col>
-            <Col id="REQ_USER">홍길동</Col>
-            <Col id="TITLE">메시지 유형 필터 추가</Col>
-            <Col id="STATUS_CD">1</Col>
-            <Col id="STATUS_NM">접수</Col>
-          </Row>
-          <Row>
-            <Col id="REQ_DATE">11-28</Col>
-            <Col id="PROGRAM_NM">SYS11010M 프로파일등록</Col>
-            <Col id="REQ_USER">김영희</Col>
-            <Col id="TITLE">프로파일값 길이 확대</Col>
-            <Col id="STATUS_CD">2</Col>
-            <Col id="STATUS_NM">처리중</Col>
-          </Row>
-          <Row>
-            <Col id="REQ_DATE">11-27</Col>
-            <Col id="PROGRAM_NM">COM11020M 메뉴등록</Col>
-            <Col id="REQ_USER">이철수</Col>
-            <Col id="TITLE">메뉴 순서 드래그 변경</Col>
-            <Col id="STATUS_CD">2</Col>
-            <Col id="STATUS_NM">처리중</Col>
-          </Row>
-          <Row>
-            <Col id="REQ_DATE">11-26</Col>
-            <Col id="PROGRAM_NM">TPL10000M 템플릿-조회</Col>
-            <Col id="REQ_USER">ADMIN</Col>
-            <Col id="TITLE">엑셀 다운로드 연결</Col>
-            <Col id="STATUS_CD">3</Col>
-            <Col id="STATUS_NM">완료</Col>
-          </Row>
-          <Row>
-            <Col id="REQ_DATE">11-25</Col>
-            <Col id="PROGRAM_NM">COM10000M 코드등록</Col>
-            <Col id="REQ_USER">박민수</Col>
-            <Col id="TITLE">코드 일괄 등록 기능</Col>
-            <Col id="STATUS_CD">4</Col>
-            <Col id="STATUS_NM">반려</Col>
-          </Row>
-        </Rows>
+      </Dataset>
+      <Dataset id="ds_requestKpi">
+        <ColumnInfo>
+          <Column id="OPEN_CNT" type="INT" size="10"/>
+          <Column id="TODAY_CNT" type="INT" size="10"/>
+          <Column id="TOTAL_CNT" type="INT" size="10"/>
+        </ColumnInfo>
       </Dataset>
       <Dataset id="ds_notice">
         <ColumnInfo>
@@ -302,9 +268,10 @@
  *
  * 화면            : 홈
  * 설명            : 로그인 후 기본 화면 (상단 로고 · 홈 탭 클릭 시 표시)
- *                   요약 카드, 일자별 사용 추이, 화면별 사용량 TOP 7, 화면 수정요청, 최근 오류, 공지사항, 자주 쓰는 화면
+ *                   요약 카드, 일자별 사용 추이, 화면별 사용량 TOP 7, 화면 수정사항 요청, 최근 오류, 공지사항, 자주 쓰는 화면
  *                   - 실제 데이터 : sys_log (home/HOM10000M/selectHomeData.do)
- *                   - 예시 데이터 : 화면 수정요청 · 수정요청 카드 (테이블 생성 전, ds_request)
+ *                   - 화면 수정사항 요청 · 요약 수정요청 : bcom.com_request (HOM10000M.selectRequestList · selectRequestKpi, SECTION REQ)
+ *                     관리자(프로파일 REQ_ADMIN_USER_LIST) 전체 · 그 외 내 요청, 더보기 · 더블클릭 → 화면수정요청(COM13010M)
  *                   - 공지사항 : bsys.sys_notice 게시 중 공지 (HOM10000M.selectNoticeList), 제목 클릭 · 더보기 → 공지사항 팝업(SYS14010P)
  *                   - 로그인 팝업 공지 : 로그인 직후 SYS10000M.fn_goMain → fn_openLoginNotice (오늘 하루 보지 않기 제외)
  *---------------------------------------------------------------------------------------
@@ -320,6 +287,8 @@
  * 2026-11-30        Built1            그래프 색 통일 : 화면열기 #5BB8AE (청록) · 저장 #8EA6CF → #E8A33D (주황), 화면별 사용량 막대 · 범례 · 일자별 추이 모두 fv_series 기준 (fn_seriesColor)
  * 2026-12-01        Built1            카드 순서 변경 : 공지사항 · 자주 쓰는 화면을 일자별 추이 · 화면별 사용량 위로, 자주 쓰는 화면 카드 낮을 때 글자 겹침 수정
  * 2026-12-04        Built1            공지사항 카드 실제 데이터 (sys_notice : 필독 · 첨부 표시, 제목 클릭 · 더보기 → SYS14010P), 로그인 팝업 공지(fn_openLoginNotice) 추가
+ * 2026-12-08        Built1            화면 수정요청 현황 → 화면 수정사항 요청 : 예시 데이터 대신 실제 요청(com_request), 요약 수정요청 미처리 건수 · 오늘 요청,
+ *                                     더보기 · 더블클릭 → 화면수정요청(COM13010M) 열기
  ***************************************************************************************/
 
 
@@ -355,8 +324,8 @@ this.fv_series  = [
 
 // 새로고침 버튼이 있는 카드 → 조회 영역 (빈 값 : 화면에서 다시 그리기만)
 this.fv_section = {
-    div_kpiLogin : "KPI", div_kpiSave : "KPI", div_kpiError : "KPI", div_kpiRequest : "",
-    div_daily : "DAILY", div_top : "TOP", div_request : "", div_error : "ERROR", div_notice : "NOTICE", div_fav : "MY"
+    div_kpiLogin : "KPI", div_kpiSave : "KPI", div_kpiError : "KPI", div_kpiRequest : "REQ",
+    div_daily : "DAILY", div_top : "TOP", div_request : "REQ", div_error : "ERROR", div_notice : "NOTICE", div_fav : "MY"
 };
 
 // 조회 일수 (프로파일 HOME_DAYS)
@@ -420,6 +389,7 @@ this.fn_search = function(sSection)
     if (sSection == "" || sSection == "ERROR") arrOut.push("ds_error=outSelectErrorList");
     if (sSection == "" || sSection == "MY")    arrOut.push("ds_my=outSelectMyProgramList");
     if (sSection == "" || sSection == "NOTICE") arrOut.push("ds_notice=outSelectNoticeList");
+    if (sSection == "" || sSection == "REQ")    arrOut.push("ds_request=outSelectRequestList ds_requestKpi=outSelectRequestKpi");
 
     // 관리자가 아니면 오류 목록은 서버에서 보내지 않음
     if (sSection == "" || sSection == "ERROR") this.ds_error.clearData();
@@ -454,6 +424,7 @@ this.fn_callBack = function(sSvcID, nErrCd, sErrMsg)
     if (bAll || sSection == "ERROR") this.fn_drawError();
     if (bAll || sSection == "MY")    this.fn_drawFav();
     if (bAll || sSection == "NOTICE") this.fn_drawNotice();
+    if (bAll || sSection == "REQ")    this.fn_drawRequest();
 };
 
 
@@ -736,21 +707,27 @@ this.fn_drawError = function()
 };
 
 /**
- * @description  화면 수정요청 현황 (예시 데이터 : 수정요청 테이블 생성 전) + 요약 카드 수정요청
+ * @description  화면 수정사항 요청 카드 + 요약 카드 수정요청 (2026-12-08 실제 데이터)
+ *               - 요약 : 미처리(접수 · 처리중) 건수, 아래 줄 오늘 요청 · 전체 건수
+ *               - 카드 부제 : 관리자(REQ_ADMIN_USER_LIST) 전체 요청 · 그 외 내 요청
  */
 this.fn_drawRequest = function()
 {
-    var ds = this.ds_request, nOpen = 0;
-    for (var r = 0; r < ds.rowcount; r++)
-    {
-        var sCd = ds.getColumn(r, "STATUS_CD");
-        if (sCd == "1" || sCd == "2") nOpen++;
-    }
+    var dsK    = this.ds_requestKpi;
+    var nOpen  = dsK.rowcount > 0 ? (parseInt(dsK.getColumn(0, "OPEN_CNT"), 10)  || 0) : 0;
+    var nToday = dsK.rowcount > 0 ? (parseInt(dsK.getColumn(0, "TODAY_CNT"), 10) || 0) : 0;
+    var nTotal = dsK.rowcount > 0 ? (parseInt(dsK.getColumn(0, "TOTAL_CNT"), 10) || 0) : 0;
 
     var objF = this.div_kpiRequest.form;
     objF.sta_value.set_text(String(nOpen));
     this.fn_placeUnit(objF);
-    objF.sta_delta.set_text("<fc v='#B7791F'><b v='true'>▲ 1</b></fc> 전체 " + ds.rowcount + "건 (예시)");
+    objF.sta_delta.set_text((nToday > 0 ? "<fc v='#B7791F'><b v='true'>▲ " + nToday + "</b></fc> 오늘 요청 · " : "오늘 요청 0 · ") + "전체 " + nTotal + "건");
+
+    // 요청이 있으면 목록에 손가락 커서 (더블클릭 시 화면 열기)
+    this.div_request.form.grd_request.set_cursor(this.ds_request.rowcount > 0 ? "pointer" : "default");
+
+    var bAdmin = this.gfn_isProfileUser("REQ_ADMIN_USER_LIST");
+    this.div_request.form.sta_sub.set_text((bAdmin ? "전체 요청" : "내 요청") + " · 미처리 먼저 · 더블클릭 시 화면 열기");
 };
 
 /**
@@ -870,7 +847,7 @@ this.fn_drawFav = function()
  * 6. 이벤트
  ***************************************************************************************/
 /**
- * @description  카드 새로고침 : 카드에 해당하는 영역만 다시 조회 (예시 데이터 카드는 다시 그리기, 공지사항 NOTICE)
+ * @description  카드 새로고침 : 카드에 해당하는 영역만 다시 조회 (공지사항 NOTICE, 화면 수정사항 요청 REQ)
  */
 this.fn_refresh_onclick = function(obj, e)
 {
@@ -886,7 +863,7 @@ this.fn_refresh_onclick = function(obj, e)
 };
 
 /**
- * @description  더보기 · 이동 : 최근 오류 → 로그정보조회(SYS12010M), 공지사항 → 공지사항 팝업(SYS14010P), 그 외 개발 예정
+ * @description  더보기 · 이동 : 최근 오류 → 로그정보조회(SYS12010M), 공지사항 → 공지사항 팝업(SYS14010P), 화면 수정사항 요청 → 화면수정요청(COM13010M)
  */
 this.fn_more_onclick = function(obj, e)
 {
@@ -900,6 +877,12 @@ this.fn_more_onclick = function(obj, e)
             return;
         }
         this.fn_openNoticePopup({});
+        return;
+    }
+
+    if (objDiv.name == "div_request")
+    {
+        if (!this.fn_openProgram("COM13010M")) this.gfn_msgBox("NM-INF-10000");   // 개발 예정입니다. (메뉴 권한이 없을 때)
         return;
     }
 
@@ -927,6 +910,14 @@ this.fn_kpiError_onclick = function(obj, e)
 this.fn_program_onclick = function(obj, e)
 {
     if (obj.pgmId) this.fn_openProgram(obj.pgmId);
+};
+
+/**
+ * @description  화면 수정사항 요청 더블클릭 : 화면수정요청(COM13010M) 열기
+ */
+this.fn_request_oncelldblclick = function(obj, e)
+{
+    if (!this.fn_openProgram("COM13010M")) this.gfn_msgBox("NM-INF-10000");   // 개발 예정입니다. (메뉴 권한이 없을 때)
 };
 
 

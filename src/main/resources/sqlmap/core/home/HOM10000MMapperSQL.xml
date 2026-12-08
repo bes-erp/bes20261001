@@ -9,6 +9,8 @@
     2026.11.29  Built1  최초 생성
     2026.11.30  Built1  화면별 사용량 TOP 10 → TOP 7, 즐겨찾기 저장(SYS00000M) 제외
     2026.12.04  Built1  공지사항 카드(selectNoticeList) · 로그인 팝업 공지(selectPopupNoticeList) 추가 : bsys.sys_notice
+    2026.12.08  Built1  화면수정사항요청 카드 · 요약 수정요청 (selectRequestList · selectRequestKpi) 추가 : bcom.com_request (요청유형 SCR)
+                        관리자(ADMIN_YN Y, 프로파일 REQ_ADMIN_USER_LIST) : 전체, 그 외 : 내 요청
 -->
 <mapper namespace="HOM10000M">
 
@@ -142,6 +144,43 @@
            and sn.start_date &lt;= trunc(sysdate)
            and (sn.end_date is null or sn.end_date &gt;= trunc(sysdate))
          order by sn.notice_id
+    </select>
+
+    <!-- 화면수정사항요청 요약 : 미처리(접수 · 처리중) · 오늘 요청 · 전체 건수 (관리자 전체, 그 외 내 요청) -->
+    <select id="selectRequestKpi" parameterType="map" resultType="map">
+        select /* HOM10000M.selectRequestKpi */
+               count(case when cr.status_cd in ('1', '2') then 1 end)       as open_cnt
+              ,count(case when cr.req_date &gt;= trunc(sysdate) then 1 end)  as today_cnt
+              ,count(*)                                                      as total_cnt
+          from com_request cr
+         where cr.req_type_cd = 'SCR'
+        <if test='ADMIN_YN != "Y"'>
+           and cr.req_user_id = #{USER_ID}
+        </if>
+    </select>
+
+    <!-- 화면수정사항요청 카드 : 10건 (미처리 먼저, 요청일 최근 순), 관리자 전체 · 그 외 내 요청 -->
+    <select id="selectRequestList" parameterType="map" resultType="map">
+        select /* HOM10000M.selectRequestList */
+               t.*
+          from (select cr.req_id
+                      ,to_char(cr.req_date, 'mm-dd')                                                          as req_date
+                      ,cr.program_id || ' ' || nvl((select min(cm.child_menu_nm)
+                                                       from com_menu cm
+                                                      where cm.child_page_ulr like '%::' || cr.program_id || '.xfdl'), '')   as program_nm
+                      ,nvl((select cu.user_name from com_user cu where cu.user_id = cr.req_user_id), cr.req_user_id)          as req_user
+                      ,cr.req_title                                                                           as title
+                      ,cr.status_cd
+                      ,(select cc.code_nm from com_code cc where cc.code_type = 'REQ_STATUS_CD' and cc.code = cr.status_cd)   as status_nm
+                  from com_request cr
+                 where cr.req_type_cd = 'SCR'
+                <if test='ADMIN_YN != "Y"'>
+                   and cr.req_user_id = #{USER_ID}
+                </if>
+                 order by case when cr.status_cd in ('1', '2') then 0 else 1 end
+                         ,cr.req_date desc
+                         ,cr.req_id desc) t
+         where rownum &lt;= 10
     </select>
 
     <!-- 프로파일 값 조회 (HOME_ADMIN_USER_LIST) -->

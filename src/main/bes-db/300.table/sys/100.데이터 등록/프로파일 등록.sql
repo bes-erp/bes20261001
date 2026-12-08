@@ -332,3 +332,52 @@ values
 ;
 
 commit;
+
+
+-- ------------------------------------------------------------------------------------------------
+-- [추가] 2026.12.08 화면수정요청(COM13010M) 관리자 (이 부분만 실행해도 됨)
+--   REQ_ADMIN_USER_LIST : 관리자 사용자ID (쉼표 구분, * 전체), 로그인 시 화면으로 전달 (init_yn Y)
+--   이미 등록된 경우 값(profile_value)은 바꾸지 않음 → 값 변경은 프로파일등록 화면에서
+-- ------------------------------------------------------------------------------------------------
+-- REQ_ADMIN_USER_LIST : 요청관리자사용자
+merge into sys_profile sp
+using (select 'REQ_ADMIN_USER_LIST' profile_cd from dual) src
+   on (sp.profile_cd = src.profile_cd)
+when matched then update set
+       sp.profile_name = '요청관리자사용자'
+      ,sp.init_yn      = 'Y'
+      ,sp.remark       = '화면수정요청(COM13010M) 관리자 사용자ID, 쉼표(,) 구분, * : 전체 사용자 / 모든 요청 수정 · 삭제, [반려] · [다시 열기], 홈 화면 수정사항 요청 카드 전체 요청'
+      ,sp.update_date  = sysdate
+      ,sp.update_by    = 'ADMIN'
+when not matched then insert
+      (profile_cd, profile_name, profile_value, init_yn, remark, create_date, create_by, update_date, update_by)
+values
+      ('REQ_ADMIN_USER_LIST', '요청관리자사용자', 'ADMIN', 'Y', '화면수정요청(COM13010M) 관리자 사용자ID, 쉼표(,) 구분, * : 전체 사용자 / 모든 요청 수정 · 삭제, [반려] · [다시 열기], 홈 화면 수정사항 요청 카드 전체 요청', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+commit;
+
+
+-- ------------------------------------------------------------------------------------------------
+-- [추가] 2026.12.08 화면수정요청(COM13010M) 개발자 (이 부분만 실행해도 됨)
+--   REQ_DEV_USER_LIST : 개발자 사용자ID (쉼표 구분, * 전체), 로그인 시 화면으로 전달 (init_yn Y)
+--   값은 프로파일등록 화면에서 팀원 ID 추가 (예 : ADMIN,USER01,USER02) → 다시 로그인
+--   이미 등록된 경우 값(profile_value)은 바꾸지 않음
+-- ------------------------------------------------------------------------------------------------
+-- REQ_DEV_USER_LIST : 요청개발자사용자
+merge into sys_profile sp
+using (select 'REQ_DEV_USER_LIST' profile_cd from dual) src
+   on (sp.profile_cd = src.profile_cd)
+when matched then update set
+       sp.profile_name = '요청개발자사용자'
+      ,sp.init_yn      = 'Y'
+      ,sp.remark       = '화면수정요청(COM13010M) 개발자 사용자ID, 쉼표(,) 구분, * : 전체 사용자 / 접수 요청 [담당하기] → 담당자 = 본인, 완료예정일 · 처리내용 입력, [완료] · [담당취소] (관리자 REQ_ADMIN_USER_LIST 는 자동 포함)'
+      ,sp.update_date  = sysdate
+      ,sp.update_by    = 'ADMIN'
+when not matched then insert
+      (profile_cd, profile_name, profile_value, init_yn, remark, create_date, create_by, update_date, update_by)
+values
+      ('REQ_DEV_USER_LIST', '요청개발자사용자', 'ADMIN', 'Y', '화면수정요청(COM13010M) 개발자 사용자ID, 쉼표(,) 구분, * : 전체 사용자 / 접수 요청 [담당하기] → 담당자 = 본인, 완료예정일 · 처리내용 입력, [완료] · [담당취소] (관리자 REQ_ADMIN_USER_LIST 는 자동 포함)', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+commit;

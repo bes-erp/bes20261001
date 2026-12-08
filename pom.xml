@@ -55,7 +55,8 @@
 		<p6spy.scope>provided</p6spy.scope>
 		<!-- 2026.12.07 :: 리포트(재스퍼) 라이브러리 : 7.0.x 최신 정식 (Java 17 기준, PDF 는 OpenPDF 사용 · itext 2.1.7 미사용)
 		     양식(jrxml)은 Jaspersoft Studio 7.x 로 작성 (6.x 양식과 형식이 다름). 버전 변경 시 아래 한 줄만 교체 -->
-		<jasperreports.version>7.0.3</jasperreports.version>
+		<!-- 2026.12.08 :: 7.0.3 → 7.1.1 (현재 최신 정식, Jaspersoft Studio 도 7.1.1 로 맞춤 : 서버와 Studio 버전 같게) -->
+		<jasperreports.version>7.1.1</jasperreports.version>
 		
 		<!-- Eclipse(m2e-wtp) 전용: Update Project 시 Context Root를 built1로 고정 -->
 		<m2eclipse.wtp.contextRoot>built1</m2eclipse.wtp.contextRoot>
