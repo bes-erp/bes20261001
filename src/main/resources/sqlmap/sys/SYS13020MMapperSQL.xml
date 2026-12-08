@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+                     "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!--
+    배치이력조회(SYS13020M) SQL : bsys.sys_batch_run (배치 실행 이력, 엔진이 기록)
+    - 조회기간(FROM_DATE ~ TO_DATE, yyyyMMdd) 필수 : 시작일시(start_date) 인덱스(ix02) 사용
+    - 배치를 삭제해도 이력의 배치명(실행 당시)으로 조회
+    2026.12.08  Built1  최초 생성
+-->
+<mapper namespace="SYS13020M">
+
+    <!-- 배치 실행 이력 : 최근 순 -->
+    <select id="selectBatchRunList" parameterType="map" resultType="map">
+        select /* SYS13020M.selectBatchRunList */
+               sbr.run_id                                                          as "RUN_ID"
+              ,to_char(sbr.start_date, 'YYYY-MM-DD HH24:MI:SS')                    as "START_DATE"
+              ,to_char(sbr.end_date,   'YYYY-MM-DD HH24:MI:SS')                    as "END_DATE"
+              ,sbr.batch_id                                                        as "BATCH_ID"
+              ,nvl(sb.batch_name, sbr.batch_name)                                  as "BATCH_NAME"
+              ,case when sb.batch_id is null then 'Y' else 'N' end                 as "DELETED_YN"
+              ,sbr.run_type_cd                                                     as "RUN_TYPE_CD"
+              ,decode(sbr.run_type_cd, 'SCHEDULE', '스케줄', 'MANUAL', '수동', 'MISFIRE', '놓친 실행', sbr.run_type_cd) as "RUN_TYPE_NM"
+              ,sbr.status_cd                                                       as "STATUS_CD"
+              ,decode(sbr.status_cd, 'R', '실행중', 'S', '성공', 'F', '실패', 'K', '건너뜀', sbr.status_cd) as "STATUS_NM"
+              ,sbr.process_cnt                                                     as "PROCESS_CNT"
+              ,sbr.elapsed_ms                                                      as "ELAPSED_MS"
+              ,round(sbr.elapsed_ms / 1000, 1)                                     as "ELAPSED_SEC"
+              ,sbr.result_msg                                                      as "RESULT_MSG"
+              ,sbr.error_msg                                                       as "ERROR_MSG"
+              ,sbr.exec_param                                                      as "EXEC_PARAM"
+              ,sbr.run_user                                                        as "RUN_USER"
+              ,cu.user_name                                                        as "RUN_USER_NAME"
+          from sys_batch_run sbr
+          left outer join sys_batch sb
+            on sb.batch_id = sbr.batch_id
+          left outer join com_user cu
+            on cu.user_id = sbr.run_user
+         where sbr.start_date >= to_date(#{FROM_DATE}, 'YYYYMMDD')
+           and sbr.start_date &lt;  to_date(#{TO_DATE}, 'YYYYMMDD') + 1
+        <!-- 배치ID · 배치명 포함 -->
+        <if test='BATCH_TXT != null and BATCH_TXT != ""'>
+           and (upper(sbr.batch_id) like '%' || upper(trim(#{BATCH_TXT})) || '%'
+             or nvl(sb.batch_name, sbr.batch_name) like '%' || trim(#{BATCH_TXT}) || '%')
+        </if>
+        <if test='RUN_TYPE_CD != null and RUN_TYPE_CD != ""'>
+           and sbr.run_type_cd = #{RUN_TYPE_CD}
+        </if>
+        <if test='STATUS_CD != null and STATUS_CD != ""'>
+           and sbr.status_cd = #{STATUS_CD}
+        </if>
+        <!-- 실행자ID 앞부분 일치 (대문자, 자동 실행 : BATCH) -->
+        <if test='RUN_USER != null and RUN_USER != ""'>
+           and sbr.run_user like upper(trim(#{RUN_USER})) || '%'
+        </if>
+         order by sbr.run_id desc
+    </select>
+
+</mapper>

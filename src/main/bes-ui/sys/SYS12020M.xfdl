@@ -51,7 +51,7 @@
             </Layout>
           </Layouts>
         </Div>
-        <Grid id="grd_log" taborder="7" left="10" top="div_title:0" right="10" height="226" scrollbarsize="16" binddataset="ds_log" selecttype="row" autofittype="none" oncelldblclick="fn_grd_oncelldblclick" cssclass="font_WF_grid">
+        <Grid id="grd_log" taborder="7" left="10" top="div_title:0" right="10" height="243" binddataset="ds_log" selecttype="row" autofittype="none" oncelldblclick="fn_grd_oncelldblclick" cssclass="font_WF_grid">
           <Formats>
             <Format id="default">
               <Columns>
@@ -160,6 +160,7 @@
  * 2026-12-02        Built1            최초작성 (로그정보조회 SYS12010M 전체 기능 복사, 서버 sys/SYS12020M : 공통 서비스 패턴 A)
  *                                     조회 · 백업 데이터 포함 · 로그 상세 · 결과 배지 · 목록 높이 자동 · 조회기간 기본값(오늘 - 3일) 동일
  * 2026-12-02        Built1            화면 크기 1007 × 720 → 1080 × 705 (1280 × 960 기준 work 영역)
+ * 2026-12-08        Built1            로그 목록 가로 스크롤바가 아래 제목과 겹침 : 높이 자동 조정(fn_fitGridHeight) 제거, 사용자등록처럼 고정 높이 243 (머리글 + 7행 + 테두리 + 가로 스크롤바 17, 기본 두께)
  ***************************************************************************************/
 
 
@@ -177,8 +178,6 @@ this.fv_maxDays = 31;
 // 기본 조회기간 : 오늘 - fv_defaultDays 일 ~ 오늘
 this.fv_defaultDays = 3;
 
-// 로그 목록 표시 행 수 (fn_fitGridHeight)
-this.fv_gridRows = 7;
 
 
 /***************************************************************************************
@@ -208,9 +207,6 @@ this.fn_init = function(obj:Form, e:nexacro.LoadEventInfo)
     // 그리드 컬럼을 화면 폭에 맞춤 (No 고정, 화면이 좁으면 가로 스크롤)
     this.gfn_gridFitCol(this.grd_log, [0]);
 
-    // 목록 높이 : 7행이 가리지 않도록 가로 스크롤바 유무에 맞춰 조정 (그리드 크기 변경 시마다)
-    this.grd_log.addEventHandler("onsize", this.fn_fitGridHeight, this);
-    this.fn_fitGridHeight();
 
     // 필수항목 * 붉은색 표기
     this.gfn_essential(this);
@@ -329,8 +325,6 @@ this.fn_callBack = function(sSvcID, nErrCd, sErrMsg)
             // 목록 건수 갱신 + 조회 결과 없음 안내
             this.gfn_gridSearchAfter(this.grd_log, this.div_title.form.sta_titleCnt);
 
-            // 세로 스크롤바가 생기면 가로 폭이 줄어 가로 스크롤바가 생길 수 있으므로 높이 다시 맞춤
-            this.fn_fitGridHeight();
 
             // 상세 영역 제목 (선택 로그)
             this.fn_setDetailTitle();
@@ -421,26 +415,6 @@ this.fn_addDays = function(sYmd, nDays)
     var n = d.getDate();
 
     return String(d.getFullYear()) + (m < 10 ? "0" : "") + m + (n < 10 ? "0" : "") + n;
-};
-
-
-/**
- * @description  로그 목록 높이 : 머리글 + fv_gridRows 행이 가리지 않게
- *               - 컬럼 폭 합계가 그리드 안쪽 폭보다 크면 가로 스크롤바(16)가 생기므로 그만큼 높임
- *               - 넓은 화면(가로 스크롤바 없음)에서 8번째 행이 반쯤 보이던 문제 해결
- *               - 높이가 바뀌면 아래 로그 상세가 따라 이동 (top="grd_log:5")
- */
-this.fn_fitGridHeight = function()
-{
-    var objGrd = this.grd_log;
-    var nColW  = 0;
-
-    for (var i = 0; i < objGrd.getFormatColCount(); i++) nColW += parseInt(objGrd.getFormatColSize(i), 10) || 0;
-
-    var nInner = objGrd.getOffsetWidth() - 2 - (this.ds_log.rowcount > this.fv_gridRows ? 16 : 0);   // 테두리, 세로 스크롤바
-    var nH     = 28 + (28 * this.fv_gridRows) + 2 + (nColW > nInner ? 16 : 0);                       // 머리글 + 행 + 테두리 + 가로 스크롤바
-
-    if (objGrd.getOffsetHeight() != nH) objGrd.set_height(nH);
 };
 
 

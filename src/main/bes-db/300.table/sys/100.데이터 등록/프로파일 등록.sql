@@ -332,3 +332,41 @@ values
 ;
 
 commit;
+
+-- ------------------------------------------------------------------------------------------------
+-- [추가] 2026.12.08 배치 (배치설정 SYS13010M · 자바 배치 엔진, 이 부분만 실행해도 됨)
+--   이미 등록된 경우 값(profile_value)은 바꾸지 않음 → 값 변경은 프로파일등록 화면에서
+-- ------------------------------------------------------------------------------------------------
+-- BATCH_THREAD_CNT : 배치실행스레드수
+merge into sys_profile sp
+using (select 'BATCH_THREAD_CNT' profile_cd from dual) src
+   on (sp.profile_cd = src.profile_cd)
+when matched then update set
+       sp.profile_name = '배치실행스레드수'
+      ,sp.init_yn      = 'N'
+      ,sp.remark       = '동시에 실행할 수 있는 배치 수 (1 ~ 10, 미등록 · 범위 밖이면 3), 톰캣 재시작 후 적용'
+      ,sp.update_date  = sysdate
+      ,sp.update_by    = 'ADMIN'
+when not matched then insert
+      (profile_cd, profile_name, profile_value, init_yn, remark, create_date, create_by, update_date, update_by)
+values
+      ('BATCH_THREAD_CNT', '배치실행스레드수', '3', 'N', '동시에 실행할 수 있는 배치 수 (1 ~ 10, 미등록 · 범위 밖이면 3), 톰캣 재시작 후 적용', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- BATCH_RUN_KEEP_DAYS : 배치이력보관일수
+merge into sys_profile sp
+using (select 'BATCH_RUN_KEEP_DAYS' profile_cd from dual) src
+   on (sp.profile_cd = src.profile_cd)
+when matched then update set
+       sp.profile_name = '배치이력보관일수'
+      ,sp.init_yn      = 'N'
+      ,sp.remark       = '배치 실행 이력(sys_batch_run) 보관 일수, 지나면 로그 백업 배치(SYS_LOG_BACKUP)가 삭제 (일 단위)'
+      ,sp.update_date  = sysdate
+      ,sp.update_by    = 'ADMIN'
+when not matched then insert
+      (profile_cd, profile_name, profile_value, init_yn, remark, create_date, create_by, update_date, update_by)
+values
+      ('BATCH_RUN_KEEP_DAYS', '배치이력보관일수', '90', 'N', '배치 실행 이력(sys_batch_run) 보관 일수, 지나면 로그 백업 배치(SYS_LOG_BACKUP)가 삭제 (일 단위)', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+commit;

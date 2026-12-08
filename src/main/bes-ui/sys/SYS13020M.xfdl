@@ -1,0 +1,523 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<FDL version="2.1">
+  <Form id="SYS13020M" width="1080" height="705" titletext="배치이력조회" onload="fn_init">
+    <Layouts>
+      <Layout height="705" mobileorientation="landscape" width="1080">
+        <Static id="sta_margin_left" taborder="0" text="10" left="0" top="0" width="10" height="705" background="aqua" textAlign="center" visible="false"/>
+        <Static id="sta_margin_top" taborder="1" text="10" left="0" top="0" width="1080" height="10" background="aqua" textAlign="center" visible="false"/>
+        <Static id="sta_margin_right" taborder="2" text="10" left="1070" top="0" width="10" height="705" background="aqua" textAlign="center" visible="false"/>
+        <Static id="sta_margin_bottom" taborder="3" text="10" left="0" top="695" width="1080" height="10" background="aqua" textAlign="center" visible="false"/>
+        <Div id="div_com" taborder="4" text="28" left="10" top="sta_margin_top:0" height="28" right="10">
+          <Layouts>
+            <Layout>
+              <Static id="sta_title" taborder="0" text="배치이력조회" left="29" top="2" width="229" height="24" cssclass="font_WF_title" fittocontents="width"/>
+              <Button id="btn_pageTitle" taborder="1" left="0" top="2" width="24" height="24" onclick="nfn_searchOpen_onclick" cssclass="btn_WF_pageTitle"/>
+            </Layout>
+          </Layouts>
+        </Div>
+        <Div id="div_search" taborder="5" left="10" top="div_com:5" height="68" background="#EEF2F9" right="10" formscrolltype="none" formscrollbartype="none" text="" border="1px solid #D5DEEA">
+          <Layouts>
+            <Layout>
+              <Static id="sta_marginTop" taborder="20" text="8" background="aqua" textAlign="center" visible="false" height="8" left="0" top="0" right="0"/>
+              <Static id="sta_marginBottom" taborder="21" text="8" background="aqua" textAlign="center" visible="false" left="0" right="0" height="8" top="60"/>
+              <Static id="sta_margin_left" taborder="22" text="10" left="0" top="0" width="10" background="aqua" textAlign="center" visible="false" bottom="0"/>
+              <Static id="sta_period" taborder="0" text="*조회기간" left="sta_margin_left:0" top="8" width="80" height="24" verticalAlign="middle" textAlign="right" cssclass="font_WF"/>
+              <Calendar id="cal_from" taborder="1" left="sta_period:5" top="8" width="120" height="24" dateformat="yyyy-MM-dd" editformat="yyyy-MM-dd" cssclass="font_WF"/>
+              <Static id="sta_tilde" taborder="2" text="~" left="cal_from:0" top="8" width="16" height="24" verticalAlign="middle" textAlign="center" cssclass="font_WF"/>
+              <Calendar id="cal_to" taborder="3" left="sta_tilde:0" top="8" width="120" height="24" dateformat="yyyy-MM-dd" editformat="yyyy-MM-dd" cssclass="font_WF"/>
+              <Static id="sta_batch_txt" taborder="4" text="배치" left="cal_to:10" top="8" width="80" height="24" verticalAlign="middle" textAlign="right" cssclass="font_WF"/>
+              <Edit id="edt_batch_txt" taborder="5" left="sta_batch_txt:5" top="8" width="110" height="24" maxlength="200" cssclass="font_WF" onkeyup="fn_search_onkeyup" displaynulltext="배치ID 또는 배치명"/>
+              <Static id="sta_run_type_cd" taborder="6" text="실행구분" left="edt_batch_txt:10" top="8" width="80" height="24" verticalAlign="middle" textAlign="right" cssclass="font_WF"/>
+              <Combo id="cbo_run_type_cd" taborder="7" left="sta_run_type_cd:5" top="8" width="110" height="24" innerdataset="ds_cbo_run_type" codecolumn="CODE" datacolumn="CODE_NM" cssclass="font_WF" text=""/>
+              <Static id="sta_status_cd" taborder="8" text="결과" left="sta_margin_left:0" top="36" width="80" height="24" verticalAlign="middle" textAlign="right" cssclass="font_WF"/>
+              <Combo id="cbo_status_cd" taborder="9" left="sta_status_cd:5" top="36" width="120" height="24" innerdataset="ds_cbo_status" codecolumn="CODE" datacolumn="CODE_NM" cssclass="font_WF" text=""/>
+              <Static id="sta_run_user" taborder="10" text="실행자ID" left="cal_to:10" top="36" width="80" height="24" verticalAlign="middle" textAlign="right" cssclass="font_WF"/>
+              <Edit id="edt_run_user" taborder="11" left="sta_run_user:5" top="36" width="110" height="24" maxlength="50" inputmode="upper" cssclass="font_WF" onkeyup="fn_search_onkeyup" displaynulltext="자동 실행 : BATCH"/>
+              <Button id="btn_searchClear" taborder="16" text="초기화" top="8" height="24" width="68" right="4" tooltiptext="초기화" onclick="fn_searchClear" cssclass="btn_WF_searchClear"/>
+              <Button id="btn_search" taborder="15" text="조회" top="8" height="24" width="68" right="btn_searchClear:2" tooltiptext="조회" onclick="fn_search" cssclass="btn_WF_search"/>
+            </Layout>
+          </Layouts>
+        </Div>
+        <Div id="div_title" taborder="6" text="32" left="10" top="div_search:5" height="32" right="10">
+          <Layouts>
+            <Layout>
+              <Button id="btn_gridTitle" taborder="0" left="0" top="4" width="24" height="24" cssclass="btn_WF_gridTitle"/>
+              <Static id="sta_gridTitle" taborder="1" text="실행 이력" left="btn_gridTitle:5" top="4" width="68" height="24" cssclass="font_WF_listTitle" fittocontents="width" verticalAlign="middle"/>
+              <Static id="sta_titleCnt" taborder="2" text="| 0건" left="sta_gridTitle:4" top="4" width="40" height="24" cssclass="font_WF_titleCnt" fittocontents="width" verticalAlign="middle"/>
+              <Button id="btn_excel_down" taborder="3" text="엑셀다운로드" top="4" width="100" height="24" right="4" tooltiptext="조회한 실행 이력 엑셀다운로드" onclick="fn_excel_down" cssclass="btn_WF_excelDown"/>
+            </Layout>
+          </Layouts>
+        </Div>
+        <Grid id="grd_run" taborder="7" left="10" top="div_title:0" right="10" height="243" binddataset="ds_run" selecttype="row" autofittype="none" oncelldblclick="fn_grd_oncelldblclick" cssclass="font_WF_grid">
+          <Formats>
+            <Format id="default">
+              <Columns>
+                <Column size="44"/>
+                <Column size="140"/>
+                <Column size="140"/>
+                <Column size="140"/>
+                <Column size="170"/>
+                <Column size="70"/>
+                <Column size="50"/>
+                <Column size="70"/>
+                <Column size="60"/>
+                <Column size="80"/>
+                <Column size="70"/>
+                <Column size="70"/>
+              </Columns>
+              <Rows>
+                <Row size="28" band="head"/>
+                <Row size="28"/>
+              </Rows>
+              <Band id="head">
+                <Cell text="No"/>
+                <Cell col="1" text="시작일시"/>
+                <Cell col="2" text="종료일시"/>
+                <Cell col="3" text="배치ID"/>
+                <Cell col="4" text="배치명"/>
+                <Cell col="5" text="실행구분"/>
+                <Cell col="6" text="결과"/>
+                <Cell col="7" text="처리 건수"/>
+                <Cell col="8" text="소요(초)"/>
+                <Cell col="9" text="실행자ID"/>
+                <Cell col="10" text="실행자명"/>
+                <Cell col="11" text="실행ID"/>
+              </Band>
+              <Band id="body">
+                <Cell text="expr:currow+1" textAlign="center"/>
+                <Cell col="1" text="bind:START_DATE" textAlign="center"/>
+                <Cell col="2" text="bind:END_DATE" textAlign="center"/>
+                <Cell col="3" text="bind:BATCH_ID" textAlign="center"/>
+                <Cell col="4" text="expr:(BATCH_NAME || '') + (DELETED_YN == 'Y' ? ' (삭제됨)' : '')" textAlign="left" tooltiptext="bind:BATCH_NAME"/>
+                <Cell col="5" text="bind:RUN_TYPE_NM" textAlign="center"/>
+                <Cell col="6" displaytype="expr:STATUS_CD == 'S' || STATUS_CD == 'F' ? 'imagecontrol' : 'normal'" text="expr:STATUS_CD == 'S' ? 'theme://bes_image/gridData/grd_success.png' : (STATUS_CD == 'F' ? 'theme://bes_image/gridData/grd_fail.png' : STATUS_NM)" textAlign="center" tooltiptext="bind:STATUS_NM"/>
+                <Cell col="7" text="bind:PROCESS_CNT" displaytype="number" textAlign="right"/>
+                <Cell col="8" text="bind:ELAPSED_SEC" textAlign="right"/>
+                <Cell col="9" text="bind:RUN_USER" textAlign="center"/>
+                <Cell col="10" text="bind:RUN_USER_NAME" textAlign="left"/>
+                <Cell col="11" text="bind:RUN_ID" textAlign="center"/>
+              </Band>
+            </Format>
+          </Formats>
+        </Grid>
+        <Div id="div_titleDetail" taborder="8" text="32" left="10" top="grd_run:5" height="32" right="10">
+          <Layouts>
+            <Layout>
+              <Button id="btn_gridTitle" taborder="0" left="0" top="4" width="24" height="24" cssclass="btn_WF_gridTitle"/>
+              <Static id="sta_gridTitle" taborder="1" text="실행 상세" left="btn_gridTitle:5" top="4" width="68" height="24" cssclass="font_WF_listTitle" fittocontents="width" verticalAlign="middle"/>
+              <Static id="sta_selRun" taborder="2" text="" left="sta_gridTitle:8" top="4" width="300" height="24" cssclass="font_WF_titleCnt" fittocontents="width" verticalAlign="middle"/>
+            </Layout>
+          </Layouts>
+        </Div>
+        <Div id="div_detail" taborder="9" left="10" top="div_titleDetail:0" right="10" bottom="10" formscrolltype="none" formscrollbartype="none" text="" border="1px solid #D5DEEA">
+          <Layouts>
+            <Layout>
+              <Static id="sta_result_msg" taborder="0" text="결과 메시지" left="10" top="8" width="200" height="22" verticalAlign="middle" cssclass="font_WF_listTitle"/>
+              <TextArea id="txa_result_msg" taborder="1" left="10" top="sta_result_msg:2" width="45%" bottom="10" readonly="true" wordWrap="char" cssclass="font_WF"/>
+              <Static id="sta_exec_param" taborder="2" text="파라미터" left="txa_result_msg:10" top="8" width="200" height="22" verticalAlign="middle" cssclass="font_WF_listTitle"/>
+              <Edit id="edt_exec_param" taborder="3" left="txa_result_msg:10" top="sta_exec_param:2" right="10" height="24" readonly="true" cssclass="font_WF"/>
+              <Static id="sta_error_msg" taborder="4" text="오류 메시지" left="txa_result_msg:10" top="edt_exec_param:6" width="200" height="22" verticalAlign="middle" cssclass="font_WF_listTitle"/>
+              <TextArea id="txa_error_msg" taborder="5" left="txa_result_msg:10" top="sta_error_msg:2" right="10" bottom="10" readonly="true" wordWrap="char" cssclass="font_WF" color="#C0392B"/>
+            </Layout>
+          </Layouts>
+        </Div>
+        <Grid id="grd_excel" taborder="99" left="10" top="10" width="400" height="100" binddataset="ds_run" visible="false" autofittype="none">
+          <Formats>
+            <Format id="default">
+              <Columns>
+                <Column size="140"/>
+                <Column size="140"/>
+                <Column size="140"/>
+                <Column size="170"/>
+                <Column size="70"/>
+                <Column size="60"/>
+                <Column size="70"/>
+                <Column size="60"/>
+                <Column size="80"/>
+                <Column size="80"/>
+                <Column size="200"/>
+                <Column size="300"/>
+                <Column size="300"/>
+              </Columns>
+              <Rows>
+                <Row size="24" band="head"/>
+                <Row size="24"/>
+              </Rows>
+              <Band id="head">
+                <Cell text="시작일시"/>
+                <Cell col="1" text="종료일시"/>
+                <Cell col="2" text="배치ID"/>
+                <Cell col="3" text="배치명"/>
+                <Cell col="4" text="실행구분"/>
+                <Cell col="5" text="결과"/>
+                <Cell col="6" text="처리 건수"/>
+                <Cell col="7" text="소요(초)"/>
+                <Cell col="8" text="실행자ID"/>
+                <Cell col="9" text="실행자명"/>
+                <Cell col="10" text="파라미터"/>
+                <Cell col="11" text="결과 메시지"/>
+                <Cell col="12" text="오류 메시지"/>
+              </Band>
+              <Band id="body">
+                <Cell text="bind:START_DATE"/>
+                <Cell col="1" text="bind:END_DATE"/>
+                <Cell col="2" text="bind:BATCH_ID"/>
+                <Cell col="3" text="bind:BATCH_NAME"/>
+                <Cell col="4" text="bind:RUN_TYPE_NM"/>
+                <Cell col="5" text="bind:STATUS_NM"/>
+                <Cell col="6" text="bind:PROCESS_CNT"/>
+                <Cell col="7" text="bind:ELAPSED_SEC"/>
+                <Cell col="8" text="bind:RUN_USER"/>
+                <Cell col="9" text="bind:RUN_USER_NAME"/>
+                <Cell col="10" text="bind:EXEC_PARAM"/>
+                <Cell col="11" text="bind:RESULT_MSG"/>
+                <Cell col="12" text="bind:ERROR_MSG"/>
+              </Band>
+            </Format>
+          </Formats>
+        </Grid>
+      </Layout>
+    </Layouts>
+    <Script type="xscript5.1"><![CDATA[/***************************************************************************************
+ * 프로젝트        : Built1 Enterprise System 구축 프로젝트
+ * 업무구분        : 시스템관리
+ * 파일명          : SYS13020M.xfdl
+ * 작성자          : Built1
+ * 작성일          : 2026-12-08
+ *
+ * 화면            : 배치이력조회
+ * 설명            : 배치 실행 이력(bsys.sys_batch_run) 조회 (조회 전용, 이력은 배치 엔진이 기록)
+ *                   - 위 : 실행 이력 목록, 아래 : 선택한 실행의 결과 메시지 · 파라미터 · 오류 메시지
+ *                   - 조회기간 필수 · 최대 31일 (로그정보조회 SYS12010M 과 같은 구성)
+ *                   - 보관 기간(프로파일 BATCH_RUN_KEEP_DAYS, 기본 90일)이 지난 이력은 로그 백업 배치가 삭제
+ *---------------------------------------------------------------------------------------
+ * 변경일            변경자            변경내역
+ *---------------------------------------------------------------------------------------
+ * 2026-12-08        Built1            최초작성 (로그정보조회 SYS12010M 기준 위 / 아래, 결과 아이콘 같음)
+ * 2026-12-08        Built1            실행 이력 가로 스크롤바가 실행 상세 제목과 겹침 : 목록 높이 계산에 실제 스크롤바 두께 사용 (사용자등록과 같은 기본 두께 17)
+ * 2026-12-08        Built1            실행 이력 가로 스크롤바가 아래 제목과 겹침 : 높이 자동 조정(fn_fitGridHeight) 제거, 사용자등록처럼 고정 높이 271 (머리글 + 8행 + 테두리 + 가로 스크롤바 17, 기본 두께)
+ * 2026-12-08        Built1            실행 이력 7행으로 축소 (높이 271 → 243), 실행 상세 영역 28 높아짐 (결과 · 오류 메시지 넓게)
+ ***************************************************************************************/
+
+
+/***************************************************************************************
+ * 1. 폼 변수
+ ***************************************************************************************/
+
+// 서버 URL 접두어 : [업무구분ID]/[프로그램ID]/ (SYS13020MController)
+this.fv_svcUrl      = "svcUrl::sys/SYS13020M/";
+
+// 최대 조회 기간 (일) : 서버 SYS13020MController.MAX_SEARCH_DAYS 와 같은 값
+this.fv_maxDays     = 31;
+
+// 기본 조회기간 : 오늘 - fv_defaultDays 일 ~ 오늘
+this.fv_defaultDays = 7;
+
+
+
+/***************************************************************************************
+ * 2. 폼 오픈
+ ***************************************************************************************/
+/**
+ * @description  화면 초기화
+ *               - 조회조건 표준 배치(2줄), 공통코드(실행구분 · 결과 : 전체 포함), 기본 조회기간(오늘 - 7일 ~ 오늘)
+ *               - 목록 건수 0건, 필수 항목 * 표시 후 바로 조회
+ * @event        Form : onload
+ * @see          gfn_searchLayout, gfn_getCode, gfn_gridFitCol, gfn_essential
+ */
+this.fn_init = function(obj:Form, e:nexacro.LoadEventInfo)
+{
+    // 화면 제목 옆 프로그램ID 표시
+    this.gfn_showProgramId(this);
+
+    // 조회조건 표준 배치 (한 줄 3칸 균등 2줄, 조회기간 From ~ To)
+    this.gfn_searchLayout(this.div_search, [["sta_period", "cal_from", "sta_tilde", "cal_to"], ["sta_batch_txt", "edt_batch_txt"], ["sta_run_type_cd", "cbo_run_type_cd"],
+                                             ["sta_status_cd", "cbo_status_cd"], ["sta_run_user", "edt_run_user"]]);
+
+    // 공통코드 (전체 포함)
+    this.gfn_getCode(this, "ds_cbo_run_type", "BATCH_RUN_TYPE_CD", "", "Y");
+    this.gfn_getCode(this, "ds_cbo_status"  , "BATCH_STATUS_CD"  , "", "Y");
+
+    // 조회조건 기본값
+    this.fn_setDefaultSearch();
+
+    // 목록 건수 · 그리드 맞춤 (No 고정, 배치명만 늘어남)
+    this.gfn_setRowCount(this.ds_run, this.div_title.form.sta_titleCnt);
+    this.gfn_gridFitCol(this.grd_run, [0, 1, 2, 3, 5, 6, 7, 8, 9, 10, 11]);
+
+
+    // 필수항목 * 붉은색 표기
+    this.gfn_essential(this);
+
+    this.fn_search();
+};
+
+
+/***************************************************************************************
+ * 3. 공통 버튼
+ ***************************************************************************************/
+/**
+ * @description  조회 : 조회기간 확인 후 실행 이력 조회
+ * @event        div_search.btn_search : onclick
+ */
+this.fn_search = function(obj, e)
+{
+    var objSearch = this.div_search.form;
+
+    if (!this.fn_validateSearch()) return;
+
+    this.ds_search.clearData();
+    var nRow = this.ds_search.addRow();
+    this.ds_search.setColumn(nRow, "FROM_DATE"  , String(objSearch.cal_from.value).substr(0, 8));
+    this.ds_search.setColumn(nRow, "TO_DATE"    , String(objSearch.cal_to.value).substr(0, 8));
+    this.ds_search.setColumn(nRow, "BATCH_TXT"  , objSearch.edt_batch_txt.value);
+    this.ds_search.setColumn(nRow, "RUN_TYPE_CD", objSearch.cbo_run_type_cd.value);
+    this.ds_search.setColumn(nRow, "STATUS_CD"  , objSearch.cbo_status_cd.value);
+    this.ds_search.setColumn(nRow, "RUN_USER"   , objSearch.edt_run_user.value);
+
+    this.gfn_transaction("selectBatchRunList", this.fv_svcUrl + "selectBatchRunList.do", "inSearch=ds_search", "ds_run=outSelectBatchRunList", "", "fn_callBack");
+};
+
+
+/**
+ * @description  조회초기화 : 조회기간 기본값 (오늘 - 7일 ~ 오늘)
+ * @event        div_search.btn_searchClear : onclick
+ */
+this.fn_searchClear = function(obj, e)
+{
+    this.fn_setDefaultSearch();
+};
+
+
+/***************************************************************************************
+ * 4. 추가 공통 버튼
+ ***************************************************************************************/
+/**
+ * @description  엑셀다운로드 : 조회한 실행 이력 (결과 · 메시지 포함, 숨김 그리드 grd_excel)
+ * @event        div_title.btn_excel_down : onclick
+ * @see          gfn_excelExport
+ */
+this.fn_excel_down = function(obj, e)
+{
+    if (this.ds_run.rowcount == 0)
+    {
+        this.gfn_msgBox("NM-ALT-10030");   // 조회된 데이터가 없습니다.
+        return;
+    }
+    this.gfn_excelExport(this.grd_excel, "", "배치이력");
+};
+
+
+/***************************************************************************************
+ * 5. 콜백
+ ***************************************************************************************/
+/**
+ * @description  트랜잭션 콜백 : 건수 갱신 · 결과 없음 안내, 목록 높이 다시 맞춤, 상세 제목
+ */
+this.fn_callBack = function(sSvcID, nErrCd, sErrMsg)
+{
+    if (nErrCd < 0)
+    {
+        this.gfn_msgBox("NM-ERR-10030", [sErrMsg]);   // 처리 중 오류가 발생했습니다. {1}
+        return;
+    }
+
+    if (sSvcID == "selectBatchRunList")
+    {
+        this.gfn_gridSearchAfter(this.grd_run, this.div_title.form.sta_titleCnt);
+        this.fn_setDetailTitle();
+    }
+};
+
+
+/***************************************************************************************
+ * 7. 기타 함수
+ ***************************************************************************************/
+/**
+ * @description  조회기간 검증 : 필수 (NM-ALT-10010), 시작 &lt;= 종료 (NM-ALT-10170), 최대 31일 (NM-ALT-10180)
+ * @return       {Boolean} true : 통과
+ */
+this.fn_validateSearch = function()
+{
+    var objSearch = this.div_search.form;
+    var sFrom     = objSearch.cal_from.value;
+    var sTo       = objSearch.cal_to.value;
+
+    if (this.gfn_isNull(sFrom) || this.gfn_isNull(sTo))
+    {
+        this.gfn_msgBox("NM-ALT-10010", ["조회기간"]);   // {1} 항목은 필수입니다.
+        (this.gfn_isNull(sFrom) ? objSearch.cal_from : objSearch.cal_to).setFocus();
+        return false;
+    }
+
+    sFrom = String(sFrom).substr(0, 8);
+    sTo   = String(sTo).substr(0, 8);
+
+    if (sFrom > sTo)
+    {
+        this.gfn_msgBox("NM-ALT-10170");   // 시작일자가 종료일자보다 늦을 수 없습니다.
+        objSearch.cal_from.setFocus();
+        return false;
+    }
+
+    if (this.fn_dayDiff(sFrom, sTo) + 1 > this.fv_maxDays)
+    {
+        this.gfn_msgBox("NM-ALT-10180", [this.fv_maxDays]);   // 조회 기간은 최대 {1}일까지 지정할 수 있습니다.
+        objSearch.cal_from.setFocus();
+        return false;
+    }
+    return true;
+};
+
+
+/**
+ * @description  조회조건 기본값 : 콤보 전체, 조회기간 오늘 - fv_defaultDays ~ 오늘
+ */
+this.fn_setDefaultSearch = function()
+{
+    var objSearch = this.div_search.form;
+
+    this.gfn_searchClear(this.div_search);
+
+    var sToday = this.fn_today();
+    objSearch.cal_to.set_value(sToday);
+    objSearch.cal_from.set_value(this.fn_addDays(sToday, -this.fv_defaultDays));
+};
+
+
+/**
+ * @description  상세 제목 : 선택한 실행 (시작일시 배치ID)
+ */
+this.fn_setDetailTitle = function()
+{
+    var nRow  = this.ds_run.rowposition;
+    var sText = "";
+
+    if (nRow >= 0)
+    {
+        sText = "| " + this.ds_run.getColumn(nRow, "START_DATE") + "  " + (this.ds_run.getColumn(nRow, "BATCH_ID") || "")
+              + "  (" + (this.ds_run.getColumn(nRow, "STATUS_NM") || "") + ")";
+    }
+    this.div_titleDetail.form.sta_selRun.set_text(sText);
+};
+
+
+/**
+ * @description  날짜 더하기 (yyyyMMdd)
+ */
+this.fn_addDays = function(sYmd, nDays)
+{
+    var d = new Date(parseInt(sYmd.substr(0, 4), 10), parseInt(sYmd.substr(4, 2), 10) - 1, parseInt(sYmd.substr(6, 2), 10) + nDays);
+    return String(d.getFullYear()) + ("0" + (d.getMonth() + 1)).slice(-2) + ("0" + d.getDate()).slice(-2);
+};
+
+
+/**
+ * @description  두 날짜(yyyyMMdd) 사이 일수
+ */
+this.fn_dayDiff = function(sFrom, sTo)
+{
+    var dFrom = new Date(parseInt(sFrom.substr(0, 4), 10), parseInt(sFrom.substr(4, 2), 10) - 1, parseInt(sFrom.substr(6, 2), 10));
+    var dTo   = new Date(parseInt(sTo.substr(0, 4), 10),   parseInt(sTo.substr(4, 2), 10) - 1,   parseInt(sTo.substr(6, 2), 10));
+    return Math.round((dTo.getTime() - dFrom.getTime()) / 86400000);
+};
+
+
+/**
+ * @description  오늘 (yyyyMMdd)
+ */
+this.fn_today = function()
+{
+    var d = new Date();
+    return String(d.getFullYear()) + ("0" + (d.getMonth() + 1)).slice(-2) + ("0" + d.getDate()).slice(-2);
+};
+
+
+/***************************************************************************************
+ * 8. 이벤트
+ ***************************************************************************************/
+/**
+ * @description  조회조건 Enter : 조회
+ * @event        div_search.edt_batch_txt · edt_run_user : onkeyup
+ */
+this.fn_search_onkeyup = function(obj, e)
+{
+    if (e.keycode == 13) this.fn_search();
+};
+
+
+/**
+ * @description  실행 행 이동 : 상세 제목
+ * @event        ds_run : onrowposchanged
+ */
+this.ds_run_onrowposchanged = function(obj, e)
+{
+    this.fn_setDetailTitle();
+};
+
+
+/**
+ * @description  셀 더블클릭 : 배치ID 복사 (풍선 도움말 5초)
+ * @event        grd_run : oncelldblclick
+ */
+this.fn_grd_oncelldblclick = function(obj, e)
+{
+    this.gfn_gridCopyCell(obj, e, "BATCH_ID");
+};
+]]></Script>
+    <Objects>
+      <Dataset id="ds_search">
+        <ColumnInfo>
+          <Column id="FROM_DATE" type="STRING" size="8"/>
+          <Column id="TO_DATE" type="STRING" size="8"/>
+          <Column id="BATCH_TXT" type="STRING" size="200"/>
+          <Column id="RUN_TYPE_CD" type="STRING" size="10"/>
+          <Column id="STATUS_CD" type="STRING" size="1"/>
+          <Column id="RUN_USER" type="STRING" size="50"/>
+        </ColumnInfo>
+        <Rows>
+          <Row/>
+        </Rows>
+      </Dataset>
+      <Dataset id="ds_run" onrowposchanged="ds_run_onrowposchanged">
+        <ColumnInfo>
+          <Column id="RUN_ID" type="BIGDECIMAL" size="20"/>
+          <Column id="START_DATE" type="STRING" size="19"/>
+          <Column id="END_DATE" type="STRING" size="19"/>
+          <Column id="BATCH_ID" type="STRING" size="50"/>
+          <Column id="BATCH_NAME" type="STRING" size="200"/>
+          <Column id="DELETED_YN" type="STRING" size="1"/>
+          <Column id="RUN_TYPE_CD" type="STRING" size="10"/>
+          <Column id="RUN_TYPE_NM" type="STRING" size="20"/>
+          <Column id="STATUS_CD" type="STRING" size="1"/>
+          <Column id="STATUS_NM" type="STRING" size="20"/>
+          <Column id="PROCESS_CNT" type="BIGDECIMAL" size="20"/>
+          <Column id="ELAPSED_MS" type="BIGDECIMAL" size="20"/>
+          <Column id="ELAPSED_SEC" type="BIGDECIMAL" size="20"/>
+          <Column id="RESULT_MSG" type="STRING" size="4000"/>
+          <Column id="ERROR_MSG" type="STRING" size="4000"/>
+          <Column id="EXEC_PARAM" type="STRING" size="1000"/>
+          <Column id="RUN_USER" type="STRING" size="50"/>
+          <Column id="RUN_USER_NAME" type="STRING" size="50"/>
+        </ColumnInfo>
+      </Dataset>
+      <Dataset id="ds_cbo_run_type">
+        <ColumnInfo>
+          <Column id="CODE" type="STRING" size="30"/>
+          <Column id="CODE_NM" type="STRING" size="100"/>
+        </ColumnInfo>
+      </Dataset>
+      <Dataset id="ds_cbo_status">
+        <ColumnInfo>
+          <Column id="CODE" type="STRING" size="30"/>
+          <Column id="CODE_NM" type="STRING" size="100"/>
+        </ColumnInfo>
+      </Dataset>
+    </Objects>
+    <Bind>
+      <BindItem id="item0" compid="div_detail.form.txa_result_msg" propid="value" datasetid="ds_run" columnid="RESULT_MSG"/>
+      <BindItem id="item1" compid="div_detail.form.edt_exec_param" propid="value" datasetid="ds_run" columnid="EXEC_PARAM"/>
+      <BindItem id="item2" compid="div_detail.form.txa_error_msg" propid="value" datasetid="ds_run" columnid="ERROR_MSG"/>
+    </Bind>
+  </Form>
+</FDL>

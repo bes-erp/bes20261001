@@ -2,6 +2,55 @@
 **☆ [공통] 매일 작업한 내용을 기록하고 push 바랍니다.**
 **☆ [공통] 최근 작업한 내용이 위로 배치, 금일 이후로 작성합니다.**
 
+**☆ [2026-12-08 : sdaeunn] 배치설정 · 배치이력조회 신규, 자바 배치 엔진 (오라클 로그 백업 Job → 배치 SYS_LOG_BACKUP) **
+ 1. 자바 배치 엔진 (erp.core.batch) 신규
+  - 실행 방식 : 자바 배치 (톰캣 안 스케줄러), 오라클 배치와 비교 후 결정 → bes-doc\120.기능 설계서\[BES] SYS13010M.배치 실행 방식 비교_20261208_v1.0.pptx
+  - BatchScheduler : 톰캣 시작 시 사용 중인 배치를 스케줄 등록, 배치설정 저장 · 삭제 시 바로 다시 등록 (톰캣 재시작 불필요)
+    · 스레드 수 : 프로파일 BATCH_THREAD_CNT (3)
+  - BatchSchedule : 주기 6종 (한 번만 · N분마다 · N시간마다 · 매일 · 매주 · 매월) 다음 실행 시각 직접 계산 (cron 미사용, 매월 31일은 없는 달 건너뜀)
+  - BatchRunner : 실행 이력 sys_batch_run (실행중 R → 성공 S / 실패 F, 같은 배치 실행 중이면 건너뜀 K) + 로그정보조회 sys_log (로그구분 BATCH · 작업구분 EXECUTE)
+    · PL/SQL : {call 대상(?,?,?)} 표준 형식 (p_param in varchar2, o_cnt out number, o_msg out varchar2) 이면 처리 건수 · 메시지 기록, 아니면 인자 없이 호출
+    · 자바 : BatchJob 을 구현한 @Service("빈이름") (예시 job\SampleBatchJob : 파라미터 SLEEP_SEC · FAIL_YN)
+    · 제한 시간 : 배치별 (기본 60분, 0 은 제한 없음), 넘으면 실패 / 놓친 실행 : 톰캣이 꺼진 동안 지난 실행은 재시작 후 1회 실행 또는 건너뛰기
+    · 배치 · 잡 빈은 @Component 가 아니라 @Service (dispatcher-servlet 이 @Component 를 한 번 더 만들어 스케줄이 두 번 등록됨)
+  - 여러 톰캣(개발자 PC 여러 대)이 같은 DB 를 쓸 때
+    · 같은 배치 · 같은 회차는 한 톰캣에서만 실행 (실행 직전 sys_batch.last_run_date 를 먼저 바꾼 톰캣이 실행)
+    · 톰캣 시작 시 정리 : 제한 시간 + 10분이 지난 실행중(R) 이력만 실패 처리 (다른 PC 에서 실행 중인 배치는 그대로)
+  - 자동 실행 설정 : config\env\app-local · app-dev · app-prod.properties batch.enabled=true (개발자 PC 도 자동 실행)
+    · 내 PC 만 끄기 : Tomcat VM arguments 에 -Dbatch.enabled=false (설정 파일보다 우선), 꺼져 있어도 [즉시 실행] 가능
+    · 배치설정 화면 오른쪽 위에 "자동 실행 사용 중 / 꺼짐" 표시
+    · ※ 자바 배치를 고치는 동안에는 내 PC 의 고치던 코드로 자동 실행될 수 있으므로 -Dbatch.enabled=false 로 끄고 작업
+ 2. 배치설정 (SYS13010M) 신규 : 시스템관리 > 배치 > 배치설정
+  - 왼쪽 배치 목록 / 오른쪽 기본 정보 · 스케줄 · 다음 실행 3회 미리 보기 · 최근 실행 이력 5건 (시안 B : bes-doc\100.디자인 시안\170.배치설정)
+  - 배치 목록 : 배치명 · 주기 · 결과(성공 · 실패 아이콘) · 사용(목록에서 바로 체크 · 해제)
+    · 주기 짧게 표시 : 한 번만, 10분마다, 매일 02:10, 매주 평일 · 주말 · 월~수 · 월수금 09:00, 매월 1,15,말일 03:00 (전체는 풍선 도움말)
+    · 가로 스크롤 없게 목록 폭 390 · 칸 합계 조정 (배치명 칸이 남는 폭을 채움)
+  - 기본 정보 : 배치ID (영문 대문자 · 숫자 · _, 저장 후 변경 불가) · 배치명 · 실행유형 (PL/SQL · 자바) · 실행 대상 · 파라미터 (KEY=VALUE;KEY2=VALUE2) · 사용
+  - 스케줄 : 주기를 고르면 필요한 칸만 입력 (간격 · 실행 시각 · 요일 · 일자), 시작 · 종료일시, 놓친 실행, 제한 시간
+    · 신규 기본값 : PL/SQL · 매일 · 지금 시각 · 오늘 00:00 · 재시작 후 1회 · 60분 · 사용
+    · 한 번만 : 시작일시에 1회 실행, 종료일시 입력 막음
+  - 버튼 : 신규 · 저장 · 삭제 · 즉시 실행 (저장한 배치만 NM-ALT-10490, 확인 NM-CNF-10120, 3초 뒤 최근 실행 이력 새로고침 NM-ALT-10480)
+  - 저장 시 서버 확인 : 배치ID 형식 · 중복, 주기별 필수값, 실행 대상 형식 JM-ALT-10290, 자바 배치 등록 여부 JM-ALT-10340, 그 외 JM-ALT-10360 / 실행 중 JM-ALT-10350
+ 3. 배치이력조회 (SYS13020M) 신규 : 시스템관리 > 배치 > 배치이력조회
+  - 위 실행 이력 (7행) / 아래 실행 상세 (결과 메시지 · 파라미터 · 오류 메시지), 로그정보조회와 같은 구성
+  - 조회조건 : 조회기간 (필수, 기본 최근 7일, 최대 31일 : 화면 NM-ALT-10010 · 10170 · 10180 + 서버 JM-ALT-10110) · 배치 · 실행구분 · 결과 · 실행자ID
+  - 실행구분 스케줄 · 수동 · 놓친 실행, 결과 성공 · 실패 아이콘 (실행중 · 건너뜀은 글자), 삭제된 배치는 배치명 뒤 (삭제됨), 자동 실행의 실행자 BATCH
+  - 엑셀다운로드 (메시지 포함), 배치ID 셀 더블클릭 복사
+ 4. 오라클 로그 백업 Job → 배치
+  - 기존 오라클 스케줄러 Job SYS_LOG_BACKUP_JOB (매일 02:10) 삭제 → 배치 SYS_LOG_BACKUP 으로 등록 (같은 프로시저 · 같은 시각, 두 번 돌지 않게 Job 삭제)
+  - sys_log_pkg.backup_log_p(p_param, o_cnt, o_msg) 추가 : 배치 표준 형식, 실행 이력 BATCH_RUN_KEEP_DAYS (90일) 지나면 삭제, 기존 호출(인자 없음)도 그대로 동작
+  - 600.package\sys\100.sys_log_pkg-oracle.pkg : 마지막 / 뒤에는 아무것도 두지 않음 (PL/SQL Developer 가 다른 문장으로 실행해 ORA-00900)
+ 5. DB · 메시지 · 문서
+  - 테이블 bsys.sys_batch · sys_batch_run (시퀀스 sys_batch_run_s) : 300.table\sys\170.sys_batch.pdc · 171.sys_batch_run.pdc (-orcl.pdc)
+  - 배치 등록.sql 신규 (300.table\sys\100.데이터 등록) : 오라클 Job 삭제 · SYS_LOG_BACKUP 등록 · 배치설정 메뉴 버튼, 여러 번 실행 가능
+  - 코드 : BATCH_TYPE_CD · BATCH_SCHEDULE_CD · BATCH_STATUS_CD · BATCH_RUN_TYPE_CD · BATCH_MISFIRE_CD / 프로파일 : BATCH_THREAD_CNT (3) · BATCH_RUN_KEEP_DAYS (90)
+  - 메시지 : NM-ALT-10480 · 10490, NM-CNF-10120, JM-ALT-10290 · 10340 · 10350 · 10360 / 도움말 : SYS13010M · SYS13020M
+  - 문서 : 기능 설계서 [BES] SYS13010M.배치설정 · SYS13020M.배치이력조회_20261208_v1.0.pptx 신규, 배치 실행 방식 비교 pptx
+ 6. 새 배치 추가 방법
+  - PL/SQL : 표준 형식 프로시저 작성 (p_param in varchar2, o_cnt out number, o_msg out varchar2) → 배치설정에서 실행 대상 스키마.패키지.프로시저 등록
+  - 자바 : erp.core.batch.BatchJob 구현 + @Service("빈이름"), execute(Map 파라미터) 에서 BatchResult.of(처리 건수, 메시지) 반환 → 실행 대상에 빈 이름 등록
+  - 등록 후 [즉시 실행] 으로 확인, 결과는 최근 실행 이력 · 배치이력조회 · 로그정보조회(로그구분 배치)
+
 **☆ [2026-12-07 : dlwmsnw] 리포트(재스퍼) 출력 공통 적용 · 사용자등록 [출력], 공지사항 팝업 · 공지사항등록 수정 (첨부 체크 · 여러 개 내려받기 zip) **
  1. 리포트(재스퍼) 출력 공통 (PoC : 사용자등록 [출력])
   - 라이브러리 (pom.xml) : JasperReports 7.0.3 · jasperreports-pdf (OpenPDF) · jasperreports-jdt, commons-logging 제외 (spring-jcl 사용)

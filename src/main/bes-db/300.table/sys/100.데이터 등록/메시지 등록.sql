@@ -2669,3 +2669,150 @@ values
 ;
 
 commit;
+
+-- ------------------------------------------------------------------------------------------------
+-- [추가] 2026.12.08 배치설정(SYS13010M) · 배치 엔진 (이 부분만 실행해도 됨)
+--   JM-ALT-10300 ~ 10330 은 공지사항 사용 중 → JM-ALT-10290 · 10340 부터
+-- ------------------------------------------------------------------------------------------------
+
+-- NM-CNF-10120 : {1} 배치를 지금 실행하시겠습니까?
+merge into sys_message sm
+using (select 'NM-CNF-10120' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'C'
+      ,sm.message_text_ko = '{1} 배치를 지금 실행하시겠습니까?'
+      ,sm.message_text_en = 'Run the {1} batch now?'
+      ,sm.message_text_zh = '要立即执行{1}批处理吗？'
+      ,sm.message_text_ja = '{1}バッチを今すぐ実行しますか？'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: SYS13010M [즉시 실행] ({1} 배치명)'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('NM-CNF-10120', 'C', '{1} 배치를 지금 실행하시겠습니까?', 'Run the {1} batch now?', '要立即执行{1}批处理吗？', '{1}バッチを今すぐ実行しますか？', '기', '시스템 등록 데이터 / 사용: SYS13010M [즉시 실행] ({1} 배치명)', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- NM-ALT-10480 : 배치 실행을 요청했습니다. 결과는 최근 실행 이력에서 확인해 주세요.
+merge into sys_message sm
+using (select 'NM-ALT-10480' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'A'
+      ,sm.message_text_ko = '배치 실행을 요청했습니다. 결과는 최근 실행 이력에서 확인해 주세요.'
+      ,sm.message_text_en = 'The batch run has been requested. Please check the result in the recent run history.'
+      ,sm.message_text_zh = '已请求执行批处理。请在最近执行记录中确认结果。'
+      ,sm.message_text_ja = 'バッチの実行を依頼しました。結果は最近の実行履歴で確認してください。'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: SYS13010M [즉시 실행]'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('NM-ALT-10480', 'A', '배치 실행을 요청했습니다. 결과는 최근 실행 이력에서 확인해 주세요.', 'The batch run has been requested. Please check the result in the recent run history.', '已请求执行批处理。请在最近执行记录中确认结果。', 'バッチの実行を依頼しました。結果は最近の実行履歴で確認してください。', '기', '시스템 등록 데이터 / 사용: SYS13010M [즉시 실행]', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- NM-ALT-10490 : 저장한 배치만 실행할 수 있습니다. 저장한 뒤 실행해 주세요.
+merge into sys_message sm
+using (select 'NM-ALT-10490' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'A'
+      ,sm.message_text_ko = '저장한 배치만 실행할 수 있습니다. 저장한 뒤 실행해 주세요.'
+      ,sm.message_text_en = 'Only saved batches can be run. Please save it first.'
+      ,sm.message_text_zh = '只能执行已保存的批处理。请先保存。'
+      ,sm.message_text_ja = '保存したバッチのみ実行できます。保存してから実行してください。'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: SYS13010M [즉시 실행] 저장 전 · 변경 중'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('NM-ALT-10490', 'A', '저장한 배치만 실행할 수 있습니다. 저장한 뒤 실행해 주세요.', 'Only saved batches can be run. Please save it first.', '只能执行已保存的批处理。请先保存。', '保存したバッチのみ実行できます。保存してから実行してください。', '기', '시스템 등록 데이터 / 사용: SYS13010M [즉시 실행] 저장 전 · 변경 중', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- JM-ALT-10290 : 실행 대상 형식이 올바르지 않습니다. ({1})
+merge into sys_message sm
+using (select 'JM-ALT-10290' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'A'
+      ,sm.message_text_ko = '실행 대상 형식이 올바르지 않습니다. ({1})'
+      ,sm.message_text_en = 'The execution target format is invalid. ({1})'
+      ,sm.message_text_zh = '执行对象格式不正确。（{1}）'
+      ,sm.message_text_ja = '実行対象の形式が正しくありません。（{1}）'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: erp.core.batch.BatchRunner (PL/SQL : 스키마.패키지.프로시저, 자바 : Job 이름)'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('JM-ALT-10290', 'A', '실행 대상 형식이 올바르지 않습니다. ({1})', 'The execution target format is invalid. ({1})', '执行对象格式不正确。（{1}）', '実行対象の形式が正しくありません。（{1}）', '기', '시스템 등록 데이터 / 사용: erp.core.batch.BatchRunner (PL/SQL : 스키마.패키지.프로시저, 자바 : Job 이름)', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- JM-ALT-10340 : 등록되지 않은 자바 배치 Job 입니다. ({1})
+merge into sys_message sm
+using (select 'JM-ALT-10340' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'A'
+      ,sm.message_text_ko = '등록되지 않은 자바 배치 Job 입니다. ({1})'
+      ,sm.message_text_en = 'The Java batch job is not registered. ({1})'
+      ,sm.message_text_zh = '未注册的Java批处理作业。（{1}）'
+      ,sm.message_text_ja = '登録されていないJavaバッチジョブです。（{1}）'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: erp.core.batch.BatchRunner (BatchJob 구현 스프링 빈만 실행)'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('JM-ALT-10340', 'A', '등록되지 않은 자바 배치 Job 입니다. ({1})', 'The Java batch job is not registered. ({1})', '未注册的Java批处理作业。（{1}）', '登録されていないJavaバッチジョブです。（{1}）', '기', '시스템 등록 데이터 / 사용: erp.core.batch.BatchRunner (BatchJob 구현 스프링 빈만 실행)', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- JM-ALT-10350 : {1} 배치가 이미 실행 중입니다.
+merge into sys_message sm
+using (select 'JM-ALT-10350' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'A'
+      ,sm.message_text_ko = '{1} 배치가 이미 실행 중입니다.'
+      ,sm.message_text_en = 'The {1} batch is already running.'
+      ,sm.message_text_zh = '{1}批处理已在执行中。'
+      ,sm.message_text_ja = '{1}バッチはすでに実行中です。'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: erp.core.batch.BatchScheduler.runNow'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('JM-ALT-10350', 'A', '{1} 배치가 이미 실행 중입니다.', 'The {1} batch is already running.', '{1}批处理已在执行中。', '{1}バッチはすでに実行中です。', '기', '시스템 등록 데이터 / 사용: erp.core.batch.BatchScheduler.runNow', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- JM-ALT-10360 : {1} 값이 올바르지 않습니다. ({2})
+merge into sys_message sm
+using (select 'JM-ALT-10360' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'A'
+      ,sm.message_text_ko = '{1} 값이 올바르지 않습니다. ({2})'
+      ,sm.message_text_en = 'The value of {1} is invalid. ({2})'
+      ,sm.message_text_zh = '{1}的值不正确。（{2}）'
+      ,sm.message_text_ja = '{1}の値が正しくありません。（{2}）'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: SYS13010MController 저장 검증 ({1} 항목명, {2} 배치ID)'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('JM-ALT-10360', 'A', '{1} 값이 올바르지 않습니다. ({2})', 'The value of {1} is invalid. ({2})', '{1}的值不正确。（{2}）', '{1}の値が正しくありません。（{2}）', '기', '시스템 등록 데이터 / 사용: SYS13010MController 저장 검증 ({1} 항목명, {2} 배치ID)', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+commit;

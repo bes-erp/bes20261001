@@ -1,0 +1,193 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+                     "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!--
+    배치설정(SYS13010M) SQL : bsys.sys_batch · sys_batch_run
+    - 공통 저장(saveList) : insertBatch / updateBatch / deleteBatch
+    - #{USER_ID} : 세션 사용자 ID 자동 설정 (화면에서 보내지 않음)
+    - 실행 · 실행 이력 기록은 배치 엔진 (core/batch/BAT10000MMapperSQL.xml)
+    2026.12.08  Built1  최초 생성
+    2026.12.08  Built1  목록 주기 짧게 (한 번만 날짜 제외, 매주 평일 · 주말 · 월~수 · 월수금), 전체는 SCHEDULE_TIP (풍선 도움말)
+-->
+<mapper namespace="SYS13010M">
+
+    <!-- 배치 목록 : BATCH_TXT 배치ID · 배치명, BATCH_TYPE_CD 실행유형, USE_YN 사용여부 -->
+    <select id="selectBatchList" parameterType="map" resultType="map">
+        select /* SYS13010M.selectBatchList */
+               sb.batch_id
+              ,sb.batch_name
+              ,sb.batch_type_cd
+              ,sb.exec_target
+              ,sb.exec_param
+              ,sb.schedule_cd
+              ,sb.interval_val
+              ,sb.run_time
+              ,sb.week_days
+              ,sb.month_days
+              ,to_char(sb.start_date, 'yyyymmddhh24miss')                as start_date
+              ,to_char(sb.end_date, 'yyyymmddhh24miss')                  as end_date
+              ,sb.misfire_cd
+              ,sb.timeout_min
+              ,sb.use_yn
+              ,to_char(sb.last_run_date, 'yyyy-mm-dd hh24:mi')           as last_run_date
+              ,sb.last_status_cd
+              <!-- 목록 주기 표시 (짧게, 2026-12-08) : 한 번만, 10분마다, 2시간마다, 매일 02:10, 매주 평일 · 주말 · 월~수 · 월수금 09:00, 매월 1,15,말일 03:00
+                   요일은 화면에서 월 ~ 일 순서로 저장 (MON,TUE,...) -->
+              ,case sb.schedule_cd
+                    when 'ONCE'    then '한 번만'
+                    when 'MINUTE'  then sb.interval_val || '분마다'
+                    when 'HOUR'    then sb.interval_val || '시간마다'
+                    when 'DAILY'   then '매일 ' || sb.run_time
+                    when 'WEEKLY'  then
+                         case sb.week_days
+                              when 'MON,TUE,WED,THU,FRI,SAT,SUN' then '매일 ' || sb.run_time
+                              else '매주 ' ||
+                                   case sb.week_days
+                                                when 'MON,TUE,WED,THU,FRI'         then '평일'
+                                                when 'SAT,SUN'                     then '주말'
+                                                when 'MON,TUE,WED'                  then '월~수'
+                                                when 'MON,TUE,WED,THU'              then '월~목'
+                                                when 'MON,TUE,WED,THU,FRI,SAT'      then '월~토'
+                                                when 'TUE,WED,THU'                  then '화~목'
+                                                when 'TUE,WED,THU,FRI'              then '화~금'
+                                                when 'TUE,WED,THU,FRI,SAT'          then '화~토'
+                                                when 'TUE,WED,THU,FRI,SAT,SUN'      then '화~일'
+                                                when 'WED,THU,FRI'                  then '수~금'
+                                                when 'WED,THU,FRI,SAT'              then '수~토'
+                                                when 'WED,THU,FRI,SAT,SUN'          then '수~일'
+                                                when 'THU,FRI,SAT'                  then '목~토'
+                                                when 'THU,FRI,SAT,SUN'              then '목~일'
+                                                when 'FRI,SAT,SUN'                  then '금~일'
+                                        else replace(replace(replace(replace(replace(replace(replace(replace(sb.week_days
+                                                     ,'MON', '월'), 'TUE', '화'), 'WED', '수'), 'THU', '목'), 'FRI', '금'), 'SAT', '토'), 'SUN', '일'), ',', '')
+                                   end || ' ' || sb.run_time
+                         end
+                    when 'MONTHLY' then '매월 ' || replace(sb.month_days, 'L', '말') || '일 ' || sb.run_time
+               end                                                      as schedule_txt
+              <!-- 풍선 도움말 (전체) : 한 번만 2026-12-08 00:00, 매주 월,수,금 09:00 -->
+              ,case sb.schedule_cd
+                    when 'ONCE'    then '한 번만 ' || to_char(sb.start_date, 'yyyy-mm-dd hh24:mi')
+                    when 'WEEKLY'  then '매주 ' || replace(replace(replace(replace(replace(replace(replace(sb.week_days
+                                                     ,'MON', '월'), 'TUE', '화'), 'WED', '수'), 'THU', '목'), 'FRI', '금'), 'SAT', '토'), 'SUN', '일')
+                                       || ' ' || sb.run_time
+                    else null
+               end                                                      as schedule_tip
+              ,sb.remark
+              ,to_char(sb.update_date, 'yyyy-mm-dd hh24:mi')             as update_date
+              ,sb.update_by
+          from sys_batch sb
+         where 1=1
+        <if test='BATCH_TXT != null and BATCH_TXT != ""'>
+           and (upper(sb.batch_id) like '%' || upper(#{BATCH_TXT}) || '%' or sb.batch_name like '%' || #{BATCH_TXT} || '%')
+        </if>
+        <if test='BATCH_TYPE_CD != null and BATCH_TYPE_CD != ""'>
+           and sb.batch_type_cd = #{BATCH_TYPE_CD}
+        </if>
+        <if test='USE_YN != null and USE_YN != ""'>
+           and sb.use_yn = #{USE_YN}
+        </if>
+         order by sb.batch_id
+    </select>
+
+    <!-- 선택한 배치의 최근 실행 이력 5건 -->
+    <select id="selectBatchRunList" parameterType="map" resultType="map">
+        select /* SYS13010M.selectBatchRunList */ *
+          from (select sbr.run_id
+                      ,to_char(sbr.start_date, 'yyyy-mm-dd hh24:mi:ss')      as start_date
+                      ,sbr.run_type_cd
+                      ,sbr.status_cd
+                      ,sbr.process_cnt
+                      ,sbr.elapsed_ms
+                      ,nvl(sbr.error_msg, sbr.result_msg)                    as message
+                      ,sbr.run_user
+                  from sys_batch_run sbr
+                 where sbr.batch_id = #{BATCH_ID}
+                 order by sbr.run_id desc)
+         where rownum &lt;= 5
+    </select>
+
+    <!-- 배치ID 중복 확인 (신규) -->
+    <select id="selectBatchCnt" parameterType="map" resultType="int">
+        select /* SYS13010M.selectBatchCnt */ count(*)
+          from sys_batch sb
+         where sb.batch_id = upper(trim(#{BATCH_ID}))
+    </select>
+
+    <!-- 배치 등록 : 배치ID 대문자 · 공백 제거, 주기에 쓰지 않는 칸은 비움 -->
+    <insert id="insertBatch" parameterType="map">
+        insert /* SYS13010M.insertBatch */ into sys_batch (
+             batch_id
+            ,batch_name
+            ,batch_type_cd
+            ,exec_target
+            ,exec_param
+            ,schedule_cd
+            ,interval_val
+            ,run_time
+            ,week_days
+            ,month_days
+            ,start_date
+            ,end_date
+            ,misfire_cd
+            ,timeout_min
+            ,use_yn
+            ,remark
+            ,create_date
+            ,create_by
+            ,update_date
+            ,update_by
+        ) values (
+             upper(trim(#{BATCH_ID}))
+            ,#{BATCH_NAME}
+            ,#{BATCH_TYPE_CD}
+            ,trim(#{EXEC_TARGET})
+            ,#{EXEC_PARAM,   jdbcType=VARCHAR}
+            ,#{SCHEDULE_CD}
+            ,case when #{SCHEDULE_CD} in ('MINUTE', 'HOUR') then #{INTERVAL_VAL, jdbcType=NUMERIC} end
+            ,case when #{SCHEDULE_CD} in ('DAILY', 'WEEKLY', 'MONTHLY') then #{RUN_TIME, jdbcType=VARCHAR} end
+            ,case when #{SCHEDULE_CD} = 'WEEKLY'  then #{WEEK_DAYS,  jdbcType=VARCHAR} end
+            ,case when #{SCHEDULE_CD} = 'MONTHLY' then #{MONTH_DAYS, jdbcType=VARCHAR} end
+            ,to_date(#{START_DATE}, 'yyyymmddhh24miss')
+            ,to_date(#{END_DATE, jdbcType=VARCHAR}, 'yyyymmddhh24miss')
+            ,nvl(#{MISFIRE_CD, jdbcType=VARCHAR}, 'RUN')
+            ,#{TIMEOUT_MIN, jdbcType=NUMERIC}
+            ,nvl(#{USE_YN, jdbcType=VARCHAR}, 'Y')
+            ,#{REMARK, jdbcType=VARCHAR}
+            ,sysdate
+            ,#{USER_ID}
+            ,sysdate
+            ,#{USER_ID}
+        )
+    </insert>
+
+    <!-- 배치 수정 : 배치ID 는 수정 불가 (키), 최근 실행 정보는 엔진이 관리 -->
+    <update id="updateBatch" parameterType="map">
+        update /* SYS13010M.updateBatch */ sys_batch sb
+           set sb.batch_name    = #{BATCH_NAME}
+              ,sb.batch_type_cd = #{BATCH_TYPE_CD}
+              ,sb.exec_target   = trim(#{EXEC_TARGET})
+              ,sb.exec_param    = #{EXEC_PARAM,   jdbcType=VARCHAR}
+              ,sb.schedule_cd   = #{SCHEDULE_CD}
+              ,sb.interval_val  = case when #{SCHEDULE_CD} in ('MINUTE', 'HOUR') then #{INTERVAL_VAL, jdbcType=NUMERIC} end
+              ,sb.run_time      = case when #{SCHEDULE_CD} in ('DAILY', 'WEEKLY', 'MONTHLY') then #{RUN_TIME, jdbcType=VARCHAR} end
+              ,sb.week_days     = case when #{SCHEDULE_CD} = 'WEEKLY'  then #{WEEK_DAYS,  jdbcType=VARCHAR} end
+              ,sb.month_days    = case when #{SCHEDULE_CD} = 'MONTHLY' then #{MONTH_DAYS, jdbcType=VARCHAR} end
+              ,sb.start_date    = to_date(#{START_DATE}, 'yyyymmddhh24miss')
+              ,sb.end_date      = to_date(#{END_DATE, jdbcType=VARCHAR}, 'yyyymmddhh24miss')
+              ,sb.misfire_cd    = nvl(#{MISFIRE_CD, jdbcType=VARCHAR}, 'RUN')
+              ,sb.timeout_min   = #{TIMEOUT_MIN, jdbcType=NUMERIC}
+              ,sb.use_yn        = nvl(#{USE_YN, jdbcType=VARCHAR}, 'Y')
+              ,sb.remark        = #{REMARK, jdbcType=VARCHAR}
+              ,sb.update_date   = sysdate
+              ,sb.update_by     = #{USER_ID}
+         where sb.batch_id = #{BATCH_ID}
+    </update>
+
+    <!-- 배치 삭제 : 실행 이력은 남김 (배치이력조회에서 계속 확인) -->
+    <delete id="deleteBatch" parameterType="map">
+        delete /* SYS13010M.deleteBatch */ from sys_batch sb
+         where sb.batch_id = #{BATCH_ID}
+    </delete>
+
+</mapper>
