@@ -1,0 +1,108 @@
+﻿-- ------------------------------------------------------------------------------------------------
+-- 실행 계정 : bsys (테이블 · 시퀀스 소유자, system 계정 불필요) 또는 system
+--   PL/SQL Developer 에서 bsys 로 접속한 상태면 conn 줄 없이 아래 문장만 실행
+--   system 으로 실행할 때만 아래 줄 주석 해제 (접속 이름은 PC 의 TNS 이름으로 : bes 또는 orcl)
+--conn system/manager@bes;
+-- ------------------------------------------------------------------------------------------------
+
+-- ------------------------------------------------------------------------------------------------
+-- 배치 정의 (배치설정 SYS13010M, 자바 배치 엔진이 사용 중인 배치를 읽어 스케줄 등록)
+--   2026.12.08 :: 최초 작성
+--   실행 이력은 171.sys_batch_run.pdc (배치를 삭제해도 이력은 남도록 외래키 없음)
+--   주기별 입력 항목
+--     ONCE    : start_date (그 시각에 1회)
+--     MINUTE  : interval_val (N분마다), start_date 부터
+--     HOUR    : interval_val (N시간마다), start_date 부터
+--     DAILY   : run_time (HH24:MI)
+--     WEEKLY  : run_time + week_days (MON,TUE,WED,THU,FRI,SAT,SUN)
+--     MONTHLY : run_time + month_days (1 ~ 31, L : 말일, 쉼표 구분)
+-- ------------------------------------------------------------------------------------------------
+
+-- ------------------------------------------------------------------------------------------------
+-- 테이블 생성
+-- ------------------------------------------------------------------------------------------------
+-- 테이블 삭제 (처음 실행 시 ORA-00942 는 테이블이 없다는 뜻 → 무시하고 계속)
+drop table bsys.sys_batch cascade constraints;
+
+-- 테이블 생성
+create table bsys.sys_batch
+(
+     batch_id                varchar2(50)   not null
+    ,batch_name              varchar2(200)  not null
+    ,batch_type_cd           varchar2(10)   not null
+    ,exec_target             varchar2(200)  not null
+    ,exec_param              varchar2(1000)
+    ,schedule_cd             varchar2(10)   not null
+    ,interval_val            number
+    ,run_time                varchar2(5)
+    ,week_days               varchar2(30)
+    ,month_days              varchar2(100)
+    ,start_date              date           default sysdate not null
+    ,end_date                date
+    ,misfire_cd              varchar2(10)   default 'RUN' not null
+    ,timeout_min             number         default 60
+    ,use_yn                  varchar2(1)    default 'Y' not null
+    ,last_run_date           date
+    ,last_status_cd          varchar2(1)
+    ,remark                  varchar2(4000)
+    ,create_date             date           default sysdate
+    ,create_by               varchar2(50)   default 'ADMIN'
+    ,update_date             date           default sysdate
+    ,update_by               varchar2(50)   default 'ADMIN'
+) tablespace bes_data;
+
+-- 테이블 설명
+comment on table  bsys.sys_batch                        is '[시스템관리] 배치 정의 (배치설정 SYS13010M, 자바 배치 엔진)';
+comment on column bsys.sys_batch.batch_id               is '배치ID (영문 대문자 · 숫자 · _, 예 SYS_LOG_BACKUP)';
+comment on column bsys.sys_batch.batch_name             is '배치명';
+comment on column bsys.sys_batch.batch_type_cd          is '실행유형 (공통코드 BATCH_TYPE_CD : PROC PL/SQL 프로시저, JAVA 자바)';
+comment on column bsys.sys_batch.exec_target            is '실행 대상 (PROC : 스키마.패키지.프로시저, JAVA : 등록된 자바 Job 이름)';
+comment on column bsys.sys_batch.exec_param             is '파라미터 (KEY=VALUE;KEY=VALUE, 프로시저 p_param · 자바 Job 으로 전달)';
+comment on column bsys.sys_batch.schedule_cd            is '주기 (공통코드 BATCH_SCHEDULE_CD : ONCE 한 번만, MINUTE N분마다, HOUR N시간마다, DAILY 매일, WEEKLY 매주, MONTHLY 매월)';
+comment on column bsys.sys_batch.interval_val           is '간격 N (MINUTE · HOUR)';
+comment on column bsys.sys_batch.run_time               is '실행 시각 HH24:MI (DAILY · WEEKLY · MONTHLY)';
+comment on column bsys.sys_batch.week_days              is '요일 (WEEKLY, MON,TUE,WED,THU,FRI,SAT,SUN 쉼표 구분)';
+comment on column bsys.sys_batch.month_days             is '일자 (MONTHLY, 1 ~ 31 · L 말일 쉼표 구분)';
+comment on column bsys.sys_batch.start_date             is '시작일시 (이 일시 이후부터 실행, ONCE 는 이 일시에 1회)';
+comment on column bsys.sys_batch.end_date               is '종료일시 (null : 계속 실행)';
+comment on column bsys.sys_batch.misfire_cd             is '놓친 실행 처리 (공통코드 BATCH_MISFIRE_CD : RUN 서버 재시작 후 1회 실행, SKIP 건너뛰기)';
+comment on column bsys.sys_batch.timeout_min            is '제한 시간 (분, 넘으면 실패 처리, null : 제한 없음)';
+comment on column bsys.sys_batch.use_yn                 is '사용여부 (N : 스케줄 해제, 즉시 실행은 가능)';
+comment on column bsys.sys_batch.last_run_date          is '최근 실행일시 (엔진이 기록, 목록 표시용)';
+comment on column bsys.sys_batch.last_status_cd         is '최근 결과 (공통코드 BATCH_STATUS_CD : R 실행중, S 성공, F 실패)';
+comment on column bsys.sys_batch.remark                 is '비고';
+
+comment on column bsys.sys_batch.create_date            is '생성일시';
+comment on column bsys.sys_batch.create_by              is '생성자';
+comment on column bsys.sys_batch.update_date            is '수정일시';
+comment on column bsys.sys_batch.update_by              is '수정자';
+
+
+-- primary 인덱스
+alter table bsys.sys_batch add constraint sys_batch_pk primary key (batch_id) using index tablespace bes_index;
+
+-- 값 확인 (잘못된 값 저장 방지, 화면 · 서버에서도 확인)
+alter table bsys.sys_batch add constraint sys_batch_ck01 check (batch_type_cd in ('PROC', 'JAVA'));
+alter table bsys.sys_batch add constraint sys_batch_ck02 check (schedule_cd in ('ONCE', 'MINUTE', 'HOUR', 'DAILY', 'WEEKLY', 'MONTHLY'));
+alter table bsys.sys_batch add constraint sys_batch_ck03 check (misfire_cd in ('RUN', 'SKIP'));
+alter table bsys.sys_batch add constraint sys_batch_ck04 check (use_yn in ('Y', 'N'));
+
+
+-- 권한부여
+--grant all on bsys.sys_batch to bcom;
+--grant all on bsys.sys_batch to bhrm;
+
+-- 시노님 생성
+--create or replace synonym bcom.sys_batch for bsys.sys_batch;
+--create or replace synonym bhrm.sys_batch for bsys.sys_batch;
+
+
+-- ----------------------------------------------------------------------------
+--conn bsys/bsys@bes;   (system 으로 실행했을 때만 주석 해제)
+-- ----------------------------------------------------------------------------
+-- 데이터 조회
+select sb.*
+  from sys_batch sb
+ where 1=1
+ order by sb.batch_id
+;

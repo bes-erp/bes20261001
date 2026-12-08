@@ -1,0 +1,111 @@
+-- ------------------------------------------------------------------------------------------------
+-- 실행 계정 : bsys (테이블 · 시퀀스 소유자, system 계정 불필요) 또는 system
+--   PL/SQL Developer 에서 bsys 로 접속한 상태면 conn 줄 없이 아래 문장만 실행
+--   system 으로 실행할 때만 아래 줄 주석 해제 (접속 이름은 PC 의 TNS 이름으로 : bes 또는 orcl)
+--conn system/manager@orcl;
+-- ------------------------------------------------------------------------------------------------
+
+-- ------------------------------------------------------------------------------------------------
+-- 배치 실행 이력 (배치이력조회 SYS13020M · 배치설정 최근 실행 이력, 자바 배치 엔진이 기록)
+--   2026.12.08 :: 최초 작성
+--   실행할 때마다 1행 (시작 시 R 실행중 → 끝나면 S 성공 · F 실패), 같은 내용을 sys_log (로그구분 BATCH) 에도 기록
+--   배치를 삭제해도 이력은 남김 (외래키 없음, 실행 당시 배치명 저장)
+--   보관 기간 : 프로파일 BATCH_RUN_KEEP_DAYS (지난 이력은 로그 백업 배치에서 삭제)
+-- ------------------------------------------------------------------------------------------------
+
+-- ------------------------------------------------------------------------------------------------
+-- 시퀀스 생성
+-- ------------------------------------------------------------------------------------------------
+-- 시퀀스 삭제 (처음 실행 시 ORA-02289 · 다시 실행 시 생성 문장의 ORA-00955 는 이미 있다는 뜻 → 무시하고 계속)
+drop   sequence bsys.sys_batch_run_s;
+
+-- 시퀀스 생성
+create sequence bsys.sys_batch_run_s
+minvalue 1
+maxvalue 999999999999
+start with 1
+increment by 1
+order;
+
+
+-- ------------------------------------------------------------------------------------------------
+-- 테이블 생성
+-- ------------------------------------------------------------------------------------------------
+-- 테이블 삭제 (처음 실행 시 ORA-00942 는 테이블이 없다는 뜻 → 무시하고 계속)
+drop table bsys.sys_batch_run cascade constraints;
+
+-- 테이블 생성
+create table bsys.sys_batch_run
+(
+     run_id                  number         default bsys.sys_batch_run_s.nextval
+    ,batch_id                varchar2(50)   not null
+    ,batch_name              varchar2(200)
+    ,run_type_cd             varchar2(10)   not null
+    ,status_cd               varchar2(1)    default 'R' not null
+    ,start_date              timestamp      default systimestamp not null
+    ,end_date                timestamp
+    ,elapsed_ms              number
+    ,process_cnt             number
+    ,result_msg              varchar2(4000)
+    ,error_msg               varchar2(4000)
+    ,exec_param              varchar2(1000)
+    ,run_user                varchar2(50)
+    ,create_date             date           default sysdate
+    ,create_by               varchar2(50)   default 'ADMIN'
+    ,update_date             date           default sysdate
+    ,update_by               varchar2(50)   default 'ADMIN'
+) tablespace bes_data;
+
+-- 테이블 설명
+comment on table  bsys.sys_batch_run                    is '[시스템관리] 배치 실행 이력 (배치이력조회 SYS13020M, 프로파일 BATCH_RUN_KEEP_DAYS 지나면 삭제)';
+comment on column bsys.sys_batch_run.run_id             is '실행ID (시퀀스 sys_batch_run_s)';
+comment on column bsys.sys_batch_run.batch_id           is '배치ID (sys_batch.batch_id, 외래키 없음)';
+comment on column bsys.sys_batch_run.batch_name         is '배치명 (실행 당시, 배치 삭제 후 조회용)';
+comment on column bsys.sys_batch_run.run_type_cd        is '실행구분 (공통코드 BATCH_RUN_TYPE_CD : SCHEDULE 스케줄, MANUAL 즉시 실행, MISFIRE 놓친 실행)';
+comment on column bsys.sys_batch_run.status_cd          is '상태 (공통코드 BATCH_STATUS_CD : R 실행중, S 성공, F 실패, K 건너뜀 - 이미 실행 중)';
+comment on column bsys.sys_batch_run.start_date         is '시작일시';
+comment on column bsys.sys_batch_run.end_date           is '종료일시';
+comment on column bsys.sys_batch_run.elapsed_ms         is '소요시간 (ms)';
+comment on column bsys.sys_batch_run.process_cnt        is '처리 건수 (프로시저 o_cnt · 자바 Job 반환값)';
+comment on column bsys.sys_batch_run.result_msg         is '결과 메시지 (프로시저 o_msg · 자바 Job 반환값)';
+comment on column bsys.sys_batch_run.error_msg          is '오류 메시지';
+comment on column bsys.sys_batch_run.exec_param         is '실행 당시 파라미터';
+comment on column bsys.sys_batch_run.run_user           is '실행자 (스케줄 · 놓친 실행 : BATCH, 즉시 실행 : 실행한 사용자ID)';
+
+comment on column bsys.sys_batch_run.create_date        is '생성일시';
+comment on column bsys.sys_batch_run.create_by          is '생성자';
+comment on column bsys.sys_batch_run.update_date        is '수정일시';
+comment on column bsys.sys_batch_run.update_by          is '수정자';
+
+
+-- primary 인덱스
+alter table bsys.sys_batch_run add constraint sys_batch_run_pk primary key (run_id) using index tablespace bes_index;
+
+-- 값 확인
+alter table bsys.sys_batch_run add constraint sys_batch_run_ck01 check (run_type_cd in ('SCHEDULE', 'MANUAL', 'MISFIRE'));
+alter table bsys.sys_batch_run add constraint sys_batch_run_ck02 check (status_cd in ('R', 'S', 'F', 'K'));
+
+-- normal 인덱스
+create index bsys.sys_batch_run_ix01 on bsys.sys_batch_run (batch_id, start_date) tablespace bes_index;   -- 배치별 이력 · 최근 실행 이력
+create index bsys.sys_batch_run_ix02 on bsys.sys_batch_run (start_date) tablespace bes_index;             -- 기간 조회 · 보관 기간 삭제
+create index bsys.sys_batch_run_ix03 on bsys.sys_batch_run (status_cd) tablespace bes_index;              -- 실행중(R) 확인 (서버 재시작 시 정리)
+
+
+-- 권한부여
+--grant all on bsys.sys_batch_run to bcom;
+--grant all on bsys.sys_batch_run to bhrm;
+
+-- 시노님 생성
+--create or replace synonym bcom.sys_batch_run for bsys.sys_batch_run;
+--create or replace synonym bhrm.sys_batch_run for bsys.sys_batch_run;
+
+
+-- ----------------------------------------------------------------------------
+--conn bsys/bsys@orcl;   (system 으로 실행했을 때만 주석 해제)
+-- ----------------------------------------------------------------------------
+-- 데이터 조회
+select sbr.*
+  from sys_batch_run sbr
+ where 1=1
+ order by sbr.run_id desc
+;

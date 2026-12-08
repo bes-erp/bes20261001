@@ -1,0 +1,346 @@
+package erp.core.batch;
+
+import java.sql.CallableStatement;
+import java.sql.Connection;
+import java.sql.SQLException;
+import java.sql.SQLTimeoutException;
+import java.sql.Timestamp;
+import java.sql.Types;
+import java.time.LocalDateTime;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
+import java.util.regex.Pattern;
+
+import javax.sql.DataSource;
+
+import jakarta.annotation.PreDestroy;
+import jakarta.annotation.Resource;
+
+import org.springframework.beans.BeansException;
+import org.springframework.context.ApplicationContext;
+import org.springframework.context.ApplicationContextAware;
+import org.springframework.stereotype.Service;
+
+import erp.core.dao.CommonDao;
+import erp.core.util.MessageFinder;
+import lombok.extern.slf4j.Slf4j;
+
+/**
+ * 배치 실행 : 배치 1건 실행 + 실행 이력(sys_batch_run) · 로그(sys_log, 로그구분 BATCH) 기록
+ * <pre>
+ * 실행 순서
+ *   1) 스케줄 실행은 실행 권한 확보 : sys_batch.last_run_date 를 이번 실행 시각으로 바꾼 서버만 실행 (같은 DB 를 쓰는 서버가 여러 대여도 1번만)
+ *   2) 같은 배치가 실행 중(R)이면 건너뜀(K) 기록
+ *   3) 실행 이력 R(실행중) 등록 → 실행 → S(성공) · F(실패) 로 변경, sys_log 1건 기록 (로그정보조회 SYS12010M)
+ * 실행 유형
+ *   PROC : 스키마.패키지.프로시저 형식만 허용 (임의 PL/SQL 실행 금지)
+ *          표준 형식 (p_param in varchar2, o_cnt out number, o_msg out varchar2) → 없으면 파라미터 없는 프로시저로 호출
+ *   JAVA : BatchJob 을 구현한 스프링 빈 이름만 허용
+ * 제한 시간 : PROC 는 문장 제한 시간(setQueryTimeout), JAVA 는 지정 시간 후 중단 요청 → 실패 처리
+ * 이력 · 로그는 문장마다 바로 반영 (배치 작업의 commit · rollback 과 무관)
+ *
+ * 수정일자      수정자    수정내용
+ * ----------  --------  ---------------------------------------------
+ * 2026.12.08  Built1    최초 생성
+ * </pre>
+ */
+@Slf4j
+@Service("batchRunner")
+public class BatchRunner implements ApplicationContextAware {
+
+    // SQL 네임스페이스 (core/batch/BAT10000MMapperSQL.xml)
+    private static final String NS = "BAT10000M.";
+
+    // 실행 구분 · 상태
+    public static final String RUN_SCHEDULE = "SCHEDULE";
+    public static final String RUN_MANUAL   = "MANUAL";
+    public static final String RUN_MISFIRE  = "MISFIRE";
+
+    public static final String ST_RUN  = "R";
+    public static final String ST_OK   = "S";
+    public static final String ST_FAIL = "F";
+    public static final String ST_SKIP = "K";
+
+    // 자동 실행 사용자ID
+    public static final String BATCH_USER = "BATCH";
+
+    // PL/SQL 실행 대상 : 스키마.패키지.프로시저 또는 패키지.프로시저 (영문 · 숫자 · _ $ #)
+    private static final Pattern PROC_PATTERN = Pattern.compile("^[A-Za-z][A-Za-z0-9_$#]{0,29}(\\.[A-Za-z][A-Za-z0-9_$#]{0,29}){1,2}$");
+
+    // 자바 Job 이름 (스프링 빈 이름)
+    private static final Pattern JAVA_PATTERN = Pattern.compile("^[A-Za-z][A-Za-z0-9_]{0,99}$");
+
+    // 오라클 : 프로시저 인자 수 · 형식이 맞지 않음 (PLS-00306 은 ORA-06550 으로 전달)
+    private static final int ORA_WRONG_CALL = 6550;
+
+    @Resource(name = "commonDao")
+    private CommonDao commonDao;
+
+    @Resource(name = "dataSource")
+    private DataSource dataSource;
+
+    private ApplicationContext applicationContext;
+
+    // 자바 Job 실행 (제한 시간 확인용)
+    private final ExecutorService javaPool = Executors.newCachedThreadPool(r -> {
+        Thread t = new Thread(r, "bes-batch-java");
+        t.setDaemon(true);
+        return t;
+    });
+
+    @Override
+    public void setApplicationContext(ApplicationContext ctx) throws BeansException {
+        this.applicationContext = ctx;
+    }
+
+    @PreDestroy
+    public void destroy() {
+        javaPool.shutdownNow();
+    }
+
+    /**
+     * 배치 1건 실행 (스케줄 · 수동 · 놓친 실행 공용)
+     * @param sBatchId 배치ID
+     * @param sRunType SCHEDULE · MANUAL · MISFIRE
+     * @param sUserId  실행 사용자 (자동 : BATCH)
+     * @param dFire    예정 실행 시각 (스케줄 · 놓친 실행 : 실행 권한 확보 기준, 수동 : 지금)
+     */
+    public void run(String sBatchId, String sRunType, String sUserId, LocalDateTime dFire) {
+
+        try {
+            Map<String, Object> def = commonDao.selectOne(NS + "selectBatch", Collections.singletonMap("BATCH_ID", sBatchId));
+            if (def == null) {
+                log.warn("## [ BATCH ] 배치 없음 (삭제됨) : {}", sBatchId);
+                return;
+            }
+
+            boolean bManual = RUN_MANUAL.equals(sRunType);
+            if (!bManual && !"Y".equals(def.get("USE_YN"))) return;
+
+            // 1. 실행 권한 확보 (스케줄 · 놓친 실행 : 같은 실행 시각을 다른 서버가 먼저 가져가면 실행하지 않음)
+            Map<String, Object> claim = new HashMap<>();
+            claim.put("BATCH_ID",  sBatchId);
+            claim.put("FIRE_DATE", Timestamp.valueOf(dFire.withNano(0)));
+            claim.put("MANUAL_YN", bManual ? "Y" : "N");
+            if (commonDao.update(NS + "updateClaim", claim) == 0) {
+                log.info("## [ BATCH ] 다른 서버가 실행 : {} ({})", sBatchId, dFire);
+                return;
+            }
+
+            // 2. 실행 중이면 건너뜀
+            Integer nRunning = commonDao.selectOne(NS + "selectRunningCnt", Collections.singletonMap("BATCH_ID", sBatchId));
+            if (nRunning != null && nRunning > 0) {
+                Map<String, Object> skip = newRun(def, sRunType, sUserId, ST_SKIP);
+                skip.put("RESULT_MSG", "이전 실행이 끝나지 않아 건너뜀");
+                commonDao.insert(NS + "insertRun", skip);
+                commonDao.update(NS + "updateRunEnd", skip);
+                log.info("## [ BATCH ] 실행 중이라 건너뜀 : {}", sBatchId);
+                return;
+            }
+
+            execute(def, sRunType, sUserId);
+
+        } catch (Exception e) {
+            // 이력 기록 자체가 실패한 경우 (DB 연결 등) : 서버 로그만
+            log.error("## [ BATCH ] 실행 처리 오류 : {}", sBatchId, e);
+        }
+    }
+
+    /** 실행 이력 R 등록 → 실행 → 결과 기록 */
+    private void execute(Map<String, Object> def, String sRunType, String sUserId) {
+
+        String sBatchId = str(def.get("BATCH_ID"));
+        Map<String, Object> run = newRun(def, sRunType, sUserId, ST_RUN);
+
+        commonDao.insert(NS + "insertRun", run);   // RUN_ID : selectKey
+        commonDao.update(NS + "updateBatchStatus", status(sBatchId, ST_RUN));
+
+        long nStart = System.currentTimeMillis();
+        int  nTimeout = toInt(def.get("TIMEOUT_MIN"));
+
+        String sStatus;
+        try {
+            BatchResult r = "JAVA".equals(def.get("BATCH_TYPE_CD"))
+                          ? runJava(str(def.get("EXEC_TARGET")), parseParam(str(def.get("EXEC_PARAM"))), nTimeout)
+                          : runProc(str(def.get("EXEC_TARGET")), str(def.get("EXEC_PARAM")), nTimeout);
+
+            sStatus = ST_OK;
+            run.put("PROCESS_CNT", r == null ? null : r.getProcessCnt());
+            run.put("RESULT_MSG",  r == null ? null : cut(r.getMessage(), 4000));
+
+        } catch (TimeoutException | SQLTimeoutException e) {
+            sStatus = ST_FAIL;
+            run.put("ERROR_MSG", "제한 시간(" + nTimeout + "분) 초과로 중단");
+
+        } catch (Throwable e) {
+            sStatus = ST_FAIL;
+            Throwable c = (e instanceof java.util.concurrent.ExecutionException && e.getCause() != null) ? e.getCause() : e;
+            boolean bTimeout = (c instanceof SQLException) && ((SQLException) c).getErrorCode() == 1013;   // ORA-01013 : 제한 시간으로 취소
+            run.put("ERROR_MSG", bTimeout ? "제한 시간(" + nTimeout + "분) 초과로 중단"
+                                          : cut(c.getMessage() == null ? c.getClass().getName() : c.getMessage(), 4000));
+            log.warn("## [ BATCH ] 실패 : {} - {}", sBatchId, run.get("ERROR_MSG"));
+        }
+
+        long nElapsed = System.currentTimeMillis() - nStart;
+
+        run.put("STATUS_CD",  sStatus);
+        run.put("ELAPSED_MS", nElapsed);
+        commonDao.update(NS + "updateRunEnd", run);
+        commonDao.update(NS + "updateBatchStatus", status(sBatchId, sStatus));
+
+        // 로그정보조회(SYS12010M) : 로그구분 BATCH
+        Map<String, Object> lg = new HashMap<>();
+        lg.put("USER_ID",     run.get("RUN_USER"));
+        lg.put("PROGRAM_ID",  sBatchId);
+        lg.put("METHOD_NM",   cut(str(def.get("EXEC_TARGET")), 200));
+        lg.put("RUN_ID",      run.get("RUN_ID"));
+        lg.put("ELAPSED_MS",  nElapsed);
+        lg.put("RESULT_CD",   sStatus);
+        lg.put("ERROR_MSG",   run.get("ERROR_MSG"));
+        lg.put("PROCESS_CNT", run.get("PROCESS_CNT"));
+        lg.put("REMARK",      cut("[" + runTypeName(sRunType) + "] " + str(run.get("RESULT_MSG")), 4000));
+        try {
+            commonDao.insert(NS + "insertBatchLog", lg);
+        } catch (Exception e) {
+            log.warn("## [ BATCH ] 로그 기록 실패 : {}", sBatchId, e);
+        }
+
+        log.info("## [ BATCH ] {} {} : {} ({}ms, {}건)", sBatchId, runTypeName(sRunType), sStatus, nElapsed, run.get("PROCESS_CNT"));
+    }
+
+    /**
+     * PL/SQL 프로시저 실행 : 표준 형식 (p_param, o_cnt, o_msg) → 인자가 맞지 않으면 파라미터 없이 호출
+     */
+    private BatchResult runProc(String sTarget, String sParam, int nTimeoutMin) throws SQLException {
+
+        checkTarget("PROC", sTarget);
+
+        try (Connection con = dataSource.getConnection()) {
+            con.setAutoCommit(true);
+
+            try (CallableStatement cs = con.prepareCall("{call " + sTarget + "(?, ?, ?)}")) {
+                cs.setString(1, sParam.isEmpty() ? null : sParam);
+                cs.registerOutParameter(2, Types.NUMERIC);
+                cs.registerOutParameter(3, Types.VARCHAR);
+                if (nTimeoutMin > 0) cs.setQueryTimeout(nTimeoutMin * 60);
+                cs.execute();
+
+                long nCnt = cs.getBigDecimal(2) == null ? 0 : cs.getBigDecimal(2).longValue();
+                return BatchResult.of(nCnt, cs.getString(3));
+
+            } catch (SQLException e) {
+                if (e.getErrorCode() != ORA_WRONG_CALL) throw e;
+            }
+
+            // 파라미터 없는 프로시저
+            try (CallableStatement cs = con.prepareCall("{call " + sTarget + "}")) {
+                if (nTimeoutMin > 0) cs.setQueryTimeout(nTimeoutMin * 60);
+                cs.execute();
+                return BatchResult.of(0, null);
+            }
+        }
+    }
+
+    /**
+     * 자바 Job 실행 (BatchJob 빈), 제한 시간이 있으면 지난 뒤 중단 요청
+     */
+    private BatchResult runJava(String sTarget, Map<String, String> params, int nTimeoutMin) throws Exception {
+
+        BatchJob job = findJob(sTarget);
+
+        if (nTimeoutMin <= 0) return job.execute(params);
+
+        Future<BatchResult> f = javaPool.submit(() -> job.execute(params));
+        try {
+            return f.get(nTimeoutMin, TimeUnit.MINUTES);
+        } catch (TimeoutException e) {
+            f.cancel(true);
+            throw e;
+        }
+    }
+
+    /** 실행 대상 형식 확인 (저장 · 실행 공용) */
+    public void checkTarget(String sType, String sTarget) {
+
+        String s = sTarget == null ? "" : sTarget.trim();
+        boolean bOk = "JAVA".equals(sType) ? JAVA_PATTERN.matcher(s).matches() : PROC_PATTERN.matcher(s).matches();
+
+        if (!bOk) {
+            throw new IllegalArgumentException(MessageFinder.getMessage("JM-ALT-10290", s));   // 실행 대상 형식이 올바르지 않습니다. ({1})
+        }
+        if ("JAVA".equals(sType)) findJob(s);
+    }
+
+    /** 자바 Job 빈 (BatchJob 구현 빈만) */
+    private BatchJob findJob(String sName) {
+
+        if (applicationContext != null && applicationContext.containsBean(sName)) {
+            Object o = applicationContext.getBean(sName);
+            if (o instanceof BatchJob) return (BatchJob) o;
+        }
+        throw new IllegalArgumentException(MessageFinder.getMessage("JM-ALT-10340", sName));   // 등록되지 않은 자바 배치 Job 입니다. ({1})
+    }
+
+    // ------------------------------------------------------------------ 내부
+
+    private Map<String, Object> newRun(Map<String, Object> def, String sRunType, String sUserId, String sStatus) {
+        Map<String, Object> run = new HashMap<>();
+        run.put("BATCH_ID",    def.get("BATCH_ID"));
+        run.put("BATCH_NAME",  def.get("BATCH_NAME"));
+        run.put("RUN_TYPE_CD", sRunType);
+        run.put("STATUS_CD",   sStatus);
+        run.put("EXEC_PARAM",  def.get("EXEC_PARAM"));
+        run.put("RUN_USER",    (sUserId == null || sUserId.isEmpty()) ? BATCH_USER : sUserId);
+        return run;
+    }
+
+    private Map<String, Object> status(String sBatchId, String sStatus) {
+        Map<String, Object> m = new HashMap<>();
+        m.put("BATCH_ID",       sBatchId);
+        m.put("LAST_STATUS_CD", sStatus);
+        return m;
+    }
+
+    /** 파라미터 KEY=VALUE;KEY=VALUE → Map (순서 유지) */
+    public static Map<String, String> parseParam(String s) {
+        Map<String, String> m = new LinkedHashMap<>();
+        if (s == null) return m;
+        for (String item : s.split(";")) {
+            int n = item.indexOf('=');
+            if (n > 0) m.put(item.substring(0, n).trim(), item.substring(n + 1).trim());
+            else if (!item.trim().isEmpty()) m.put(item.trim(), "");
+        }
+        return m;
+    }
+
+    private static String runTypeName(String s) {
+        return RUN_MANUAL.equals(s) ? "수동" : (RUN_MISFIRE.equals(s) ? "놓친 실행" : "스케줄");
+    }
+
+    private static String str(Object o) {
+        return o == null ? "" : String.valueOf(o).trim();
+    }
+
+    private static int toInt(Object o) {
+        return BatchSchedule.toInt(o);
+    }
+
+    /** varchar2(n byte) 컬럼 : UTF-8 바이트 기준으로 자름 */
+    private static String cut(String s, int nMaxByte) {
+        if (s == null) return null;
+        int nByte = 0;
+        for (int i = 0; i < s.length(); i++) {
+            char c = s.charAt(i);
+            nByte += (c < 0x80) ? 1 : (c < 0x800 ? 2 : 3);
+            if (nByte > nMaxByte) return s.substring(0, i);
+        }
+        return s;
+    }
+}

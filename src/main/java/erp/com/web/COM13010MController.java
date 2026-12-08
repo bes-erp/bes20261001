@@ -30,7 +30,7 @@ import lombok.extern.slf4j.Slf4j;
  *            담당 중인 요청 : 완료예정일 · 처리내용 저장, [완료] (3), [담당취소] (접수로 되돌림)
  * - 관리자 : 프로파일 REQ_ADMIN_USER_LIST → 모든 요청 수정 · 삭제, [반려] (4, 사유 필수), [다시 열기] (완료 · 반려 → 처리중 · 접수)
  * - 상태 · 담당자 · 담당일시 · 완료일시는 processRequest.do (처리 버튼) 로만 변경, 저장(saveRequest.do)으로는 바뀌지 않음
- * - 처리는 DB 상태 조건으로 update (동시에 다른 사람이 처리한 경우 0건 → JM-ALT-10360)
+ * - 처리는 DB 상태 조건으로 update (동시에 다른 사람이 처리한 경우 0건 → JM-ALT-10400)
  * - 신규 요청 ID 는 outSaveRequest (CLIENT_KEY → REQ_ID) 로 돌려줌 → 화면이 저장한 요청을 다시 선택
  *
  * 수정일자      수정자    수정내용
@@ -102,7 +102,7 @@ public class COM13010MController {
      * <pre>
      * - 요청 항목 (화면 · 제목 · 요청내용 · 우선순위 · 희망완료일) : 관리자 또는 접수 상태인 본인 요청
      * - 처리 항목 (완료예정일 · 처리내용)                       : 관리자 또는 처리중인 본인 담당 요청
-     * - 둘 다 권한이 없으면 JM-ALT-10340, 한쪽만 있으면 다른 쪽은 DB 값 그대로
+     * - 둘 다 권한이 없으면 JM-ALT-10380, 한쪽만 있으면 다른 쪽은 DB 값 그대로
      * - 삭제 : 관리자 또는 접수 상태인 본인 요청
      * </pre>
      * @param inRequest 요청 목록 (변경 행, 신규 행은 CLIENT_KEY 포함)
@@ -141,12 +141,12 @@ public class COM13010MController {
             boolean bProc = canEditProcess(db, sUserId, bAdmin);
 
             if (nType == DataSet.ROW_TYPE_DELETED) {
-                if (!bReq) throw new IllegalArgumentException(MessageFinder.getMessage("JM-ALT-10340", str(db.get("REQ_TITLE"))));   // 수정할 수 없는 요청입니다. ({1}) ...
+                if (!bReq) throw new IllegalArgumentException(MessageFinder.getMessage("JM-ALT-10380", str(db.get("REQ_TITLE"))));   // 수정할 수 없는 요청입니다. ({1}) ...
                 continue;
             }
 
             if (!bReq && !bProc) {
-                throw new IllegalArgumentException(MessageFinder.getMessage("JM-ALT-10340", str(db.get("REQ_TITLE"))));   // 수정할 수 없는 요청입니다. ({1}) ...
+                throw new IllegalArgumentException(MessageFinder.getMessage("JM-ALT-10380", str(db.get("REQ_TITLE"))));   // 수정할 수 없는 요청입니다. ({1}) ...
             }
 
             // 권한 없는 항목은 DB 값 그대로
@@ -187,7 +187,7 @@ public class COM13010MController {
      * - COMPLETE 완료     : 본인 담당 · 관리자, 처리중(2) → 완료(3), 완료일시, 처리내용
      * - REJECT   반려     : 관리자, 접수 · 처리중 → 반려(4), 완료일시, 처리내용(사유) 필수 (JM-ALT-10370), 담당자 없으면 본인
      * - REOPEN   다시 열기 : 관리자, 완료 · 반려 → 담당자 있으면 처리중 · 없으면 접수, 완료일시 비움
-     * - 권한 · 상태가 맞지 않거나 그 사이 다른 사람이 처리한 경우 JM-ALT-10360
+     * - 권한 · 상태가 맞지 않거나 그 사이 다른 사람이 처리한 경우 JM-ALT-10400
      * </pre>
      * @param inProcess REQ_ID, ACTION, PLAN_DATE (yyyyMMdd), PROCESS_CONTENT
      * @return saveCount
@@ -257,7 +257,7 @@ public class COM13010MController {
         // 2. 상태 조건 update (0건 : 그 사이 상태가 바뀜)
         int nCnt = bOk ? commonService.saveList(PROGRAM_ID, "Process", Collections.singletonList(row)) : 0;
         if (nCnt < 1) {
-            throw new IllegalArgumentException(MessageFinder.getMessage("JM-ALT-10360", str(db.get("REQ_TITLE"))));   // 처리할 수 없는 요청입니다. ({1}) 다시 조회해 주세요.
+            throw new IllegalArgumentException(MessageFinder.getMessage("JM-ALT-10400", str(db.get("REQ_TITLE"))));   // 처리할 수 없는 요청입니다. ({1}) 다시 조회해 주세요.
         }
 
         log.debug("## [ COM13010M.processRequest ] {} : {} → {} ({})", sAction, sStatus, row.get("TO_STATUS"), db.get("REQ_ID"));
@@ -267,11 +267,11 @@ public class COM13010MController {
         return result;
     }
 
-    // 요청 1건 (DB 값), 없으면 JM-ALT-10350
+    // 요청 1건 (DB 값), 없으면 JM-ALT-10390
     private Map<String, Object> selectRequest(Object reqId) {
         Map<String, Object> db = isEmpty(reqId) ? null : commonService.selectOne(PROGRAM_ID + ".selectRequest", Collections.singletonMap("REQ_ID", reqId));
         if (db == null) {
-            throw new IllegalArgumentException(MessageFinder.getMessage("JM-ALT-10350"));   // 요청을 찾을 수 없습니다. 다시 조회해 주세요.
+            throw new IllegalArgumentException(MessageFinder.getMessage("JM-ALT-10390"));   // 요청을 찾을 수 없습니다. 다시 조회해 주세요.
         }
         return db;
     }

@@ -424,7 +424,7 @@ pForm._gfn_cellTipTimer = function(obj, e)
  *                  - autofittype="col" 은 No · 체크박스까지 함께 늘어나므로, 고정 컬럼을 뺀 나머지만 처음 넓이 비율대로 늘림
  *                  - 그리드 폭이 처음 넓이 합계보다 좁으면 처음 넓이 유지 (가로 스크롤)
  *                  - 그리드 onsize 에 자동 연결 (화면 · 브라우저 크기 변경 시 다시 맞춤), 화면 fn_init 에서 1회 호출
- *                  - 그리드 autofittype 은 "none" 으로 둠
+ *                  - 그리드 autofittype 은 "none" 으로 둠 (폭에 맞출 수 있으면 함수가 "col" 로 바꿈, 2026-12-08)
  * @param           {objGrid     : nexacro.Grid} 대상 그리드
  * @param           {arrFixedCol : Array       } 넓이 고정 컬럼 인덱스 (생략 시 [0, 1] : No, 체크박스)
  * @return          없음
@@ -432,6 +432,9 @@ pForm._gfn_cellTipTimer = function(obj, e)
  *                  this.gfn_gridFitCol(this.grd_list, [0, 1, 2]);    // 앞 3개 컬럼 고정
  * @since           2026-11-29
  * @history         2026-12-01 : 처음 1회 공통 정렬(gfn_gridAlign) 적용 (ID 컬럼 쉼표 제거 · 가운데, 넓이 고정 컬럼 가운데)
+ *                  2026-12-08 : 세로 스크롤바가 필요할 때만 스크롤바 폭을 뺌 (행이 적을 때 마지막 컬럼 오른쪽에 빈 칸 생기던 문제)
+ *                               바인드 Dataset 행 수가 바뀌면(조회 · 행추가 · 행삭제) 다시 맞춤
+ *                               폭에 맞출 수 있으면 autofittype="col" 로 마지막 컬럼 오른쪽 틈(여유 4px)까지 채움
  */
 pForm.gfn_gridFitCol = function(objGrid, arrFixedCol)
 {
@@ -456,6 +459,13 @@ pForm.gfn_gridFitCol = function(objGrid, arrFixedCol)
 
         // 그리드 크기 변경 시 다시 맞춤
         objGrid.addEventHandler("onsize", function(obj, e) { this.gfn_gridFitCol(obj); }, this);
+
+        // 행 수 변경 시 다시 맞춤 (세로 스크롤바가 생기거나 없어짐, 2026-12-08)
+        var objBindDs = objGrid.getBindDataset();
+        if (objBindDs)
+        {
+            objBindDs.addEventHandler("onrowsetchanged", function(obj, e) { this.gfn_gridFitCol(objGrid); }, this);
+        }
     }
 
     var arrBase  = objGrid._gfv_fitBase;
@@ -483,6 +493,9 @@ pForm.gfn_gridFitCol = function(objGrid, arrFixedCol)
     catch (e) { nScroll = 0; }
     if (nScroll <= 0) nScroll = 17;     // 스크롤바가 아직 만들어지지 않은 경우 기본 폭
 
+    // 2026-12-08 : 행이 그리드 높이 안에 다 들어가면 세로 스크롤바가 없으므로 폭을 빼지 않음 (마지막 컬럼 오른쪽 빈 칸 방지)
+    if (!this._gfn_gridNeedVScroll(objGrid)) nScroll = 0;
+
     var nAvail = objGrid.getOffsetWidth() - nFixed - nScroll - 4;
 
     // 좁으면 처음 넓이, 넓으면 비율대로 늘림 (마지막 컬럼에 나머지 픽셀)
@@ -497,6 +510,49 @@ pForm.gfn_gridFitCol = function(objGrid, arrFixedCol)
             nUsed += nSize;
         }
         objGrid.setFormatColProperty(i, "size", nSize);
+    }
+
+    // 2026-12-08 : 폭에 맞출 수 있으면 남은 몇 px(여유 · 배율 반올림)을 그리드가 직접 채우도록 autofittype="col"
+    //              (위에서 이미 거의 맞춘 넓이라 No · 체크박스는 1px 안팎만 달라짐, 마지막 컬럼 오른쪽 틈 제거)
+    //              좁으면 "none" (처음 넓이 유지 + 가로 스크롤)
+    var sFit = (nAvail > nFlex) ? "col" : "none";
+    if (objGrid.autofittype != sFit) objGrid.set_autofittype(sFit);
+};
+
+/**
+ * @description     세로 스크롤바 필요 여부 (gfn_gridFitCol 내부)
+ *                  - 머리글 높이 + Body 행 높이 × 행 수 + 테두리 가 그리드 높이보다 크면 필요
+ *                  - 계산할 수 없으면 true (예전처럼 스크롤바 폭을 뺌 : 가로 스크롤이 생기지 않는 쪽)
+ * @param           {objGrid : nexacro.Grid} 대상 그리드
+ * @return          {Boolean} true : 세로 스크롤바 필요
+ * @since           2026-12-08
+ */
+pForm._gfn_gridNeedVScroll = function(objGrid)
+{
+    try
+    {
+        var objDs = objGrid.getBindDataset();
+        if (!objDs) return true;
+
+        var nHead = 0;
+        var nBody = 0;
+        var nSum  = 0;
+        for (var i = 0; i < objGrid.getFormatRowCount(); i++)
+        {
+            var sBand = String(objGrid.getFormatRowProperty(i, "band") || "body").toLowerCase();
+            var nSize = parseInt(objGrid.getFormatRowProperty(i, "size"), 10) || 0;
+
+            if      (sBand == "head") nHead += nSize;
+            else if (sBand == "body") nBody += nSize;
+            else                      nSum  += nSize;   // summary
+        }
+        if (nBody <= 0) return true;
+
+        return (nHead + nSum + (nBody * objDs.rowcount) + 2) > objGrid.getOffsetHeight();
+    }
+    catch (e)
+    {
+        return true;
     }
 };
 

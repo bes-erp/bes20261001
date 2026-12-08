@@ -3158,6 +3158,350 @@ when not matched then insert
       ,remark, create_date, create_by, update_date, update_by)
 values
       ('REQ_PRIORITY_CD', 'L', '낮음', '낮음', to_date('19000101', 'yyyymmdd'), null, 1020
+
+-- ------------------------------------------------------------------------------------------------
+-- [추가] 2026.12.08 배치 코드유형 · 코드 5종 (배치설정 SYS13010M · 배치이력조회 SYS13020M, 이 부분만 실행해도 됨)
+--   기존 REPEAT_TYPE_CD(반복주기)는 "한 번만" 이 없고 값이 달라 배치 전용 BATCH_SCHEDULE_CD 를 따로 둠
+-- ------------------------------------------------------------------------------------------------
+-- BATCH_TYPE_CD : 배치실행유형코드
+merge into com_code_type cct
+using (select 'BATCH_TYPE_CD' code_type from dual) src
+   on (cct.code_type = src.code_type)
+when not matched then insert
+      (code_type, code_type_nm, code_type_nm_s, start_date, end_date, create_type_cd, remark, create_date, create_by, update_date, update_by)
+values
+      ('BATCH_TYPE_CD', '배치실행유형코드', '배치실행유형', to_date('19000101', 'yyyymmdd'), null, 'S', null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- BATCH_SCHEDULE_CD : 배치주기코드
+merge into com_code_type cct
+using (select 'BATCH_SCHEDULE_CD' code_type from dual) src
+   on (cct.code_type = src.code_type)
+when not matched then insert
+      (code_type, code_type_nm, code_type_nm_s, start_date, end_date, create_type_cd, remark, create_date, create_by, update_date, update_by)
+values
+      ('BATCH_SCHEDULE_CD', '배치주기코드', '배치주기', to_date('19000101', 'yyyymmdd'), null, 'S', null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- BATCH_STATUS_CD : 배치실행상태코드
+merge into com_code_type cct
+using (select 'BATCH_STATUS_CD' code_type from dual) src
+   on (cct.code_type = src.code_type)
+when not matched then insert
+      (code_type, code_type_nm, code_type_nm_s, start_date, end_date, create_type_cd, remark, create_date, create_by, update_date, update_by)
+values
+      ('BATCH_STATUS_CD', '배치실행상태코드', '배치상태', to_date('19000101', 'yyyymmdd'), null, 'S', null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- BATCH_RUN_TYPE_CD : 배치실행구분코드
+merge into com_code_type cct
+using (select 'BATCH_RUN_TYPE_CD' code_type from dual) src
+   on (cct.code_type = src.code_type)
+when not matched then insert
+      (code_type, code_type_nm, code_type_nm_s, start_date, end_date, create_type_cd, remark, create_date, create_by, update_date, update_by)
+values
+      ('BATCH_RUN_TYPE_CD', '배치실행구분코드', '배치실행구분', to_date('19000101', 'yyyymmdd'), null, 'S', null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- BATCH_MISFIRE_CD : 배치놓친실행처리코드
+merge into com_code_type cct
+using (select 'BATCH_MISFIRE_CD' code_type from dual) src
+   on (cct.code_type = src.code_type)
+when not matched then insert
+      (code_type, code_type_nm, code_type_nm_s, start_date, end_date, create_type_cd, remark, create_date, create_by, update_date, update_by)
+values
+      ('BATCH_MISFIRE_CD', '배치놓친실행처리코드', '놓친실행처리', to_date('19000101', 'yyyymmdd'), null, 'S', null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- [코드] BATCH_TYPE_CD
+-- BATCH_TYPE_CD PROC : PL/SQL 프로시저
+merge into com_code cc
+using (select 'BATCH_TYPE_CD' code_type, 'PROC' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('BATCH_TYPE_CD', 'PROC', 'PL/SQL 프로시저', 'PL/SQL', to_date('19000101', 'yyyymmdd'), null, 1000
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- BATCH_TYPE_CD JAVA : 자바
+merge into com_code cc
+using (select 'BATCH_TYPE_CD' code_type, 'JAVA' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('BATCH_TYPE_CD', 'JAVA', '자바', '자바', to_date('19000101', 'yyyymmdd'), null, 1010
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- [코드] BATCH_SCHEDULE_CD
+-- BATCH_SCHEDULE_CD ONCE : 한 번만
+merge into com_code cc
+using (select 'BATCH_SCHEDULE_CD' code_type, 'ONCE' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('BATCH_SCHEDULE_CD', 'ONCE', '한 번만', '한 번만', to_date('19000101', 'yyyymmdd'), null, 1000
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- BATCH_SCHEDULE_CD MINUTE : N분마다
+merge into com_code cc
+using (select 'BATCH_SCHEDULE_CD' code_type, 'MINUTE' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('BATCH_SCHEDULE_CD', 'MINUTE', 'N분마다', 'N분', to_date('19000101', 'yyyymmdd'), null, 1010
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- BATCH_SCHEDULE_CD HOUR : N시간마다
+merge into com_code cc
+using (select 'BATCH_SCHEDULE_CD' code_type, 'HOUR' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('BATCH_SCHEDULE_CD', 'HOUR', 'N시간마다', 'N시간', to_date('19000101', 'yyyymmdd'), null, 1020
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- BATCH_SCHEDULE_CD DAILY : 매일
+merge into com_code cc
+using (select 'BATCH_SCHEDULE_CD' code_type, 'DAILY' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('BATCH_SCHEDULE_CD', 'DAILY', '매일', '매일', to_date('19000101', 'yyyymmdd'), null, 1030
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- BATCH_SCHEDULE_CD WEEKLY : 매주
+merge into com_code cc
+using (select 'BATCH_SCHEDULE_CD' code_type, 'WEEKLY' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('BATCH_SCHEDULE_CD', 'WEEKLY', '매주', '매주', to_date('19000101', 'yyyymmdd'), null, 1040
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- BATCH_SCHEDULE_CD MONTHLY : 매월
+merge into com_code cc
+using (select 'BATCH_SCHEDULE_CD' code_type, 'MONTHLY' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('BATCH_SCHEDULE_CD', 'MONTHLY', '매월', '매월', to_date('19000101', 'yyyymmdd'), null, 1050
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- [코드] BATCH_STATUS_CD
+-- BATCH_STATUS_CD R : 실행중
+merge into com_code cc
+using (select 'BATCH_STATUS_CD' code_type, 'R' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('BATCH_STATUS_CD', 'R', '실행중', '실행중', to_date('19000101', 'yyyymmdd'), null, 1000
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- BATCH_STATUS_CD S : 성공
+merge into com_code cc
+using (select 'BATCH_STATUS_CD' code_type, 'S' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('BATCH_STATUS_CD', 'S', '성공', '성공', to_date('19000101', 'yyyymmdd'), null, 1010
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- BATCH_STATUS_CD F : 실패
+merge into com_code cc
+using (select 'BATCH_STATUS_CD' code_type, 'F' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('BATCH_STATUS_CD', 'F', '실패', '실패', to_date('19000101', 'yyyymmdd'), null, 1020
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- BATCH_STATUS_CD K : 건너뜀
+merge into com_code cc
+using (select 'BATCH_STATUS_CD' code_type, 'K' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('BATCH_STATUS_CD', 'K', '건너뜀', '건너뜀', to_date('19000101', 'yyyymmdd'), null, 1030
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- [코드] BATCH_RUN_TYPE_CD
+-- BATCH_RUN_TYPE_CD SCHEDULE : 스케줄
+merge into com_code cc
+using (select 'BATCH_RUN_TYPE_CD' code_type, 'SCHEDULE' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('BATCH_RUN_TYPE_CD', 'SCHEDULE', '스케줄', '스케줄', to_date('19000101', 'yyyymmdd'), null, 1000
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- BATCH_RUN_TYPE_CD MANUAL : 수동
+merge into com_code cc
+using (select 'BATCH_RUN_TYPE_CD' code_type, 'MANUAL' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('BATCH_RUN_TYPE_CD', 'MANUAL', '수동', '수동', to_date('19000101', 'yyyymmdd'), null, 1010
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- BATCH_RUN_TYPE_CD MISFIRE : 놓친 실행
+merge into com_code cc
+using (select 'BATCH_RUN_TYPE_CD' code_type, 'MISFIRE' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('BATCH_RUN_TYPE_CD', 'MISFIRE', '놓친 실행', '놓친 실행', to_date('19000101', 'yyyymmdd'), null, 1020
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- [코드] BATCH_MISFIRE_CD
+-- BATCH_MISFIRE_CD RUN : 재시작 후 1회 실행
+merge into com_code cc
+using (select 'BATCH_MISFIRE_CD' code_type, 'RUN' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('BATCH_MISFIRE_CD', 'RUN', '재시작 후 1회 실행', '1회 실행', to_date('19000101', 'yyyymmdd'), null, 1000
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- BATCH_MISFIRE_CD SKIP : 건너뛰기
+merge into com_code cc
+using (select 'BATCH_MISFIRE_CD' code_type, 'SKIP' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('BATCH_MISFIRE_CD', 'SKIP', '건너뛰기', '건너뛰기', to_date('19000101', 'yyyymmdd'), null, 1010
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, null, null, null, null

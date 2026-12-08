@@ -150,7 +150,7 @@
  *                   - 관리자 : 프로파일 REQ_ADMIN_USER_LIST → 모든 요청 수정 · 삭제, [반려] (사유 필수) · [다시 열기]
  *                   - 상태 · 담당자 · 완료일은 처리 버튼으로만 바뀜 (processRequest.do)
  *                   - 홈 화면 수정사항 요청 카드 : 관리자 전체 · 그 외 내 요청 (더보기 · 더블클릭 → 이 화면)
- *                   - 서버에서 한 번 더 확인 : 권한 · 상태 (JM-ALT-10340 · 10360), 필수 (JM-ERR-10060)
+ *                   - 서버에서 한 번 더 확인 : 권한 · 상태 (JM-ALT-10380 · 10400), 필수 (JM-ERR-10060)
  *---------------------------------------------------------------------------------------
  * 변경일            변경자            변경내역
  *---------------------------------------------------------------------------------------
@@ -316,7 +316,7 @@ this.fn_save = function(obj, e)
 /**
  * @description  삭제 : 선택한 요청 삭제
  *               - 저장 전 신규 행은 바로 제거
- *               - 접수 상태인 본인 요청만 (관리자는 모든 요청), 아니면 NM-ALT-10490
+ *               - 접수 상태인 본인 요청만 (관리자는 모든 요청), 아니면 NM-ALT-10530
  * @event        div_com.btn_delete : onclick
  */
 this.fn_delete = function(obj, e)
@@ -334,7 +334,7 @@ this.fn_delete = function(obj, e)
 
     if (!this.fn_canEdit(nRow))
     {
-        this.gfn_msgBox("NM-ALT-10490");   // 접수 상태인 본인 요청만 수정 · 삭제할 수 있습니다.
+        this.gfn_msgBox("NM-ALT-10530");   // 접수 상태인 본인 요청만 수정 · 삭제할 수 있습니다.
         return;
     }
 
@@ -694,7 +694,7 @@ this.fn_ds_request_oncolumnchanged = function(obj, e)
  * @description  처리 버튼
  * @event        div_edit.btn_take · btn_cancel · btn_complete · btn_reject · btn_reopen : onclick
  */
-this.fn_take_onclick     = function(obj, e) { this.fn_process("TAKE"    , "NM-CNF-10120", "선택한 요청을 담당하시겠습니까? (담당자 = 나, 처리중)"); };
+this.fn_take_onclick     = function(obj, e) { this.fn_process("TAKE"    , "NM-CNF-10170", "선택한 요청을 담당하시겠습니까? (담당자 = 나, 처리중)"); };
 this.fn_cancel_onclick   = function(obj, e) { this.fn_process("CANCEL"  , "NM-CNF-10130", "담당을 취소하시겠습니까? (접수 상태로 돌아갑니다.)"); };
 this.fn_complete_onclick = function(obj, e) { this.fn_process("COMPLETE", "NM-CNF-10140", "선택한 요청을 완료 처리하시겠습니까?"); };
 this.fn_reject_onclick   = function(obj, e) { this.fn_process("REJECT"  , "NM-CNF-10150", "선택한 요청을 반려하시겠습니까?"); };

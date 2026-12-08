@@ -1,0 +1,204 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+                     "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!--
+    배치 엔진(BAT10000M) SQL : bsys.sys_batch · sys_batch_run · sys_log (erp.core.batch.BatchScheduler · BatchRunner)
+    - 화면에서 쓰지 않음 (배치설정 화면 SQL 은 sys/SYS13010MMapperSQL.xml)
+    2026.12.08  Built1  최초 생성
+    2026.12.08  Built1  여러 톰캣이 같은 DB 를 쓸 때 : 서버 시작 정리는 제한 시간(+10분)이 지난 실행중 이력만 실패 처리
+                        (다른 PC 톰캣이 켜질 때 지금 돌고 있는 배치를 실패로 바꾸던 문제), 오래된 실행중 이력은 실행 중 건수에서 제외
+-->
+<mapper namespace="BAT10000M">
+
+    <!-- 배치 정의 컬럼 (엔진 공통) -->
+    <sql id="batchColumns">
+               sb.batch_id
+              ,sb.batch_name
+              ,sb.batch_type_cd
+              ,sb.exec_target
+              ,sb.exec_param
+              ,sb.schedule_cd
+              ,sb.interval_val
+              ,sb.run_time
+              ,sb.week_days
+              ,sb.month_days
+              ,sb.start_date
+              ,sb.end_date
+              ,sb.misfire_cd
+              ,sb.timeout_min
+              ,sb.use_yn
+              ,sb.last_run_date
+              ,sb.last_status_cd
+    </sql>
+
+    <!-- 사용 중인 배치 (톰캣 시작 시 스케줄 등록) -->
+    <select id="selectUseBatchList" resultType="map">
+        select /* BAT10000M.selectUseBatchList */
+        <include refid="batchColumns"/>
+          from sys_batch sb
+         where sb.use_yn = 'Y'
+         order by sb.batch_id
+    </select>
+
+    <!-- 배치 1건 (실행 시점 최신 값) -->
+    <select id="selectBatch" parameterType="map" resultType="map">
+        select /* BAT10000M.selectBatch */
+        <include refid="batchColumns"/>
+          from sys_batch sb
+         where sb.batch_id = #{BATCH_ID}
+    </select>
+
+    <!-- 실행 권한 확보 : 스케줄 · 놓친 실행은 이번 실행 시각보다 앞선 경우만 (다른 서버가 이미 실행했으면 0건) -->
+    <update id="updateClaim" parameterType="map">
+        update /* BAT10000M.updateClaim */ sys_batch sb
+           set sb.last_run_date = case when #{MANUAL_YN} = 'Y' then sysdate else cast(#{FIRE_DATE, jdbcType=TIMESTAMP} as date) end
+         where sb.batch_id = #{BATCH_ID}
+        <if test='MANUAL_YN != "Y"'>
+           and sb.use_yn = 'Y'
+           and (sb.last_run_date is null or sb.last_run_date &lt; cast(#{FIRE_DATE, jdbcType=TIMESTAMP} as date))
+        </if>
+    </update>
+
+    <!-- 실행 중(R) 이력 건수 -->
+    <!-- 오래된 실행중(R) 이력 : 시작 후 제한 시간 + 10분이 지남 (제한 시간 0 · 없음 · 삭제된 배치는 1440분)
+         = 실행하던 서버가 꺼져서 끝나지 못한 이력 (정상 실행은 제한 시간이 지나면 실패로 끝남) -->
+    <sql id="staleRun">
+           sbr.start_date &lt; systimestamp - numtodsinterval(nvl((select case when sb.timeout_min > 0 then sb.timeout_min end
+                                                                 from sys_batch sb
+                                                                where sb.batch_id = sbr.batch_id), 1440) + 10, 'MINUTE')
+    </sql>
+
+    <select id="selectRunningCnt" parameterType="map" resultType="int">
+        select /* BAT10000M.selectRunningCnt */ count(*)
+          from sys_batch_run sbr
+         where sbr.batch_id  = #{BATCH_ID}
+           and sbr.status_cd = 'R'
+           and not (<include refid="staleRun"/>)
+    </select>
+
+    <!-- 실행 이력 등록 (RUN_ID 시퀀스) -->
+    <insert id="insertRun" parameterType="map">
+        <selectKey keyProperty="RUN_ID" resultType="long" order="BEFORE">
+            select sys_batch_run_s.nextval from dual
+        </selectKey>
+        insert /* BAT10000M.insertRun */ into sys_batch_run (
+             run_id
+            ,batch_id
+            ,batch_name
+            ,run_type_cd
+            ,status_cd
+            ,start_date
+            ,exec_param
+            ,run_user
+            ,create_date
+            ,create_by
+            ,update_date
+            ,update_by
+        ) values (
+             #{RUN_ID}
+            ,#{BATCH_ID}
+            ,#{BATCH_NAME,  jdbcType=VARCHAR}
+            ,#{RUN_TYPE_CD}
+            ,#{STATUS_CD}
+            ,systimestamp
+            ,#{EXEC_PARAM,  jdbcType=VARCHAR}
+            ,#{RUN_USER,    jdbcType=VARCHAR}
+            ,sysdate
+            ,#{RUN_USER,    jdbcType=VARCHAR}
+            ,sysdate
+            ,#{RUN_USER,    jdbcType=VARCHAR}
+        )
+    </insert>
+
+    <!-- 실행 종료 : 상태 · 종료일시 · 소요시간 · 건수 · 메시지 -->
+    <update id="updateRunEnd" parameterType="map">
+        update /* BAT10000M.updateRunEnd */ sys_batch_run sbr
+           set sbr.status_cd   = #{STATUS_CD}
+              ,sbr.end_date    = systimestamp
+              ,sbr.elapsed_ms  = #{ELAPSED_MS,  jdbcType=NUMERIC}
+              ,sbr.process_cnt = #{PROCESS_CNT, jdbcType=NUMERIC}
+              ,sbr.result_msg  = #{RESULT_MSG,  jdbcType=VARCHAR}
+              ,sbr.error_msg   = #{ERROR_MSG,   jdbcType=VARCHAR}
+              ,sbr.update_date = sysdate
+         where sbr.run_id = #{RUN_ID}
+    </update>
+
+    <!-- 배치 최근 결과 (목록 표시) -->
+    <update id="updateBatchStatus" parameterType="map">
+        update /* BAT10000M.updateBatchStatus */ sys_batch sb
+           set sb.last_status_cd = #{LAST_STATUS_CD}
+         where sb.batch_id = #{BATCH_ID}
+    </update>
+
+    <!-- 톰캣 시작 시 : 실행 중(R)으로 남은 이력 → 실패 -->
+    <update id="updateRunAbort">
+        update /* BAT10000M.updateRunAbort */ sys_batch_run sbr
+           set sbr.status_cd   = 'F'
+              ,sbr.end_date    = nvl(sbr.end_date, systimestamp)
+              ,sbr.error_msg   = '제한 시간이 지나도 끝나지 않아 실패 처리 (실행하던 서버 중지 등, 서버 시작 시 정리)'
+              ,sbr.update_date = sysdate
+         where sbr.status_cd = 'R'
+           and <include refid="staleRun"/>
+    </update>
+
+    <update id="updateBatchAbort">
+        update /* BAT10000M.updateBatchAbort */ sys_batch sb
+           set sb.last_status_cd = 'F'
+         where sb.last_status_cd = 'R'
+           and not exists (select 1
+                             from sys_batch_run sbr
+                            where sbr.batch_id  = sb.batch_id
+                              and sbr.status_cd = 'R')
+    </update>
+
+    <!-- 로그정보조회(SYS12010M) : 로그구분 BATCH, 작업구분 EXECUTE (시작 · 종료일시는 실행 이력과 같게) -->
+    <insert id="insertBatchLog" parameterType="map">
+        insert /* BAT10000M.insertBatchLog */ into sys_log (
+             log_id
+            ,log_type_cd
+            ,user_id
+            ,program_id
+            ,method_nm
+            ,action_cd
+            ,start_date
+            ,end_date
+            ,elapsed_ms
+            ,result_cd
+            ,error_msg
+            ,process_cnt
+            ,remark
+            ,create_date
+            ,create_by
+            ,update_date
+            ,update_by
+        )
+        select sys_log_s.nextval
+              ,'BATCH'
+              ,#{USER_ID,     jdbcType=VARCHAR}
+              ,#{PROGRAM_ID,  jdbcType=VARCHAR}
+              ,#{METHOD_NM,   jdbcType=VARCHAR}
+              ,'EXECUTE'
+              ,sbr.start_date
+              ,sbr.end_date
+              ,#{ELAPSED_MS,  jdbcType=NUMERIC}
+              ,#{RESULT_CD,   jdbcType=VARCHAR}
+              ,#{ERROR_MSG,   jdbcType=VARCHAR}
+              ,#{PROCESS_CNT, jdbcType=NUMERIC}
+              ,#{REMARK,      jdbcType=VARCHAR}
+              ,sysdate
+              ,nvl(#{USER_ID, jdbcType=VARCHAR}, 'BATCH')
+              ,sysdate
+              ,nvl(#{USER_ID, jdbcType=VARCHAR}, 'BATCH')
+          from sys_batch_run sbr
+         where sbr.run_id = #{RUN_ID}
+    </insert>
+
+    <!-- 프로파일 값 (BATCH_THREAD_CNT) -->
+    <select id="selectProfileValue" parameterType="map" resultType="string">
+        select /* BAT10000M.selectProfileValue */ sp.profile_value
+          from sys_profile sp
+         where sp.profile_cd = #{PROFILE_CD}
+    </select>
+
+</mapper>

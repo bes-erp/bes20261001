@@ -44,7 +44,7 @@ import lombok.extern.slf4j.Slf4j;
  * - 내려받기 : 로그인 사용자 (POST 값 NOTICE_ID, FILE_SEQ), 파일 이름은 올린 이름 그대로
  *              FILE_SEQ 를 쉼표로 여러 개 보내면 zip 1개 (공지제목_첨부.zip, 같은 이름은 뒤에 (2) · (3))
  *              응답에 직접 씀 (NexacroFileView 는 파일명 공백을 + 로 바꾸므로 사용하지 않음, filename* UTF-8 인코딩)
- * - 내려받기 전 확인(checkNoticeFile.do) : 서버에 없는 파일 이름을 돌려줌 → 화면에서 NM-ALT-10480 안내
+ * - 내려받기 전 확인(checkNoticeFile.do) : 서버에 없는 파일 이름을 돌려줌 → 화면에서 NM-ALT-10520 안내
  *              (FileDownTransfer 는 오류 응답을 화면에 알려주지 않아, 파일이 없으면 아무 반응이 없었음)
  *
  * 수정일자      수정자    수정내용
