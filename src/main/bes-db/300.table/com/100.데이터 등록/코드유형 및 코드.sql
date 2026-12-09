@@ -3926,3 +3926,94 @@ values
 ;
 
 commit;
+
+
+-- ------------------------------------------------------------------------------------------------
+-- [추가] 2026.12.09 알림시점코드 NOTI_TIME_CD (업무담당자등록 COM13020M 알림 설정, 이 부분만 실행해도 됨)
+--   요청 알림을 언제 보낼지 : 즉시 · 시간 · 분 · 초 (저장 : 단위 + 숫자, 화면은 즉시 / 시간 지정(시간 · 분 · 초) → SEC + 총 초)
+--   속성 : attr_num1 초 환산 (즉시 0 · 시간 3600 · 분 60 · 초 1) → 보내기까지 초 = 숫자 x attr_num1
+--   단위를 늘리려면 코드등록 화면에서 NOTI_TIME_CD 에 행 추가 (attr_num1 초 환산 필수, 정렬순서 10 단위)
+-- ------------------------------------------------------------------------------------------------
+
+-- [코드유형]
+-- NOTI_TIME_CD : 알림시점코드
+merge into com_code_type cct
+using (select 'NOTI_TIME_CD' code_type from dual) src
+   on (cct.code_type = src.code_type)
+when not matched then insert
+      (code_type, code_type_nm, code_type_nm_s, start_date, end_date, create_type_cd, remark, create_date, create_by, update_date, update_by)
+values
+      ('NOTI_TIME_CD', '알림시점코드', '알림시점', to_date('19000101', 'yyyymmdd'), null, 'S', '요청 알림 시점 단위 (attr_num1 초 환산 : 즉시 0 · 시간 3600 · 분 60 · 초 1)', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- [코드] NOTI_TIME_CD
+-- NOTI_TIME_CD IMM : 즉시
+merge into com_code cc
+using (select 'NOTI_TIME_CD' code_type, 'IMM' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('NOTI_TIME_CD', 'IMM', '즉시', '즉시', to_date('19000101', 'yyyymmdd'), null, 1000
+      ,null, null, null, null, null
+      ,0, null, null, null, null
+      ,null, null, null, null, null
+      ,'등록하자마자 보냄 (숫자 없음)', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- NOTI_TIME_CD HOUR : 시간
+merge into com_code cc
+using (select 'NOTI_TIME_CD' code_type, 'HOUR' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('NOTI_TIME_CD', 'HOUR', '시간', '시간', to_date('19000101', 'yyyymmdd'), null, 1010
+      ,null, null, null, null, null
+      ,3600, null, null, null, null
+      ,null, null, null, null, null
+      ,'N시간 뒤', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- NOTI_TIME_CD MIN : 분
+merge into com_code cc
+using (select 'NOTI_TIME_CD' code_type, 'MIN' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('NOTI_TIME_CD', 'MIN', '분', '분', to_date('19000101', 'yyyymmdd'), null, 1020
+      ,null, null, null, null, null
+      ,60, null, null, null, null
+      ,null, null, null, null, null
+      ,'N분 뒤', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- NOTI_TIME_CD SEC : 초
+merge into com_code cc
+using (select 'NOTI_TIME_CD' code_type, 'SEC' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('NOTI_TIME_CD', 'SEC', '초', '초', to_date('19000101', 'yyyymmdd'), null, 1030
+      ,null, null, null, null, null
+      ,1, null, null, null, null
+      ,null, null, null, null, null
+      ,'N초 뒤', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+commit;

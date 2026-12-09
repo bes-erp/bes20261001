@@ -1,0 +1,263 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<FDL version="2.1">
+  <Form id="COM90010P" width="640" height="520" titletext="화면 선택" cssclass="frm_POP_msgBox" onload="fn_init" onkeydown="COM90010P_onkeydown">
+    <Layouts>
+      <Layout height="520" width="640">
+        <Static id="sta_frame" taborder="0" left="0" top="0" right="0" bottom="0" cssclass="sta_POP_msgFrame"/>
+        <Static id="sta_head" taborder="1" left="1" top="1" right="1" height="44" cssclass="sta_POP_helpHead"/>
+        <Static id="sta_foot" taborder="2" left="1" right="1" bottom="1" height="53" cssclass="sta_POP_msgFoot"/>
+        <Static id="sta_title" taborder="3" left="20" top="10" width="300" height="24" text="화면 선택" verticalAlign="middle" cssclass="sta_POP_helpTitle" fittocontents="width"/>
+        <Button id="btn_close" taborder="4" top="10" right="13" width="24" height="24" text="×" cssclass="btn_POP_msgClose" onclick="fn_close"/>
+        <Static id="sta_biz" taborder="5" left="16" top="58" width="40" height="24" text="업무" verticalAlign="middle" cssclass="font_WF"/>
+        <Combo id="cbo_biz_cd" taborder="6" left="58" top="58" width="120" height="24" innerdataset="ds_cbo_biz" codecolumn="CODE" datacolumn="CODE_NM" cssclass="font_WF" onitemchanged="fn_search"/>
+        <Static id="sta_search_txt" taborder="7" left="194" top="58" width="50" height="24" text="검색어" verticalAlign="middle" cssclass="font_WF"/>
+        <Edit id="edt_search_txt" taborder="8" left="246" top="58" right="92" height="24" maxlength="100" cssclass="font_WF" displaynulltext="화면ID · 화면명 · 메뉴" onkeyup="fn_edt_onkeyup"/>
+        <Button id="btn_search" taborder="9" top="58" right="16" width="68" height="24" text="조회" cssclass="btn_WF_search" onclick="fn_search"/>
+        <Grid id="grd_list" taborder="10" left="16" top="92" right="16" bottom="67" binddataset="ds_list" selecttype="row" autoenter="none" autofittype="col" cssclass="font_WF_grid" oncelldblclick="fn_grd_list_oncelldblclick">
+          <Formats>
+            <Format id="default">
+              <Columns>
+                <Column size="40"/>
+                <Column size="80"/>
+                <Column size="100"/>
+                <Column size="170"/>
+                <Column size="150"/>
+              </Columns>
+              <Rows>
+                <Row size="28" band="head"/>
+                <Row size="28"/>
+              </Rows>
+              <Band id="head">
+                <Cell text="No"/>
+                <Cell col="1" text="업무"/>
+                <Cell col="2" text="화면ID"/>
+                <Cell col="3" text="화면명"/>
+                <Cell col="4" text="메뉴 위치"/>
+              </Band>
+              <Band id="body">
+                <Cell text="expr:currow+1" textAlign="center"/>
+                <Cell col="1" text="bind:BIZ_NM" textAlign="center"/>
+                <Cell col="2" text="bind:PROGRAM_ID" textAlign="center"/>
+                <Cell col="3" text="bind:PROGRAM_NM" tooltiptext="bind:PROGRAM_NM"/>
+                <Cell col="4" text="bind:MENU_PATH" tooltiptext="bind:MENU_PATH" color="#7A8699"/>
+              </Band>
+            </Format>
+          </Formats>
+        </Grid>
+        <Static id="sta_cnt" taborder="20" left="16" bottom="12" width="200" height="30" text="" verticalAlign="middle" cssclass="font_WF_titleCnt"/>
+        <Button id="btn_ok" taborder="22" bottom="12" right="104" width="80" height="30" text="선택" cssclass="btn_POP_yes" onclick="fn_ok"/>
+        <Button id="btn_cancel" taborder="23" bottom="12" right="16" width="80" height="30" text="닫기" cssclass="btn_POP_no" onclick="fn_close"/>
+      </Layout>
+    </Layouts>
+    <Script type="xscript5.1"><![CDATA[/***************************************************************************************
+ * 프로젝트        : Built1 Enterprise System 구축 프로젝트
+ * 업무구분        : 공통관리
+ * 파일명          : COM90010P.xfdl
+ * 작성자          : Built1
+ * 작성일          : 2026-12-09
+ *
+ * 화면            : 화면 선택 팝업 (공통)
+ * 설명            : 메뉴에 등록된 화면(프로그램ID)을 업무 · 검색어로 찾아 선택
+ *                   - 호출 : this.gfn_openPopup("popProgram", "com::COM90010P.xfdl", 640, 520, {pBizCd, pExclude, pTitle}, "콜백")
+ *                   - 넘기는 값 : pBizCd 처음 업무 (선택), pExclude 뺄 화면ID 쉼표 구분 (선택), pTitle 제목 (선택)
+ *                   - 돌려주는 값 : JSON 문자열 {PROGRAM_ID, PROGRAM_NM, BIZ_CD}, 닫기는 빈 값
+ *                   - 사용 : 화면수정요청(COM13010M) 화면, 업무담당자등록(COM13020M) 화면별 담당자
+ *                   - 서버 : com/COM90010P/selectProgramList.do
+ *---------------------------------------------------------------------------------------
+ * 변경일            변경자            변경내역
+ *---------------------------------------------------------------------------------------
+ * 2026-12-09        Built1            최초작성
+ ***************************************************************************************/
+
+/***************************************************************************************
+ * 1. FORM 변수 선언
+ ***************************************************************************************/
+
+// 서버 URL 접두어 (COM90010PController)
+this.fv_svcUrl  = "svcUrl::com/COM90010P/";
+
+// 호출 화면이 넘긴 값 (fn_init 에서 채움)
+this.fv_bizCd   = "";   // 처음 업무 조건 (예 : SYS), 비우면 전체
+this.fv_exclude = {};   // 목록에서 뺄 화면ID (이미 등록된 화면 등)
+
+
+/***************************************************************************************
+ * 2. FORM LOAD
+ ***************************************************************************************/
+/**
+ * @description  화면 초기화 : 넘겨받은 값 · 업무 콤보 · 조회
+ * @event        Form : onload
+ */
+this.fn_init = function(obj:nexacro.Form, e:nexacro.LoadEventInfo)
+{
+    var objFrame = this.getOwnerFrame();
+
+    if (!this.gfn_isNull(objFrame.pTitle)) this.sta_title.set_text(String(objFrame.pTitle));
+    this.fv_bizCd = this.gfn_isNull(objFrame.pBizCd) ? "" : String(objFrame.pBizCd);
+
+    var sExclude = this.gfn_isNull(objFrame.pExclude) ? "" : String(objFrame.pExclude);
+    var arr = sExclude.split(",");
+    for (var i = 0; i < arr.length; i++)
+    {
+        var s = arr[i].trim().toUpperCase();
+        if (s) this.fv_exclude[s] = true;
+    }
+
+    // 업무 콤보 (공통코드 BIZ_CD, 전체 포함) → 콜백에서 처음 업무 지정 후 조회
+    this.gfn_getCode(this, "ds_cbo_biz", "BIZ_CD", "Y", "Y");
+    this.gfn_transaction("selectProgramList", this.fv_svcUrl + "selectProgramList.do", "inSearch=ds_search", "ds_list=outSelectProgramList", "", "fn_callBack");
+
+    this.edt_search_txt.setFocus();
+};
+
+
+/**
+ * @description  조회 : 업무 · 검색어 (화면ID · 화면명 · 메뉴 위치)
+ * @event        btn_search : onclick, cbo_biz_cd : onitemchanged, Enter
+ */
+this.fn_search = function(obj, e)
+{
+    this.ds_search.setColumn(0, "BIZ_CD",     this.gfn_isNull(this.cbo_biz_cd.value) ? "" : this.cbo_biz_cd.value);
+    this.ds_search.setColumn(0, "SEARCH_TXT", this.gfn_isNull(this.edt_search_txt.value) ? "" : this.edt_search_txt.value);
+
+    this.gfn_transaction("selectProgramList", this.fv_svcUrl + "selectProgramList.do", "inSearch=ds_search", "ds_list=outSelectProgramList", "", "fn_callBack");
+};
+
+
+/**
+ * @description  콜백 : 이미 등록된 화면 빼기 · 건수
+ */
+this.fn_callBack = function(sSvcID, nErrCd, sErrMsg)
+{
+    if (nErrCd < 0)
+    {
+        this.gfn_msgBox("NM-ERR-10030", [sErrMsg]);   // 처리 중 오류가 발생했습니다. {1}
+        return;
+    }
+
+    if (sSvcID == "selectProgramList")
+    {
+        for (var i = this.ds_list.rowcount - 1; i >= 0; i--)
+        {
+            if (this.fv_exclude[String(this.ds_list.getColumn(i, "PROGRAM_ID"))]) this.ds_list.deleteRow(i);
+        }
+        this.ds_list.applyChange();
+        this.ds_list.set_rowposition(this.ds_list.rowcount > 0 ? 0 : -1);
+        this.sta_cnt.set_text("| " + this.ds_list.rowcount + "건");
+
+        // 처음 조회 : 업무 조건 지정 (콤보 값이 아직 없으면)
+        if (this.fv_bizCd && this.gfn_isNull(this.cbo_biz_cd.value))
+        {
+            var sBiz = this.fv_bizCd;
+            this.fv_bizCd = "";
+            this.cbo_biz_cd.set_value(sBiz);
+            this.fn_search();
+        }
+    }
+};
+
+
+/**
+ * @description  돌려줄 값 : JSON 문자열 (PROGRAM_ID · PROGRAM_NM · BIZ_CD)
+ */
+this.fn_returnRow = function(nRow)
+{
+    return JSON.stringify({
+         PROGRAM_ID : this.ds_list.getColumn(nRow, "PROGRAM_ID")
+        ,PROGRAM_NM : this.ds_list.getColumn(nRow, "PROGRAM_NM")
+        ,BIZ_CD     : this.ds_list.getColumn(nRow, "BIZ_CD")
+    });
+};
+
+
+/***************************************************************************************
+ * 3. 공통 버튼
+ ***************************************************************************************/
+/**
+ * @description  선택 : 선택한 행을 돌려주고 닫음 (행이 없으면 NM-ALT-10710)
+ * @event        btn_ok : onclick, grd_list : oncelldblclick
+ */
+this.fn_ok = function(obj, e)
+{
+    var nRow = this.ds_list.rowposition;
+    if (nRow < 0 || this.ds_list.rowcount == 0)
+    {
+        this.gfn_msgBox("NM-ALT-10710");   // 선택할 행을 고르세요.
+        return;
+    }
+    this.close(this.fn_returnRow(nRow));
+};
+
+
+/**
+ * @description  닫기 (선택 없음 : 빈 값)
+ * @event        btn_close · btn_cancel : onclick, ESC
+ */
+this.fn_close = function(obj, e)
+{
+    this.close("");
+};
+
+
+/***************************************************************************************
+ * 8. 이벤트
+ ***************************************************************************************/
+/**
+ * @description  검색어 Enter : 조회
+ * @event        edt_search_txt : onkeyup
+ */
+this.fn_edt_onkeyup = function(obj, e)
+{
+    if (e.keycode == 13) this.fn_search();
+};
+
+
+/**
+ * @description  목록 더블클릭 : 선택
+ * @event        grd_list : oncelldblclick
+ */
+this.fn_grd_list_oncelldblclick = function(obj, e)
+{
+    this.fn_ok();
+};
+
+
+/**
+ * @description  ESC : 닫기, Enter (목록에서) : 선택
+ * @event        Form : onkeydown
+ */
+this.COM90010P_onkeydown = function(obj:nexacro.Form, e:nexacro.KeyEventInfo)
+{
+    if (e.keycode == 27) this.fn_close();
+    else if (e.keycode == 13 && e.fromobject && e.fromobject.id == "grd_list") this.fn_ok();
+};
+
+]]></Script>
+    <Objects>
+      <Dataset id="ds_search">
+        <ColumnInfo>
+          <Column id="BIZ_CD" type="STRING" size="30"/>
+          <Column id="SEARCH_TXT" type="STRING" size="100"/>
+        </ColumnInfo>
+        <Rows>
+          <Row/>
+        </Rows>
+      </Dataset>
+      <Dataset id="ds_list" useclientlayout="true">
+        <ColumnInfo>
+          <Column id="PROGRAM_ID" type="STRING" size="30"/>
+          <Column id="PROGRAM_NM" type="STRING" size="200"/>
+          <Column id="BIZ_CD" type="STRING" size="30"/>
+          <Column id="BIZ_NM" type="STRING" size="100"/>
+          <Column id="MENU_PATH" type="STRING" size="400"/>
+        </ColumnInfo>
+      </Dataset>
+      <Dataset id="ds_cbo_biz">
+        <ColumnInfo>
+          <Column id="CODE" type="STRING" size="30"/>
+          <Column id="CODE_NM" type="STRING" size="100"/>
+        </ColumnInfo>
+      </Dataset>
+    </Objects>
+  </Form>
+</FDL>

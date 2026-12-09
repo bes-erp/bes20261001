@@ -103,7 +103,9 @@
           <Layouts>
             <Layout>
               <Static id="sta_program_id" taborder="0" text="*화면" left="10" top="10" width="80" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF"/>
-              <Combo id="cbo_program_id" taborder="1" left="95" top="10" right="190" height="24" innerdataset="ds_program" codecolumn="PROGRAM_ID" datacolumn="PROGRAM_NM" type="filterlike" cssclass="font_WF" displaynulltext="수정할 화면 선택 (입력하면 검색)"/>
+              <Edit id="edt_program_id" taborder="1" left="95" top="10" width="88" height="24" readonly="true" cssclass="font_WF" tooltiptext="화면ID"/>
+              <Edit id="edt_program_nm" taborder="33" left="edt_program_id:4" top="10" right="222" height="24" readonly="true" cssclass="font_WF" displaynulltext="오른쪽 버튼으로 수정할 화면 선택" tooltiptext="화면명 (메뉴명)"/>
+              <Button id="btn_program" taborder="34" top="10" right="190" width="28" height="24" text="" icon="url('theme://bes_comp/img_WF_finder.png')" onclick="fn_btn_program_onclick" cssclass="btn_WF_searchClear" tooltiptext="화면 선택 (업무 · 화면ID · 화면명으로 검색)"/>
               <Static id="sta_priority_cd" taborder="2" text="우선순위" top="10" right="110" width="72" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF"/>
               <Combo id="cbo_priority_cd" taborder="3" top="10" right="12" width="94" height="24" innerdataset="ds_cbo_priority" codecolumn="CODE" datacolumn="CODE_NM" cssclass="font_WF"/>
               <Static id="sta_req_title" taborder="4" text="*제목" left="10" top="38" width="80" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF"/>
@@ -198,6 +200,7 @@
  *                                     희망완료일(요청자 필수) · 완료예정일(담당자), 목록 희망완료일(지나면 붉은색), 요청범위 내 담당
  * 2026-12-09        Built1            요청내용 편집기 (이미지 붙여넣기, WebBrowser + gfn_editorInit), 첨부파일 (com_request_file)
  * 2026-12-09        Built1            요청 선택 시 상세 · 처리 버튼 · 요청내용이 안 바뀌던 문제 (없어진 txa_req_content 참조 오류 제거)
+ * 2026-12-09        Built1            화면 선택 : 콤보 → 화면 선택 팝업 (COM90010P, 업무 · 화면ID · 화면명 검색), 화면ID · 화면명 표시칸 + 돋보기 버튼
  ***************************************************************************************/
 
 
@@ -219,7 +222,7 @@ this.fv_saveClientKey = "";
 
 // 필수 항목 : [컬럼, 상세 컴포넌트 ID, 항목명]
 this.fv_required = [
-     ["PROGRAM_ID" , "cbo_program_id" , "화면"]
+     ["PROGRAM_ID" , "btn_program"    , "화면"]
     ,["REQ_TITLE"  , "edt_req_title"  , "제목"]
     ,["DUE_DATE"   , "cal_due_date"   , "희망완료일"]
     ,["REQ_CONTENT", "web_req_content", "요청내용"]
@@ -365,7 +368,7 @@ this.fn_new = function(obj, e)
     this.gfn_setRowCount(this.ds_request, this.div_title.form.sta_titleCnt);
     this.fn_setEdit();
     this.fn_showContent();
-    this.div_edit.form.cbo_program_id.setFocus();
+    this.div_edit.form.btn_program.setFocus();
 };
 
 
@@ -617,7 +620,7 @@ this.fn_setEdit = function()
     this.div_edit.set_enable(bRow);
     this.div_com.form.btn_delete.set_enable(bRow && bEdit);
 
-    objF.cbo_program_id.set_readonly(!bEdit);
+    objF.btn_program.set_enable(bEdit);   // 화면 선택 (팝업)
     objF.cbo_priority_cd.set_readonly(!bEdit);
     objF.edt_req_title.set_readonly(!bEdit);
     objF.cal_due_date.set_readonly(!bEdit);
@@ -1235,6 +1238,39 @@ this.fn_search_onkeyup = function(obj, e)
 {
     if (e.keycode == 13) this.fn_search();
 };
+
+
+/**
+ * @description  화면 선택 버튼 : 화면 선택 팝업 (COM90010P, 업무 · 검색어)
+ * @event        div_edit.btn_program : onclick
+ */
+this.fn_btn_program_onclick = function(obj, e)
+{
+    var nRow = this.ds_request.rowposition;
+    if (nRow < 0 || !this.fn_canEdit(nRow)) return;
+
+    var sPgm = this.ds_request.getColumn(nRow, "PROGRAM_ID");
+    this.gfn_openPopup("popProgram", "com::COM90010P.xfdl", 640, 520,
+        { pTitle : "수정할 화면 선택", pBizCd : this.gfn_isNull(sPgm) ? "" : String(sPgm).substr(0, 3) }, "fn_popupCallback");
+};
+
+
+/**
+ * @description  팝업 콜백 : 화면 선택 → 화면ID · 화면명
+ * @param        sPopupId 팝업 ID, sReturn JSON 문자열 (닫기는 빈 값)
+ */
+this.fn_popupCallback = function(sPopupId, sReturn)
+{
+    var obj  = this.gfn_popupValue(sReturn);
+    var nRow = this.ds_request.rowposition;
+    if (!obj || nRow < 0) return;
+
+    if (sPopupId.indexOf("popProgram") == 0)
+    {
+        this.ds_request.setColumn(nRow, "PROGRAM_ID", obj.PROGRAM_ID);   // oncolumnchanged : 화면명
+        this.ds_request.setColumn(nRow, "PROGRAM_NM", obj.PROGRAM_NM);
+    }
+};
 ]]></Script>
     <Objects>
       <Dataset id="ds_search">
@@ -1399,7 +1435,8 @@ this.fn_search_onkeyup = function(obj, e)
       <FileDownTransfer id="fdt_file" onerror="fn_fdt_file_onerror"/>
     </Objects>
     <Bind>
-      <BindItem id="item0" compid="div_edit.form.cbo_program_id" propid="value" datasetid="ds_request" columnid="PROGRAM_ID"/>
+      <BindItem id="item0" compid="div_edit.form.edt_program_id" propid="value" datasetid="ds_request" columnid="PROGRAM_ID"/>
+      <BindItem id="item_pgm_nm" compid="div_edit.form.edt_program_nm" propid="value" datasetid="ds_request" columnid="PROGRAM_NM"/>
       <BindItem id="item1" compid="div_edit.form.cbo_priority_cd" propid="value" datasetid="ds_request" columnid="PRIORITY_CD"/>
       <BindItem id="item2" compid="div_edit.form.edt_req_title" propid="value" datasetid="ds_request" columnid="REQ_TITLE"/>
       <BindItem id="item4" compid="div_edit.form.sta_status_val" propid="text" datasetid="ds_request" columnid="STATUS_NM"/>

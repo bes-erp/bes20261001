@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+                     "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!-- ************************************************************
+     사용자 선택 팝업 (COM90020P, 공통) : 사용 중인 사용자
+     2026.12.09  Built1  최초 생성
+     - 사용여부 Y 인 사용자만, 비밀번호 등은 조회하지 않음
+     - DEV_ONLY Y : 프로파일 REQ_DEV_USER_LIST (쉼표 구분, * 이면 전체) 에 있는 사용자만
+************************************************************* -->
+<mapper namespace="COM90020P">
+
+    <!-- 사용자 목록 : SEARCH_TXT (사용자ID · 이름, 대소문자 무관), DEV_ONLY (Y 개발자만) -->
+    <select id="selectUserList" parameterType="map" resultType="map">
+        select /* COM90020P.selectUserList */
+               cu.user_id
+              ,cu.user_name                                              as user_nm
+              ,cu.email_address
+          from com_user cu
+         where nvl(cu.user_yn, 'Y') = 'Y'
+        <if test='DEV_ONLY == "Y"'>
+           and exists (select 1
+                         from sys_profile sp
+                        where sp.profile_cd = 'REQ_DEV_USER_LIST'
+                          and (   ',' || upper(replace(sp.profile_value, ' ', '')) || ',' like '%,*,%'
+                               or instr(',' || upper(replace(sp.profile_value, ' ', '')) || ',', ',' || upper(cu.user_id) || ',') > 0))
+        </if>
+        <if test='SEARCH_TXT != null and SEARCH_TXT != ""'>
+           and (   upper(cu.user_id)   like '%' || upper(trim(#{SEARCH_TXT})) || '%'
+                or upper(cu.user_name) like '%' || upper(trim(#{SEARCH_TXT})) || '%')
+        </if>
+         order by cu.user_name
+                 ,cu.user_id
+    </select>
+
+</mapper>

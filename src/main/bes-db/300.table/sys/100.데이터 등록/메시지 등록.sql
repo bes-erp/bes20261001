@@ -3676,3 +3676,159 @@ values
 ;
 
 commit;
+
+
+-- ------------------------------------------------------------------------------------------------
+-- [추가] 2026.12.09 업무담당자등록(COM13020M) (이 부분만 실행해도 됨)
+--   번호 : 다른 작업과 겹치지 않게 NM-ALT-10700 · JM-ALT-10500 부터 사용
+--   공통 메시지 같이 사용 : NM-ALT-10010 필수 · 10020 변경 없음 · 10060 삭제 선택 · 10120 중복, NM-CNF-10020 다시 조회 확인
+-- ------------------------------------------------------------------------------------------------
+
+-- NM-ALT-10700 : 알림 시간을 입력하세요. (시간 0 ~ 23 · 분 0 ~ 59 · 초 0 ~ 59, 모두 0 은 안 됨)
+merge into sys_message sm
+using (select 'NM-ALT-10700' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'A'
+      ,sm.message_text_ko = '알림 시간을 입력하세요. (시간 0 ~ 23 · 분 0 ~ 59 · 초 0 ~ 59, 모두 0 은 안 됨)'
+      ,sm.message_text_en = 'Enter the notification time. (Hours 0-23, minutes 0-59, seconds 0-59, not all 0)'
+      ,sm.message_text_zh = '请输入通知时间。（小时 0 ~ 23 · 分 0 ~ 59 · 秒 0 ~ 59，不能全为 0）'
+      ,sm.message_text_ja = '通知時間を入力してください。（時間 0 ~ 23 · 分 0 ~ 59 · 秒 0 ~ 59、すべて 0 は不可）'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: COM13020M 저장 (알림 시점 시간 지정)'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('NM-ALT-10700', 'A', '알림 시간을 입력하세요. (시간 0 ~ 23 · 분 0 ~ 59 · 초 0 ~ 59, 모두 0 은 안 됨)', 'Enter the notification time. (Hours 0-23, minutes 0-59, seconds 0-59, not all 0)', '请输入通知时间。（小时 0 ~ 23 · 分 0 ~ 59 · 秒 0 ~ 59，不能全为 0）', '通知時間を入力してください。（時間 0 ~ 23 · 分 0 ~ 59 · 秒 0 ~ 59、すべて 0 は不可）', '기', '시스템 등록 데이터 / 사용: COM13020M 저장 (알림 시점 시간 지정)', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- JM-ALT-10500 : 담당자는 개발자(프로파일 REQ_DEV_USER_LIST)만 지정할 수 있습니다. ({1})
+merge into sys_message sm
+using (select 'JM-ALT-10500' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'A'
+      ,sm.message_text_ko = '담당자는 개발자(프로파일 REQ_DEV_USER_LIST)만 지정할 수 있습니다. ({1})'
+      ,sm.message_text_en = 'Only developers (profile REQ_DEV_USER_LIST) can be assigned as the person in charge. ({1})'
+      ,sm.message_text_zh = '只能指定开发人员（配置 REQ_DEV_USER_LIST）为负责人。（{1}）'
+      ,sm.message_text_ja = '担当者には開発者（プロファイル REQ_DEV_USER_LIST）のみ指定できます。（{1}）'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: COM13020MController.saveHandler ({1} 사용자ID)'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('JM-ALT-10500', 'A', '담당자는 개발자(프로파일 REQ_DEV_USER_LIST)만 지정할 수 있습니다. ({1})', 'Only developers (profile REQ_DEV_USER_LIST) can be assigned as the person in charge. ({1})', '只能指定开发人员（配置 REQ_DEV_USER_LIST）为负责人。（{1}）', '担当者には開発者（プロファイル REQ_DEV_USER_LIST）のみ指定できます。（{1}）', '기', '시스템 등록 데이터 / 사용: COM13020MController.saveHandler ({1} 사용자ID)', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- JM-ALT-10510 : 알림 시점이 올바르지 않습니다. ({1})
+merge into sys_message sm
+using (select 'JM-ALT-10510' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'A'
+      ,sm.message_text_ko = '알림 시점이 올바르지 않습니다. ({1})'
+      ,sm.message_text_en = 'The notification time is not valid. ({1})'
+      ,sm.message_text_zh = '通知时间不正确。（{1}）'
+      ,sm.message_text_ja = '通知時点が正しくありません。（{1}）'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: COM13020MController.saveHandler (공통코드 NOTI_TIME_CD · 숫자 1 ~ 999)'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('JM-ALT-10510', 'A', '알림 시점이 올바르지 않습니다. ({1})', 'The notification time is not valid. ({1})', '通知时间不正确。（{1}）', '通知時点が正しくありません。（{1}）', '기', '시스템 등록 데이터 / 사용: COM13020MController.saveHandler (공통코드 NOTI_TIME_CD · 숫자 1 ~ 999)', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- JM-ALT-10520 : 메뉴에 없는 화면입니다. ({1})
+merge into sys_message sm
+using (select 'JM-ALT-10520' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'A'
+      ,sm.message_text_ko = '메뉴에 없는 화면입니다. ({1})'
+      ,sm.message_text_en = 'This screen is not registered in the menu. ({1})'
+      ,sm.message_text_zh = '菜单中没有该画面。（{1}）'
+      ,sm.message_text_ja = 'メニューに登録されていない画面です。（{1}）'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: COM13020MController.saveHandler (화면별 담당자 화면ID)'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('JM-ALT-10520', 'A', '메뉴에 없는 화면입니다. ({1})', 'This screen is not registered in the menu. ({1})', '菜单中没有该画面。（{1}）', 'メニューに登録されていない画面です。（{1}）', '기', '시스템 등록 데이터 / 사용: COM13020MController.saveHandler (화면별 담당자 화면ID)', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- JM-ALT-10530 : 이미 화면별 담당자가 등록된 화면입니다. ({1})
+merge into sys_message sm
+using (select 'JM-ALT-10530' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'A'
+      ,sm.message_text_ko = '이미 화면별 담당자가 등록된 화면입니다. ({1})'
+      ,sm.message_text_en = 'A person in charge is already registered for this screen. ({1})'
+      ,sm.message_text_zh = '该画面已登记负责人。（{1}）'
+      ,sm.message_text_ja = '既に画面別の担当者が登録されている画面です。（{1}）'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: COM13020MController.saveHandler (화면별 담당자 중복)'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('JM-ALT-10530', 'A', '이미 화면별 담당자가 등록된 화면입니다. ({1})', 'A person in charge is already registered for this screen. ({1})', '该画面已登记负责人。（{1}）', '既に画面別の担当者が登録されている画面です。（{1}）', '기', '시스템 등록 데이터 / 사용: COM13020MController.saveHandler (화면별 담당자 중복)', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+commit;
+
+
+-- ------------------------------------------------------------------------------------------------
+-- [추가] 2026.12.09 화면 선택 · 사용자 선택 팝업 (COM90010P · COM90020P), 업무담당자등록 (이 부분만 실행해도 됨)
+-- ------------------------------------------------------------------------------------------------
+
+-- NM-ALT-10710 : 선택할 행을 고르세요.
+merge into sys_message sm
+using (select 'NM-ALT-10710' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'A'
+      ,sm.message_text_ko = '선택할 행을 고르세요.'
+      ,sm.message_text_en = 'Select a row.'
+      ,sm.message_text_zh = '请选择一行。'
+      ,sm.message_text_ja = '行を選択してください。'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: 공통 팝업 [선택] (화면 선택 COM90010P · 사용자 선택 COM90020P)'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('NM-ALT-10710', 'A', '선택할 행을 고르세요.', 'Select a row.', '请选择一行。', '行を選択してください。', '기', '시스템 등록 데이터 / 사용: 공통 팝업 [선택] (화면 선택 COM90010P · 사용자 선택 COM90020P)', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- NM-ALT-10720 : 화면을 먼저 선택하세요.
+merge into sys_message sm
+using (select 'NM-ALT-10720' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'A'
+      ,sm.message_text_ko = '화면을 먼저 선택하세요.'
+      ,sm.message_text_en = 'Select a screen first.'
+      ,sm.message_text_zh = '请先选择画面。'
+      ,sm.message_text_ja = '先に画面を選択してください。'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: COM13020M 화면별 담당자 (화면 선택 전 담당자 칸)'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('NM-ALT-10720', 'A', '화면을 먼저 선택하세요.', 'Select a screen first.', '请先选择画面。', '先に画面を選択してください。', '기', '시스템 등록 데이터 / 사용: COM13020M 화면별 담당자 (화면 선택 전 담당자 칸)', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+commit;

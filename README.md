@@ -2,7 +2,7 @@
 **☆ [공통] 매일 작업한 내용을 기록하고 push 바랍니다.**
 **☆ [공통] 최근 작업한 내용이 위로 배치, 금일 이후로 작성합니다.**
 
-**☆ [2026-12-09 : dlwmsnw] 업무구분코드(BIZ_CD) 추가, 글 사이 이미지 붙여넣기 편집기 (화면수정요청 · 공지사항), 화면수정요청 첨부파일 **
+**☆ [2026-12-09 : dlwmsnw] 업무구분코드(BIZ_CD) 추가, 글 사이 이미지 붙여넣기 편집기 (화면수정요청 · 공지사항), 화면수정요청 첨부파일, 업무담당자등록(COM13020M) **
  1. 업무구분코드 BIZ_CD (코드등록에 코드만 추가, 새 화면 없음)
   - 코드 : SYS 시스템관리 · COM 공통관리 · HRM 인사관리
     · 속성 : ATTR_CHR1 최상위 메뉴코드 (SYS_TOP · COM_TOP · HRM_TOP), ATTR_CHR2 소스 폴더 (sys · com · hrm), ATTR_CHR3 DB 계정 (bsys · bcom · bhrm)
@@ -53,6 +53,38 @@
   - 공지 테이블 복구 : 160.sys_notice.pdc 를 전체 실행하면 공지 · 시퀀스가 새로 만들어짐 → 이미 만든 경우 [변경] 부분만 실행
     · 복구 : flashback table sys_notice to before drop rename to sys_notice_bak → 데이터 옮김 → 첨부 FK · 시퀀스 다시 만듦
   - clob 조회 : sql-mapper-config.xml typeHandler (Object + CLOB → 문자열), 없으면 내용이 빈 값으로 보임
+  - pdc 실행 계정 : 140 · 141 · 160 (-orcl) 을 bsys 기준으로 정리 (conn · grant 줄 주석), drop 줄 주석 → 파일 전체를 실행해도 데이터가 지워지지 않음
+ 7. 업무담당자등록 (COM13020M, 공통관리 > 요청관리) 신규 : 화면수정요청 알림을 받을 사람 · 보낼 시점
+  - 맨 위 알림 설정 (bcom.com_req_noti_config, 알림종류 REQ 1행)
+    · 알림 시점 : 화면은 즉시 / 시간 지정 (시간 · 분 · 초 한 번에 입력, 최대 23:59:59)
+      저장은 공통코드 NOTI_TIME_CD (IMM 즉시 · HOUR 시간 · MIN 분 · SEC 초, attr_num1 초 환산) + 숫자 → 시간 지정은 SEC + 총 초
+    · 회사 휴무일 : 체크하면 요청 작성자 회사 휴무일(휴무달력 com_holiday 휴무여부 Y · 토 · 일)에는 보내지 않음
+      작성자 회사 = com_user_info_v.company_cd (로그인 세션 COMPANY_CD · 휴무일등록 COM10020M 과 같은 기준)
+  - 왼쪽 업무별 담당자 (bcom.com_req_biz_handler) : 공통코드 BIZ_CD 업무 1건 = 개발자 1명, 기본 (담당자 없음)
+  - 오른쪽 화면별 담당자 (bcom.com_req_pgm_handler) : 특정 화면만 다른 개발자 1명 (행추가 · 행삭제), 같은 화면 1번만, 그리드 너비 꽉 채움
+  - Dataset useclientlayout : 담당자가 모두 비어 있으면 서버 결과에 컬럼이 빠져 저장이 안 되던 문제 (메뉴등록과 같은 처리)
+  - 화면 · 담당자 선택 : 콤보 → 공통 팝업 (검색 조건, 화면이 많아져도 찾기 쉽게)
+    · 화면 선택 팝업 COM90010P (com/COM90010P/selectProgramList.do) : 업무 · 검색어(화면ID · 화면명 · 메뉴 위치), 이미 등록된 화면 제외
+    · 사용자 선택 팝업 COM90020P (com/COM90020P/selectUserList.do) : 검색어(사용자ID · 이름), 개발자만 · 뺄 사용자 · [담당자 없음]
+    · 화면별 담당자 팝업은 그 업무 담당자를 빼고 보임, 행추가하면 바로 화면 선택 팝업
+    · 화면수정요청(COM13010M) 화면 선택도 같은 화면 선택 팝업 ([⋯] 버튼)
+    · 공통 함수 libUtil : gfn_openPopup (모달 팝업 열기) · gfn_popupValue (돌려받은 JSON 풀기)
+  - 왼쪽 "화면별" 열 → "예외 화면" (그 업무에서 화면별 담당자를 따로 지정한 화면 수), 휴무일 체크 글자 "회사 휴무일 제외"
+  - 메시지 : NM-ALT-10710 (팝업 선택할 행 없음) · 10720 (화면 먼저 선택)
+  - 담당자 : 개발자(프로파일 REQ_DEV_USER_LIST)만 선택 · 서버 재확인 (JM-ALT-10500)
+  - 알림 대상 : 화면별 담당자 → 없으면 업무(화면ID 앞 세 글자) 담당자 → 둘 다 없으면 보내지 않음
+  - 알림 개발용 서버 함수 (COM13020MController static, 알림 발송은 별도 개발)
+    · findNotiTarget(programId, commonService) : 받을 사람 (HANDLER_USER_ID · 이름 · 이메일 · PGM/BIZ)
+    · selectNotiConfig(commonService) : 알림 설정 (SEND_DELAY_SEC 보내기까지 초, 0 즉시)
+    · isHolidaySkip(userId, yyyymmdd, commonService) : 작성자 회사 기준으로 그날 건너뛸지 (회사가 없으면 토 · 일만)
+    · isHolidaySkipCorp(corpCd, yyyymmdd, commonService) : 회사코드를 이미 알 때 (세션 getCompanyCd())
+  - 서비스 : com/COM13020M/selectHandler.do · saveHandler.do (알림 설정 · 업무별 · 화면별 한 트랜잭션)
+  - 메시지 : NM-ALT-10700, JM-ALT-10500 · 10510 · 10520 · 10530 (다른 작업과 겹치지 않게 10700 · 10500 부터)
+  - 실행 순서 (bsys)
+    · bes-db\300.table\com\142.com_req_noti_config · 143.com_req_biz_handler · 144.com_req_pgm_handler.pdc (파일 전체)
+    · 코드유형 및 코드 · 메뉴 · 메시지 등록 · 도움말 등록 sql 맨 아래 [추가] · [신규] 2026.12.09 업무담당자등록 부분
+    · 권한 등록.sql 2번 다시 실행 (시스템관리자 권한에 새 메뉴) → Studio Generate → 톰캣 재시작 → 다시 로그인
+  - 문서 : 기능설계서 COM13020M v1.0 (신규), DB 오브젝트 목록 v1.8, 코드 · 메시지 · 메뉴 엑셀, 프로그램 명세서
 
 **☆ [2026-12-08 : dlwmsnw] 공지 첨부 서버 파일 없음 안내, 화면수정요청(COM13010M) 개발 · 홈 화면 수정사항 요청 카드 연결, 기능설계서 · 리포트 가이드 정리 **
  1. 공지 첨부 내려받기 : 서버에 파일이 없으면 안내 메시지 (SYS14010P · SYS14010M)

@@ -1,0 +1,259 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<FDL version="2.1">
+  <Form id="COM90020P" width="520" height="520" titletext="사용자 선택" cssclass="frm_POP_msgBox" onload="fn_init" onkeydown="COM90020P_onkeydown">
+    <Layouts>
+      <Layout height="520" width="520">
+        <Static id="sta_frame" taborder="0" left="0" top="0" right="0" bottom="0" cssclass="sta_POP_msgFrame"/>
+        <Static id="sta_head" taborder="1" left="1" top="1" right="1" height="44" cssclass="sta_POP_helpHead"/>
+        <Static id="sta_foot" taborder="2" left="1" right="1" bottom="1" height="53" cssclass="sta_POP_msgFoot"/>
+        <Static id="sta_title" taborder="3" left="20" top="10" width="300" height="24" text="사용자 선택" verticalAlign="middle" cssclass="sta_POP_helpTitle" fittocontents="width"/>
+        <Button id="btn_close" taborder="4" top="10" right="13" width="24" height="24" text="×" cssclass="btn_POP_msgClose" onclick="fn_close"/>
+        <Static id="sta_search_txt" taborder="7" left="16" top="58" width="50" height="24" text="검색어" verticalAlign="middle" cssclass="font_WF"/>
+        <Edit id="edt_search_txt" taborder="8" left="68" top="58" right="92" height="24" maxlength="100" cssclass="font_WF" displaynulltext="사용자ID · 이름" onkeyup="fn_edt_onkeyup"/>
+        <Button id="btn_search" taborder="9" top="58" right="16" width="68" height="24" text="조회" cssclass="btn_WF_search" onclick="fn_search"/>
+        <Static id="sta_hint" taborder="11" left="16" top="86" right="16" height="20" text="" verticalAlign="middle" cssclass="font_WF_titleCnt"/>
+        <Grid id="grd_list" taborder="10" left="16" top="110" right="16" bottom="67" binddataset="ds_list" selecttype="row" autoenter="none" autofittype="col" cssclass="font_WF_grid" oncelldblclick="fn_grd_list_oncelldblclick">
+          <Formats>
+            <Format id="default">
+              <Columns>
+                <Column size="40"/>
+                <Column size="110"/>
+                <Column size="110"/>
+                <Column size="180"/>
+              </Columns>
+              <Rows>
+                <Row size="28" band="head"/>
+                <Row size="28"/>
+              </Rows>
+              <Band id="head">
+                <Cell text="No"/>
+                <Cell col="1" text="사용자ID"/>
+                <Cell col="2" text="이름"/>
+                <Cell col="3" text="이메일"/>
+              </Band>
+              <Band id="body">
+                <Cell text="expr:currow+1" textAlign="center"/>
+                <Cell col="1" text="bind:USER_ID" textAlign="center"/>
+                <Cell col="2" text="bind:USER_NM"/>
+                <Cell col="3" text="bind:EMAIL_ADDRESS" color="#7A8699"/>
+              </Band>
+            </Format>
+          </Formats>
+        </Grid>
+        <Static id="sta_cnt" taborder="20" left="16" bottom="12" width="200" height="30" text="" verticalAlign="middle" cssclass="font_WF_titleCnt"/>
+        <Button id="btn_none" taborder="21" bottom="12" right="192" width="96" height="30" text="담당자 없음" cssclass="btn_POP_no" onclick="fn_none" visible="false" tooltiptext="담당자를 비움"/>
+        <Button id="btn_ok" taborder="22" bottom="12" right="104" width="80" height="30" text="선택" cssclass="btn_POP_yes" onclick="fn_ok"/>
+        <Button id="btn_cancel" taborder="23" bottom="12" right="16" width="80" height="30" text="닫기" cssclass="btn_POP_no" onclick="fn_close"/>
+      </Layout>
+    </Layouts>
+    <Script type="xscript5.1"><![CDATA[/***************************************************************************************
+ * 프로젝트        : Built1 Enterprise System 구축 프로젝트
+ * 업무구분        : 공통관리
+ * 파일명          : COM90020P.xfdl
+ * 작성자          : Built1
+ * 작성일          : 2026-12-09
+ *
+ * 화면            : 사용자 선택 팝업 (공통)
+ * 설명            : 사용 중인 사용자를 검색어(사용자ID · 이름)로 찾아 선택
+ *                   - 호출 : this.gfn_openPopup("popUser", "com::COM90020P.xfdl", 520, 520, {pDevOnly, pExclude, pExcludeText, pAllowNone, pTitle}, "콜백")
+ *                   - 넘기는 값 : pDevOnly Y 개발자(REQ_DEV_USER_LIST)만, pExclude 뺄 사용자ID 쉼표 구분, pExcludeText 안내 문구,
+ *                                 pAllowNone Y [담당자 없음] 버튼 보임, pTitle 제목 (모두 선택)
+ *                   - 돌려주는 값 : JSON 문자열 {USER_ID, USER_NM} ([담당자 없음] 은 USER_ID 빈 값), 닫기는 빈 값
+ *                   - 사용 : 업무담당자등록(COM13020M) 업무별 · 화면별 담당자
+ *                   - 서버 : com/COM90020P/selectUserList.do
+ *---------------------------------------------------------------------------------------
+ * 변경일            변경자            변경내역
+ *---------------------------------------------------------------------------------------
+ * 2026-12-09        Built1            최초작성
+ ***************************************************************************************/
+
+/***************************************************************************************
+ * 1. FORM 변수 선언
+ ***************************************************************************************/
+
+// 서버 URL 접두어 (COM90020PController)
+this.fv_svcUrl  = "svcUrl::com/COM90020P/";
+
+// 호출 화면이 넘긴 값 (fn_init 에서 채움)
+this.fv_exclude = {};   // 목록에서 뺄 사용자ID (예 : 업무 담당자)
+
+
+/***************************************************************************************
+ * 2. FORM LOAD
+ ***************************************************************************************/
+/**
+ * @description  화면 초기화 : 넘겨받은 값 (개발자만 · 뺄 사용자 · 담당자 없음 버튼) · 조회
+ * @event        Form : onload
+ */
+this.fn_init = function(obj:nexacro.Form, e:nexacro.LoadEventInfo)
+{
+    var objFrame = this.getOwnerFrame();
+
+    if (!this.gfn_isNull(objFrame.pTitle)) this.sta_title.set_text(String(objFrame.pTitle));
+
+    var bDev = (String(objFrame.pDevOnly) == "Y");
+    this.ds_search.setColumn(0, "DEV_ONLY", bDev ? "Y" : "N");
+
+    var sExclude = this.gfn_isNull(objFrame.pExclude) ? "" : String(objFrame.pExclude);
+    var arr = sExclude.split(",");
+    var arrNm = [];
+    for (var i = 0; i < arr.length; i++)
+    {
+        var s = arr[i].trim().toUpperCase();
+        if (s) { this.fv_exclude[s] = true; arrNm.push(s); }
+    }
+
+    // 안내 : 개발자만 · 빠진 사용자
+    var sHint = bDev ? "개발자(프로파일 REQ_DEV_USER_LIST)만 보입니다." : "사용 중인 사용자";
+    if (!this.gfn_isNull(objFrame.pExcludeText)) sHint += "  " + String(objFrame.pExcludeText);
+    this.sta_hint.set_text(sHint);
+
+    // [담당자 없음] 버튼 (담당자를 비울 수 있을 때)
+    this.btn_none.set_visible(String(objFrame.pAllowNone) == "Y");
+
+    this.fn_search();
+    this.edt_search_txt.setFocus();
+};
+
+
+/**
+ * @description  조회 : 검색어 (사용자ID · 이름)
+ * @event        btn_search : onclick, Enter
+ */
+this.fn_search = function(obj, e)
+{
+    this.ds_search.setColumn(0, "SEARCH_TXT", this.gfn_isNull(this.edt_search_txt.value) ? "" : this.edt_search_txt.value);
+
+    this.gfn_transaction("selectUserList", this.fv_svcUrl + "selectUserList.do", "inSearch=ds_search", "ds_list=outSelectUserList", "", "fn_callBack");
+};
+
+
+/**
+ * @description  콜백 : 뺄 사용자 빼기 · 건수
+ */
+this.fn_callBack = function(sSvcID, nErrCd, sErrMsg)
+{
+    if (nErrCd < 0)
+    {
+        this.gfn_msgBox("NM-ERR-10030", [sErrMsg]);   // 처리 중 오류가 발생했습니다. {1}
+        return;
+    }
+
+    if (sSvcID == "selectUserList")
+    {
+        for (var i = this.ds_list.rowcount - 1; i >= 0; i--)
+        {
+            if (this.fv_exclude[String(this.ds_list.getColumn(i, "USER_ID")).toUpperCase()]) this.ds_list.deleteRow(i);
+        }
+        this.ds_list.applyChange();
+        this.ds_list.set_rowposition(this.ds_list.rowcount > 0 ? 0 : -1);
+        this.sta_cnt.set_text("| " + this.ds_list.rowcount + "명");
+    }
+};
+
+
+/**
+ * @description  담당자 없음 : 빈 사용자 돌려줌
+ * @event        btn_none : onclick
+ */
+this.fn_none = function(obj, e)
+{
+    this.close(JSON.stringify({ USER_ID : "", USER_NM : "" }));
+};
+
+
+/**
+ * @description  돌려줄 값 : JSON 문자열 (USER_ID · USER_NM)
+ */
+this.fn_returnRow = function(nRow)
+{
+    return JSON.stringify({
+         USER_ID : this.ds_list.getColumn(nRow, "USER_ID")
+        ,USER_NM : this.ds_list.getColumn(nRow, "USER_NM")
+    });
+};
+
+
+/***************************************************************************************
+ * 3. 공통 버튼
+ ***************************************************************************************/
+/**
+ * @description  선택 : 선택한 행을 돌려주고 닫음 (행이 없으면 NM-ALT-10710)
+ * @event        btn_ok : onclick, grd_list : oncelldblclick
+ */
+this.fn_ok = function(obj, e)
+{
+    var nRow = this.ds_list.rowposition;
+    if (nRow < 0 || this.ds_list.rowcount == 0)
+    {
+        this.gfn_msgBox("NM-ALT-10710");   // 선택할 행을 고르세요.
+        return;
+    }
+    this.close(this.fn_returnRow(nRow));
+};
+
+
+/**
+ * @description  닫기 (선택 없음 : 빈 값)
+ * @event        btn_close · btn_cancel : onclick, ESC
+ */
+this.fn_close = function(obj, e)
+{
+    this.close("");
+};
+
+
+/***************************************************************************************
+ * 8. 이벤트
+ ***************************************************************************************/
+/**
+ * @description  검색어 Enter : 조회
+ * @event        edt_search_txt : onkeyup
+ */
+this.fn_edt_onkeyup = function(obj, e)
+{
+    if (e.keycode == 13) this.fn_search();
+};
+
+
+/**
+ * @description  목록 더블클릭 : 선택
+ * @event        grd_list : oncelldblclick
+ */
+this.fn_grd_list_oncelldblclick = function(obj, e)
+{
+    this.fn_ok();
+};
+
+
+/**
+ * @description  ESC : 닫기, Enter (목록에서) : 선택
+ * @event        Form : onkeydown
+ */
+this.COM90020P_onkeydown = function(obj:nexacro.Form, e:nexacro.KeyEventInfo)
+{
+    if (e.keycode == 27) this.fn_close();
+    else if (e.keycode == 13 && e.fromobject && e.fromobject.id == "grd_list") this.fn_ok();
+};
+
+]]></Script>
+    <Objects>
+      <Dataset id="ds_search">
+        <ColumnInfo>
+          <Column id="SEARCH_TXT" type="STRING" size="100"/>
+          <Column id="DEV_ONLY" type="STRING" size="1"/>
+        </ColumnInfo>
+        <Rows>
+          <Row/>
+        </Rows>
+      </Dataset>
+      <Dataset id="ds_list" useclientlayout="true">
+        <ColumnInfo>
+          <Column id="USER_ID" type="STRING" size="30"/>
+          <Column id="USER_NM" type="STRING" size="50"/>
+          <Column id="EMAIL_ADDRESS" type="STRING" size="128"/>
+        </ColumnInfo>
+      </Dataset>
+    </Objects>
+  </Form>
+</FDL>

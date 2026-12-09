@@ -27,6 +27,7 @@
  ● this.gfn_editorGetHtml           : 편집기 내용 꺼내기 (바뀌지 않았으면 null)
  ● this.gfn_editorUploading         : 편집기 이미지 올리는 중 여부
  ● this.gfn_editorFocus             : 편집기로 입력 위치 이동
+ ● this.gfn_openPopup               : 공통 팝업 열기 (모달, 가운데, 제목줄 없음) · 돌려받은 JSON 값 풀기 gfn_popupValue - 2026-12-09
  ● _gfn_setBrowserIcon (자동 실행)  : 브라우저 탭 · 작업표시줄 아이콘(favicon, manifest) 및 제목 설정
  ● _gfn_setLeaveGuard  (자동 실행)  : 새로고침(F5 · Ctrl+R) · 창 닫기 시 변경사항 확인
  ● _gfn_setHelpKey     (자동 실행)  : F1 키 → 현재 업무 화면 도움말 (브라우저 도움말 열림 차단)
@@ -1235,4 +1236,53 @@ pForm._gfn_editorHub = function()
 
     root.besEditorHub = hub;
     return hub;
+};
+
+
+/**
+ * @description     공통 팝업 열기 (모달, 화면 가운데, 제목줄 없음, 끌어서 이동)
+ *                  - 팝업에서 this.getOwnerFrame().p값 으로 넘긴 값을 읽고, this.close(돌려줄 값) 으로 닫음
+ *                  - 콜백 : this[sCallback](sPopupId, sReturn)
+ * @param           {sPopupId  : String} 팝업 ID (콜백에서 구분, 예 : "popProgram")
+ * @param           {sUrl      : String} 팝업 화면 (예 : "com::COM90010P.xfdl")
+ * @param           {nWidth    : Number} 너비
+ * @param           {nHeight   : Number} 높이
+ * @param           {objArgs   : Object} 넘길 값 (예 : { pBizCd : "SYS", pExclude : "SYS10000M" })
+ * @param           {sCallback : String} 콜백 함수 이름
+ * @example         this.gfn_openPopup("popProgram", "com::COM90010P.xfdl", 640, 520, { pBizCd : "SYS" }, "fn_popupCallback");
+ * @since           2026-12-09
+ */
+pForm.gfn_openPopup = function(sPopupId, sUrl, nWidth, nHeight, objArgs, sCallback)
+{
+    var objParent = this.getOwnerFrame() || nexacro.getApplication().mainframe;
+
+    var objCF = new ChildFrame();
+    objCF.init(sPopupId + "_" + (new Date()).getTime(), 0, 0, nWidth, nHeight, null, null, sUrl);
+    objCF.set_openalign("center middle");
+    objCF.set_showtitlebar(false);
+    objCF.set_showstatusbar(false);
+    objCF.set_resizable(false);
+    objCF.set_dragmovetype("all");
+    objCF.showModal(objParent, objArgs || {}, this, sCallback);
+};
+
+/**
+ * @description     팝업이 돌려준 JSON 문자열 풀기 (닫기 · 빈 값 · 잘못된 값이면 null)
+ * @param           {sReturn : String} 팝업 반환값
+ * @return          {Object} 값 객체 또는 null
+ * @example         var obj = this.gfn_popupValue(sReturn); if (!obj) return;
+ * @since           2026-12-09
+ */
+pForm.gfn_popupValue = function(sReturn)
+{
+    if (sReturn == null || String(sReturn) == "") return null;
+    try
+    {
+        var obj = JSON.parse(String(sReturn));
+        return (obj && typeof obj == "object") ? obj : null;
+    }
+    catch (e)
+    {
+        return null;
+    }
 };

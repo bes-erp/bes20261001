@@ -1,0 +1,249 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+                     "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!-- ************************************************************
+     업무담당자등록 (COM13020M) : 화면수정요청 알림을 받을 사람 · 시점
+     2026.12.09  Built1  최초 생성
+     2026.12.09  Built1  알림 시점 확인 : selectNotiTimeCnt → selectNotiTimeSec (초 환산, 화면 시간 · 분 · 초 → SEC + 총 초)
+     2026.12.09  Built1  담당자 콤보 SQL(selectDevUserList) 삭제 → 사용자 선택 팝업 COM90020P, 화면별 담당자 화면명(program_nm)
+     - 알림 설정   : com_req_noti_config (알림종류 REQ 1행, 없으면 기본값 즉시 · 휴무일 보내지 않음)
+     - 업무별 담당 : com_req_biz_handler (업무 = 공통코드 BIZ_CD, 코드에 있는 업무는 담당자가 없어도 목록에 보임)
+     - 화면별 담당 : com_req_pgm_handler (업무 담당자 대신 받는 사람, 화면 1개 = 1명)
+     - 담당자 선택 : 사용자 선택 팝업 COM90020P (개발자 = 프로파일 REQ_DEV_USER_LIST), 화면 선택 : 화면 선택 팝업 COM90010P
+     - 다른 화면 · 기능에서 쓰는 SQL (알림 개발용) : selectNotiTarget · selectNotiConfig · selectHolidayOffCnt
+       → COM13020MController 의 static 함수 (findNotiTarget · selectNotiConfig · isHolidaySkip · isHolidaySkipCorp) 로 사용
+     - 회사 휴무일 : 작성자 회사 = com_user_info_v.company_cd (로그인 세션 COMPANY_CD 와 같은 값)
+************************************************************* -->
+<mapper namespace="COM13020M">
+
+    <!-- 알림 설정 (알림종류 REQ) : 행이 없으면 기본값, 초 환산(SEND_DELAY_SEC) = 숫자 x 코드 attr_num1 -->
+    <select id="selectNotiConfig" parameterType="map" resultType="map">
+        select /* COM13020M.selectNotiConfig */
+               'REQ'                                                     as noti_cd
+              ,nvl(crnc.send_time_cd, 'IMM')                             as send_time_cd
+              ,crnc.send_time_val                                        as send_time_val
+              ,nvl(crnc.holiday_skip_yn, 'Y')                            as holiday_skip_yn
+              ,crnc.remark                                               as remark
+              ,nvl(crnc.send_time_val, 0) * nvl(cc.attr_num1, 0)         as send_delay_sec
+              ,to_char(crnc.update_date, 'yyyy-mm-dd hh24:mi')           as update_date
+              ,crnc.update_by                                            as update_by
+          from dual d
+          left outer join com_req_noti_config crnc
+            on crnc.noti_cd = 'REQ'
+          left outer join com_code cc
+            on cc.code_type = 'NOTI_TIME_CD'
+           and cc.code      = nvl(crnc.send_time_cd, 'IMM')
+    </select>
+
+    <!-- 업무별 담당자 : 공통코드 BIZ_CD (유효한 코드, 정렬순서) + 담당자 + 화면별 담당 건수 -->
+    <select id="selectBizHandlerList" parameterType="map" resultType="map">
+        select /* COM13020M.selectBizHandlerList */
+               cc.code                                                   as biz_cd
+              ,cc.code_nm                                                as biz_nm
+              ,crbh.handler_user_id                                      as handler_user_id
+              ,cu.user_name                                              as handler_user_nm
+              ,(select count(*)
+                  from com_req_pgm_handler crph
+                 where crph.biz_cd = cc.code)                            as pgm_cnt
+              ,crbh.remark                                               as remark
+          from com_code cc
+          left outer join com_req_biz_handler crbh
+            on crbh.biz_cd = cc.code
+          left outer join com_user cu
+            on cu.user_id = crbh.handler_user_id
+         where cc.code_type = 'BIZ_CD'
+           and trunc(sysdate) between cc.start_date and trunc(nvl(cc.end_date, to_date('9999-12-31', 'yyyy-mm-dd')))
+         order by cc.sort_order
+                 ,cc.code
+    </select>
+
+    <!-- 화면별 담당자 : 화면명(메뉴, 여러 메뉴면 순서가 앞선 메뉴명) · 담당자명 · 업무 담당자(참고) -->
+    <select id="selectPgmHandlerList" parameterType="map" resultType="map">
+        select /* COM13020M.selectPgmHandlerList */
+               'N'                                                       as chk
+              ,crph.program_id                                           as program_id
+              ,(select max(cm.child_menu_nm) keep (dense_rank first order by cm.child_menu_seq)
+                  from com_menu cm
+                 where regexp_substr(cm.child_page_ulr, '[A-Z]{3}[0-9]{5}[MP]') = crph.program_id) as program_nm
+              ,crph.biz_cd                                               as biz_cd
+              ,crph.handler_user_id                                      as handler_user_id
+              ,cu.user_name                                              as handler_user_nm
+              ,crbh.handler_user_id                                      as biz_handler_user_id
+              ,bu.user_name                                              as biz_handler_user_nm
+              ,crph.remark                                               as remark
+          from com_req_pgm_handler crph
+          left outer join com_user cu
+            on cu.user_id = crph.handler_user_id
+          left outer join com_req_biz_handler crbh
+            on crbh.biz_cd = crph.biz_cd
+          left outer join com_user bu
+            on bu.user_id = crbh.handler_user_id
+         order by crph.biz_cd
+                 ,crph.program_id
+    </select>
+
+    <!-- 화면 목록 (저장 전 "메뉴에 있는 화면" 확인용, 선택은 화면 선택 팝업 COM90010P) : 메뉴에 등록된 화면, 업무 = 화면ID 앞 세 글자 -->
+    <select id="selectProgramList" parameterType="map" resultType="map">
+        select /* COM13020M.selectProgramList */
+               t.program_id
+              ,t.program_id || ' ' || t.child_menu_nm                    as program_nm
+              ,substr(t.program_id, 1, 3)                                as biz_cd
+          from (select regexp_substr(cm.child_page_ulr, '[A-Z]{3}[0-9]{5}[MP]')   as program_id
+                      ,min(cm.child_menu_nm)  keep (dense_rank first order by cm.child_menu_seq) as child_menu_nm
+                      ,min(cm.child_menu_seq)                                     as child_menu_seq
+                  from com_menu cm
+                 where cm.child_page_ulr is not null
+                   and nvl(cm.user_yn, 'Y') = 'Y'
+                 group by regexp_substr(cm.child_page_ulr, '[A-Z]{3}[0-9]{5}[MP]')) t
+         where t.program_id is not null
+         order by t.child_menu_seq
+    </select>
+
+    <!-- 프로파일 값 (REQ_DEV_USER_LIST : 저장 전 담당자 확인) -->
+    <select id="selectProfileValue" parameterType="map" resultType="string">
+        select /* COM13020M.selectProfileValue */
+               sp.profile_value
+          from sys_profile sp
+         where sp.profile_cd = #{PROFILE_CD}
+    </select>
+
+    <!-- 알림시점코드 초 환산 (저장 전) : 유효한 코드면 attr_num1 (즉시 0 · 시간 3600 · 분 60 · 초 1), 없으면 행 없음 -->
+    <select id="selectNotiTimeSec" parameterType="map" resultType="long">
+        select /* COM13020M.selectNotiTimeSec */
+               nvl(cc.attr_num1, 0)
+          from com_code cc
+         where cc.code_type = 'NOTI_TIME_CD'
+           and cc.code      = #{SEND_TIME_CD}
+           and trunc(sysdate) between cc.start_date and trunc(nvl(cc.end_date, to_date('9999-12-31', 'yyyy-mm-dd')))
+    </select>
+
+    <!-- 업무코드 확인 (저장 전) : BIZ_CD 에 있으면 1 -->
+    <select id="selectBizCnt" parameterType="map" resultType="int">
+        select /* COM13020M.selectBizCnt */
+               count(*)
+          from com_code cc
+         where cc.code_type = 'BIZ_CD'
+           and cc.code      = #{BIZ_CD}
+    </select>
+
+    <!-- 화면별 담당자 등록 여부 (신규 저장 전 중복 확인) -->
+    <select id="selectPgmHandlerCnt" parameterType="map" resultType="int">
+        select /* COM13020M.selectPgmHandlerCnt */
+               count(*)
+          from com_req_pgm_handler crph
+         where crph.program_id = #{PROGRAM_ID}
+    </select>
+
+
+    <!-- =========================================================
+         알림 개발용 (다른 화면 · 기능에서 사용)
+    ========================================================= -->
+
+    <!-- 알림 대상 : 화면별 담당자 → 없으면 업무(화면ID 앞 세 글자) 담당자, 둘 다 없으면 행 없음
+         PROGRAM_ID : 요청 대상 화면 (com_request.program_id) -->
+    <select id="selectNotiTarget" parameterType="map" resultType="map">
+        select /* COM13020M.selectNotiTarget */
+               t.handler_user_id
+              ,cu.user_name                                              as handler_user_nm
+              ,cu.email_address
+              ,t.handler_type                                            as handler_type
+          from (select nvl(crph.handler_user_id, crbh.handler_user_id)   as handler_user_id
+                      ,case when crph.handler_user_id is not null then 'PGM' else 'BIZ' end as handler_type
+                  from dual d
+                  left outer join com_req_pgm_handler crph
+                    on crph.program_id = upper(#{PROGRAM_ID})
+                  left outer join com_req_biz_handler crbh
+                    on crbh.biz_cd     = upper(substr(#{PROGRAM_ID}, 1, 3))) t
+          join com_user cu
+            on cu.user_id = t.handler_user_id
+         where t.handler_user_id is not null
+    </select>
+
+    <!-- 요청 작성자 회사 : 사용자 정보 뷰 (로그인 세션 COMPANY_CD 와 같은 값) -->
+    <select id="selectUserCorp" parameterType="map" resultType="string">
+        select /* COM13020M.selectUserCorp */
+               cuiv.company_cd
+          from com_user_info_v cuiv
+         where cuiv.user_id = #{USER_ID}
+    </select>
+
+    <!-- 회사 휴무일 여부 : 토 · 일 또는 휴무달력(com_holiday) 휴무여부 Y 면 1 이상
+         CORP_CD : 요청 작성자 회사 (selectUserCorp, 비어 있으면 토 · 일만), BASE_DATE : yyyymmdd -->
+    <select id="selectHolidayOffCnt" parameterType="map" resultType="int">
+        select /* COM13020M.selectHolidayOffCnt */
+               case when to_char(to_date(#{BASE_DATE}, 'yyyymmdd'), 'DY', 'NLS_DATE_LANGUAGE=ENGLISH') in ('SAT', 'SUN') then 1
+                    else (select count(*)
+                            from com_holiday ch
+                           where ch.corp_cd      = #{CORP_CD}
+                             and ch.holiday_date = to_date(#{BASE_DATE}, 'yyyymmdd')
+                             and ch.off_yn       = 'Y')
+               end
+          from dual
+    </select>
+
+
+    <!-- =========================================================
+         저장 (공통 서비스 saveAll)
+         - NotiConfig · BizHandler : 화면 행 상태와 관계없이 merge (update 이름으로 실행, 컨트롤러가 행 상태를 수정으로 맞춤)
+         - PgmHandler : 신규 · 수정 · 삭제 (화면ID 는 신규에서만, 수정은 담당자 · 비고)
+    ========================================================= -->
+    <update id="updateNotiConfig" parameterType="map">
+        merge /* COM13020M.updateNotiConfig */
+         into com_req_noti_config crnc
+        using (select 'REQ' noti_cd from dual) src
+           on (crnc.noti_cd = src.noti_cd)
+         when matched then update set
+              crnc.send_time_cd    = #{SEND_TIME_CD}
+             ,crnc.send_time_val   = #{SEND_TIME_VAL,jdbcType=NUMERIC}
+             ,crnc.holiday_skip_yn = #{HOLIDAY_SKIP_YN}
+             ,crnc.remark          = #{REMARK,jdbcType=VARCHAR}
+             ,crnc.update_date     = sysdate
+             ,crnc.update_by       = #{USER_ID}
+         when not matched then insert
+              (noti_cd, send_time_cd, send_time_val, holiday_skip_yn, remark, create_date, create_by, update_date, update_by)
+       values
+              ('REQ', #{SEND_TIME_CD}, #{SEND_TIME_VAL,jdbcType=NUMERIC}, #{HOLIDAY_SKIP_YN}, #{REMARK,jdbcType=VARCHAR}, sysdate, #{USER_ID}, sysdate, #{USER_ID})
+    </update>
+
+    <update id="updateBizHandler" parameterType="map">
+        merge /* COM13020M.updateBizHandler */
+         into com_req_biz_handler crbh
+        using (select #{BIZ_CD} biz_cd from dual) src
+           on (crbh.biz_cd = src.biz_cd)
+         when matched then update set
+              crbh.handler_user_id = #{HANDLER_USER_ID,jdbcType=VARCHAR}
+             ,crbh.remark          = #{REMARK,jdbcType=VARCHAR}
+             ,crbh.update_date     = sysdate
+             ,crbh.update_by       = #{USER_ID}
+         when not matched then insert
+              (biz_cd, handler_user_id, remark, create_date, create_by, update_date, update_by)
+       values
+              (#{BIZ_CD}, #{HANDLER_USER_ID,jdbcType=VARCHAR}, #{REMARK,jdbcType=VARCHAR}, sysdate, #{USER_ID}, sysdate, #{USER_ID})
+    </update>
+
+    <insert id="insertPgmHandler" parameterType="map">
+        insert /* COM13020M.insertPgmHandler */
+          into com_req_pgm_handler
+              (program_id, biz_cd, handler_user_id, remark, create_date, create_by, update_date, update_by)
+        values
+              (#{PROGRAM_ID}, #{BIZ_CD}, #{HANDLER_USER_ID}, #{REMARK,jdbcType=VARCHAR}, sysdate, #{USER_ID}, sysdate, #{USER_ID})
+    </insert>
+
+    <update id="updatePgmHandler" parameterType="map">
+        update /* COM13020M.updatePgmHandler */
+               com_req_pgm_handler crph
+           set crph.handler_user_id = #{HANDLER_USER_ID}
+              ,crph.remark          = #{REMARK,jdbcType=VARCHAR}
+              ,crph.update_date     = sysdate
+              ,crph.update_by       = #{USER_ID}
+         where crph.program_id      = #{PROGRAM_ID}
+    </update>
+
+    <delete id="deletePgmHandler" parameterType="map">
+        delete /* COM13020M.deletePgmHandler */
+          from com_req_pgm_handler crph
+         where crph.program_id = #{PROGRAM_ID}
+    </delete>
+
+</mapper>

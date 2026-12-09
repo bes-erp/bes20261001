@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+                     "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!-- ************************************************************
+     화면 선택 팝업 (COM90010P, 공통) : 메뉴에 등록된 화면
+     2026.12.09  Built1  최초 생성
+     - 화면ID : 메뉴 페이지URL 에서 [업무3자리][숫자5자리][M|P] (화면수정요청 화면 목록과 같은 기준)
+     - 같은 화면이 여러 메뉴에 있으면 메뉴 순서가 앞선 1건
+     - 업무명 : 공통코드 BIZ_CD, 메뉴 위치 : 상위 메뉴명 > 메뉴명
+************************************************************* -->
+<mapper namespace="COM90010P">
+
+    <!-- 화면 목록 : BIZ_CD (빈 값 전체), SEARCH_TXT (화면ID · 화면명 · 메뉴 위치, 대소문자 무관) -->
+    <select id="selectProgramList" parameterType="map" resultType="map">
+        select /* COM90010P.selectProgramList */
+               t.program_id
+              ,t.child_menu_nm                                           as program_nm
+              ,t.biz_cd
+              ,nvl(cc.code_nm, t.biz_cd)                                 as biz_nm
+              ,nvl2(t.parent_menu_nm, t.parent_menu_nm || ' > ', '') || t.child_menu_nm as menu_path
+          from (select x.*
+                      ,row_number() over (partition by x.program_id order by x.child_menu_seq) as rn
+                  from (select regexp_substr(cm.child_page_ulr, '[A-Z]{3}[0-9]{5}[MP]')     as program_id
+                              ,substr(regexp_substr(cm.child_page_ulr, '[A-Z]{3}[0-9]{5}[MP]'), 1, 3) as biz_cd
+                              ,cm.child_menu_nm
+                              ,cm.child_menu_seq
+                              ,(select max(pm.child_menu_nm)
+                                  from com_menu pm
+                                 where pm.child_menu_cd = cm.parent_menu_cd)                  as parent_menu_nm
+                          from com_menu cm
+                         where cm.child_page_ulr is not null
+                           and nvl(cm.user_yn, 'Y') = 'Y') x
+                 where x.program_id is not null) t
+          left outer join com_code cc
+            on cc.code_type = 'BIZ_CD'
+           and cc.code      = t.biz_cd
+         where t.rn = 1
+        <if test='BIZ_CD != null and BIZ_CD != ""'>
+           and t.biz_cd = #{BIZ_CD}
+        </if>
+        <if test='SEARCH_TXT != null and SEARCH_TXT != ""'>
+           and (   upper(t.program_id)     like '%' || upper(trim(#{SEARCH_TXT})) || '%'
+                or upper(t.child_menu_nm)  like '%' || upper(trim(#{SEARCH_TXT})) || '%'
+                or upper(t.parent_menu_nm) like '%' || upper(trim(#{SEARCH_TXT})) || '%')
+        </if>
+         order by t.child_menu_seq
+    </select>
+
+</mapper>
