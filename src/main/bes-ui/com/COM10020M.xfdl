@@ -1,0 +1,1763 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<FDL version="2.1">
+  <Form id="COM10020M" width="1080" height="705" titletext="휴무일등록" onload="fn_init">
+    <Layouts>
+      <Layout height="705" mobileorientation="landscape" width="1080">
+        <Static id="sta_margin_left" taborder="0" text="10" left="0" top="0" width="10" height="705" background="aqua" textAlign="center" visible="false"/>
+        <Static id="sta_margin_top" taborder="1" text="10" left="0" top="0" width="1080" height="10" background="aqua" textAlign="center" visible="false"/>
+        <Static id="sta_margin_right" taborder="2" text="10" left="1070" top="0" width="10" height="705" background="aqua" textAlign="center" visible="false"/>
+        <Static id="sta_margin_bottom" taborder="3" text="10" left="0" top="695" width="1080" height="10" background="aqua" textAlign="center" visible="false"/>
+        <Div id="div_com" taborder="4" text="28" left="10" top="sta_margin_top:0" height="28" right="10">
+          <Layouts>
+            <Layout>
+              <Static id="sta_title" taborder="0" text="휴무일등록" left="29" top="2" width="229" height="24" cssclass="font_WF_title" fittocontents="width"/>
+              <Button id="btn_pageTitle" taborder="1" left="0" top="2" width="24" height="24" onclick="nfn_searchOpen_onclick" cssclass="btn_WF_pageTitle"/>
+              <Button id="btn_save" taborder="4" text="저장" top="2" height="24" right="4" width="68" onclick="fn_save" tooltiptext="저장" cssclass="btn_WF_save"/>
+              <Button id="btn_copy" taborder="3" text="작년 휴무일 복사" top="2" height="24" right="btn_save:2" width="120" onclick="fn_copy" tooltiptext="작년 창립기념일 · 기타 휴무일을 올해 같은 날짜로 추가 (토 · 일 · 이미 있는 날짜 제외)" cssclass="btn_WF_process"/>
+              <Button id="btn_legal" taborder="2" text="법정공휴일 불러오기" top="2" height="24" right="btn_copy:2" width="136" onclick="fn_legal" tooltiptext="선택한 연도의 평일 법정공휴일 · 대체공휴일 · 임시공휴일을 목록에 추가" cssclass="btn_WF_process"/>
+            </Layout>
+          </Layouts>
+        </Div>
+        <Div id="div_search" taborder="5" left="10" top="div_com:5" height="46" background="#EEF2F9" right="10" formscrolltype="none" formscrollbartype="none" text="" border="1px solid #D5DEEA">
+          <Layouts>
+            <Layout>
+              <Static id="sta_marginTop" taborder="9" text="11" background="aqua" textAlign="center" visible="false" height="11" left="0" top="0" right="0"/>
+              <Static id="sta_marginBottom" taborder="10" text="11" background="aqua" textAlign="center" visible="false" left="0" right="0" height="11" top="35"/>
+              <Static id="sta_margin_left" taborder="11" text="10" left="0" top="0" width="10" background="aqua" textAlign="center" visible="false" bottom="0"/>
+              <Static id="sta_corp_cd" taborder="0" text="*법인" left="sta_margin_left:0" top="11" width="100" height="24" verticalAlign="middle" textAlign="right" cssclass="font_WF"/>
+              <Combo id="cbo_corp_cd" taborder="1" left="sta_corp_cd:5" top="sta_marginTop:0" width="160" bottom="sta_marginBottom:0" innerdataset="ds_cbo_corp" codecolumn="CODE" datacolumn="CODE_NM" cssclass="font_WF" text="" onitemchanged="fn_search_onchanged"/>
+              <Static id="sta_year" taborder="2" text="*연도" left="cbo_corp_cd:10" top="11" width="100" height="24" verticalAlign="middle" textAlign="right" cssclass="font_WF"/>
+              <Spin id="spn_year" taborder="3" left="sta_year:5" top="sta_marginTop:0" width="100" bottom="sta_marginBottom:0" min="2000" max="2099" increment="1" displaycomma="false" cssclass="font_WF" onchanged="fn_search_onchanged"/>
+              <Static id="sta_holiday_type_cd" taborder="4" text="휴무일구분" left="spn_year:10" top="11" width="100" height="24" verticalAlign="middle" textAlign="right" cssclass="font_WF"/>
+              <Combo id="cbo_holiday_type_cd" taborder="5" left="sta_holiday_type_cd:5" top="sta_marginTop:0" width="120" bottom="sta_marginBottom:0" innerdataset="ds_cbo_type" codecolumn="CODE" datacolumn="CODE_NM" cssclass="font_WF" text=""/>
+              <Button id="btn_searchClear" taborder="7" text="초기화" top="11" height="24" width="68" right="4" tooltiptext="초기화" onclick="fn_searchClear" cssclass="btn_WF_searchClear"/>
+              <Button id="btn_search" taborder="6" text="조회" top="11" height="24" width="68" right="btn_searchClear:2" tooltiptext="조회" onclick="fn_search" cssclass="btn_WF_search"/>
+            </Layout>
+          </Layouts>
+        </Div>
+        <Div id="div_title" taborder="6" text="32" left="10" top="div_search:5" height="32" width="540">
+          <Layouts>
+            <Layout>
+              <Button id="btn_gridTitle" taborder="0" left="0" top="4" width="24" height="24" cssclass="btn_WF_gridTitle"/>
+              <Static id="sta_gridTitle" taborder="1" text="휴무일 목록" left="btn_gridTitle:5" top="4" width="68" height="24" cssclass="font_WF_listTitle" fittocontents="width" verticalAlign="middle"/>
+              <Static id="sta_titleCnt" taborder="2" text="| 0건" left="sta_gridTitle:4" top="4" width="40" height="24" cssclass="font_WF_titleCnt" fittocontents="width" verticalAlign="middle"/>
+              <Button id="btn_delRow" taborder="6" text="행삭제" top="4" width="68" height="24" right="0" tooltiptext="체크한 휴무일 삭제 (저장해야 반영)" onclick="fn_del_row" cssclass="btn_WF_delRow"/>
+              <Button id="btn_addRow" taborder="5" text="행추가" top="4" width="68" height="24" right="btn_delRow:2" tooltiptext="행추가 (오른쪽 달력에서 평일을 눌러도 추가)" onclick="fn_add_row" cssclass="btn_WF_addRow"/>
+              <Button id="btn_excel_down" taborder="4" text="엑셀다운로드" top="4" width="100" height="24" right="btn_addRow:2" tooltiptext="엑셀다운로드" onclick="fn_excel_down" cssclass="btn_WF_excelDown"/>
+              <Button id="btn_excel_up" taborder="3" text="엑셀업로드" top="4" width="92" height="24" right="btn_excel_down:2" tooltiptext="엑셀업로드 (엑셀다운로드한 파일을 양식으로 사용)" onclick="fn_excel_up" cssclass="btn_WF_excelUp"/>
+            </Layout>
+          </Layouts>
+        </Div>
+        <Grid id="grd_holiday" taborder="7" left="10" top="div_title:0" width="540" bottom="10" binddataset="ds_holiday" selecttype="row" autoenter="select" autofittype="none" onheadclick="fn_grd_onheadclick" oncellclick="fn_grd_oncellclick" cssclass="font_WF_grid" nodatatext="등록된 휴무일이 없습니다. [법정공휴일 불러오기] 또는 달력에서 날짜를 눌러 추가하세요.">
+          <Formats>
+            <Format id="default">
+              <Columns>
+                <Column size="32"/>
+                <Column size="28"/>
+                <Column size="96"/>
+                <Column size="34"/>
+                <Column size="110"/>
+                <Column size="86"/>
+                <Column size="38"/>
+                <Column size="80"/>
+              </Columns>
+              <Rows>
+                <Row size="28" band="head"/>
+                <Row size="28"/>
+              </Rows>
+              <Band id="head">
+                <Cell text="No"/>
+                <Cell col="1" text="0" edittype="checkbox" displaytype="checkboxcontrol" checkboxtruevalue="Y" checkboxfalsevalue="N"/>
+                <Cell col="2" text="*휴무일자"/>
+                <Cell col="3" text="요일"/>
+                <Cell col="4" text="*휴무일명"/>
+                <Cell col="5" text="*휴무일구분"/>
+                <Cell col="6" text="휴무" tooltiptext="체크 : 쉬는 날, 해제 : 공휴일이지만 근무"/>
+                <Cell col="7" text="비고"/>
+              </Band>
+              <Band id="body">
+                <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNewNo' : ''" text="expr:currow+1" edittype="none" textAlign="center"/>
+                <Cell col="1" text="bind:CHK" displaytype="checkboxcontrol" edittype="checkbox" textAlign="center" checkboxtruevalue="Y" checkboxfalsevalue="N" cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''"/>
+                <Cell col="2" text="bind:HOLIDAY_DATE" displaytype="date" edittype="expr:dataset.getRowType(currow)==2?'date':'none'" textAlign="center" calendardateformat="yyyy-MM-dd" calendardisplaynulltype="none" cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''"/>
+                <Cell col="3" text="bind:DOW" edittype="none" textAlign="center" cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''"/>
+                <Cell col="4" text="bind:HOLIDAY_NM" edittype="text" textAlign="left" editmaxlength="100" tooltiptext="bind:HOLIDAY_NM" cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''"/>
+                <Cell col="5" text="bind:HOLIDAY_TYPE_CD" displaytype="combotext" edittype="combo" combodataset="ds_grd_type" combocodecol="CODE" combodatacol="CODE_NM" textAlign="center" cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''"/>
+                <Cell col="6" text="bind:OFF_YN" displaytype="checkboxcontrol" edittype="checkbox" textAlign="center" checkboxtruevalue="Y" checkboxfalsevalue="N" cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''"/>
+                <Cell col="7" text="bind:REMARK" edittype="text" textAlign="left" tooltiptext="bind:REMARK" cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''"/>
+              </Band>
+            </Format>
+          </Formats>
+        </Grid>
+        <Div id="div_titleCal" taborder="8" text="32" left="grd_holiday:10" top="div_search:5" height="32" right="10">
+          <Layouts>
+            <Layout>
+              <Button id="btn_gridTitle" taborder="0" left="0" top="4" width="24" height="24" cssclass="btn_WF_gridTitle"/>
+              <Static id="sta_gridTitle" taborder="1" text="달력" left="btn_gridTitle:5" top="4" width="40" height="24" cssclass="font_WF_listTitle" fittocontents="width" verticalAlign="middle"/>
+              <Static id="sta_calSum" taborder="2" text="" left="sta_gridTitle:6" top="4" width="200" height="24" cssclass="font_WF_titleCnt" fittocontents="width" verticalAlign="middle"/>
+              <Static id="sta_lgOffBox" taborder="3" text="" top="10" width="12" height="12" right="210" background="#FDE3E1" border="1px solid #E8A39C"/>
+              <Static id="sta_lgOff" taborder="4" text="휴무" top="4" width="34" height="24" right="174" cssclass="font_WF_titleCnt" verticalAlign="middle"/>
+              <Static id="sta_lgWorkBox" taborder="5" text="" tooltiptext="공휴일이지만 회사는 근무하는 날 (목록에서 휴무 체크 해제)" top="10" width="12" height="12" right="158" background="#FFF4D6" border="1px solid #E2C46F"/>
+              <Static id="sta_lgWork" taborder="6" text="근무" tooltiptext="공휴일이지만 회사는 근무하는 날 (목록에서 휴무 체크 해제)" top="4" width="34" height="24" right="122" cssclass="font_WF_titleCnt" verticalAlign="middle"/>
+              <Static id="sta_lgNewBox" taborder="7" text="" top="10" width="12" height="12" right="106" background="#E6F6F1" border="1px solid #8FD3C4"/>
+              <Static id="sta_lgNew" taborder="8" text="저장 전" top="4" width="44" height="24" right="60" cssclass="font_WF_titleCnt" verticalAlign="middle"/>
+              <Static id="sta_lgPickBox" taborder="9" text="" top="10" width="12" height="12" right="44" background="#1F3F73"/>
+              <Static id="sta_lgPick" taborder="10" text="선택" top="4" width="40" height="24" right="0" cssclass="font_WF_titleCnt" verticalAlign="middle"/>
+            </Layout>
+          </Layouts>
+        </Div>
+        <Static id="sta_calBox" taborder="9" text="" left="grd_holiday:10" top="div_titleCal:0" right="10" bottom="10" background="#FBFCFE" border="1px solid #D5DEEA"/>
+        <Static id="sta_m01" taborder="10" text="1월" left="570" top="132" width="60" height="20" cssclass="font_WF_listTitle" verticalAlign="middle"/>
+        <Static id="sta_c01" taborder="11" text="" left="630" top="132" width="94" height="20" cssclass="font_WF_titleCnt" textAlign="right" verticalAlign="middle"/>
+        <Grid id="grd_m01" taborder="12" left="568" top="152" width="158" height="114" binddataset="ds_m01" selecttype="cell" useselcolor="false" autoenter="none" autofittype="col" scrollbartype="none" cssclass="grd_WF_cal" oncellclick="fn_cal_oncellclick">
+          <Formats>
+            <Format id="default">
+              <Columns>
+                <Column size="22"/>
+                <Column size="22"/>
+                <Column size="22"/>
+                <Column size="22"/>
+                <Column size="22"/>
+                <Column size="22"/>
+                <Column size="22"/>
+              </Columns>
+              <Rows>
+                <Row size="16" band="head"/>
+                <Row size="16"/>
+              </Rows>
+              <Band id="head">
+                <Cell text="일" cssclass="calHeadSun"/>
+                <Cell col="1" text="월"/>
+                <Cell col="2" text="화"/>
+                <Cell col="3" text="수"/>
+                <Cell col="4" text="목"/>
+                <Cell col="5" text="금"/>
+                <Cell col="6" text="토" cssclass="calHeadSat"/>
+              </Band>
+              <Band id="body">
+                <Cell text="bind:D0" cssclass="bind:C0" tooltiptext="bind:T0" textAlign="center" edittype="none"/>
+                <Cell col="1" text="bind:D1" cssclass="bind:C1" tooltiptext="bind:T1" textAlign="center" edittype="none"/>
+                <Cell col="2" text="bind:D2" cssclass="bind:C2" tooltiptext="bind:T2" textAlign="center" edittype="none"/>
+                <Cell col="3" text="bind:D3" cssclass="bind:C3" tooltiptext="bind:T3" textAlign="center" edittype="none"/>
+                <Cell col="4" text="bind:D4" cssclass="bind:C4" tooltiptext="bind:T4" textAlign="center" edittype="none"/>
+                <Cell col="5" text="bind:D5" cssclass="bind:C5" tooltiptext="bind:T5" textAlign="center" edittype="none"/>
+                <Cell col="6" text="bind:D6" cssclass="bind:C6" tooltiptext="bind:T6" textAlign="center" edittype="none"/>
+              </Band>
+            </Format>
+          </Formats>
+        </Grid>
+        <Static id="sta_m02" taborder="13" text="2월" left="737" top="132" width="60" height="20" cssclass="font_WF_listTitle" verticalAlign="middle"/>
+        <Static id="sta_c02" taborder="14" text="" left="797" top="132" width="94" height="20" cssclass="font_WF_titleCnt" textAlign="right" verticalAlign="middle"/>
+        <Grid id="grd_m02" taborder="15" left="735" top="152" width="158" height="114" binddataset="ds_m02" selecttype="cell" useselcolor="false" autoenter="none" autofittype="col" scrollbartype="none" cssclass="grd_WF_cal" oncellclick="fn_cal_oncellclick">
+          <Formats>
+            <Format id="default">
+              <Columns>
+                <Column size="22"/>
+                <Column size="22"/>
+                <Column size="22"/>
+                <Column size="22"/>
+                <Column size="22"/>
+                <Column size="22"/>
+                <Column size="22"/>
+              </Columns>
+              <Rows>
+                <Row size="16" band="head"/>
+                <Row size="16"/>
+              </Rows>
+              <Band id="head">
+                <Cell text="일" cssclass="calHeadSun"/>
+                <Cell col="1" text="월"/>
+                <Cell col="2" text="화"/>
+                <Cell col="3" text="수"/>
+                <Cell col="4" text="목"/>
+                <Cell col="5" text="금"/>
+                <Cell col="6" text="토" cssclass="calHeadSat"/>
+              </Band>
+              <Band id="body">
+                <Cell text="bind:D0" cssclass="bind:C0" tooltiptext="bind:T0" textAlign="center" edittype="none"/>
+                <Cell col="1" text="bind:D1" cssclass="bind:C1" tooltiptext="bind:T1" textAlign="center" edittype="none"/>
+                <Cell col="2" text="bind:D2" cssclass="bind:C2" tooltiptext="bind:T2" textAlign="center" edittype="none"/>
+                <Cell col="3" text="bind:D3" cssclass="bind:C3" tooltiptext="bind:T3" textAlign="center" edittype="none"/>
+                <Cell col="4" text="bind:D4" cssclass="bind:C4" tooltiptext="bind:T4" textAlign="center" edittype="none"/>
+                <Cell col="5" text="bind:D5" cssclass="bind:C5" tooltiptext="bind:T5" textAlign="center" edittype="none"/>
+                <Cell col="6" text="bind:D6" cssclass="bind:C6" tooltiptext="bind:T6" textAlign="center" edittype="none"/>
+              </Band>
+            </Format>
+          </Formats>
+        </Grid>
+        <Static id="sta_m03" taborder="16" text="3월" left="904" top="132" width="60" height="20" cssclass="font_WF_listTitle" verticalAlign="middle"/>
+        <Static id="sta_c03" taborder="17" text="" left="964" top="132" width="94" height="20" cssclass="font_WF_titleCnt" textAlign="right" verticalAlign="middle"/>
+        <Grid id="grd_m03" taborder="18" left="902" top="152" width="158" height="114" binddataset="ds_m03" selecttype="cell" useselcolor="false" autoenter="none" autofittype="col" scrollbartype="none" cssclass="grd_WF_cal" oncellclick="fn_cal_oncellclick">
+          <Formats>
+            <Format id="default">
+              <Columns>
+                <Column size="22"/>
+                <Column size="22"/>
+                <Column size="22"/>
+                <Column size="22"/>
+                <Column size="22"/>
+                <Column size="22"/>
+                <Column size="22"/>
+              </Columns>
+              <Rows>
+                <Row size="16" band="head"/>
+                <Row size="16"/>
+              </Rows>
+              <Band id="head">
+                <Cell text="일" cssclass="calHeadSun"/>
+                <Cell col="1" text="월"/>
+                <Cell col="2" text="화"/>
+                <Cell col="3" text="수"/>
+                <Cell col="4" text="목"/>
+                <Cell col="5" text="금"/>
+                <Cell col="6" text="토" cssclass="calHeadSat"/>
+              </Band>
+              <Band id="body">
+                <Cell text="bind:D0" cssclass="bind:C0" tooltiptext="bind:T0" textAlign="center" edittype="none"/>
+                <Cell col="1" text="bind:D1" cssclass="bind:C1" tooltiptext="bind:T1" textAlign="center" edittype="none"/>
+                <Cell col="2" text="bind:D2" cssclass="bind:C2" tooltiptext="bind:T2" textAlign="center" edittype="none"/>
+                <Cell col="3" text="bind:D3" cssclass="bind:C3" tooltiptext="bind:T3" textAlign="center" edittype="none"/>
+                <Cell col="4" text="bind:D4" cssclass="bind:C4" tooltiptext="bind:T4" textAlign="center" edittype="none"/>
+                <Cell col="5" text="bind:D5" cssclass="bind:C5" tooltiptext="bind:T5" textAlign="center" edittype="none"/>
+                <Cell col="6" text="bind:D6" cssclass="bind:C6" tooltiptext="bind:T6" textAlign="center" edittype="none"/>
+              </Band>
+            </Format>
+          </Formats>
+        </Grid>
+        <Static id="sta_m04" taborder="19" text="4월" left="570" top="271" width="60" height="20" cssclass="font_WF_listTitle" verticalAlign="middle"/>
+        <Static id="sta_c04" taborder="20" text="" left="630" top="271" width="94" height="20" cssclass="font_WF_titleCnt" textAlign="right" verticalAlign="middle"/>
+        <Grid id="grd_m04" taborder="21" left="568" top="291" width="158" height="114" binddataset="ds_m04" selecttype="cell" useselcolor="false" autoenter="none" autofittype="col" scrollbartype="none" cssclass="grd_WF_cal" oncellclick="fn_cal_oncellclick">
+          <Formats>
+            <Format id="default">
+              <Columns>
+                <Column size="22"/>
+                <Column size="22"/>
+                <Column size="22"/>
+                <Column size="22"/>
+                <Column size="22"/>
+                <Column size="22"/>
+                <Column size="22"/>
+              </Columns>
+              <Rows>
+                <Row size="16" band="head"/>
+                <Row size="16"/>
+              </Rows>
+              <Band id="head">
+                <Cell text="일" cssclass="calHeadSun"/>
+                <Cell col="1" text="월"/>
+                <Cell col="2" text="화"/>
+                <Cell col="3" text="수"/>
+                <Cell col="4" text="목"/>
+                <Cell col="5" text="금"/>
+                <Cell col="6" text="토" cssclass="calHeadSat"/>
+              </Band>
+              <Band id="body">
+                <Cell text="bind:D0" cssclass="bind:C0" tooltiptext="bind:T0" textAlign="center" edittype="none"/>
+                <Cell col="1" text="bind:D1" cssclass="bind:C1" tooltiptext="bind:T1" textAlign="center" edittype="none"/>
+                <Cell col="2" text="bind:D2" cssclass="bind:C2" tooltiptext="bind:T2" textAlign="center" edittype="none"/>
+                <Cell col="3" text="bind:D3" cssclass="bind:C3" tooltiptext="bind:T3" textAlign="center" edittype="none"/>
+                <Cell col="4" text="bind:D4" cssclass="bind:C4" tooltiptext="bind:T4" textAlign="center" edittype="none"/>
+                <Cell col="5" text="bind:D5" cssclass="bind:C5" tooltiptext="bind:T5" textAlign="center" edittype="none"/>
+                <Cell col="6" text="bind:D6" cssclass="bind:C6" tooltiptext="bind:T6" textAlign="center" edittype="none"/>
+              </Band>
+            </Format>
+          </Formats>
+        </Grid>
+        <Static id="sta_m05" taborder="22" text="5월" left="737" top="271" width="60" height="20" cssclass="font_WF_listTitle" verticalAlign="middle"/>
+        <Static id="sta_c05" taborder="23" text="" left="797" top="271" width="94" height="20" cssclass="font_WF_titleCnt" textAlign="right" verticalAlign="middle"/>
+        <Grid id="grd_m05" taborder="24" left="735" top="291" width="158" height="114" binddataset="ds_m05" selecttype="cell" useselcolor="false" autoenter="none" autofittype="col" scrollbartype="none" cssclass="grd_WF_cal" oncellclick="fn_cal_oncellclick">
+          <Formats>
+            <Format id="default">
+              <Columns>
+                <Column size="22"/>
+                <Column size="22"/>
+                <Column size="22"/>
+                <Column size="22"/>
+                <Column size="22"/>
+                <Column size="22"/>
+                <Column size="22"/>
+              </Columns>
+              <Rows>
+                <Row size="16" band="head"/>
+                <Row size="16"/>
+              </Rows>
+              <Band id="head">
+                <Cell text="일" cssclass="calHeadSun"/>
+                <Cell col="1" text="월"/>
+                <Cell col="2" text="화"/>
+                <Cell col="3" text="수"/>
+                <Cell col="4" text="목"/>
+                <Cell col="5" text="금"/>
+                <Cell col="6" text="토" cssclass="calHeadSat"/>
+              </Band>
+              <Band id="body">
+                <Cell text="bind:D0" cssclass="bind:C0" tooltiptext="bind:T0" textAlign="center" edittype="none"/>
+                <Cell col="1" text="bind:D1" cssclass="bind:C1" tooltiptext="bind:T1" textAlign="center" edittype="none"/>
+                <Cell col="2" text="bind:D2" cssclass="bind:C2" tooltiptext="bind:T2" textAlign="center" edittype="none"/>
+                <Cell col="3" text="bind:D3" cssclass="bind:C3" tooltiptext="bind:T3" textAlign="center" edittype="none"/>
+                <Cell col="4" text="bind:D4" cssclass="bind:C4" tooltiptext="bind:T4" textAlign="center" edittype="none"/>
+                <Cell col="5" text="bind:D5" cssclass="bind:C5" tooltiptext="bind:T5" textAlign="center" edittype="none"/>
+                <Cell col="6" text="bind:D6" cssclass="bind:C6" tooltiptext="bind:T6" textAlign="center" edittype="none"/>
+              </Band>
+            </Format>
+          </Formats>
+        </Grid>
+        <Static id="sta_m06" taborder="25" text="6월" left="904" top="271" width="60" height="20" cssclass="font_WF_listTitle" verticalAlign="middle"/>
+        <Static id="sta_c06" taborder="26" text="" left="964" top="271" width="94" height="20" cssclass="font_WF_titleCnt" textAlign="right" verticalAlign="middle"/>
+        <Grid id="grd_m06" taborder="27" left="902" top="291" width="158" height="114" binddataset="ds_m06" selecttype="cell" useselcolor="false" autoenter="none" autofittype="col" scrollbartype="none" cssclass="grd_WF_cal" oncellclick="fn_cal_oncellclick">
+          <Formats>
+            <Format id="default">
+              <Columns>
+                <Column size="22"/>
+                <Column size="22"/>
+                <Column size="22"/>
+                <Column size="22"/>
+                <Column size="22"/>
+                <Column size="22"/>
+                <Column size="22"/>
+              </Columns>
+              <Rows>
+                <Row size="16" band="head"/>
+                <Row size="16"/>
+              </Rows>
+              <Band id="head">
+                <Cell text="일" cssclass="calHeadSun"/>
+                <Cell col="1" text="월"/>
+                <Cell col="2" text="화"/>
+                <Cell col="3" text="수"/>
+                <Cell col="4" text="목"/>
+                <Cell col="5" text="금"/>
+                <Cell col="6" text="토" cssclass="calHeadSat"/>
+              </Band>
+              <Band id="body">
+                <Cell text="bind:D0" cssclass="bind:C0" tooltiptext="bind:T0" textAlign="center" edittype="none"/>
+                <Cell col="1" text="bind:D1" cssclass="bind:C1" tooltiptext="bind:T1" textAlign="center" edittype="none"/>
+                <Cell col="2" text="bind:D2" cssclass="bind:C2" tooltiptext="bind:T2" textAlign="center" edittype="none"/>
+                <Cell col="3" text="bind:D3" cssclass="bind:C3" tooltiptext="bind:T3" textAlign="center" edittype="none"/>
+                <Cell col="4" text="bind:D4" cssclass="bind:C4" tooltiptext="bind:T4" textAlign="center" edittype="none"/>
+                <Cell col="5" text="bind:D5" cssclass="bind:C5" tooltiptext="bind:T5" textAlign="center" edittype="none"/>
+                <Cell col="6" text="bind:D6" cssclass="bind:C6" tooltiptext="bind:T6" textAlign="center" edittype="none"/>
+              </Band>
+            </Format>
+          </Formats>
+        </Grid>
+        <Static id="sta_m07" taborder="28" text="7월" left="570" top="410" width="60" height="20" cssclass="font_WF_listTitle" verticalAlign="middle"/>
+        <Static id="sta_c07" taborder="29" text="" left="630" top="410" width="94" height="20" cssclass="font_WF_titleCnt" textAlign="right" verticalAlign="middle"/>
+        <Grid id="grd_m07" taborder="30" left="568" top="430" width="158" height="114" binddataset="ds_m07" selecttype="cell" useselcolor="false" autoenter="none" autofittype="col" scrollbartype="none" cssclass="grd_WF_cal" oncellclick="fn_cal_oncellclick">
+          <Formats>
+            <Format id="default">
+              <Columns>
+                <Column size="22"/>
+                <Column size="22"/>
+                <Column size="22"/>
+                <Column size="22"/>
+                <Column size="22"/>
+                <Column size="22"/>
+                <Column size="22"/>
+              </Columns>
+              <Rows>
+                <Row size="16" band="head"/>
+                <Row size="16"/>
+              </Rows>
+              <Band id="head">
+                <Cell text="일" cssclass="calHeadSun"/>
+                <Cell col="1" text="월"/>
+                <Cell col="2" text="화"/>
+                <Cell col="3" text="수"/>
+                <Cell col="4" text="목"/>
+                <Cell col="5" text="금"/>
+                <Cell col="6" text="토" cssclass="calHeadSat"/>
+              </Band>
+              <Band id="body">
+                <Cell text="bind:D0" cssclass="bind:C0" tooltiptext="bind:T0" textAlign="center" edittype="none"/>
+                <Cell col="1" text="bind:D1" cssclass="bind:C1" tooltiptext="bind:T1" textAlign="center" edittype="none"/>
+                <Cell col="2" text="bind:D2" cssclass="bind:C2" tooltiptext="bind:T2" textAlign="center" edittype="none"/>
+                <Cell col="3" text="bind:D3" cssclass="bind:C3" tooltiptext="bind:T3" textAlign="center" edittype="none"/>
+                <Cell col="4" text="bind:D4" cssclass="bind:C4" tooltiptext="bind:T4" textAlign="center" edittype="none"/>
+                <Cell col="5" text="bind:D5" cssclass="bind:C5" tooltiptext="bind:T5" textAlign="center" edittype="none"/>
+                <Cell col="6" text="bind:D6" cssclass="bind:C6" tooltiptext="bind:T6" textAlign="center" edittype="none"/>
+              </Band>
+            </Format>
+          </Formats>
+        </Grid>
+        <Static id="sta_m08" taborder="31" text="8월" left="737" top="410" width="60" height="20" cssclass="font_WF_listTitle" verticalAlign="middle"/>
+        <Static id="sta_c08" taborder="32" text="" left="797" top="410" width="94" height="20" cssclass="font_WF_titleCnt" textAlign="right" verticalAlign="middle"/>
+        <Grid id="grd_m08" taborder="33" left="735" top="430" width="158" height="114" binddataset="ds_m08" selecttype="cell" useselcolor="false" autoenter="none" autofittype="col" scrollbartype="none" cssclass="grd_WF_cal" oncellclick="fn_cal_oncellclick">
+          <Formats>
+            <Format id="default">
+              <Columns>
+                <Column size="22"/>
+                <Column size="22"/>
+                <Column size="22"/>
+                <Column size="22"/>
+                <Column size="22"/>
+                <Column size="22"/>
+                <Column size="22"/>
+              </Columns>
+              <Rows>
+                <Row size="16" band="head"/>
+                <Row size="16"/>
+              </Rows>
+              <Band id="head">
+                <Cell text="일" cssclass="calHeadSun"/>
+                <Cell col="1" text="월"/>
+                <Cell col="2" text="화"/>
+                <Cell col="3" text="수"/>
+                <Cell col="4" text="목"/>
+                <Cell col="5" text="금"/>
+                <Cell col="6" text="토" cssclass="calHeadSat"/>
+              </Band>
+              <Band id="body">
+                <Cell text="bind:D0" cssclass="bind:C0" tooltiptext="bind:T0" textAlign="center" edittype="none"/>
+                <Cell col="1" text="bind:D1" cssclass="bind:C1" tooltiptext="bind:T1" textAlign="center" edittype="none"/>
+                <Cell col="2" text="bind:D2" cssclass="bind:C2" tooltiptext="bind:T2" textAlign="center" edittype="none"/>
+                <Cell col="3" text="bind:D3" cssclass="bind:C3" tooltiptext="bind:T3" textAlign="center" edittype="none"/>
+                <Cell col="4" text="bind:D4" cssclass="bind:C4" tooltiptext="bind:T4" textAlign="center" edittype="none"/>
+                <Cell col="5" text="bind:D5" cssclass="bind:C5" tooltiptext="bind:T5" textAlign="center" edittype="none"/>
+                <Cell col="6" text="bind:D6" cssclass="bind:C6" tooltiptext="bind:T6" textAlign="center" edittype="none"/>
+              </Band>
+            </Format>
+          </Formats>
+        </Grid>
+        <Static id="sta_m09" taborder="34" text="9월" left="904" top="410" width="60" height="20" cssclass="font_WF_listTitle" verticalAlign="middle"/>
+        <Static id="sta_c09" taborder="35" text="" left="964" top="410" width="94" height="20" cssclass="font_WF_titleCnt" textAlign="right" verticalAlign="middle"/>
+        <Grid id="grd_m09" taborder="36" left="902" top="430" width="158" height="114" binddataset="ds_m09" selecttype="cell" useselcolor="false" autoenter="none" autofittype="col" scrollbartype="none" cssclass="grd_WF_cal" oncellclick="fn_cal_oncellclick">
+          <Formats>
+            <Format id="default">
+              <Columns>
+                <Column size="22"/>
+                <Column size="22"/>
+                <Column size="22"/>
+                <Column size="22"/>
+                <Column size="22"/>
+                <Column size="22"/>
+                <Column size="22"/>
+              </Columns>
+              <Rows>
+                <Row size="16" band="head"/>
+                <Row size="16"/>
+              </Rows>
+              <Band id="head">
+                <Cell text="일" cssclass="calHeadSun"/>
+                <Cell col="1" text="월"/>
+                <Cell col="2" text="화"/>
+                <Cell col="3" text="수"/>
+                <Cell col="4" text="목"/>
+                <Cell col="5" text="금"/>
+                <Cell col="6" text="토" cssclass="calHeadSat"/>
+              </Band>
+              <Band id="body">
+                <Cell text="bind:D0" cssclass="bind:C0" tooltiptext="bind:T0" textAlign="center" edittype="none"/>
+                <Cell col="1" text="bind:D1" cssclass="bind:C1" tooltiptext="bind:T1" textAlign="center" edittype="none"/>
+                <Cell col="2" text="bind:D2" cssclass="bind:C2" tooltiptext="bind:T2" textAlign="center" edittype="none"/>
+                <Cell col="3" text="bind:D3" cssclass="bind:C3" tooltiptext="bind:T3" textAlign="center" edittype="none"/>
+                <Cell col="4" text="bind:D4" cssclass="bind:C4" tooltiptext="bind:T4" textAlign="center" edittype="none"/>
+                <Cell col="5" text="bind:D5" cssclass="bind:C5" tooltiptext="bind:T5" textAlign="center" edittype="none"/>
+                <Cell col="6" text="bind:D6" cssclass="bind:C6" tooltiptext="bind:T6" textAlign="center" edittype="none"/>
+              </Band>
+            </Format>
+          </Formats>
+        </Grid>
+        <Static id="sta_m10" taborder="37" text="10월" left="570" top="549" width="60" height="20" cssclass="font_WF_listTitle" verticalAlign="middle"/>
+        <Static id="sta_c10" taborder="38" text="" left="630" top="549" width="94" height="20" cssclass="font_WF_titleCnt" textAlign="right" verticalAlign="middle"/>
+        <Grid id="grd_m10" taborder="39" left="568" top="569" width="158" height="114" binddataset="ds_m10" selecttype="cell" useselcolor="false" autoenter="none" autofittype="col" scrollbartype="none" cssclass="grd_WF_cal" oncellclick="fn_cal_oncellclick">
+          <Formats>
+            <Format id="default">
+              <Columns>
+                <Column size="22"/>
+                <Column size="22"/>
+                <Column size="22"/>
+                <Column size="22"/>
+                <Column size="22"/>
+                <Column size="22"/>
+                <Column size="22"/>
+              </Columns>
+              <Rows>
+                <Row size="16" band="head"/>
+                <Row size="16"/>
+              </Rows>
+              <Band id="head">
+                <Cell text="일" cssclass="calHeadSun"/>
+                <Cell col="1" text="월"/>
+                <Cell col="2" text="화"/>
+                <Cell col="3" text="수"/>
+                <Cell col="4" text="목"/>
+                <Cell col="5" text="금"/>
+                <Cell col="6" text="토" cssclass="calHeadSat"/>
+              </Band>
+              <Band id="body">
+                <Cell text="bind:D0" cssclass="bind:C0" tooltiptext="bind:T0" textAlign="center" edittype="none"/>
+                <Cell col="1" text="bind:D1" cssclass="bind:C1" tooltiptext="bind:T1" textAlign="center" edittype="none"/>
+                <Cell col="2" text="bind:D2" cssclass="bind:C2" tooltiptext="bind:T2" textAlign="center" edittype="none"/>
+                <Cell col="3" text="bind:D3" cssclass="bind:C3" tooltiptext="bind:T3" textAlign="center" edittype="none"/>
+                <Cell col="4" text="bind:D4" cssclass="bind:C4" tooltiptext="bind:T4" textAlign="center" edittype="none"/>
+                <Cell col="5" text="bind:D5" cssclass="bind:C5" tooltiptext="bind:T5" textAlign="center" edittype="none"/>
+                <Cell col="6" text="bind:D6" cssclass="bind:C6" tooltiptext="bind:T6" textAlign="center" edittype="none"/>
+              </Band>
+            </Format>
+          </Formats>
+        </Grid>
+        <Static id="sta_m11" taborder="40" text="11월" left="737" top="549" width="60" height="20" cssclass="font_WF_listTitle" verticalAlign="middle"/>
+        <Static id="sta_c11" taborder="41" text="" left="797" top="549" width="94" height="20" cssclass="font_WF_titleCnt" textAlign="right" verticalAlign="middle"/>
+        <Grid id="grd_m11" taborder="42" left="735" top="569" width="158" height="114" binddataset="ds_m11" selecttype="cell" useselcolor="false" autoenter="none" autofittype="col" scrollbartype="none" cssclass="grd_WF_cal" oncellclick="fn_cal_oncellclick">
+          <Formats>
+            <Format id="default">
+              <Columns>
+                <Column size="22"/>
+                <Column size="22"/>
+                <Column size="22"/>
+                <Column size="22"/>
+                <Column size="22"/>
+                <Column size="22"/>
+                <Column size="22"/>
+              </Columns>
+              <Rows>
+                <Row size="16" band="head"/>
+                <Row size="16"/>
+              </Rows>
+              <Band id="head">
+                <Cell text="일" cssclass="calHeadSun"/>
+                <Cell col="1" text="월"/>
+                <Cell col="2" text="화"/>
+                <Cell col="3" text="수"/>
+                <Cell col="4" text="목"/>
+                <Cell col="5" text="금"/>
+                <Cell col="6" text="토" cssclass="calHeadSat"/>
+              </Band>
+              <Band id="body">
+                <Cell text="bind:D0" cssclass="bind:C0" tooltiptext="bind:T0" textAlign="center" edittype="none"/>
+                <Cell col="1" text="bind:D1" cssclass="bind:C1" tooltiptext="bind:T1" textAlign="center" edittype="none"/>
+                <Cell col="2" text="bind:D2" cssclass="bind:C2" tooltiptext="bind:T2" textAlign="center" edittype="none"/>
+                <Cell col="3" text="bind:D3" cssclass="bind:C3" tooltiptext="bind:T3" textAlign="center" edittype="none"/>
+                <Cell col="4" text="bind:D4" cssclass="bind:C4" tooltiptext="bind:T4" textAlign="center" edittype="none"/>
+                <Cell col="5" text="bind:D5" cssclass="bind:C5" tooltiptext="bind:T5" textAlign="center" edittype="none"/>
+                <Cell col="6" text="bind:D6" cssclass="bind:C6" tooltiptext="bind:T6" textAlign="center" edittype="none"/>
+              </Band>
+            </Format>
+          </Formats>
+        </Grid>
+        <Static id="sta_m12" taborder="43" text="12월" left="904" top="549" width="60" height="20" cssclass="font_WF_listTitle" verticalAlign="middle"/>
+        <Static id="sta_c12" taborder="44" text="" left="964" top="549" width="94" height="20" cssclass="font_WF_titleCnt" textAlign="right" verticalAlign="middle"/>
+        <Grid id="grd_m12" taborder="45" left="902" top="569" width="158" height="114" binddataset="ds_m12" selecttype="cell" useselcolor="false" autoenter="none" autofittype="col" scrollbartype="none" cssclass="grd_WF_cal" oncellclick="fn_cal_oncellclick">
+          <Formats>
+            <Format id="default">
+              <Columns>
+                <Column size="22"/>
+                <Column size="22"/>
+                <Column size="22"/>
+                <Column size="22"/>
+                <Column size="22"/>
+                <Column size="22"/>
+                <Column size="22"/>
+              </Columns>
+              <Rows>
+                <Row size="16" band="head"/>
+                <Row size="16"/>
+              </Rows>
+              <Band id="head">
+                <Cell text="일" cssclass="calHeadSun"/>
+                <Cell col="1" text="월"/>
+                <Cell col="2" text="화"/>
+                <Cell col="3" text="수"/>
+                <Cell col="4" text="목"/>
+                <Cell col="5" text="금"/>
+                <Cell col="6" text="토" cssclass="calHeadSat"/>
+              </Band>
+              <Band id="body">
+                <Cell text="bind:D0" cssclass="bind:C0" tooltiptext="bind:T0" textAlign="center" edittype="none"/>
+                <Cell col="1" text="bind:D1" cssclass="bind:C1" tooltiptext="bind:T1" textAlign="center" edittype="none"/>
+                <Cell col="2" text="bind:D2" cssclass="bind:C2" tooltiptext="bind:T2" textAlign="center" edittype="none"/>
+                <Cell col="3" text="bind:D3" cssclass="bind:C3" tooltiptext="bind:T3" textAlign="center" edittype="none"/>
+                <Cell col="4" text="bind:D4" cssclass="bind:C4" tooltiptext="bind:T4" textAlign="center" edittype="none"/>
+                <Cell col="5" text="bind:D5" cssclass="bind:C5" tooltiptext="bind:T5" textAlign="center" edittype="none"/>
+                <Cell col="6" text="bind:D6" cssclass="bind:C6" tooltiptext="bind:T6" textAlign="center" edittype="none"/>
+              </Band>
+            </Format>
+          </Formats>
+        </Grid>
+      </Layout>
+    </Layouts>
+    <Script type="xscript5.1"><![CDATA[/***************************************************************************************
+ * 프로젝트        : Built1 Enterprise System 구축 프로젝트
+ * 업무구분        : 공통관리
+ * 파일명          : COM10020M.xfdl
+ * 작성자          : Built1
+ * 작성일          : 2026-12-08
+ *
+ * 화면            : 휴무일등록
+ * 설명            : 법인별 휴무일 등록 (bcom.com_holiday)
+ *                   - 왼쪽 : 휴무일 목록 (휴무일자 · 요일 · 휴무일명 · 구분 · 휴무 · 비고), 오른쪽 : 1 ~ 12월 달력 (휴무 · 근무 · 저장 전 색 표시)
+ *                   - 토 · 일은 기본 휴무라 등록하지 않음 (화면 · 서버 확인)
+ *                   - 휴무 체크 해제 : 공휴일이지만 근무하는 날 (예 : 선거일 근무)
+ *                   - [법정공휴일 불러오기] : 기준 데이터(bcom.com_legal_holiday)의 평일 공휴일을 목록에 추가 → [저장]
+ *                   - [작년 휴무일 복사] : 작년 창립기념일 · 기타 휴무일을 올해 같은 날짜로 추가 (토 · 일 · 이미 있는 날짜 제외) → [저장]
+ *                   - 법인 : 관리자(프로파일 CORP_ALL_USER_LIST, 기본 ADMIN)는 전체, 그 외는 로그인 사용자 회사만 (서버에서 확인)
+ *                   - 달력에서 평일을 누르면 그 날짜로 행추가, 등록된 날짜를 누르면 목록에서 선택
+ *---------------------------------------------------------------------------------------
+ * 변경일            변경자            변경내역
+ *---------------------------------------------------------------------------------------
+ * 2026-12-08        Built1            최초작성
+ * 2026-12-08        Built1            법인 기본값 : 로그인 사용자 회사(gds_user_info.COMPANY_CD), 없으면 첫 번째 법인 (화면 열 때 · 초기화)
+ * 2026-12-09        Built1            휴무일구분 회사휴무 → 연차(ANNUAL, 행추가 기본) · 창립기념일(FOUNDING), 본인 법인만 (법인이 하나면 콤보 잠금)
+ ***************************************************************************************/
+
+
+/***************************************************************************************
+ * 1. 폼 변수
+ ***************************************************************************************/
+
+// 서버 URL 접두어 : [업무구분ID]/[프로그램ID]/ (COM10020MController)
+this.fv_svcUrl  = "svcUrl::com/COM10020M/";
+
+// 조회한 법인 · 연도 (조회조건을 바꿨다가 취소하면 되돌림, 신규 행 법인)
+this.fv_corp    = "";
+this.fv_year    = "";
+
+// 확인 메시지 후 처리 : search(조회) · legal(법정공휴일 불러오기) · copy(작년 휴무일 복사)
+this.fv_pending = "";
+
+// 달력 다시 그리는 중 (Dataset 이벤트 무시)
+this.fv_painting = false;
+
+// 요일 (0 : 일요일)
+this.fv_dow     = ["일", "월", "화", "수", "목", "금", "토"];
+
+
+/***************************************************************************************
+ * 2. 폼 오픈
+ ***************************************************************************************/
+/**
+ * @description  화면 초기화 : 조회조건 배치 · 공통코드 · 그리드 맞춤 → 법인 목록 조회 후 로그인 사용자 회사로 바로 조회
+ * @event        Form : onload
+ * @see          gfn_searchLayout, gfn_getCode, gfn_gridFitCol, gfn_essential
+ */
+this.fn_init = function(obj:Form, e:nexacro.LoadEventInfo)
+{
+    // 화면 제목 옆 프로그램ID 표시
+    this.gfn_showProgramId(this);
+
+    // 조회조건 표준 배치 (입력칸 넓이 고정)
+    this.gfn_searchLayout(this.div_search, [["sta_corp_cd", "cbo_corp_cd"], ["sta_year", "spn_year"], ["sta_holiday_type_cd", "cbo_holiday_type_cd"]], { inputW : [160, 100, 120] });
+
+    // 공통코드 : 휴무일구분 (조회 전체 포함 · 그리드)
+    this.gfn_getCode(this, "ds_cbo_type", "HOLIDAY_TYPE_CD", "", "Y");
+    this.gfn_getCode(this, "ds_grd_type", "HOLIDAY_TYPE_CD", "", "N");
+
+    // 연도 : 올해
+    this.div_search.form.spn_year.set_value(this.fn_thisYear());
+
+    // 그리드 맞춤 (휴무일명 · 비고만 늘어남), 건수
+    this.gfn_gridFitCol(this.grd_holiday, [0, 1, 2, 3, 5, 6]);
+    this.gfn_setRowCount(this.ds_holiday, this.div_title.form.sta_titleCnt);
+
+    // 필수항목 * 붉은색 표기
+    this.gfn_essential(this);
+
+    // 달력 (조회 전 올해)
+    this.fn_drawCalendar(this.fn_thisYear());
+
+    // 법인 목록 → 콜백에서 조회
+    this.gfn_transaction("selectInit", this.fv_svcUrl + "selectInit.do", "", "ds_cbo_corp=outSelectCorpList", "", "fn_callBack");
+};
+
+
+/***************************************************************************************
+ * 3. 공통 버튼
+ ***************************************************************************************/
+/**
+ * @description  조회 : 저장하지 않은 변경이 있으면 확인 (NM-CNF-10020)
+ * @event        div_search.btn_search : onclick
+ */
+this.fn_search = function(obj, e)
+{
+    if (this.fn_isChanged())
+    {
+        this.fv_pending = "search";
+        this.gfn_msgBox("NM-CNF-10020", null, "fn_msgCallback", "YN");   // 저장하지 않은 변경사항이 있습니다. 다시 조회하시겠습니까?
+        return;
+    }
+    this.fn_doSearch();
+};
+
+
+/**
+ * @description  조회조건 초기화 : 법인 로그인 사용자 회사 · 올해 · 구분 전체
+ * @event        div_search.btn_searchClear : onclick
+ */
+this.fn_searchClear = function(obj, e)
+{
+    var objSearch = this.div_search.form;
+
+    this.gfn_searchClear(this.div_search);
+    objSearch.cbo_corp_cd.set_index(this.fn_myCorpRow());
+    objSearch.spn_year.set_value(this.fn_thisYear());
+};
+
+
+/**
+ * @description  저장 : 필수 · 형식 확인 후 변경 행 저장
+ * @event        div_com.btn_save : onclick
+ */
+this.fn_save = function(obj, e)
+{
+    if (!this.fn_isChanged())
+    {
+        this.gfn_msgBox("NM-ALT-10020");   // 변경된 데이터가 존재하지 않습니다.
+        return;
+    }
+
+    if (!this.fn_validate()) return;
+
+    this.gfn_transaction("saveHoliday", this.fv_svcUrl + "saveHoliday.do", "inHoliday=ds_holiday:U", "", "", "fn_callBack");
+};
+
+
+/**
+ * @description  행추가 : 조회한 법인으로 추가 (구분 연차, 휴무 체크), 휴무일자부터 입력
+ * @event        div_title.btn_addRow : onclick
+ */
+this.fn_add_row = function(obj, e)
+{
+    if (!this.fn_checkCorp()) return;
+
+    this.gfn_gridAddRow(this.grd_holiday, this.div_title.form.sta_titleCnt);
+    this.fn_setNewRow(this.ds_holiday.rowposition, "", "", "ANNUAL", "Y", "");
+};
+
+
+/**
+ * @description  행삭제 : 체크한 행 삭제 표시 (저장해야 반영)
+ * @event        div_title.btn_delRow : onclick
+ */
+this.fn_del_row = function(obj, e)
+{
+    this.gfn_gridDelRow(this.grd_holiday, this.div_title.form.sta_titleCnt);
+};
+
+
+/***************************************************************************************
+ * 4. 추가 공통 버튼
+ ***************************************************************************************/
+/**
+ * @description  법정공휴일 불러오기 : 확인 (NM-CNF-10180) → 선택한 연도 평일 법정공휴일 조회 → 없는 날짜만 새 행
+ * @event        div_com.btn_legal : onclick
+ */
+this.fn_legal = function(obj, e)
+{
+    if (!this.fn_checkCorp()) return;
+
+    this.fv_pending = "legal";
+    this.gfn_msgBox("NM-CNF-10180", [this.fv_year], "fn_msgCallback", "YN");   // {1}년 법정공휴일을 불러오시겠습니까? (토 · 일과 이미 있는 날짜는 제외)
+};
+
+
+/**
+ * @description  작년 휴무일 복사 : 확인 (NM-CNF-10190) → 작년 창립기념일 · 기타 휴무일 조회 → 올해 같은 날짜로 새 행
+ * @event        div_com.btn_copy : onclick
+ */
+this.fn_copy = function(obj, e)
+{
+    if (!this.fn_checkCorp()) return;
+
+    this.fv_pending = "copy";
+    this.gfn_msgBox("NM-CNF-10190", [parseInt(this.fv_year, 10) - 1, this.fv_year], "fn_msgCallback", "YN");   // {1}년 회사 휴무일을 {2}년으로 복사하시겠습니까?
+};
+
+
+/**
+ * @description  엑셀다운로드 : 휴무일 목록 (No · 체크 제외)
+ * @event        div_title.btn_excel_down : onclick
+ */
+this.fn_excel_down = function(obj, e)
+{
+    this.gfn_excelExport(this.grd_holiday, "", "휴무일");
+};
+
+
+/**
+ * @description  엑셀업로드 : 엑셀다운로드한 파일 양식 (1행 제목 = 그리드 머리글) → 새 행 → 확인 후 [저장]
+ * @event        div_title.btn_excel_up : onclick
+ */
+this.fn_excel_up = function(obj, e)
+{
+    if (!this.fn_checkCorp()) return;
+
+    this.gfn_excelImport(this.grd_holiday, "fn_excelImportAfter");
+};
+
+
+/***************************************************************************************
+ * 5. 콜백
+ ***************************************************************************************/
+/**
+ * @description  트랜잭션 콜백
+ */
+this.fn_callBack = function(sSvcID, nErrCd, sErrMsg)
+{
+    if (nErrCd < 0)
+    {
+        this.gfn_msgBox("NM-ERR-10030", [sErrMsg]);   // 처리 중 오류가 발생했습니다. {1}
+        return;
+    }
+
+    switch (sSvcID)
+    {
+        // 법인 목록 → 로그인 사용자 회사로 조회 (없으면 첫 번째 법인)
+        case "selectInit":
+            this.div_search.form.cbo_corp_cd.set_index(this.fn_myCorpRow());
+            this.div_search.form.cbo_corp_cd.set_enable(this.ds_cbo_corp.rowcount > 1);   // 본인 법인만이면 잠금
+            this.fn_doSearch();
+            break;
+
+        // 휴무일 목록 → 달력
+        case "selectHolidayList":
+            this.gfn_gridSearchAfter(this.grd_holiday, this.div_title.form.sta_titleCnt, false);
+            this.fn_drawCalendar(this.fv_year);
+            break;
+
+        // 법정공휴일 · 작년 휴무일 → 새 행
+        case "selectLegalList":
+            this.fn_addRows(this.ds_legal, "legal");
+            break;
+
+        case "selectCopyList":
+            this.fn_addRows(this.ds_copy, "copy");
+            break;
+
+        // 저장 → 다시 조회
+        case "saveHoliday":
+            this.gfn_msgBox("NM-ALT-10000");   // 정상적으로 저장 되었습니다.
+            this.fn_doSearch();
+            break;
+    }
+};
+
+
+/**
+ * @description  확인 메시지 콜백 (예 : 처리, 아니오 : 조회조건 되돌림)
+ */
+this.fn_msgCallback = function(sMessageNum, sReturn)
+{
+    var sPending = this.fv_pending;
+    this.fv_pending = "";
+
+    if (sReturn != "Y")
+    {
+        if (sPending == "search") this.fn_restoreSearch();
+        return;
+    }
+
+    switch (sPending)
+    {
+        case "search":
+            this.fn_doSearch();
+            break;
+
+        case "legal":
+            this.fn_setSearch(this.fv_year);
+            this.gfn_transaction("selectLegalList", this.fv_svcUrl + "selectLegalList.do", "inSearch=ds_search", "ds_legal=outSelectLegalList", "", "fn_callBack");
+            break;
+
+        case "copy":
+            this.fn_setSearch(this.fv_year);
+            this.gfn_transaction("selectCopyList", this.fv_svcUrl + "selectCopyList.do", "inSearch=ds_search", "ds_copy=outSelectCopyList", "", "fn_callBack");
+            break;
+    }
+};
+
+
+/**
+ * @description  엑셀업로드 후 : 새 행 법인 · 날짜(yyyyMMdd) · 요일 · 기본값 정리
+ *               - 엑셀 날짜 : 2026-01-01 · 2026.01.01 · 20260101 · 엑셀 날짜 숫자(46023) 모두 가능
+ */
+this.fn_excelImportAfter = function(nCount)
+{
+    var objDs = this.ds_holiday;
+
+    this.fv_painting = true;
+    for (var i = 0; i < objDs.rowcount; i++)
+    {
+        if (objDs.getRowType(i) != Dataset.ROWTYPE_INSERT || !this.gfn_isNull(objDs.getColumn(i, "CORP_CD"))) continue;
+
+        var sDate = this.fn_toYmd(objDs.getColumn(i, "HOLIDAY_DATE"));
+        this.fn_setNewRow(i, sDate, objDs.getColumn(i, "HOLIDAY_NM"),
+                          this.gfn_isNull(objDs.getColumn(i, "HOLIDAY_TYPE_CD")) ? "ANNUAL" : objDs.getColumn(i, "HOLIDAY_TYPE_CD"),
+                          objDs.getColumn(i, "OFF_YN") == "N" ? "N" : "Y",
+                          objDs.getColumn(i, "REMARK"));
+    }
+    this.fv_painting = false;
+
+    this.fn_calPaint();
+};
+
+
+/***************************************************************************************
+ * 7. 기타 함수
+ ***************************************************************************************/
+/**
+ * @description  조회 실행 : 법인 필수 → 휴무일 목록
+ */
+this.fn_doSearch = function()
+{
+    var objSearch = this.div_search.form;
+    var sCorp     = objSearch.cbo_corp_cd.value;
+    var sYear     = String(objSearch.spn_year.value || "");
+
+    if (this.gfn_isNull(sCorp))
+    {
+        this.gfn_msgBox("NM-ALT-10010", ["법인"]);   // {1} 항목은 필수입니다.
+        return;
+    }
+    if (!/^(19|20|21)\d{2}$/.test(sYear))
+    {
+        this.gfn_msgBox("NM-ALT-10010", ["연도"]);   // {1} 항목은 필수입니다.
+        return;
+    }
+
+    this.fv_corp = sCorp;
+    this.fv_year = sYear;
+    this.fn_setSearch(sYear);
+
+    this.gfn_transaction("selectHolidayList", this.fv_svcUrl + "selectHolidayList.do", "inSearch=ds_search", "ds_holiday=outSelectHolidayList", "", "fn_callBack");
+};
+
+
+/**
+ * @description  조회조건 Dataset (법인 · 연도 · 구분)
+ */
+this.fn_setSearch = function(sYear)
+{
+    this.ds_search.clearData();
+    var nRow = this.ds_search.addRow();
+    this.ds_search.setColumn(nRow, "CORP_CD"        , this.fv_corp);
+    this.ds_search.setColumn(nRow, "YEAR"           , sYear);
+    this.ds_search.setColumn(nRow, "HOLIDAY_TYPE_CD", this.div_search.form.cbo_holiday_type_cd.value);
+};
+
+
+/**
+ * @description  로그인 사용자 회사(gds_user_info.COMPANY_CD)의 법인 콤보 행 (없으면 첫 번째, 법인이 없으면 -1)
+ * @return       {Number} 행
+ */
+this.fn_myCorpRow = function()
+{
+    if (this.ds_cbo_corp.rowcount == 0) return -1;
+
+    var sMyCorp = String(this.gfn_getUserInfo("COMPANY_CD") || "");
+    var nRow    = this.gfn_isNull(sMyCorp) ? -1 : this.ds_cbo_corp.findRow("CODE", sMyCorp);
+
+    return nRow >= 0 ? nRow : 0;
+};
+
+
+/**
+ * @description  조회조건을 조회한 값으로 되돌림 (변경 확인 아니오)
+ */
+this.fn_restoreSearch = function()
+{
+    var objSearch = this.div_search.form;
+    if (!this.gfn_isNull(this.fv_corp)) objSearch.cbo_corp_cd.set_value(this.fv_corp);
+    if (!this.gfn_isNull(this.fv_year)) objSearch.spn_year.set_value(parseInt(this.fv_year, 10));
+};
+
+
+/**
+ * @description  조회한 법인이 있는지 (행추가 · 불러오기 · 복사 · 엑셀업로드 전)
+ */
+this.fn_checkCorp = function()
+{
+    if (this.gfn_isNull(this.fv_corp) || this.gfn_isNull(this.fv_year))
+    {
+        this.gfn_msgBox("NM-ALT-10010", ["법인"]);   // {1} 항목은 필수입니다.
+        return false;
+    }
+    return true;
+};
+
+
+/**
+ * @description  저장 확인 : 필수 → 연도 · 토 · 일 · 중복 (메시지 후 해당 셀로 이동)
+ */
+this.fn_validate = function()
+{
+    if (!this.gfn_gridCheckRequired(this.grd_holiday, ["HOLIDAY_DATE", "HOLIDAY_NM", "HOLIDAY_TYPE_CD"])) return false;
+
+    var objDs   = this.ds_holiday;
+    var nCell   = this.gfn_getGridColumnIndex(this.grd_holiday, "HOLIDAY_DATE");
+    var objSeen = {};
+
+    for (var i = 0; i < objDs.rowcount; i++)
+    {
+        var sDate = String(objDs.getColumn(i, "HOLIDAY_DATE") || "");
+        var sView = this.fn_viewDate(sDate);
+
+        if (objDs.getRowType(i) == Dataset.ROWTYPE_INSERT)
+        {
+            if (sDate.substr(0, 4) != this.fv_year)
+            {
+                return this.fn_fail(i, nCell, "NM-ALT-10550", [this.fv_year, sView]);   // {1}년 날짜가 아닙니다. ({2})
+            }
+            if (this.fn_isWeekend(sDate))
+            {
+                return this.fn_fail(i, nCell, "NM-ALT-10540", [sView]);   // 토요일 · 일요일은 휴무일로 등록하지 않습니다. ({1})
+            }
+        }
+
+        if (objSeen[sDate])
+        {
+            return this.fn_fail(i, nCell, "NM-ALT-10120", ["휴무일자", sView]);   // 중복된 {1}입니다. {2}
+        }
+        objSeen[sDate] = true;
+    }
+    return true;
+};
+
+
+/**
+ * @description  확인 실패 : 메시지 후 행 · 셀로 이동
+ * @return       {Boolean} false
+ */
+this.fn_fail = function(nRow, nCell, sMsg, arrArgs)
+{
+    var objForm = this;
+    this.gfn_msgBox(sMsg, arrArgs, function()
+    {
+        objForm.gfn_gridFocusCell(objForm.grd_holiday, nRow, nCell);
+    });
+    return false;
+};
+
+
+/**
+ * @description  변경 여부 (체크박스만 바꾼 행 제외)
+ */
+this.fn_isChanged = function()
+{
+    this.gfn_resetSelectionOnlyRows(this.ds_holiday);
+    return this.gfn_dataSetChange(this.ds_holiday);
+};
+
+
+/**
+ * @description  새 행 값 채우기 (법인 · 날짜 · 요일 · 이름 · 구분 · 휴무 · 비고)
+ */
+this.fn_setNewRow = function(nRow, sDate, sName, sType, sOff, sRemark)
+{
+    var objDs = this.ds_holiday;
+
+    objDs.setColumn(nRow, "CHK"            , "N");
+    objDs.setColumn(nRow, "CORP_CD"        , this.fv_corp);
+    objDs.setColumn(nRow, "HOLIDAY_DATE"   , sDate);
+    objDs.setColumn(nRow, "DOW"            , this.fn_dowText(sDate));
+    objDs.setColumn(nRow, "HOLIDAY_NM"     , sName);
+    objDs.setColumn(nRow, "HOLIDAY_TYPE_CD", sType);
+    objDs.setColumn(nRow, "OFF_YN"         , sOff);
+    objDs.setColumn(nRow, "REMARK"         , sRemark);
+};
+
+
+/**
+ * @description  법정공휴일 · 작년 휴무일 → 새 행 (토 · 일 · 이미 있는 날짜 제외)
+ * @param        {objSrc : Dataset} ds_legal · ds_copy
+ * @param        {sKind  : String } legal · copy
+ */
+this.fn_addRows = function(objSrc, sKind)
+{
+    var objDs  = this.ds_holiday;
+    var nAdd   = 0;
+    var nSkip  = 0;
+    var nFirst = -1;
+
+    this.fv_painting = true;
+    for (var i = 0; i < objSrc.rowcount; i++)
+    {
+        var sDate = objSrc.getColumn(i, "HOLIDAY_DATE");
+
+        if (objSrc.getColumn(i, "WEEKEND_YN") == "Y" || this.fn_isWeekend(sDate) || objDs.findRow("HOLIDAY_DATE", sDate) >= 0)
+        {
+            nSkip++;
+            continue;
+        }
+
+        var nRow = objDs.addRow();
+        if (nFirst < 0) nFirst = nRow;
+        this.fn_setNewRow(nRow, sDate, objSrc.getColumn(i, "HOLIDAY_NM"), objSrc.getColumn(i, "HOLIDAY_TYPE_CD"),
+                          objSrc.getColumn(i, "OFF_YN") == "N" ? "N" : "Y", objSrc.getColumn(i, "REMARK"));
+        nAdd++;
+    }
+    this.fv_painting = false;
+
+    if (nFirst >= 0) objDs.set_rowposition(nFirst);
+    this.gfn_setRowCount(objDs, this.div_title.form.sta_titleCnt);
+    this.fn_calPaint();
+
+    if (sKind == "legal")
+    {
+        if (nAdd == 0) this.gfn_msgBox("NM-ALT-10560", [this.fv_year]);         // {1}년에 추가할 법정공휴일이 없습니다. ...
+        else           this.gfn_msgBox("NM-INF-10030", [this.fv_year, nAdd]);   // {1}년 법정공휴일 {2}건을 목록에 추가했습니다. 확인 후 저장해 주세요.
+    }
+    else
+    {
+        var sFrom = parseInt(this.fv_year, 10) - 1;
+        if (objSrc.rowcount == 0) this.gfn_msgBox("NM-ALT-10570", [sFrom]);                         // 복사할 {1}년 회사 휴무일이 없습니다. ...
+        else                      this.gfn_msgBox("NM-INF-10040", [sFrom, this.fv_year, nAdd, nSkip]);   // {1}년 휴무일 {3}건을 {2}년으로 복사했습니다. ...
+    }
+};
+
+
+/***************************************************************************************
+ * 7-1. 달력
+ ***************************************************************************************/
+/**
+ * @description  1 ~ 12월 달력 날짜 채우기 (월별 Dataset 6주 × 7일 : D 날짜 · C 색 클래스 · T 풍선 도움말) → 색칠
+ * @param        {sYear : String} 연도
+ */
+this.fn_drawCalendar = function(sYear)
+{
+    var nYear = parseInt(sYear, 10);
+
+    this.div_titleCal.form.sta_gridTitle.set_text(nYear + "년 달력");
+
+    for (var m = 1; m <= 12; m++)
+    {
+        var objDs  = this["ds_m" + (m < 10 ? "0" : "") + m];
+        var nStart = new Date(nYear, m - 1, 1).getDay();      // 1일 요일 (0 : 일)
+        var nLast  = new Date(nYear, m, 0).getDate();         // 말일
+
+        objDs.set_enableevent(false);
+        objDs.clearData();
+        for (var w = 0; w < 6; w++) objDs.addRow();
+
+        for (var d = 1; d <= nLast; d++)
+        {
+            var nPos = nStart + d - 1;
+            objDs.setColumn(Math.floor(nPos / 7), "D" + (nPos % 7), String(d));
+        }
+        objDs.set_enableevent(true);
+    }
+
+    this.fn_calPaint();
+};
+
+
+/**
+ * @description  달력 색칠 : 휴무(빨강) · 근무(노랑) · 저장 전(민트) · 선택(남색) · 토(파랑) · 일(빨강) · 오늘(테두리)
+ *               + 월별 평일 휴무 건수, 제목 옆 합계
+ */
+this.fn_calPaint = function()
+{
+    if (this.fv_painting) return;
+
+    var nYear  = parseInt(this.fv_year || this.fn_thisYear(), 10);
+    var objDs  = this.ds_holiday;
+    var objMap = {};
+    var sPick  = objDs.rowposition >= 0 ? String(objDs.getColumn(objDs.rowposition, "HOLIDAY_DATE") || "") : "";
+    var sToday = this.fn_todayYmd();
+    var nOff   = 0;
+    var nWork  = 0;
+
+    for (var i = 0; i < objDs.rowcount; i++)
+    {
+        var sKey = String(objDs.getColumn(i, "HOLIDAY_DATE") || "");
+        if (sKey.length != 8) continue;
+        objMap[sKey] = { off : objDs.getColumn(i, "OFF_YN") != "N", isNew : objDs.getRowType(i) != Dataset.ROWTYPE_NORMAL, nm : objDs.getColumn(i, "HOLIDAY_NM") || "" };
+        if (sKey.substr(0, 4) == String(nYear))
+        {
+            if (objMap[sKey].off) nOff++; else nWork++;
+        }
+    }
+
+    for (var m = 1; m <= 12; m++)
+    {
+        var sMm   = (m < 10 ? "0" : "") + m;
+        var objM  = this["ds_m" + sMm];
+        var nCnt  = 0;
+
+        objM.set_enableevent(false);
+        for (var r = 0; r < objM.rowcount; r++)
+        {
+            for (var c = 0; c < 7; c++)
+            {
+                var sDay = objM.getColumn(r, "D" + c);
+                var sCss = "";
+                var sTip = "";
+
+                if (!this.gfn_isNull(sDay))
+                {
+                    var sYmd = nYear + sMm + (sDay.length < 2 ? "0" : "") + sDay;
+                    var objH = objMap[sYmd];
+
+                    sCss = (c == 0) ? "calSun" : ((c == 6) ? "calSat" : "");
+                    if (objH)
+                    {
+                        sCss = objH.isNew ? "calNew" : (objH.off ? "calOff" : "calWork");
+                        sTip = objH.nm + (objH.off ? "" : " (근무)") + (objH.isNew ? " · 저장 전" : "");
+                        if (objH.off) nCnt++;
+                    }
+                    if (sYmd == sPick)  sCss = "calPick";
+                    else if (sYmd == sToday) sCss = (sCss + " calToday").replace(/^ /, "");
+                }
+                objM.setColumn(r, "C" + c, sCss);
+                objM.setColumn(r, "T" + c, sTip);
+            }
+        }
+        objM.set_enableevent(true);
+
+        this["sta_c" + sMm].set_text(nCnt > 0 ? "휴무 " + nCnt + "일" : "");
+    }
+
+    this.div_titleCal.form.sta_calSum.set_text("| 평일 휴무 " + nOff + "일" + (nWork > 0 ? " · 근무 " + nWork + "일" : ""));
+};
+
+
+/**
+ * @description  날짜 문자열 정리 → yyyyMMdd (2026-01-01 · 2026.1.1 · 20260101 · 엑셀 날짜 숫자)
+ */
+this.fn_toYmd = function(vValue)
+{
+    var sValue = String(vValue == null ? "" : vValue).trim();
+
+    // 엑셀 날짜 숫자 (1900-01-01 = 1, 25569 = 1970-01-01)
+    if (/^\d{5}(\.\d+)?$/.test(sValue))
+    {
+        var objD = new Date(Math.round((parseFloat(sValue) - 25569) * 86400000));
+        return objD.getUTCFullYear() + this.fn_pad(objD.getUTCMonth() + 1) + this.fn_pad(objD.getUTCDate());
+    }
+
+    var arr = sValue.match(/^(\d{4})\D?(\d{1,2})\D?(\d{1,2})/);
+    if (arr) return arr[1] + this.fn_pad(parseInt(arr[2], 10)) + this.fn_pad(parseInt(arr[3], 10));
+
+    return sValue.replace(/\D/g, "");
+};
+
+
+/** yyyyMMdd → Date (잘못된 날짜 null) */
+this.fn_toDate = function(sYmd)
+{
+    sYmd = String(sYmd || "");
+    if (!/^\d{8}$/.test(sYmd)) return null;
+
+    var nY = parseInt(sYmd.substr(0, 4), 10), nM = parseInt(sYmd.substr(4, 2), 10), nD = parseInt(sYmd.substr(6, 2), 10);
+    var objD = new Date(nY, nM - 1, nD);
+    return (objD.getFullYear() == nY && objD.getMonth() == nM - 1 && objD.getDate() == nD) ? objD : null;
+};
+
+/** 토 · 일 여부 */
+this.fn_isWeekend = function(sYmd)
+{
+    var objD = this.fn_toDate(sYmd);
+    return objD != null && (objD.getDay() == 0 || objD.getDay() == 6);
+};
+
+/** 요일 글자 (월 · 화 ...) */
+this.fn_dowText = function(sYmd)
+{
+    var objD = this.fn_toDate(sYmd);
+    return objD ? this.fv_dow[objD.getDay()] : "";
+};
+
+/** 2026-01-01(목) */
+this.fn_viewDate = function(sYmd)
+{
+    sYmd = String(sYmd || "");
+    if (sYmd.length != 8) return sYmd;
+    var sDow = this.fn_dowText(sYmd);
+    return sYmd.substr(0, 4) + "-" + sYmd.substr(4, 2) + "-" + sYmd.substr(6, 2) + (sDow ? "(" + sDow + ")" : "");
+};
+
+/** 올해 (yyyy) */
+this.fn_thisYear = function()
+{
+    return new Date().getFullYear();
+};
+
+/** 오늘 (yyyyMMdd) */
+this.fn_todayYmd = function()
+{
+    var d = new Date();
+    return d.getFullYear() + this.fn_pad(d.getMonth() + 1) + this.fn_pad(d.getDate());
+};
+
+/** 두 자리 */
+this.fn_pad = function(n)
+{
+    return (n < 10 ? "0" : "") + n;
+};
+
+
+/***************************************************************************************
+ * 8. 이벤트
+ ***************************************************************************************/
+/**
+ * @description  법인 · 연도 변경 : 바로 조회 (변경 있으면 확인, 아니오면 되돌림)
+ * @event        div_search.cbo_corp_cd : onitemchanged, div_search.spn_year : onchanged
+ */
+this.fn_search_onchanged = function(obj, e)
+{
+    var sYear = String(this.div_search.form.spn_year.value || "");
+    if (sYear.length != 4) return;
+
+    this.fn_search();
+};
+
+
+/**
+ * @description  달력 날짜 클릭 : 등록된 날짜 → 목록에서 선택, 평일 → 그 날짜로 행추가, 토 · 일 → 안내
+ * @event        grd_m01 ~ grd_m12 : oncellclick
+ */
+this.fn_cal_oncellclick = function(obj, e)
+{
+    var objM = obj.getBindDataset();
+    var sDay = objM.getColumn(e.row, "D" + e.cell);
+    if (this.gfn_isNull(sDay) || this.gfn_isNull(this.fv_year)) return;
+
+    var sYmd = this.fv_year + obj.name.substr(5, 2) + (sDay.length < 2 ? "0" : "") + sDay;
+    var nRow = this.ds_holiday.findRow("HOLIDAY_DATE", sYmd);
+
+    if (nRow >= 0)
+    {
+        this.ds_holiday.set_rowposition(nRow);
+        return;
+    }
+
+    if (this.fn_isWeekend(sYmd))
+    {
+        this.gfn_msgBox("NM-ALT-10540", [this.fn_viewDate(sYmd)]);   // 토요일 · 일요일은 휴무일로 등록하지 않습니다. ({1})
+        return;
+    }
+
+    if (!this.fn_checkCorp()) return;
+
+    // 그 날짜로 행추가 → 휴무일명 입력
+    var nNew = this.ds_holiday.addRow();
+    this.fn_setNewRow(nNew, sYmd, "", "ANNUAL", "Y", "");
+    this.gfn_setRowCount(this.ds_holiday, this.div_title.form.sta_titleCnt);
+    this.gfn_gridFocusCell(this.grd_holiday, nNew, this.gfn_getGridColumnIndex(this.grd_holiday, "HOLIDAY_NM"));
+};
+
+
+/**
+ * @description  휴무일 값 변경 : 날짜 → 요일, 달력 다시 색칠
+ * @event        ds_holiday : oncolumnchanged
+ */
+this.fn_ds_holiday_oncolumnchanged = function(obj, e)
+{
+    if (this.fv_painting) return;
+
+    if (e.columnid == "HOLIDAY_DATE")
+    {
+        var sYmd = this.fn_toYmd(e.newvalue);
+        if (sYmd != String(e.newvalue || "")) { obj.setColumn(e.row, "HOLIDAY_DATE", sYmd); return; }
+        obj.setColumn(e.row, "DOW", this.fn_dowText(sYmd));
+    }
+
+    if (e.columnid == "HOLIDAY_DATE" || e.columnid == "OFF_YN" || e.columnid == "HOLIDAY_NM") this.fn_calPaint();
+};
+
+
+/**
+ * @description  행 추가 · 삭제 · 조회 : 달력 다시 색칠
+ * @event        ds_holiday : onrowsetchanged
+ */
+this.fn_ds_holiday_onrowsetchanged = function(obj, e)
+{
+    this.fn_calPaint();
+};
+
+
+/**
+ * @description  행 이동 : 달력에서 선택 날짜 표시
+ * @event        ds_holiday : onrowposchanged
+ */
+this.fn_ds_holiday_onrowposchanged = function(obj, e)
+{
+    this.fn_calPaint();
+};
+
+
+/**
+ * @description  그리드 헤더 체크박스 클릭 : 전체 선택 / 해제
+ * @event        grd_holiday : onheadclick
+ */
+this.fn_grd_onheadclick = function(obj, e)
+{
+    this.gfn_gridCheckAll(obj, e);
+};
+
+
+/**
+ * @description  그리드 셀 클릭 : 콤보 한 번에 펼치기
+ * @event        grd_holiday : oncellclick
+ */
+this.fn_grd_oncellclick = function(obj, e)
+{
+    this.gfn_gridComboDropdown(obj, e);
+};
+]]></Script>
+    <Objects>
+      <Dataset id="ds_search">
+        <ColumnInfo>
+          <Column id="CORP_CD" type="STRING" size="30"/>
+          <Column id="YEAR" type="STRING" size="4"/>
+          <Column id="HOLIDAY_TYPE_CD" type="STRING" size="30"/>
+        </ColumnInfo>
+        <Rows>
+          <Row/>
+        </Rows>
+      </Dataset>
+      <Dataset id="ds_holiday" useclientlayout="true" oncolumnchanged="fn_ds_holiday_oncolumnchanged" onrowsetchanged="fn_ds_holiday_onrowsetchanged" onrowposchanged="fn_ds_holiday_onrowposchanged">
+        <ColumnInfo>
+          <Column id="CHK" type="STRING" size="1"/>
+          <Column id="CORP_CD" type="STRING" size="30"/>
+          <Column id="HOLIDAY_DATE" type="STRING" size="8"/>
+          <Column id="DOW" type="STRING" size="10"/>
+          <Column id="HOLIDAY_NM" type="STRING" size="200"/>
+          <Column id="HOLIDAY_TYPE_CD" type="STRING" size="30"/>
+          <Column id="OFF_YN" type="STRING" size="1"/>
+          <Column id="REMARK" type="STRING" size="4000"/>
+          <Column id="UPDATE_DATE" type="STRING" size="20"/>
+          <Column id="UPDATE_BY" type="STRING" size="50"/>
+        </ColumnInfo>
+      </Dataset>
+      <Dataset id="ds_legal">
+        <ColumnInfo>
+          <Column id="HOLIDAY_DATE" type="STRING" size="8"/>
+          <Column id="DOW" type="STRING" size="10"/>
+          <Column id="HOLIDAY_NM" type="STRING" size="200"/>
+          <Column id="HOLIDAY_TYPE_CD" type="STRING" size="30"/>
+          <Column id="OFF_YN" type="STRING" size="1"/>
+          <Column id="REMARK" type="STRING" size="4000"/>
+        </ColumnInfo>
+      </Dataset>
+      <Dataset id="ds_copy">
+        <ColumnInfo>
+          <Column id="HOLIDAY_DATE" type="STRING" size="8"/>
+          <Column id="DOW" type="STRING" size="10"/>
+          <Column id="HOLIDAY_NM" type="STRING" size="200"/>
+          <Column id="HOLIDAY_TYPE_CD" type="STRING" size="30"/>
+          <Column id="OFF_YN" type="STRING" size="1"/>
+          <Column id="REMARK" type="STRING" size="4000"/>
+          <Column id="WEEKEND_YN" type="STRING" size="1"/>
+        </ColumnInfo>
+      </Dataset>
+      <Dataset id="ds_cbo_corp">
+        <ColumnInfo>
+          <Column id="CODE" type="STRING" size="30"/>
+          <Column id="CODE_NM" type="STRING" size="200"/>
+          <Column id="CORP_NM" type="STRING" size="200"/>
+        </ColumnInfo>
+      </Dataset>
+      <Dataset id="ds_cbo_type">
+        <ColumnInfo>
+          <Column id="CODE" type="STRING" size="30"/>
+          <Column id="CODE_NM" type="STRING" size="200"/>
+        </ColumnInfo>
+      </Dataset>
+      <Dataset id="ds_grd_type">
+        <ColumnInfo>
+          <Column id="CODE" type="STRING" size="30"/>
+          <Column id="CODE_NM" type="STRING" size="200"/>
+        </ColumnInfo>
+      </Dataset>
+      <Dataset id="ds_m01">
+        <ColumnInfo>
+          <Column id="D0" type="STRING" size="2"/>
+          <Column id="D1" type="STRING" size="2"/>
+          <Column id="D2" type="STRING" size="2"/>
+          <Column id="D3" type="STRING" size="2"/>
+          <Column id="D4" type="STRING" size="2"/>
+          <Column id="D5" type="STRING" size="2"/>
+          <Column id="D6" type="STRING" size="2"/>
+          <Column id="C0" type="STRING" size="30"/>
+          <Column id="C1" type="STRING" size="30"/>
+          <Column id="C2" type="STRING" size="30"/>
+          <Column id="C3" type="STRING" size="30"/>
+          <Column id="C4" type="STRING" size="30"/>
+          <Column id="C5" type="STRING" size="30"/>
+          <Column id="C6" type="STRING" size="30"/>
+          <Column id="T0" type="STRING" size="200"/>
+          <Column id="T1" type="STRING" size="200"/>
+          <Column id="T2" type="STRING" size="200"/>
+          <Column id="T3" type="STRING" size="200"/>
+          <Column id="T4" type="STRING" size="200"/>
+          <Column id="T5" type="STRING" size="200"/>
+          <Column id="T6" type="STRING" size="200"/>
+        </ColumnInfo>
+      </Dataset>
+      <Dataset id="ds_m02">
+        <ColumnInfo>
+          <Column id="D0" type="STRING" size="2"/>
+          <Column id="D1" type="STRING" size="2"/>
+          <Column id="D2" type="STRING" size="2"/>
+          <Column id="D3" type="STRING" size="2"/>
+          <Column id="D4" type="STRING" size="2"/>
+          <Column id="D5" type="STRING" size="2"/>
+          <Column id="D6" type="STRING" size="2"/>
+          <Column id="C0" type="STRING" size="30"/>
+          <Column id="C1" type="STRING" size="30"/>
+          <Column id="C2" type="STRING" size="30"/>
+          <Column id="C3" type="STRING" size="30"/>
+          <Column id="C4" type="STRING" size="30"/>
+          <Column id="C5" type="STRING" size="30"/>
+          <Column id="C6" type="STRING" size="30"/>
+          <Column id="T0" type="STRING" size="200"/>
+          <Column id="T1" type="STRING" size="200"/>
+          <Column id="T2" type="STRING" size="200"/>
+          <Column id="T3" type="STRING" size="200"/>
+          <Column id="T4" type="STRING" size="200"/>
+          <Column id="T5" type="STRING" size="200"/>
+          <Column id="T6" type="STRING" size="200"/>
+        </ColumnInfo>
+      </Dataset>
+      <Dataset id="ds_m03">
+        <ColumnInfo>
+          <Column id="D0" type="STRING" size="2"/>
+          <Column id="D1" type="STRING" size="2"/>
+          <Column id="D2" type="STRING" size="2"/>
+          <Column id="D3" type="STRING" size="2"/>
+          <Column id="D4" type="STRING" size="2"/>
+          <Column id="D5" type="STRING" size="2"/>
+          <Column id="D6" type="STRING" size="2"/>
+          <Column id="C0" type="STRING" size="30"/>
+          <Column id="C1" type="STRING" size="30"/>
+          <Column id="C2" type="STRING" size="30"/>
+          <Column id="C3" type="STRING" size="30"/>
+          <Column id="C4" type="STRING" size="30"/>
+          <Column id="C5" type="STRING" size="30"/>
+          <Column id="C6" type="STRING" size="30"/>
+          <Column id="T0" type="STRING" size="200"/>
+          <Column id="T1" type="STRING" size="200"/>
+          <Column id="T2" type="STRING" size="200"/>
+          <Column id="T3" type="STRING" size="200"/>
+          <Column id="T4" type="STRING" size="200"/>
+          <Column id="T5" type="STRING" size="200"/>
+          <Column id="T6" type="STRING" size="200"/>
+        </ColumnInfo>
+      </Dataset>
+      <Dataset id="ds_m04">
+        <ColumnInfo>
+          <Column id="D0" type="STRING" size="2"/>
+          <Column id="D1" type="STRING" size="2"/>
+          <Column id="D2" type="STRING" size="2"/>
+          <Column id="D3" type="STRING" size="2"/>
+          <Column id="D4" type="STRING" size="2"/>
+          <Column id="D5" type="STRING" size="2"/>
+          <Column id="D6" type="STRING" size="2"/>
+          <Column id="C0" type="STRING" size="30"/>
+          <Column id="C1" type="STRING" size="30"/>
+          <Column id="C2" type="STRING" size="30"/>
+          <Column id="C3" type="STRING" size="30"/>
+          <Column id="C4" type="STRING" size="30"/>
+          <Column id="C5" type="STRING" size="30"/>
+          <Column id="C6" type="STRING" size="30"/>
+          <Column id="T0" type="STRING" size="200"/>
+          <Column id="T1" type="STRING" size="200"/>
+          <Column id="T2" type="STRING" size="200"/>
+          <Column id="T3" type="STRING" size="200"/>
+          <Column id="T4" type="STRING" size="200"/>
+          <Column id="T5" type="STRING" size="200"/>
+          <Column id="T6" type="STRING" size="200"/>
+        </ColumnInfo>
+      </Dataset>
+      <Dataset id="ds_m05">
+        <ColumnInfo>
+          <Column id="D0" type="STRING" size="2"/>
+          <Column id="D1" type="STRING" size="2"/>
+          <Column id="D2" type="STRING" size="2"/>
+          <Column id="D3" type="STRING" size="2"/>
+          <Column id="D4" type="STRING" size="2"/>
+          <Column id="D5" type="STRING" size="2"/>
+          <Column id="D6" type="STRING" size="2"/>
+          <Column id="C0" type="STRING" size="30"/>
+          <Column id="C1" type="STRING" size="30"/>
+          <Column id="C2" type="STRING" size="30"/>
+          <Column id="C3" type="STRING" size="30"/>
+          <Column id="C4" type="STRING" size="30"/>
+          <Column id="C5" type="STRING" size="30"/>
+          <Column id="C6" type="STRING" size="30"/>
+          <Column id="T0" type="STRING" size="200"/>
+          <Column id="T1" type="STRING" size="200"/>
+          <Column id="T2" type="STRING" size="200"/>
+          <Column id="T3" type="STRING" size="200"/>
+          <Column id="T4" type="STRING" size="200"/>
+          <Column id="T5" type="STRING" size="200"/>
+          <Column id="T6" type="STRING" size="200"/>
+        </ColumnInfo>
+      </Dataset>
+      <Dataset id="ds_m06">
+        <ColumnInfo>
+          <Column id="D0" type="STRING" size="2"/>
+          <Column id="D1" type="STRING" size="2"/>
+          <Column id="D2" type="STRING" size="2"/>
+          <Column id="D3" type="STRING" size="2"/>
+          <Column id="D4" type="STRING" size="2"/>
+          <Column id="D5" type="STRING" size="2"/>
+          <Column id="D6" type="STRING" size="2"/>
+          <Column id="C0" type="STRING" size="30"/>
+          <Column id="C1" type="STRING" size="30"/>
+          <Column id="C2" type="STRING" size="30"/>
+          <Column id="C3" type="STRING" size="30"/>
+          <Column id="C4" type="STRING" size="30"/>
+          <Column id="C5" type="STRING" size="30"/>
+          <Column id="C6" type="STRING" size="30"/>
+          <Column id="T0" type="STRING" size="200"/>
+          <Column id="T1" type="STRING" size="200"/>
+          <Column id="T2" type="STRING" size="200"/>
+          <Column id="T3" type="STRING" size="200"/>
+          <Column id="T4" type="STRING" size="200"/>
+          <Column id="T5" type="STRING" size="200"/>
+          <Column id="T6" type="STRING" size="200"/>
+        </ColumnInfo>
+      </Dataset>
+      <Dataset id="ds_m07">
+        <ColumnInfo>
+          <Column id="D0" type="STRING" size="2"/>
+          <Column id="D1" type="STRING" size="2"/>
+          <Column id="D2" type="STRING" size="2"/>
+          <Column id="D3" type="STRING" size="2"/>
+          <Column id="D4" type="STRING" size="2"/>
+          <Column id="D5" type="STRING" size="2"/>
+          <Column id="D6" type="STRING" size="2"/>
+          <Column id="C0" type="STRING" size="30"/>
+          <Column id="C1" type="STRING" size="30"/>
+          <Column id="C2" type="STRING" size="30"/>
+          <Column id="C3" type="STRING" size="30"/>
+          <Column id="C4" type="STRING" size="30"/>
+          <Column id="C5" type="STRING" size="30"/>
+          <Column id="C6" type="STRING" size="30"/>
+          <Column id="T0" type="STRING" size="200"/>
+          <Column id="T1" type="STRING" size="200"/>
+          <Column id="T2" type="STRING" size="200"/>
+          <Column id="T3" type="STRING" size="200"/>
+          <Column id="T4" type="STRING" size="200"/>
+          <Column id="T5" type="STRING" size="200"/>
+          <Column id="T6" type="STRING" size="200"/>
+        </ColumnInfo>
+      </Dataset>
+      <Dataset id="ds_m08">
+        <ColumnInfo>
+          <Column id="D0" type="STRING" size="2"/>
+          <Column id="D1" type="STRING" size="2"/>
+          <Column id="D2" type="STRING" size="2"/>
+          <Column id="D3" type="STRING" size="2"/>
+          <Column id="D4" type="STRING" size="2"/>
+          <Column id="D5" type="STRING" size="2"/>
+          <Column id="D6" type="STRING" size="2"/>
+          <Column id="C0" type="STRING" size="30"/>
+          <Column id="C1" type="STRING" size="30"/>
+          <Column id="C2" type="STRING" size="30"/>
+          <Column id="C3" type="STRING" size="30"/>
+          <Column id="C4" type="STRING" size="30"/>
+          <Column id="C5" type="STRING" size="30"/>
+          <Column id="C6" type="STRING" size="30"/>
+          <Column id="T0" type="STRING" size="200"/>
+          <Column id="T1" type="STRING" size="200"/>
+          <Column id="T2" type="STRING" size="200"/>
+          <Column id="T3" type="STRING" size="200"/>
+          <Column id="T4" type="STRING" size="200"/>
+          <Column id="T5" type="STRING" size="200"/>
+          <Column id="T6" type="STRING" size="200"/>
+        </ColumnInfo>
+      </Dataset>
+      <Dataset id="ds_m09">
+        <ColumnInfo>
+          <Column id="D0" type="STRING" size="2"/>
+          <Column id="D1" type="STRING" size="2"/>
+          <Column id="D2" type="STRING" size="2"/>
+          <Column id="D3" type="STRING" size="2"/>
+          <Column id="D4" type="STRING" size="2"/>
+          <Column id="D5" type="STRING" size="2"/>
+          <Column id="D6" type="STRING" size="2"/>
+          <Column id="C0" type="STRING" size="30"/>
+          <Column id="C1" type="STRING" size="30"/>
+          <Column id="C2" type="STRING" size="30"/>
+          <Column id="C3" type="STRING" size="30"/>
+          <Column id="C4" type="STRING" size="30"/>
+          <Column id="C5" type="STRING" size="30"/>
+          <Column id="C6" type="STRING" size="30"/>
+          <Column id="T0" type="STRING" size="200"/>
+          <Column id="T1" type="STRING" size="200"/>
+          <Column id="T2" type="STRING" size="200"/>
+          <Column id="T3" type="STRING" size="200"/>
+          <Column id="T4" type="STRING" size="200"/>
+          <Column id="T5" type="STRING" size="200"/>
+          <Column id="T6" type="STRING" size="200"/>
+        </ColumnInfo>
+      </Dataset>
+      <Dataset id="ds_m10">
+        <ColumnInfo>
+          <Column id="D0" type="STRING" size="2"/>
+          <Column id="D1" type="STRING" size="2"/>
+          <Column id="D2" type="STRING" size="2"/>
+          <Column id="D3" type="STRING" size="2"/>
+          <Column id="D4" type="STRING" size="2"/>
+          <Column id="D5" type="STRING" size="2"/>
+          <Column id="D6" type="STRING" size="2"/>
+          <Column id="C0" type="STRING" size="30"/>
+          <Column id="C1" type="STRING" size="30"/>
+          <Column id="C2" type="STRING" size="30"/>
+          <Column id="C3" type="STRING" size="30"/>
+          <Column id="C4" type="STRING" size="30"/>
+          <Column id="C5" type="STRING" size="30"/>
+          <Column id="C6" type="STRING" size="30"/>
+          <Column id="T0" type="STRING" size="200"/>
+          <Column id="T1" type="STRING" size="200"/>
+          <Column id="T2" type="STRING" size="200"/>
+          <Column id="T3" type="STRING" size="200"/>
+          <Column id="T4" type="STRING" size="200"/>
+          <Column id="T5" type="STRING" size="200"/>
+          <Column id="T6" type="STRING" size="200"/>
+        </ColumnInfo>
+      </Dataset>
+      <Dataset id="ds_m11">
+        <ColumnInfo>
+          <Column id="D0" type="STRING" size="2"/>
+          <Column id="D1" type="STRING" size="2"/>
+          <Column id="D2" type="STRING" size="2"/>
+          <Column id="D3" type="STRING" size="2"/>
+          <Column id="D4" type="STRING" size="2"/>
+          <Column id="D5" type="STRING" size="2"/>
+          <Column id="D6" type="STRING" size="2"/>
+          <Column id="C0" type="STRING" size="30"/>
+          <Column id="C1" type="STRING" size="30"/>
+          <Column id="C2" type="STRING" size="30"/>
+          <Column id="C3" type="STRING" size="30"/>
+          <Column id="C4" type="STRING" size="30"/>
+          <Column id="C5" type="STRING" size="30"/>
+          <Column id="C6" type="STRING" size="30"/>
+          <Column id="T0" type="STRING" size="200"/>
+          <Column id="T1" type="STRING" size="200"/>
+          <Column id="T2" type="STRING" size="200"/>
+          <Column id="T3" type="STRING" size="200"/>
+          <Column id="T4" type="STRING" size="200"/>
+          <Column id="T5" type="STRING" size="200"/>
+          <Column id="T6" type="STRING" size="200"/>
+        </ColumnInfo>
+      </Dataset>
+      <Dataset id="ds_m12">
+        <ColumnInfo>
+          <Column id="D0" type="STRING" size="2"/>
+          <Column id="D1" type="STRING" size="2"/>
+          <Column id="D2" type="STRING" size="2"/>
+          <Column id="D3" type="STRING" size="2"/>
+          <Column id="D4" type="STRING" size="2"/>
+          <Column id="D5" type="STRING" size="2"/>
+          <Column id="D6" type="STRING" size="2"/>
+          <Column id="C0" type="STRING" size="30"/>
+          <Column id="C1" type="STRING" size="30"/>
+          <Column id="C2" type="STRING" size="30"/>
+          <Column id="C3" type="STRING" size="30"/>
+          <Column id="C4" type="STRING" size="30"/>
+          <Column id="C5" type="STRING" size="30"/>
+          <Column id="C6" type="STRING" size="30"/>
+          <Column id="T0" type="STRING" size="200"/>
+          <Column id="T1" type="STRING" size="200"/>
+          <Column id="T2" type="STRING" size="200"/>
+          <Column id="T3" type="STRING" size="200"/>
+          <Column id="T4" type="STRING" size="200"/>
+          <Column id="T5" type="STRING" size="200"/>
+          <Column id="T6" type="STRING" size="200"/>
+        </ColumnInfo>
+      </Dataset>
+    </Objects>
+  </Form>
+</FDL>

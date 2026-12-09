@@ -48,19 +48,19 @@
             </Layout>
           </Layouts>
         </Div>
-        <Grid id="grd_run" taborder="7" left="10" top="div_title:0" right="10" height="243" binddataset="ds_run" selecttype="row" autofittype="none" oncelldblclick="fn_grd_oncelldblclick" cssclass="font_WF_grid">
+        <Grid id="grd_run" taborder="7" left="10" top="div_title:0" right="10" bottom="187" binddataset="ds_run" selecttype="row" autofittype="none" oncelldblclick="fn_grd_oncelldblclick" cssclass="font_WF_grid">
           <Formats>
             <Format id="default">
               <Columns>
                 <Column size="44"/>
                 <Column size="140"/>
                 <Column size="140"/>
+                <Column size="60"/>
                 <Column size="140"/>
                 <Column size="170"/>
+                <Column size="76"/>
+                <Column size="56"/>
                 <Column size="70"/>
-                <Column size="50"/>
-                <Column size="70"/>
-                <Column size="60"/>
                 <Column size="80"/>
                 <Column size="70"/>
                 <Column size="70"/>
@@ -73,12 +73,12 @@
                 <Cell text="No"/>
                 <Cell col="1" text="시작일시"/>
                 <Cell col="2" text="종료일시"/>
-                <Cell col="3" text="배치ID"/>
-                <Cell col="4" text="배치명"/>
-                <Cell col="5" text="실행구분"/>
-                <Cell col="6" text="결과"/>
-                <Cell col="7" text="처리 건수"/>
-                <Cell col="8" text="소요(초)"/>
+                <Cell col="3" text="소요(초)"/>
+                <Cell col="4" text="배치ID"/>
+                <Cell col="5" text="배치명"/>
+                <Cell col="6" text="실행구분"/>
+                <Cell col="7" text="결과"/>
+                <Cell col="8" text="처리 건수"/>
                 <Cell col="9" text="실행자ID"/>
                 <Cell col="10" text="실행자명"/>
                 <Cell col="11" text="실행ID"/>
@@ -87,12 +87,12 @@
                 <Cell text="expr:currow+1" textAlign="center"/>
                 <Cell col="1" text="bind:START_DATE" textAlign="center"/>
                 <Cell col="2" text="bind:END_DATE" textAlign="center"/>
-                <Cell col="3" text="bind:BATCH_ID" textAlign="center"/>
-                <Cell col="4" text="expr:(BATCH_NAME || '') + (DELETED_YN == 'Y' ? ' (삭제됨)' : '')" textAlign="left" tooltiptext="bind:BATCH_NAME"/>
-                <Cell col="5" text="bind:RUN_TYPE_NM" textAlign="center"/>
-                <Cell col="6" displaytype="expr:STATUS_CD == 'S' || STATUS_CD == 'F' ? 'imagecontrol' : 'normal'" text="expr:STATUS_CD == 'S' ? 'theme://bes_image/gridData/grd_success.png' : (STATUS_CD == 'F' ? 'theme://bes_image/gridData/grd_fail.png' : STATUS_NM)" textAlign="center" tooltiptext="bind:STATUS_NM"/>
-                <Cell col="7" text="bind:PROCESS_CNT" displaytype="number" textAlign="right"/>
-                <Cell col="8" text="bind:ELAPSED_SEC" textAlign="right"/>
+                <Cell col="3" text="bind:ELAPSED_SEC" textAlign="right"/>
+                <Cell col="4" text="bind:BATCH_ID" textAlign="center"/>
+                <Cell col="5" text="expr:(BATCH_NAME || '') + (DELETED_YN == 'Y' ? ' (삭제됨)' : '')" textAlign="left" tooltiptext="bind:BATCH_NAME"/>
+                <Cell col="6" text="bind:RUN_TYPE_NM" textAlign="center"/>
+                <Cell col="7" displaytype="expr:STATUS_CD == 'S' || STATUS_CD == 'F' ? 'imagecontrol' : 'normal'" text="expr:STATUS_CD == 'S' ? 'theme://bes_image/gridData/grd_success.png' : (STATUS_CD == 'F' ? 'theme://bes_image/gridData/grd_fail.png' : STATUS_NM)" textAlign="center" tooltiptext="bind:STATUS_NM" cssclass="expr:STATUS_CD == 'X' ? 'cellStop' : (STATUS_CD == 'Z' ? 'cellResume' : '')"/>
+                <Cell col="8" text="bind:PROCESS_CNT" displaytype="number" textAlign="right"/>
                 <Cell col="9" text="bind:RUN_USER" textAlign="center"/>
                 <Cell col="10" text="bind:RUN_USER_NAME" textAlign="left"/>
                 <Cell col="11" text="bind:RUN_ID" textAlign="center"/>
@@ -100,7 +100,7 @@
             </Format>
           </Formats>
         </Grid>
-        <Div id="div_titleDetail" taborder="8" text="32" left="10" top="grd_run:5" height="32" right="10">
+        <Div id="div_titleDetail" taborder="8" text="32" left="10" bottom="150" height="32" right="10">
           <Layouts>
             <Layout>
               <Button id="btn_gridTitle" taborder="0" left="0" top="4" width="24" height="24" cssclass="btn_WF_gridTitle"/>
@@ -109,13 +109,13 @@
             </Layout>
           </Layouts>
         </Div>
-        <Div id="div_detail" taborder="9" left="10" top="div_titleDetail:0" right="10" bottom="10" formscrolltype="none" formscrollbartype="none" text="" border="1px solid #D5DEEA">
+        <Div id="div_detail" taborder="9" left="10" height="140" right="10" bottom="10" formscrolltype="none" formscrollbartype="none" text="" border="1px solid #D5DEEA">
           <Layouts>
             <Layout>
               <Static id="sta_result_msg" taborder="0" text="결과 메시지" left="10" top="8" width="200" height="22" verticalAlign="middle" cssclass="font_WF_listTitle"/>
               <TextArea id="txa_result_msg" taborder="1" left="10" top="sta_result_msg:2" width="45%" bottom="10" readonly="true" wordWrap="char" cssclass="font_WF"/>
-              <Static id="sta_exec_param" taborder="2" text="파라미터" left="txa_result_msg:10" top="8" width="200" height="22" verticalAlign="middle" cssclass="font_WF_listTitle"/>
-              <Edit id="edt_exec_param" taborder="3" left="txa_result_msg:10" top="sta_exec_param:2" right="10" height="24" readonly="true" cssclass="font_WF"/>
+              <Static id="sta_exec_param" taborder="2" text="파라미터" left="txa_result_msg:10" top="8" width="64" height="24" verticalAlign="middle" cssclass="font_WF_listTitle"/>
+              <Edit id="edt_exec_param" taborder="3" left="sta_exec_param:4" top="8" right="10" height="24" readonly="true" cssclass="font_WF"/>
               <Static id="sta_error_msg" taborder="4" text="오류 메시지" left="txa_result_msg:10" top="edt_exec_param:6" width="200" height="22" verticalAlign="middle" cssclass="font_WF_listTitle"/>
               <TextArea id="txa_error_msg" taborder="5" left="txa_result_msg:10" top="sta_error_msg:2" right="10" bottom="10" readonly="true" wordWrap="char" cssclass="font_WF" color="#C0392B"/>
             </Layout>
@@ -146,12 +146,12 @@
               <Band id="head">
                 <Cell text="시작일시"/>
                 <Cell col="1" text="종료일시"/>
-                <Cell col="2" text="배치ID"/>
-                <Cell col="3" text="배치명"/>
-                <Cell col="4" text="실행구분"/>
-                <Cell col="5" text="결과"/>
-                <Cell col="6" text="처리 건수"/>
-                <Cell col="7" text="소요(초)"/>
+                <Cell col="2" text="소요(초)"/>
+                <Cell col="3" text="배치ID"/>
+                <Cell col="4" text="배치명"/>
+                <Cell col="5" text="실행구분"/>
+                <Cell col="6" text="결과"/>
+                <Cell col="7" text="처리 건수"/>
                 <Cell col="8" text="실행자ID"/>
                 <Cell col="9" text="실행자명"/>
                 <Cell col="10" text="파라미터"/>
@@ -161,12 +161,12 @@
               <Band id="body">
                 <Cell text="bind:START_DATE"/>
                 <Cell col="1" text="bind:END_DATE"/>
-                <Cell col="2" text="bind:BATCH_ID"/>
-                <Cell col="3" text="bind:BATCH_NAME"/>
-                <Cell col="4" text="bind:RUN_TYPE_NM"/>
-                <Cell col="5" text="bind:STATUS_NM"/>
-                <Cell col="6" text="bind:PROCESS_CNT"/>
-                <Cell col="7" text="bind:ELAPSED_SEC"/>
+                <Cell col="2" text="bind:ELAPSED_SEC"/>
+                <Cell col="3" text="bind:BATCH_ID"/>
+                <Cell col="4" text="bind:BATCH_NAME"/>
+                <Cell col="5" text="bind:RUN_TYPE_NM"/>
+                <Cell col="6" text="bind:STATUS_NM"/>
+                <Cell col="7" text="bind:PROCESS_CNT"/>
                 <Cell col="8" text="bind:RUN_USER"/>
                 <Cell col="9" text="bind:RUN_USER_NAME"/>
                 <Cell col="10" text="bind:EXEC_PARAM"/>
@@ -197,6 +197,8 @@
  * 2026-12-08        Built1            실행 이력 가로 스크롤바가 실행 상세 제목과 겹침 : 목록 높이 계산에 실제 스크롤바 두께 사용 (사용자등록과 같은 기본 두께 17)
  * 2026-12-08        Built1            실행 이력 가로 스크롤바가 아래 제목과 겹침 : 높이 자동 조정(fn_fitGridHeight) 제거, 사용자등록처럼 고정 높이 271 (머리글 + 8행 + 테두리 + 가로 스크롤바 17, 기본 두께)
  * 2026-12-08        Built1            실행 이력 7행으로 축소 (높이 271 → 243), 실행 상세 영역 28 높아짐 (결과 · 오류 메시지 넓게)
+ * 2026-12-09        Built1            소요(초)를 종료일시 옆으로 (시작 · 종료 · 소요 붙여 보기), 실행 상세 높이 반 (140), 실행 이력은 화면 높이에 맞춰 늘어남 (bottom 고정)
+ *                                     결과 정지(X) 주황 · 재기동(Z) 파랑 바탕 (cellStop · cellResume), 실행구분 기간 정지 · 재기동
  ***************************************************************************************/
 
 
@@ -243,7 +245,7 @@ this.fn_init = function(obj:Form, e:nexacro.LoadEventInfo)
 
     // 목록 건수 · 그리드 맞춤 (No 고정, 배치명만 늘어남)
     this.gfn_setRowCount(this.ds_run, this.div_title.form.sta_titleCnt);
-    this.gfn_gridFitCol(this.grd_run, [0, 1, 2, 3, 5, 6, 7, 8, 9, 10, 11]);
+    this.gfn_gridFitCol(this.grd_run, [0, 1, 2, 3, 4, 6, 7, 8, 9, 10, 11]);
 
 
     // 필수항목 * 붉은색 표기

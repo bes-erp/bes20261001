@@ -416,3 +416,44 @@ values
 ;
 
 commit;
+
+-- ------------------------------------------------------------------------------------------------
+-- [추가] 2026.12.09 CORP_ALL_USER_LIST : 전체법인사용자 (휴무일등록 COM10020M, 이 부분만 실행해도 됨)
+-- ------------------------------------------------------------------------------------------------
+-- CORP_ALL_USER_LIST : 전체법인사용자
+merge into sys_profile sp
+using (select 'CORP_ALL_USER_LIST' profile_cd from dual) src
+   on (sp.profile_cd = src.profile_cd)
+when matched then update set
+       sp.profile_name = '전체법인사용자'
+      ,sp.init_yn      = 'N'
+      ,sp.remark       = '휴무일등록(COM10020M) 등에서 모든 법인을 조회 · 저장할 수 있는 사용자ID, 쉼표(,) 구분, * : 전체 사용자 (그 외 사용자는 로그인 사용자 회사 법인만)'
+      ,sp.update_date  = sysdate
+      ,sp.update_by    = 'ADMIN'
+when not matched then insert
+      (profile_cd, profile_name, profile_value, init_yn, remark, create_date, create_by, update_date, update_by)
+values
+      ('CORP_ALL_USER_LIST', '전체법인사용자', 'ADMIN', 'N', '휴무일등록(COM10020M) 등에서 모든 법인을 조회 · 저장할 수 있는 사용자ID, 쉼표(,) 구분, * : 전체 사용자 (그 외 사용자는 로그인 사용자 회사 법인만)', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+commit;
+
+-- ------------------------------------------------------------------------------------------------
+-- [추가] 2026.12.09 BATCH_CATCHUP_MAX : 배치소급실행최대회수 (이 부분만 실행해도 됨)
+-- ------------------------------------------------------------------------------------------------
+merge into sys_profile sp
+using (select 'BATCH_CATCHUP_MAX' profile_cd from dual) src
+   on (sp.profile_cd = src.profile_cd)
+when matched then update set
+       sp.profile_name = '배치소급실행최대회수'
+      ,sp.init_yn      = 'N'
+      ,sp.remark       = '배치 놓친 실행 "모두 소급 실행" 최대 회수 (1 ~ 1000, 기본 100), 넘는 회차는 건너뜀으로 이력 1줄'
+      ,sp.update_date  = sysdate
+      ,sp.update_by    = 'ADMIN'
+when not matched then insert
+      (profile_cd, profile_name, profile_value, init_yn, remark, create_date, create_by, update_date, update_by)
+values
+      ('BATCH_CATCHUP_MAX', '배치소급실행최대회수', '100', 'N', '배치 놓친 실행 "모두 소급 실행" 최대 회수 (1 ~ 1000, 기본 100), 넘는 회차는 건너뜀으로 이력 1줄', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+commit;

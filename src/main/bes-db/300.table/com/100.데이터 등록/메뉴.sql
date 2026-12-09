@@ -23,6 +23,7 @@ select cm.*
 --   2026.12.02 :: HRM 화면 경로 보정 update 추가 (com::HRM → hrm::HRM)
 --   2026.12.04 :: 시스템관리 > 공지사항 메뉴 추가 (14000 공지사항, 14010 공지사항등록 SYS14010M), 도움말 · 템플릿 순서 +20 (맨 아래 순서 보정 update)
 --   2026.12.08 :: 공통관리 > 요청관리 메뉴 추가 (24000 요청관리, 24010 화면수정요청 COM13010M)
+--   2026.12.08 :: 공통관리 > 코드관리 > 휴무일등록 추가 (21020 COM10020M), 공통관리 순서 +10 (맨 아래 순서 보정 update)
 -- ------------------------------------------------------------------------------------------------
 
 -- [시스템관리]
@@ -275,6 +276,19 @@ values
       ,'Y', 'Y', 'Y', 'Y', 'Y', 'Y', 'N', 'N', 'N'
       ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
+-- 21020 : 휴무일등록 (com::COM10020M.xfdl)
+merge into com_menu cm
+using (select 'COM_COD' parent_menu_cd, 'COM_COD_10020' child_menu_cd from dual) src
+   on (cm.parent_menu_cd = src.parent_menu_cd and cm.child_menu_cd = src.child_menu_cd)
+when not matched then insert
+      (menu_id, parent_menu_cd, child_menu_cd, child_menu_nm, child_page_ulr, child_menu_level, child_menu_seq, user_yn
+      ,btn_search_yn, btn_search_init_yn, btn_save_yn, btn_add_row_yn, btn_del_row_yn, btn_excel_down_yn, btn_excel_up_yn, btn_print_yn, btn_batch_yn
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      (21020, 'COM_COD', 'COM_COD_10020', '휴무일등록', 'com::COM10020M.xfdl', 3, 20030, 'Y'
+      ,'Y', 'Y', 'Y', 'Y', 'Y', 'Y', 'Y', 'N', 'Y'
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
 -- 22000 : 권한관리
 merge into com_menu cm
 using (select 'COM_TOP' parent_menu_cd, 'COM_ATH' child_menu_cd from dual) src
@@ -284,7 +298,7 @@ when not matched then insert
       ,btn_search_yn, btn_search_init_yn, btn_save_yn, btn_add_row_yn, btn_del_row_yn, btn_excel_down_yn, btn_excel_up_yn, btn_print_yn, btn_batch_yn
       ,remark, create_date, create_by, update_date, update_by)
 values
-      (22000, 'COM_TOP', 'COM_ATH', '권한관리', null, 2, 20030, 'Y'
+      (22000, 'COM_TOP', 'COM_ATH', '권한관리', null, 2, 20040, 'Y'
       ,'N', 'N', 'N', 'N', 'N', 'N', 'N', 'N', 'N'
       ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
@@ -297,7 +311,7 @@ when not matched then insert
       ,btn_search_yn, btn_search_init_yn, btn_save_yn, btn_add_row_yn, btn_del_row_yn, btn_excel_down_yn, btn_excel_up_yn, btn_print_yn, btn_batch_yn
       ,remark, create_date, create_by, update_date, update_by)
 values
-      (22010, 'COM_ATH', 'COM_ATH_10010', '사용자등록', 'com::COM11010M.xfdl', 3, 20040, 'Y'
+      (22010, 'COM_ATH', 'COM_ATH_10010', '사용자등록', 'com::COM11010M.xfdl', 3, 20050, 'Y'
       ,'Y', 'Y', 'Y', 'Y', 'Y', 'Y', 'N', 'N', 'N'
       ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
@@ -310,7 +324,7 @@ when not matched then insert
       ,btn_search_yn, btn_search_init_yn, btn_save_yn, btn_add_row_yn, btn_del_row_yn, btn_excel_down_yn, btn_excel_up_yn, btn_print_yn, btn_batch_yn
       ,remark, create_date, create_by, update_date, update_by)
 values
-      (22020, 'COM_ATH', 'COM_ATH_10020', '권한등록', 'com::COM11020M.xfdl', 3, 20050, 'Y'
+      (22020, 'COM_ATH', 'COM_ATH_10020', '권한등록', 'com::COM11020M.xfdl', 3, 20060, 'Y'
       ,'Y', 'Y', 'Y', 'Y', 'Y', 'Y', 'N', 'N', 'N'
       ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
@@ -323,7 +337,7 @@ when not matched then insert
       ,btn_search_yn, btn_search_init_yn, btn_save_yn, btn_add_row_yn, btn_del_row_yn, btn_excel_down_yn, btn_excel_up_yn, btn_print_yn, btn_batch_yn
       ,remark, create_date, create_by, update_date, update_by)
 values
-      (22030, 'COM_ATH', 'COM_ATH_10030', '메뉴등록', 'com::COM11030M.xfdl', 3, 20060, 'Y'
+      (22030, 'COM_ATH', 'COM_ATH_10030', '메뉴등록', 'com::COM11030M.xfdl', 3, 20070, 'Y'
       ,'Y', 'Y', 'Y', 'Y', 'Y', 'Y', 'N', 'N', 'N'
       ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
@@ -336,7 +350,7 @@ when not matched then insert
       ,btn_search_yn, btn_search_init_yn, btn_save_yn, btn_add_row_yn, btn_del_row_yn, btn_excel_down_yn, btn_excel_up_yn, btn_print_yn, btn_batch_yn
       ,remark, create_date, create_by, update_date, update_by)
 values
-      (23000, 'COM_TOP', 'COM_MSG', '메시지관리', null, 2, 20070, 'Y'
+      (23000, 'COM_TOP', 'COM_MSG', '메시지관리', null, 2, 20080, 'Y'
       ,'N', 'N', 'N', 'N', 'N', 'N', 'N', 'N', 'N'
       ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
@@ -349,7 +363,7 @@ when not matched then insert
       ,btn_search_yn, btn_search_init_yn, btn_save_yn, btn_add_row_yn, btn_del_row_yn, btn_excel_down_yn, btn_excel_up_yn, btn_print_yn, btn_batch_yn
       ,remark, create_date, create_by, update_date, update_by)
 values
-      (23010, 'COM_MSG', 'COM_MSG_10010', '메시지등록', 'com::COM12010M.xfdl', 3, 20080, 'Y'
+      (23010, 'COM_MSG', 'COM_MSG_10010', '메시지등록', 'com::COM12010M.xfdl', 3, 20090, 'Y'
       ,'Y', 'Y', 'Y', 'Y', 'Y', 'Y', 'N', 'N', 'N'
       ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
@@ -363,7 +377,7 @@ when not matched then insert
       ,btn_search_yn, btn_search_init_yn, btn_save_yn, btn_add_row_yn, btn_del_row_yn, btn_excel_down_yn, btn_excel_up_yn, btn_print_yn, btn_batch_yn
       ,remark, create_date, create_by, update_date, update_by)
 values
-      (24000, 'COM_TOP', 'COM_REQ', '요청관리', null, 2, 20090, 'Y'
+      (24000, 'COM_TOP', 'COM_REQ', '요청관리', null, 2, 20100, 'Y'
       ,'N', 'N', 'N', 'N', 'N', 'N', 'N', 'N', 'N'
       ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
@@ -376,7 +390,7 @@ when not matched then insert
       ,btn_search_yn, btn_search_init_yn, btn_save_yn, btn_add_row_yn, btn_del_row_yn, btn_excel_down_yn, btn_excel_up_yn, btn_print_yn, btn_batch_yn
       ,remark, create_date, create_by, update_date, update_by)
 values
-      (24010, 'COM_REQ', 'COM_REQ_10010', '화면수정요청', 'com::COM13010M.xfdl', 3, 20100, 'Y'
+      (24010, 'COM_REQ', 'COM_REQ_10010', '화면수정요청', 'com::COM13010M.xfdl', 3, 20110, 'Y'
       ,'Y', 'Y', 'Y', 'N', 'N', 'N', 'N', 'N', 'N'
       ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
@@ -624,3 +638,29 @@ commit;
 --   실행 후 com\100.데이터 등록\권한 등록.sql 2번 다시 실행 (시스템관리자 권한에 새 메뉴 추가) → 다시 로그인
 --   다른 권한(일반 사용자 등)은 권한등록 화면 [신규 메뉴 가져오기] 로 추가 후 저장 (요청은 누구나 등록 가능하게 사용 체크)
 -- ------------------------------------------------------------------------------------------------
+
+-- ------------------------------------------------------------------------------------------------
+-- [추가] 2026.12.08 휴무일등록 메뉴 (공통관리 > 코드관리 > 휴무일등록 COM10020M)
+--   새 메뉴 등록은 위 21020 merge 문 (파일 전체 실행 또는 한 문장만 실행, 순서 20030 : 코드등록 다음)
+--   기존 DB 는 메뉴 순서가 겹치므로 아래 update 로 권한관리 ~ 요청관리 순서를 10 씩 뒤로 (여러 번 실행해도 같은 결과)
+--   실행 후 com\100.데이터 등록\권한 등록.sql 2번 다시 실행 (시스템관리자 권한에 새 메뉴 추가) → 다시 로그인
+--   다른 권한은 권한등록 화면 [신규 메뉴 가져오기] 로 추가 후 저장
+-- ------------------------------------------------------------------------------------------------
+update com_menu
+   set child_menu_seq = case child_menu_cd
+                            when 'COM_COD_10020' then 20030
+                            when 'COM_ATH'       then 20040
+                            when 'COM_ATH_10010' then 20050
+                            when 'COM_ATH_10020' then 20060
+                            when 'COM_ATH_10030' then 20070
+                            when 'COM_MSG'       then 20080
+                            when 'COM_MSG_10010' then 20090
+                            when 'COM_REQ'       then 20100
+                            when 'COM_REQ_10010' then 20110
+                        end
+      ,update_date    = sysdate
+      ,update_by      = 'ADMIN'
+ where child_menu_cd in ('COM_COD_10020', 'COM_ATH', 'COM_ATH_10010', 'COM_ATH_10020', 'COM_ATH_10030', 'COM_MSG', 'COM_MSG_10010', 'COM_REQ', 'COM_REQ_10010')
+;
+
+commit;

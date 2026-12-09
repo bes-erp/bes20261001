@@ -50,6 +50,8 @@ create table bsys.sys_batch_run
     ,error_msg               varchar2(4000)
     ,exec_param              varchar2(1000)
     ,run_user                varchar2(50)
+    ,stop_req_yn             varchar2(1)    default 'N'
+    ,stop_by                 varchar2(50)
     ,create_date             date           default sysdate
     ,create_by               varchar2(50)   default 'ADMIN'
     ,update_date             date           default sysdate
@@ -61,8 +63,8 @@ comment on table  bsys.sys_batch_run                    is '[시스템관리] �
 comment on column bsys.sys_batch_run.run_id             is '실행ID (시퀀스 sys_batch_run_s)';
 comment on column bsys.sys_batch_run.batch_id           is '배치ID (sys_batch.batch_id, 외래키 없음)';
 comment on column bsys.sys_batch_run.batch_name         is '배치명 (실행 당시, 배치 삭제 후 조회용)';
-comment on column bsys.sys_batch_run.run_type_cd        is '실행구분 (공통코드 BATCH_RUN_TYPE_CD : SCHEDULE 스케줄, MANUAL 즉시 실행, MISFIRE 놓친 실행)';
-comment on column bsys.sys_batch_run.status_cd          is '상태 (공통코드 BATCH_STATUS_CD : R 실행중, S 성공, F 실패, K 건너뜀 - 이미 실행 중)';
+comment on column bsys.sys_batch_run.run_type_cd        is '실행구분 (공통코드 BATCH_RUN_TYPE_CD : SCHEDULE 스케줄, MANUAL 즉시 실행, MISFIRE 놓친 실행, PAUSE 기간 정지, RESUME 재기동)';
+comment on column bsys.sys_batch_run.status_cd          is '상태 (공통코드 BATCH_STATUS_CD : R 실행중, S 성공, F 실패, K 건너뜀, X 정지, Z 재기동)';
 comment on column bsys.sys_batch_run.start_date         is '시작일시';
 comment on column bsys.sys_batch_run.end_date           is '종료일시';
 comment on column bsys.sys_batch_run.elapsed_ms         is '소요시간 (ms)';
@@ -71,6 +73,8 @@ comment on column bsys.sys_batch_run.result_msg         is '결과 메시지 (�
 comment on column bsys.sys_batch_run.error_msg          is '오류 메시지';
 comment on column bsys.sys_batch_run.exec_param         is '실행 당시 파라미터';
 comment on column bsys.sys_batch_run.run_user           is '실행자 (스케줄 · 놓친 실행 : BATCH, 즉시 실행 : 실행한 사용자ID)';
+comment on column bsys.sys_batch_run.stop_req_yn        is '실행 중지 요청 (Y : 화면 [실행 중지], 실행 중인 톰캣이 확인 후 중지)';
+comment on column bsys.sys_batch_run.stop_by            is '실행 중지 요청자';
 
 comment on column bsys.sys_batch_run.create_date        is '생성일시';
 comment on column bsys.sys_batch_run.create_by          is '생성자';
@@ -82,8 +86,8 @@ comment on column bsys.sys_batch_run.update_by          is '수정자';
 alter table bsys.sys_batch_run add constraint sys_batch_run_pk primary key (run_id) using index tablespace bes_index;
 
 -- 값 확인
-alter table bsys.sys_batch_run add constraint sys_batch_run_ck01 check (run_type_cd in ('SCHEDULE', 'MANUAL', 'MISFIRE'));
-alter table bsys.sys_batch_run add constraint sys_batch_run_ck02 check (status_cd in ('R', 'S', 'F', 'K'));
+alter table bsys.sys_batch_run add constraint sys_batch_run_ck01 check (run_type_cd in ('SCHEDULE', 'MANUAL', 'MISFIRE', 'PAUSE', 'RESUME'));
+alter table bsys.sys_batch_run add constraint sys_batch_run_ck02 check (status_cd in ('R', 'S', 'F', 'K', 'X', 'Z'));
 
 -- normal 인덱스
 create index bsys.sys_batch_run_ix01 on bsys.sys_batch_run (batch_id, start_date) tablespace bes_index;   -- 배치별 이력 · 최근 실행 이력
@@ -109,3 +113,21 @@ select sbr.*
  where 1=1
  order by sbr.run_id desc
 ;
+
+
+-- ------------------------------------------------------------------------------------------------
+-- [변경] 2026.12.09 실행 중지 · 기간 정지 · 재기동 : 이미 sys_batch_run 을 만든 경우 이 부분만 실행 (데이터 유지)
+--   위 전체를 다시 실행한 경우에는 ORA-01430 (이미 있는 컬럼) 이 나와도 무시
+-- ------------------------------------------------------------------------------------------------
+alter table bsys.sys_batch_run add (stop_req_yn varchar2(1) default 'N');
+alter table bsys.sys_batch_run add (stop_by     varchar2(50));
+
+comment on column bsys.sys_batch_run.stop_req_yn        is '실행 중지 요청 (Y : 화면 [실행 중지], 실행 중인 톰캣이 확인 후 중지)';
+comment on column bsys.sys_batch_run.stop_by            is '실행 중지 요청자';
+comment on column bsys.sys_batch_run.run_type_cd        is '실행구분 (공통코드 BATCH_RUN_TYPE_CD : SCHEDULE 스케줄, MANUAL 즉시 실행, MISFIRE 놓친 실행, PAUSE 기간 정지, RESUME 재기동)';
+comment on column bsys.sys_batch_run.status_cd          is '상태 (공통코드 BATCH_STATUS_CD : R 실행중, S 성공, F 실패, K 건너뜀, X 정지, Z 재기동)';
+
+alter table bsys.sys_batch_run drop constraint sys_batch_run_ck01;
+alter table bsys.sys_batch_run drop constraint sys_batch_run_ck02;
+alter table bsys.sys_batch_run add constraint sys_batch_run_ck01 check (run_type_cd in ('SCHEDULE', 'MANUAL', 'MISFIRE', 'PAUSE', 'RESUME'));
+alter table bsys.sys_batch_run add constraint sys_batch_run_ck02 check (status_cd in ('R', 'S', 'F', 'K', 'X', 'Z'));

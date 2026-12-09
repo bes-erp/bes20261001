@@ -2941,6 +2941,7 @@ when not matched then insert
       (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
 values
       ('JM-ALT-10370', 'A', '반려 사유를 처리내용에 입력해 주세요.', 'Please enter the reason for rejection in the processing details.', '请在处理内容中输入驳回原因。', '差戻し理由を処理内容に入力してください。', '기', '시스템 등록 데이터 / 사용: COM13010MController.processRequest 반려', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
 
 -- ------------------------------------------------------------------------------------------------
 -- [추가] 2026.12.08 배치설정(SYS13010M) · 배치 엔진 (이 부분만 실행해도 됨)
@@ -3085,6 +3086,466 @@ when not matched then insert
       (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
 values
       ('JM-ALT-10360', 'A', '{1} 값이 올바르지 않습니다. ({2})', 'The value of {1} is invalid. ({2})', '{1}的值不正确。（{2}）', '{1}の値が正しくありません。（{2}）', '기', '시스템 등록 데이터 / 사용: SYS13010MController 저장 검증 ({1} 항목명, {2} 배치ID)', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+commit;
+
+-- ------------------------------------------------------------------------------------------------
+-- [추가] 2026.12.09 휴무일등록(COM10020M) (이 부분만 실행해도 됨)
+--   위 JM-ALT-10370 문장 끝 ; 가 빠져 있어 추가 (2026.12.08 화면수정요청 반려)
+-- ------------------------------------------------------------------------------------------------
+
+-- NM-ALT-10540 : 토요일 · 일요일은 휴무일로 등록하지 않습니다. ({1})
+merge into sys_message sm
+using (select 'NM-ALT-10540' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'A'
+      ,sm.message_text_ko = '토요일 · 일요일은 휴무일로 등록하지 않습니다. ({1})'
+      ,sm.message_text_en = 'Saturdays and Sundays are not registered as holidays. ({1})'
+      ,sm.message_text_zh = '星期六 · 星期日不登记为休息日。（{1}）'
+      ,sm.message_text_ja = '土曜日 · 日曜日は休業日として登録しません。（{1}）'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: COM10020M 달력 클릭 · 저장 확인 ({1} 날짜)'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('NM-ALT-10540', 'A', '토요일 · 일요일은 휴무일로 등록하지 않습니다. ({1})', 'Saturdays and Sundays are not registered as holidays. ({1})', '星期六 · 星期日不登记为休息日。（{1}）', '土曜日 · 日曜日は休業日として登録しません。（{1}）', '기', '시스템 등록 데이터 / 사용: COM10020M 달력 클릭 · 저장 확인 ({1} 날짜)', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- NM-ALT-10550 : {1}년 날짜가 아닙니다. ({2})
+merge into sys_message sm
+using (select 'NM-ALT-10550' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'A'
+      ,sm.message_text_ko = '{1}년 날짜가 아닙니다. ({2})'
+      ,sm.message_text_en = 'This date is not in {1}. ({2})'
+      ,sm.message_text_zh = '不是{1}年的日期。（{2}）'
+      ,sm.message_text_ja = '{1}年の日付ではありません。（{2}）'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: COM10020M 저장 확인 ({1} 조회 연도, {2} 날짜)'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('NM-ALT-10550', 'A', '{1}년 날짜가 아닙니다. ({2})', 'This date is not in {1}. ({2})', '不是{1}年的日期。（{2}）', '{1}年の日付ではありません。（{2}）', '기', '시스템 등록 데이터 / 사용: COM10020M 저장 확인 ({1} 조회 연도, {2} 날짜)', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- NM-ALT-10560 : {1}년에 추가할 법정공휴일이 없습니다. (이미 모두 있거나 기준 데이터가 없음)
+merge into sys_message sm
+using (select 'NM-ALT-10560' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'A'
+      ,sm.message_text_ko = '{1}년에 추가할 법정공휴일이 없습니다. (이미 모두 있거나 기준 데이터가 없음)'
+      ,sm.message_text_en = 'There are no public holidays to add for {1}. (All already exist or no base data)'
+      ,sm.message_text_zh = '{1}年没有可添加的法定节假日。（已全部存在或无基准数据）'
+      ,sm.message_text_ja = '{1}年に追加する法定祝日がありません。（すべて登録済みまたは基準データなし）'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: COM10020M [법정공휴일 불러오기] ({1} 연도)'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('NM-ALT-10560', 'A', '{1}년에 추가할 법정공휴일이 없습니다. (이미 모두 있거나 기준 데이터가 없음)', 'There are no public holidays to add for {1}. (All already exist or no base data)', '{1}年没有可添加的法定节假日。（已全部存在或无基准数据）', '{1}年に追加する法定祝日がありません。（すべて登録済みまたは基準データなし）', '기', '시스템 등록 데이터 / 사용: COM10020M [법정공휴일 불러오기] ({1} 연도)', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- NM-ALT-10570 : 복사할 {1}년 회사 휴무일이 없습니다. (창립기념일 · 기타 구분만 복사)
+merge into sys_message sm
+using (select 'NM-ALT-10570' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'A'
+      ,sm.message_text_ko = '복사할 {1}년 회사 휴무일이 없습니다. (창립기념일 · 기타 구분만 복사)'
+      ,sm.message_text_en = 'There are no company holidays in {1} to copy. (Only Founding Day and Other types are copied)'
+      ,sm.message_text_zh = '没有可复制的{1}年公司休息日。（仅复制创立纪念日 · 其他类型）'
+      ,sm.message_text_ja = 'コピーする{1}年の会社休業日がありません。（創立記念日 · その他区分のみコピー）'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: COM10020M [작년 휴무일 복사] ({1} 작년)'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('NM-ALT-10570', 'A', '복사할 {1}년 회사 휴무일이 없습니다. (창립기념일 · 기타 구분만 복사)', 'There are no company holidays in {1} to copy. (Only Founding Day and Other types are copied)', '没有可复制的{1}年公司休息日。（仅复制创立纪念日 · 其他类型）', 'コピーする{1}年の会社休業日がありません。（創立記念日 · その他区分のみコピー）', '기', '시스템 등록 데이터 / 사용: COM10020M [작년 휴무일 복사] ({1} 작년)', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- NM-INF-10030 : {1}년 법정공휴일 {2}건을 목록에 추가했습니다. 확인 후 저장해 주세요.
+merge into sys_message sm
+using (select 'NM-INF-10030' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'I'
+      ,sm.message_text_ko = '{1}년 법정공휴일 {2}건을 목록에 추가했습니다. 확인 후 저장해 주세요.'
+      ,sm.message_text_en = 'Added {2} public holidays for {1} to the list. Please review and save.'
+      ,sm.message_text_zh = '已将{1}年法定节假日{2}条添加到列表。请确认后保存。'
+      ,sm.message_text_ja = '{1}年の法定祝日{2}件をリストに追加しました。確認後に保存してください。'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: COM10020M [법정공휴일 불러오기] ({1} 연도, {2} 건수)'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('NM-INF-10030', 'I', '{1}년 법정공휴일 {2}건을 목록에 추가했습니다. 확인 후 저장해 주세요.', 'Added {2} public holidays for {1} to the list. Please review and save.', '已将{1}年法定节假日{2}条添加到列表。请确认后保存。', '{1}年の法定祝日{2}件をリストに追加しました。確認後に保存してください。', '기', '시스템 등록 데이터 / 사용: COM10020M [법정공휴일 불러오기] ({1} 연도, {2} 건수)', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- NM-INF-10040 : {1}년 휴무일 {3}건을 {2}년으로 복사했습니다. (토 · 일 · 이미 있는 날짜 {4}건 제외) 확인 후 저장해 주세요.
+merge into sys_message sm
+using (select 'NM-INF-10040' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'I'
+      ,sm.message_text_ko = '{1}년 휴무일 {3}건을 {2}년으로 복사했습니다. (토 · 일 · 이미 있는 날짜 {4}건 제외) 확인 후 저장해 주세요.'
+      ,sm.message_text_en = 'Copied {3} holidays from {1} to {2}. ({4} excluded: weekends or existing dates) Please review and save.'
+      ,sm.message_text_zh = '已将{1}年休息日{3}条复制到{2}年。（排除周末 · 已有日期{4}条）请确认后保存。'
+      ,sm.message_text_ja = '{1}年の休業日{3}件を{2}年にコピーしました。（土日 · 既存日付{4}件除外）確認後に保存してください。'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: COM10020M [작년 휴무일 복사] ({1} 작년, {2} 올해, {3} 추가, {4} 제외)'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('NM-INF-10040', 'I', '{1}년 휴무일 {3}건을 {2}년으로 복사했습니다. (토 · 일 · 이미 있는 날짜 {4}건 제외) 확인 후 저장해 주세요.', 'Copied {3} holidays from {1} to {2}. ({4} excluded: weekends or existing dates) Please review and save.', '已将{1}年休息日{3}条复制到{2}年。（排除周末 · 已有日期{4}条）请确认后保存。', '{1}年の休業日{3}件を{2}年にコピーしました。（土日 · 既存日付{4}件除外）確認後に保存してください。', '기', '시스템 등록 데이터 / 사용: COM10020M [작년 휴무일 복사] ({1} 작년, {2} 올해, {3} 추가, {4} 제외)', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- NM-CNF-10180 : {1}년 법정공휴일을 불러오시겠습니까? (토 · 일과 이미 있는 날짜는 제외)
+merge into sys_message sm
+using (select 'NM-CNF-10180' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'C'
+      ,sm.message_text_ko = '{1}년 법정공휴일을 불러오시겠습니까? (토 · 일과 이미 있는 날짜는 제외)'
+      ,sm.message_text_en = 'Load public holidays for {1}? (Weekends and existing dates are excluded)'
+      ,sm.message_text_zh = '要加载{1}年法定节假日吗？（排除周末和已有日期）'
+      ,sm.message_text_ja = '{1}年の法定祝日を読み込みますか？（土日と既存の日付は除外）'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: COM10020M [법정공휴일 불러오기] ({1} 연도)'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('NM-CNF-10180', 'C', '{1}년 법정공휴일을 불러오시겠습니까? (토 · 일과 이미 있는 날짜는 제외)', 'Load public holidays for {1}? (Weekends and existing dates are excluded)', '要加载{1}年法定节假日吗？（排除周末和已有日期）', '{1}年の法定祝日を読み込みますか？（土日と既存の日付は除外）', '기', '시스템 등록 데이터 / 사용: COM10020M [법정공휴일 불러오기] ({1} 연도)', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- NM-CNF-10190 : {1}년 회사 휴무일을 {2}년으로 복사하시겠습니까? (토 · 일과 이미 있는 날짜는 제외)
+merge into sys_message sm
+using (select 'NM-CNF-10190' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'C'
+      ,sm.message_text_ko = '{1}년 회사 휴무일을 {2}년으로 복사하시겠습니까? (토 · 일과 이미 있는 날짜는 제외)'
+      ,sm.message_text_en = 'Copy company holidays from {1} to {2}? (Weekends and existing dates are excluded)'
+      ,sm.message_text_zh = '要将{1}年公司休息日复制到{2}年吗？（排除周末和已有日期）'
+      ,sm.message_text_ja = '{1}年の会社休業日を{2}年にコピーしますか？（土日と既存の日付は除外）'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: COM10020M [작년 휴무일 복사] ({1} 작년, {2} 올해)'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('NM-CNF-10190', 'C', '{1}년 회사 휴무일을 {2}년으로 복사하시겠습니까? (토 · 일과 이미 있는 날짜는 제외)', 'Copy company holidays from {1} to {2}? (Weekends and existing dates are excluded)', '要将{1}年公司休息日复制到{2}年吗？（排除周末和已有日期）', '{1}年の会社休業日を{2}年にコピーしますか？（土日と既存の日付は除外）', '기', '시스템 등록 데이터 / 사용: COM10020M [작년 휴무일 복사] ({1} 작년, {2} 올해)', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- JM-ALT-10410 : {1} 은(는) 토요일 · 일요일이라 휴무일로 등록할 수 없습니다.
+merge into sys_message sm
+using (select 'JM-ALT-10410' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'A'
+      ,sm.message_text_ko = '{1} 은(는) 토요일 · 일요일이라 휴무일로 등록할 수 없습니다.'
+      ,sm.message_text_en = '{1} is a Saturday or Sunday and cannot be registered as a holiday.'
+      ,sm.message_text_zh = '{1} 是星期六 · 星期日，不能登记为休息日。'
+      ,sm.message_text_ja = '{1} は土曜日 · 日曜日のため休業日として登録できません。'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: COM10020MController.saveHoliday ({1} 날짜)'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('JM-ALT-10410', 'A', '{1} 은(는) 토요일 · 일요일이라 휴무일로 등록할 수 없습니다.', '{1} is a Saturday or Sunday and cannot be registered as a holiday.', '{1} 是星期六 · 星期日，不能登记为休息日。', '{1} は土曜日 · 日曜日のため休業日として登録できません。', '기', '시스템 등록 데이터 / 사용: COM10020MController.saveHoliday ({1} 날짜)', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- JM-ALT-10420 : {1} 휴무일이 이미 등록되어 있습니다.
+merge into sys_message sm
+using (select 'JM-ALT-10420' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'A'
+      ,sm.message_text_ko = '{1} 휴무일이 이미 등록되어 있습니다.'
+      ,sm.message_text_en = 'The holiday {1} is already registered.'
+      ,sm.message_text_zh = '{1} 休息日已登记。'
+      ,sm.message_text_ja = '{1} の休業日はすでに登録されています。'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: COM10020MController.saveHoliday 신규 중복 ({1} 날짜)'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('JM-ALT-10420', 'A', '{1} 휴무일이 이미 등록되어 있습니다.', 'The holiday {1} is already registered.', '{1} 休息日已登记。', '{1} の休業日はすでに登録されています。', '기', '시스템 등록 데이터 / 사용: COM10020MController.saveHoliday 신규 중복 ({1} 날짜)', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- JM-ALT-10430 : 등록되지 않은 법인입니다. ({1})
+merge into sys_message sm
+using (select 'JM-ALT-10430' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'A'
+      ,sm.message_text_ko = '등록되지 않은 법인입니다. ({1})'
+      ,sm.message_text_en = 'This corporation is not registered. ({1})'
+      ,sm.message_text_zh = '未登记的法人。（{1}）'
+      ,sm.message_text_ja = '登録されていない法人です。（{1}）'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: COM10020MController.saveHoliday ({1} 법인코드)'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('JM-ALT-10430', 'A', '등록되지 않은 법인입니다. ({1})', 'This corporation is not registered. ({1})', '未登记的法人。（{1}）', '登録されていない法人です。（{1}）', '기', '시스템 등록 데이터 / 사용: COM10020MController.saveHoliday ({1} 법인코드)', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+commit;
+
+-- ------------------------------------------------------------------------------------------------
+-- [추가] 2026.12.09 휴무일등록(COM10020M) 본인 법인만 (이 부분만 실행해도 됨)
+--   NM-ALT-10570 문구 : 회사휴무 → 창립기념일 (위 2026.12.08 부분 다시 실행)
+-- ------------------------------------------------------------------------------------------------
+
+-- JM-ALT-10440 : 다른 법인의 휴무일은 조회 · 저장할 수 없습니다. ({1})
+merge into sys_message sm
+using (select 'JM-ALT-10440' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'A'
+      ,sm.message_text_ko = '다른 법인의 휴무일은 조회 · 저장할 수 없습니다. ({1})'
+      ,sm.message_text_en = 'You cannot view or save holidays of another corporation. ({1})'
+      ,sm.message_text_zh = '不能查询 · 保存其他法人的休息日。（{1}）'
+      ,sm.message_text_ja = '他の法人の休業日は照会 · 保存できません。（{1}）'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: COM10020MController 본인 법인 확인 ({1} 법인코드, 프로파일 CORP_ALL_USER_LIST 사용자는 전체 가능)'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('JM-ALT-10440', 'A', '다른 법인의 휴무일은 조회 · 저장할 수 없습니다. ({1})', 'You cannot view or save holidays of another corporation. ({1})', '不能查询 · 保存其他法人的休息日。（{1}）', '他の法人の休業日は照会 · 保存できません。（{1}）', '기', '시스템 등록 데이터 / 사용: COM10020MController 본인 법인 확인 ({1} 법인코드, 프로파일 CORP_ALL_USER_LIST 사용자는 전체 가능)', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+commit;
+
+-- ------------------------------------------------------------------------------------------------
+-- [추가] 2026.12.09 배치설정(SYS13010M) 실행 중지 · 기간 정지 · 재기동 (이 부분만 실행해도 됨)
+-- ------------------------------------------------------------------------------------------------
+
+-- NM-CNF-10200 : {1} 배치 실행을 중지하시겠습니까?
+merge into sys_message sm
+using (select 'NM-CNF-10200' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'C'
+      ,sm.message_text_ko = '{1} 배치 실행을 중지하시겠습니까?'
+      ,sm.message_text_en = 'Stop running the {1} batch?'
+      ,sm.message_text_zh = '要停止执行{1}批处理吗？'
+      ,sm.message_text_ja = '{1}バッチの実行を停止しますか？'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: SYS13010M [실행 중지] ({1} 배치명)'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('NM-CNF-10200', 'C', '{1} 배치 실행을 중지하시겠습니까?', 'Stop running the {1} batch?', '要停止执行{1}批处理吗？', '{1}バッチの実行を停止しますか？', '기', '시스템 등록 데이터 / 사용: SYS13010M [실행 중지] ({1} 배치명)', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- NM-ALT-10580 : 배치 실행 중지를 요청했습니다. 잠시 후 최근 실행 이력에서 확인해 주세요.
+merge into sys_message sm
+using (select 'NM-ALT-10580' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'A'
+      ,sm.message_text_ko = '배치 실행 중지를 요청했습니다. 잠시 후 최근 실행 이력에서 확인해 주세요.'
+      ,sm.message_text_en = 'Stop of the batch run has been requested. Please check the recent run history shortly.'
+      ,sm.message_text_zh = '已请求停止执行批处理。请稍后在最近执行记录中确认。'
+      ,sm.message_text_ja = 'バッチ実行の停止を依頼しました。しばらくして最近の実行履歴で確認してください。'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: SYS13010M [실행 중지]'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('NM-ALT-10580', 'A', '배치 실행 중지를 요청했습니다. 잠시 후 최근 실행 이력에서 확인해 주세요.', 'Stop of the batch run has been requested. Please check the recent run history shortly.', '已请求停止执行批处理。请稍后在最近执行记录中确认。', 'バッチ実行の停止を依頼しました。しばらくして最近の実行履歴で確認してください。', '기', '시스템 등록 데이터 / 사용: SYS13010M [실행 중지]', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- NM-CNF-10210 : {1} 배치를 {2} ~ {3} 동안 정지하시겠습니까?
+merge into sys_message sm
+using (select 'NM-CNF-10210' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'C'
+      ,sm.message_text_ko = '{1} 배치를 {2} ~ {3} 동안 정지하시겠습니까?'
+      ,sm.message_text_en = 'Pause the {1} batch from {2} to {3}?'
+      ,sm.message_text_zh = '要在{2} ~ {3}期间暂停{1}批处理吗？'
+      ,sm.message_text_ja = '{1}バッチを{2} ~ {3}の間停止しますか？'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: SYS13010M [기간 정지] ({1} 배치명, {2} 시작, {3} 종료)'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('NM-CNF-10210', 'C', '{1} 배치를 {2} ~ {3} 동안 정지하시겠습니까?', 'Pause the {1} batch from {2} to {3}?', '要在{2} ~ {3}期间暂停{1}批处理吗？', '{1}バッチを{2} ~ {3}の間停止しますか？', '기', '시스템 등록 데이터 / 사용: SYS13010M [기간 정지] ({1} 배치명, {2} 시작, {3} 종료)', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- NM-ALT-10590 : 기간 정지를 설정했습니다. 정지 기간에는 자동 실행되지 않습니다.
+merge into sys_message sm
+using (select 'NM-ALT-10590' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'A'
+      ,sm.message_text_ko = '기간 정지를 설정했습니다. 정지 기간에는 자동 실행되지 않습니다.'
+      ,sm.message_text_en = 'The pause period has been set. The batch will not run automatically during the pause.'
+      ,sm.message_text_zh = '已设置暂停期间。暂停期间不会自动执行。'
+      ,sm.message_text_ja = '停止期間を設定しました。停止期間中は自動実行されません。'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: SYS13010M [기간 정지]'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('NM-ALT-10590', 'A', '기간 정지를 설정했습니다. 정지 기간에는 자동 실행되지 않습니다.', 'The pause period has been set. The batch will not run automatically during the pause.', '已设置暂停期间。暂停期间不会自动执行。', '停止期間を設定しました。停止期間中は自動実行されません。', '기', '시스템 등록 데이터 / 사용: SYS13010M [기간 정지]', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- NM-CNF-10220 : {1} 배치를 재기동하시겠습니까? 정지 동안 놓친 실행은 놓친 실행 설정대로 처리합니다.
+merge into sys_message sm
+using (select 'NM-CNF-10220' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'C'
+      ,sm.message_text_ko = '{1} 배치를 재기동하시겠습니까? 정지 동안 놓친 실행은 놓친 실행 설정대로 처리합니다.'
+      ,sm.message_text_en = 'Resume the {1} batch? Runs missed during the pause are handled by the missed-run setting.'
+      ,sm.message_text_zh = '要重新启动{1}批处理吗？暂停期间错过的执行将按错过执行设置处理。'
+      ,sm.message_text_ja = '{1}バッチを再起動しますか？停止中に逃した実行は逃した実行の設定どおりに処理します。'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: SYS13010M [재기동] ({1} 배치명)'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('NM-CNF-10220', 'C', '{1} 배치를 재기동하시겠습니까? 정지 동안 놓친 실행은 놓친 실행 설정대로 처리합니다.', 'Resume the {1} batch? Runs missed during the pause are handled by the missed-run setting.', '要重新启动{1}批处理吗？暂停期间错过的执行将按错过执行设置处理。', '{1}バッチを再起動しますか？停止中に逃した実行は逃した実行の設定どおりに処理します。', '기', '시스템 등록 데이터 / 사용: SYS13010M [재기동] ({1} 배치명)', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- NM-ALT-10600 : 배치를 재기동했습니다. 결과는 최근 실행 이력에서 확인해 주세요.
+merge into sys_message sm
+using (select 'NM-ALT-10600' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'A'
+      ,sm.message_text_ko = '배치를 재기동했습니다. 결과는 최근 실행 이력에서 확인해 주세요.'
+      ,sm.message_text_en = 'The batch has been resumed. Please check the result in the recent run history.'
+      ,sm.message_text_zh = '已重新启动批处理。请在最近执行记录中确认结果。'
+      ,sm.message_text_ja = 'バッチを再起動しました。結果は最近の実行履歴で確認してください。'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: SYS13010M [재기동]'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('NM-ALT-10600', 'A', '배치를 재기동했습니다. 결과는 최근 실행 이력에서 확인해 주세요.', 'The batch has been resumed. Please check the result in the recent run history.', '已重新启动批处理。请在最近执行记录中确认结果。', 'バッチを再起動しました。結果は最近の実行履歴で確認してください。', '기', '시스템 등록 데이터 / 사용: SYS13010M [재기동]', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- NM-ALT-10610 : 정지 중인 배치가 아닙니다.
+merge into sys_message sm
+using (select 'NM-ALT-10610' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'A'
+      ,sm.message_text_ko = '정지 중인 배치가 아닙니다.'
+      ,sm.message_text_en = 'This batch is not paused.'
+      ,sm.message_text_zh = '不是暂停中的批处理。'
+      ,sm.message_text_ja = '停止中のバッチではありません。'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: SYS13010M [재기동]'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('NM-ALT-10610', 'A', '정지 중인 배치가 아닙니다.', 'This batch is not paused.', '不是暂停中的批处理。', '停止中のバッチではありません。', '기', '시스템 등록 데이터 / 사용: SYS13010M [재기동]', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- NM-ALT-10620 : 저장한 배치만 중지 · 정지 · 재기동할 수 있습니다. 저장한 뒤 진행해 주세요.
+merge into sys_message sm
+using (select 'NM-ALT-10620' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'A'
+      ,sm.message_text_ko = '저장한 배치만 중지 · 정지 · 재기동할 수 있습니다. 저장한 뒤 진행해 주세요.'
+      ,sm.message_text_en = 'Only saved batches can be stopped, paused or resumed. Please save first.'
+      ,sm.message_text_zh = '只能停止 · 暂停 · 重新启动已保存的批处理。请先保存。'
+      ,sm.message_text_ja = '保存したバッチのみ中止 · 停止 · 再起動できます。保存してから進めてください。'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: SYS13010M [실행 중지] · [기간 정지] · [재기동]'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('NM-ALT-10620', 'A', '저장한 배치만 중지 · 정지 · 재기동할 수 있습니다. 저장한 뒤 진행해 주세요.', 'Only saved batches can be stopped, paused or resumed. Please save first.', '只能停止 · 暂停 · 重新启动已保存的批处理。请先保存。', '保存したバッチのみ中止 · 停止 · 再起動できます。保存してから進めてください。', '기', '시스템 등록 데이터 / 사용: SYS13010M [실행 중지] · [기간 정지] · [재기동]', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- JM-ALT-10450 : {1} 배치는 실행 중이 아닙니다.
+merge into sys_message sm
+using (select 'JM-ALT-10450' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'A'
+      ,sm.message_text_ko = '{1} 배치는 실행 중이 아닙니다.'
+      ,sm.message_text_en = 'The {1} batch is not running.'
+      ,sm.message_text_zh = '{1}批处理未在执行中。'
+      ,sm.message_text_ja = '{1}バッチは実行中ではありません。'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: SYS13010MController.stopBatch ({1} 배치ID)'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('JM-ALT-10450', 'A', '{1} 배치는 실행 중이 아닙니다.', 'The {1} batch is not running.', '{1}批处理未在执行中。', '{1}バッチは実行中ではありません。', '기', '시스템 등록 데이터 / 사용: SYS13010MController.stopBatch ({1} 배치ID)', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- JM-ALT-10460 : {1} 배치는 정지 상태가 아닙니다.
+merge into sys_message sm
+using (select 'JM-ALT-10460' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'A'
+      ,sm.message_text_ko = '{1} 배치는 정지 상태가 아닙니다.'
+      ,sm.message_text_en = 'The {1} batch is not paused.'
+      ,sm.message_text_zh = '{1}批处理不处于暂停状态。'
+      ,sm.message_text_ja = '{1}バッチは停止状態ではありません。'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: SYS13010MController.resumeBatch ({1} 배치ID)'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('JM-ALT-10460', 'A', '{1} 배치는 정지 상태가 아닙니다.', 'The {1} batch is not paused.', '{1}批处理不处于暂停状态。', '{1}バッチは停止状態ではありません。', '기', '시스템 등록 데이터 / 사용: SYS13010MController.resumeBatch ({1} 배치ID)', sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
 
 commit;

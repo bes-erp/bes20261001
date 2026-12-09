@@ -28,6 +28,8 @@
  * 2026-12-02  Built1  도움말 내용 항목 아이콘 : sta_WF_helpDesc · Step · Note (남색 마름모 #1F3F73), 이미지 theme://bes_image/pageTitle/
  * 2026-12-02  Built1  공통 버튼 높이 보정 : 비활성 바탕 #F4F6F9 → #F1F3F6, 라인 #DDE2E8 → #BFC7D2 (같은 회청색 계열), 초기화 라인 #C2C9D4 → #8E9AAD, 조회 · 저장 · 처리 라인을 바탕보다 한 단계 진하게 (두께 1px 유지)
  * 2026-12-07  Built1  그리드 필독 셀 : cellMust (빨간 글자 #D64545, 선택 · 마우스 올림 행에서도 유지) - 공지사항 팝업(SYS14010P) 목록 제목
+ * 2026-12-08  Built1  달력 그리드 : grd_WF_cal (휴무일등록 COM10020M 1 ~ 12월 달력), 셀 calSun · calSat · calOff · calWork · calNew · calPick · calToday
+ * 2026-12-09  Built1  그리드 상태 셀 : cellStop (정지 주황 바탕) · cellResume (재기동 파랑 바탕) - 배치설정 · 배치이력조회
  ***************************************************************************************/
 
 /* =========================================================
@@ -1057,5 +1059,130 @@
     color : #9AA4B4;
     font : 10px/normal "BESFont", "Malgun Gothic", "Arial";
 }
+/* =========================================================
+   WF - 달력 그리드 (2026-12-08, 휴무일등록 COM10020M)
+   - Grid cssclass="grd_WF_cal" (7칸 × 6주, 행 16px), 선택 · 홀짝 색 없음
+   - 날짜 셀 cssclass="bind:C0" ~ "bind:C6" : 화면 스크립트가 아래 클래스 이름을 넣음
+     calSun 일요일 · calSat 토요일 · calOff 휴무 · calWork 공휴일 근무 · calNew 저장 전 · calPick 목록에서 선택 · calToday 오늘
+   ========================================================= */
+.Grid.grd_WF_cal
+{
+    background : #FFFFFF;
+    -nexa-border : 1px solid #DCE3EC;
+}
+
+.Grid.grd_WF_cal .head .row .cell
+{
+    font : bold 11px "BESFont", "Malgun Gothic", "Arial";
+    color : #5B6B84;
+    background : #F3F6FA;
+    -nexa-border : 0px none;
+    -nexa-padding : 0px;
+}
+
+.Grid.grd_WF_cal .head .row .cell.calHeadSun { color : #D64545; }
+.Grid.grd_WF_cal .head .row .cell.calHeadSat { color : #2E6BD6; }
+
+.Grid.grd_WF_cal .body .row .cell,
+.Grid.grd_WF_cal .body .row .cell[userstatus=selected],
+.Grid.grd_WF_cal .body .row .cell[status=mouseover][userstatus=selected]
+{
+    font : 11px "BESFont", "Malgun Gothic", "Arial";
+    color : #1A2333;
+    background : #FFFFFF;
+    -nexa-background-odd : #FFFFFF;
+    -nexa-border : 0px none;
+    -nexa-padding : 0px;
+    -nexa-text-align : center;
+}
+
+.Grid.grd_WF_cal .body .row .cell[status=mouseover]
+{
+    background : #EEF2F8;
+}
+
+.Grid.grd_WF_cal .body .row .cell.calSun,
+.Grid.grd_WF_cal .body .row .cell.calSun[status=mouseover],
+.Grid.grd_WF_cal .body .row .cell.calSun[userstatus=selected]
+{
+    color : #D64545;
+}
+
+.Grid.grd_WF_cal .body .row .cell.calSat,
+.Grid.grd_WF_cal .body .row .cell.calSat[status=mouseover],
+.Grid.grd_WF_cal .body .row .cell.calSat[userstatus=selected]
+{
+    color : #2E6BD6;
+}
+
+/* 휴무 : 연한 빨강 바탕 + 빨간 굵은 글자 */
+.Grid.grd_WF_cal .body .row .cell.calOff,
+.Grid.grd_WF_cal .body .row .cell.calOff[status=mouseover],
+.Grid.grd_WF_cal .body .row .cell.calOff[userstatus=selected]
+{
+    font : bold 11px "BESFont", "Malgun Gothic", "Arial";
+    color : #C0392B;
+    background : #FDE3E1;
+}
+
+/* 공휴일이지만 근무 : 연한 노랑 */
+.Grid.grd_WF_cal .body .row .cell.calWork,
+.Grid.grd_WF_cal .body .row .cell.calWork[status=mouseover],
+.Grid.grd_WF_cal .body .row .cell.calWork[userstatus=selected]
+{
+    font : bold 11px "BESFont", "Malgun Gothic", "Arial";
+    color : #9A6B00;
+    background : #FFF4D6;
+}
+
+/* 저장 전 (신규 · 수정) : 민트 (그리드 신규 행과 같은 색) */
+.Grid.grd_WF_cal .body .row .cell.calNew,
+.Grid.grd_WF_cal .body .row .cell.calNew[status=mouseover],
+.Grid.grd_WF_cal .body .row .cell.calNew[userstatus=selected]
+{
+    font : bold 11px "BESFont", "Malgun Gothic", "Arial";
+    color : #0E8C78;
+    background : #E6F6F1;
+}
+
+/* 목록에서 선택한 날짜 : 남색 */
+.Grid.grd_WF_cal .body .row .cell.calPick,
+.Grid.grd_WF_cal .body .row .cell.calPick[status=mouseover],
+.Grid.grd_WF_cal .body .row .cell.calPick[userstatus=selected]
+{
+    font : bold 11px "BESFont", "Malgun Gothic", "Arial";
+    color : #FFFFFF;
+    background : #1F3F73;
+}
+
+/* 오늘 : 남색 테두리 */
+.Grid.grd_WF_cal .body .row .cell.calToday,
+.Grid.grd_WF_cal .body .row .cell.calToday[status=mouseover],
+.Grid.grd_WF_cal .body .row .cell.calToday[userstatus=selected]
+{
+    -nexa-border : 1px solid #1F3F73;
+}
+/* 정지 · 재기동 셀 (배치설정 SYS13010M · 배치이력조회 SYS13020M 결과) : 선택 · 마우스 올림 행에서도 유지
+   - 사용 : body 셀 cssclass="expr:STATUS_CD == 'X' ? 'cellStop' : (STATUS_CD == 'Z' ? 'cellResume' : '')" */
+.Grid .body .row .cell.cellStop,
+.Grid .body .row .cell.cellStop[status=mouseover],
+.Grid .body .row .cell.cellStop[userstatus=selected],
+.Grid .body .row .cell.cellStop[status=mouseover][userstatus=selected]
+{
+    font : bold 12px "BESFont", "Malgun Gothic", "Arial";
+    color : #B35C00;
+    background : #FFE8CC;
+}
+
+.Grid .body .row .cell.cellResume,
+.Grid .body .row .cell.cellResume[status=mouseover],
+.Grid .body .row .cell.cellResume[userstatus=selected],
+.Grid .body .row .cell.cellResume[status=mouseover][userstatus=selected]
+{
+    font : bold 12px "BESFont", "Malgun Gothic", "Arial";
+    color : #1F5FAF;
+    background : #E3EEFF;
+}
+
 ]]></CSSData>
 </XCSS>

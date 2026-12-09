@@ -3509,3 +3509,347 @@ values
 ;
 
 commit;
+
+-- ------------------------------------------------------------------------------------------------
+-- [추가] 2026.12.08 휴무일구분 코드 (휴무일등록 COM10020M, 이 부분만 실행해도 됨)
+--   LEGAL · SUBST · TEMP : 법정공휴일 기준 데이터(com_legal_holiday)와 같은 값, ANNUAL 연차 (행추가 기본값), FOUNDING · ETC : [작년 휴무일 복사] 대상
+--   2026.12.09 : 회사휴무(COMPANY) 삭제, 연차(ANNUAL) · 창립기념일(FOUNDING) 추가 (com_holiday 를 만든 뒤 실행)
+-- ------------------------------------------------------------------------------------------------
+-- HOLIDAY_TYPE_CD : 휴무일구분코드
+merge into com_code_type cct
+using (select 'HOLIDAY_TYPE_CD' code_type from dual) src
+   on (cct.code_type = src.code_type)
+when not matched then insert
+      (code_type, code_type_nm, code_type_nm_s, start_date, end_date, create_type_cd, remark, create_date, create_by, update_date, update_by)
+values
+      ('HOLIDAY_TYPE_CD', '휴무일구분코드', '휴무일구분', to_date('19000101', 'yyyymmdd'), null, 'S', null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- [코드] HOLIDAY_TYPE_CD
+-- HOLIDAY_TYPE_CD LEGAL : 법정공휴일
+merge into com_code cc
+using (select 'HOLIDAY_TYPE_CD' code_type, 'LEGAL' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when matched then update set
+       cc.code_nm     = '법정공휴일'
+      ,cc.code_nm_s   = '법정'
+      ,cc.sort_order  = 1000
+      ,cc.remark      = '신정 · 설날 · 삼일절 · 어린이날 등'
+      ,cc.update_date = sysdate
+      ,cc.update_by   = 'ADMIN'
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('HOLIDAY_TYPE_CD', 'LEGAL', '법정공휴일', '법정', to_date('19000101', 'yyyymmdd'), null, 1000
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,'신정 · 설날 · 삼일절 · 어린이날 등', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- HOLIDAY_TYPE_CD SUBST : 대체공휴일
+merge into com_code cc
+using (select 'HOLIDAY_TYPE_CD' code_type, 'SUBST' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when matched then update set
+       cc.code_nm     = '대체공휴일'
+      ,cc.code_nm_s   = '대체'
+      ,cc.sort_order  = 1010
+      ,cc.remark      = null
+      ,cc.update_date = sysdate
+      ,cc.update_by   = 'ADMIN'
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('HOLIDAY_TYPE_CD', 'SUBST', '대체공휴일', '대체', to_date('19000101', 'yyyymmdd'), null, 1010
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- HOLIDAY_TYPE_CD TEMP : 임시공휴일
+merge into com_code cc
+using (select 'HOLIDAY_TYPE_CD' code_type, 'TEMP' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when matched then update set
+       cc.code_nm     = '임시공휴일'
+      ,cc.code_nm_s   = '임시'
+      ,cc.sort_order  = 1020
+      ,cc.remark      = '선거일 · 정부 지정 임시공휴일'
+      ,cc.update_date = sysdate
+      ,cc.update_by   = 'ADMIN'
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('HOLIDAY_TYPE_CD', 'TEMP', '임시공휴일', '임시', to_date('19000101', 'yyyymmdd'), null, 1020
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,'선거일 · 정부 지정 임시공휴일', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- HOLIDAY_TYPE_CD ANNUAL : 연차
+merge into com_code cc
+using (select 'HOLIDAY_TYPE_CD' code_type, 'ANNUAL' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when matched then update set
+       cc.code_nm     = '연차'
+      ,cc.code_nm_s   = '연차'
+      ,cc.sort_order  = 1030
+      ,cc.remark      = '회사 지정 전사 연차일 (휴무일 행추가 기본값)'
+      ,cc.update_date = sysdate
+      ,cc.update_by   = 'ADMIN'
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('HOLIDAY_TYPE_CD', 'ANNUAL', '연차', '연차', to_date('19000101', 'yyyymmdd'), null, 1030
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,'회사 지정 전사 연차일 (휴무일 행추가 기본값)', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- HOLIDAY_TYPE_CD FOUNDING : 창립기념일
+merge into com_code cc
+using (select 'HOLIDAY_TYPE_CD' code_type, 'FOUNDING' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when matched then update set
+       cc.code_nm     = '창립기념일'
+      ,cc.code_nm_s   = '창립'
+      ,cc.sort_order  = 1040
+      ,cc.remark      = '작년 휴무일 복사 대상'
+      ,cc.update_date = sysdate
+      ,cc.update_by   = 'ADMIN'
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('HOLIDAY_TYPE_CD', 'FOUNDING', '창립기념일', '창립', to_date('19000101', 'yyyymmdd'), null, 1040
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,'작년 휴무일 복사 대상', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- HOLIDAY_TYPE_CD ETC : 기타
+merge into com_code cc
+using (select 'HOLIDAY_TYPE_CD' code_type, 'ETC' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when matched then update set
+       cc.code_nm     = '기타'
+      ,cc.code_nm_s   = '기타'
+      ,cc.sort_order  = 1050
+      ,cc.remark      = '작년 휴무일 복사 대상'
+      ,cc.update_date = sysdate
+      ,cc.update_by   = 'ADMIN'
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('HOLIDAY_TYPE_CD', 'ETC', '기타', '기타', to_date('19000101', 'yyyymmdd'), null, 1050
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,'작년 휴무일 복사 대상', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- [변경] 2026.12.09 회사휴무(COMPANY) 삭제 → 연차(ANNUAL) · 창립기념일(FOUNDING) 추가
+--   이미 저장된 회사휴무 휴무일은 연차로 바꾼 뒤 코드 삭제 (여러 번 실행해도 같은 결과)
+update com_holiday
+   set holiday_type_cd = 'ANNUAL'
+      ,update_date     = sysdate
+      ,update_by       = 'ADMIN'
+ where holiday_type_cd = 'COMPANY'
+;
+
+delete from com_code
+ where code_type = 'HOLIDAY_TYPE_CD'
+   and code      = 'COMPANY'
+;
+
+commit;
+
+-- ------------------------------------------------------------------------------------------------
+-- [추가] 2026.12.09 배치 실행 중지 · 기간 정지 · 재기동 · 놓친 실행 모두 소급 (배치설정 SYS13010M, 이 부분만 실행해도 됨)
+-- ------------------------------------------------------------------------------------------------
+-- BATCH_STATUS_CD X : 정지
+merge into com_code cc
+using (select 'BATCH_STATUS_CD' code_type, 'X' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when matched then update set
+       cc.code_nm     = '정지'
+      ,cc.code_nm_s   = '정지'
+      ,cc.sort_order  = 1040
+      ,cc.update_date = sysdate
+      ,cc.update_by   = 'ADMIN'
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('BATCH_STATUS_CD', 'X', '정지', '정지', to_date('19000101', 'yyyymmdd'), null, 1040
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,'실행 중지 · 기간 정지 (이력 주황)', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- BATCH_STATUS_CD Z : 재기동
+merge into com_code cc
+using (select 'BATCH_STATUS_CD' code_type, 'Z' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when matched then update set
+       cc.code_nm     = '재기동'
+      ,cc.code_nm_s   = '재기동'
+      ,cc.sort_order  = 1050
+      ,cc.update_date = sysdate
+      ,cc.update_by   = 'ADMIN'
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('BATCH_STATUS_CD', 'Z', '재기동', '재기동', to_date('19000101', 'yyyymmdd'), null, 1050
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,'기간 정지 해제 (이력 파랑)', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- BATCH_RUN_TYPE_CD PAUSE : 기간 정지
+merge into com_code cc
+using (select 'BATCH_RUN_TYPE_CD' code_type, 'PAUSE' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when matched then update set
+       cc.code_nm     = '기간 정지'
+      ,cc.code_nm_s   = '기간 정지'
+      ,cc.sort_order  = 1030
+      ,cc.update_date = sysdate
+      ,cc.update_by   = 'ADMIN'
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('BATCH_RUN_TYPE_CD', 'PAUSE', '기간 정지', '기간 정지', to_date('19000101', 'yyyymmdd'), null, 1030
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- BATCH_RUN_TYPE_CD RESUME : 재기동
+merge into com_code cc
+using (select 'BATCH_RUN_TYPE_CD' code_type, 'RESUME' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when matched then update set
+       cc.code_nm     = '재기동'
+      ,cc.code_nm_s   = '재기동'
+      ,cc.sort_order  = 1040
+      ,cc.update_date = sysdate
+      ,cc.update_by   = 'ADMIN'
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('BATCH_RUN_TYPE_CD', 'RESUME', '재기동', '재기동', to_date('19000101', 'yyyymmdd'), null, 1040
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- BATCH_MISFIRE_CD RUN : 마지막 1회 실행
+merge into com_code cc
+using (select 'BATCH_MISFIRE_CD' code_type, 'RUN' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when matched then update set
+       cc.code_nm     = '마지막 1회 실행'
+      ,cc.code_nm_s   = '1회 실행'
+      ,cc.sort_order  = 1000
+      ,cc.update_date = sysdate
+      ,cc.update_by   = 'ADMIN'
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('BATCH_MISFIRE_CD', 'RUN', '마지막 1회 실행', '1회 실행', to_date('19000101', 'yyyymmdd'), null, 1000
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,'서버가 꺼졌거나 기간 정지 동안 지난 회차 중 마지막 1회만 실행', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- BATCH_MISFIRE_CD ALL : 모두 소급 실행 (최대 100회)
+merge into com_code cc
+using (select 'BATCH_MISFIRE_CD' code_type, 'ALL' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when matched then update set
+       cc.code_nm     = '모두 소급 실행 (최대 100회)'
+      ,cc.code_nm_s   = '모두 소급'
+      ,cc.sort_order  = 1010
+      ,cc.update_date = sysdate
+      ,cc.update_by   = 'ADMIN'
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('BATCH_MISFIRE_CD', 'ALL', '모두 소급 실행 (최대 100회)', '모두 소급', to_date('19000101', 'yyyymmdd'), null, 1010
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,'지난 회차를 오래된 순서대로 모두 실행 (프로파일 BATCH_CATCHUP_MAX, 기본 100회)', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- BATCH_MISFIRE_CD SKIP : 건너뛰기
+merge into com_code cc
+using (select 'BATCH_MISFIRE_CD' code_type, 'SKIP' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when matched then update set
+       cc.code_nm     = '건너뛰기'
+      ,cc.code_nm_s   = '건너뛰기'
+      ,cc.sort_order  = 1020
+      ,cc.update_date = sysdate
+      ,cc.update_by   = 'ADMIN'
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('BATCH_MISFIRE_CD', 'SKIP', '건너뛰기', '건너뛰기', to_date('19000101', 'yyyymmdd'), null, 1020
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,'지난 회차는 실행하지 않고 다음 회차부터', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+commit;

@@ -10,7 +10,11 @@ import java.time.LocalDateTime;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Set;
 import java.util.Map;
+import java.util.concurrent.CancellationException;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
@@ -44,11 +48,15 @@ import lombok.extern.slf4j.Slf4j;
  *          표준 형식 (p_param in varchar2, o_cnt out number, o_msg out varchar2) → 없으면 파라미터 없는 프로시저로 호출
  *   JAVA : BatchJob 을 구현한 스프링 빈 이름만 허용
  * 제한 시간 : PROC 는 문장 제한 시간(setQueryTimeout), JAVA 는 지정 시간 후 중단 요청 → 실패 처리
+ * 실행 중지 : 화면 [실행 중지] → sys_batch_run.stop_req_yn = Y → 실행 중인 톰캣의 BatchScheduler 가 확인 후 stopLocal
+ *             PROC 는 문장 취소(cancel), JAVA 는 중단 요청(interrupt) → 정지(X) 기록
+ * 기간 정지 : 정지 기간(pause_start_date ~ pause_end_date) 안의 스케줄 · 놓친 실행은 하지 않음 (수동 실행은 가능)
  * 이력 · 로그는 문장마다 바로 반영 (배치 작업의 commit · rollback 과 무관)
  *
  * 수정일자      수정자    수정내용
  * ----------  --------  ---------------------------------------------
  * 2026.12.08  Built1    최초 생성
+ * 2026.12.09  Built1    실행 중지 (정지 X), 기간 정지 · 재기동 이력 (recordEvent), 놓친 실행 여러 회 차례로 (catchUp)
  * </pre>
  */
 @Slf4j
@@ -62,11 +70,15 @@ public class BatchRunner implements ApplicationContextAware {
     public static final String RUN_SCHEDULE = "SCHEDULE";
     public static final String RUN_MANUAL   = "MANUAL";
     public static final String RUN_MISFIRE  = "MISFIRE";
+    public static final String RUN_PAUSE    = "PAUSE";
+    public static final String RUN_RESUME   = "RESUME";
 
     public static final String ST_RUN  = "R";
     public static final String ST_OK   = "S";
     public static final String ST_FAIL = "F";
     public static final String ST_SKIP = "K";
+    public static final String ST_STOP = "X";      // 정지 (실행 중지 · 기간 정지)
+    public static final String ST_RESUME = "Z";    // 재기동
 
     // 자동 실행 사용자ID
     public static final String BATCH_USER = "BATCH";
@@ -94,6 +106,12 @@ public class BatchRunner implements ApplicationContextAware {
         t.setDaemon(true);
         return t;
     });
+
+    // 이 톰캣에서 실행 중인 실행ID → 중지 방법 (PROC : 문장 취소, JAVA : 중단 요청)
+    private final Map<Long, Runnable> runningMap = new ConcurrentHashMap<>();
+
+    // 중지 요청을 받은 실행ID → 중지한 사용자
+    private final Map<Long, String> stopMap = new ConcurrentHashMap<>();
 
     @Override
     public void setApplicationContext(ApplicationContext ctx) throws BeansException {
@@ -123,6 +141,12 @@ public class BatchRunner implements ApplicationContextAware {
 
             boolean bManual = RUN_MANUAL.equals(sRunType);
             if (!bManual && !"Y".equals(def.get("USE_YN"))) return;
+
+            // 기간 정지 : 정지 기간 안의 스케줄 · 놓친 실행은 하지 않음 (재기동할 때 놓친 실행 설정대로 처리)
+            if (!bManual && isPaused(def, dFire)) {
+                log.info("## [ BATCH ] 정지 기간이라 실행 안 함 : {} ({})", sBatchId, dFire);
+                return;
+            }
 
             // 1. 실행 권한 확보 (스케줄 · 놓친 실행 : 같은 실행 시각을 다른 서버가 먼저 가져가면 실행하지 않음)
             Map<String, Object> claim = new HashMap<>();
@@ -164,29 +188,39 @@ public class BatchRunner implements ApplicationContextAware {
 
         long nStart = System.currentTimeMillis();
         int  nTimeout = toInt(def.get("TIMEOUT_MIN"));
+        Long nRunId   = toLong(run.get("RUN_ID"));
 
         String sStatus;
         try {
             BatchResult r = "JAVA".equals(def.get("BATCH_TYPE_CD"))
-                          ? runJava(str(def.get("EXEC_TARGET")), parseParam(str(def.get("EXEC_PARAM"))), nTimeout)
-                          : runProc(str(def.get("EXEC_TARGET")), str(def.get("EXEC_PARAM")), nTimeout);
+                          ? runJava(nRunId, str(def.get("EXEC_TARGET")), parseParam(str(def.get("EXEC_PARAM"))), nTimeout)
+                          : runProc(nRunId, str(def.get("EXEC_TARGET")), str(def.get("EXEC_PARAM")), nTimeout);
 
             sStatus = ST_OK;
             run.put("PROCESS_CNT", r == null ? null : r.getProcessCnt());
             run.put("RESULT_MSG",  r == null ? null : cut(r.getMessage(), 4000));
 
-        } catch (TimeoutException | SQLTimeoutException e) {
-            sStatus = ST_FAIL;
-            run.put("ERROR_MSG", "제한 시간(" + nTimeout + "분) 초과로 중단");
-
         } catch (Throwable e) {
-            sStatus = ST_FAIL;
-            Throwable c = (e instanceof java.util.concurrent.ExecutionException && e.getCause() != null) ? e.getCause() : e;
-            boolean bTimeout = (c instanceof SQLException) && ((SQLException) c).getErrorCode() == 1013;   // ORA-01013 : 제한 시간으로 취소
-            run.put("ERROR_MSG", bTimeout ? "제한 시간(" + nTimeout + "분) 초과로 중단"
-                                          : cut(c.getMessage() == null ? c.getClass().getName() : c.getMessage(), 4000));
-            log.warn("## [ BATCH ] 실패 : {} - {}", sBatchId, run.get("ERROR_MSG"));
+            sStatus = null;
+            if (nRunId != null && stopMap.containsKey(nRunId)) {
+                // 실행 중지 요청으로 멈춤
+                sStatus = ST_STOP;
+                run.put("RESULT_MSG", "실행 중지 (" + stopMap.get(nRunId) + ")");
+            } else if (e instanceof TimeoutException || e instanceof SQLTimeoutException) {
+                sStatus = ST_FAIL;
+                run.put("ERROR_MSG", "제한 시간(" + nTimeout + "분) 초과로 중단");
+            } else {
+                sStatus = ST_FAIL;
+                Throwable c = (e instanceof java.util.concurrent.ExecutionException && e.getCause() != null) ? e.getCause() : e;
+                boolean bTimeout = (c instanceof SQLException) && ((SQLException) c).getErrorCode() == 1013;   // ORA-01013 : 제한 시간으로 취소
+                run.put("ERROR_MSG", bTimeout ? "제한 시간(" + nTimeout + "분) 초과로 중단"
+                                              : cut(c.getMessage() == null ? c.getClass().getName() : c.getMessage(), 4000));
+                log.warn("## [ BATCH ] 실패 : {} - {}", sBatchId, run.get("ERROR_MSG"));
+            }
+        } finally {
+            if (nRunId != null) runningMap.remove(nRunId);
         }
+        if (nRunId != null) stopMap.remove(nRunId);
 
         long nElapsed = System.currentTimeMillis() - nStart;
 
@@ -202,8 +236,8 @@ public class BatchRunner implements ApplicationContextAware {
         lg.put("METHOD_NM",   cut(str(def.get("EXEC_TARGET")), 200));
         lg.put("RUN_ID",      run.get("RUN_ID"));
         lg.put("ELAPSED_MS",  nElapsed);
-        lg.put("RESULT_CD",   sStatus);
-        lg.put("ERROR_MSG",   run.get("ERROR_MSG"));
+        lg.put("RESULT_CD",   ST_STOP.equals(sStatus) ? ST_FAIL : sStatus);   // 로그정보조회는 성공 · 실패만 (정지는 실패 + 메시지)
+        lg.put("ERROR_MSG",   ST_STOP.equals(sStatus) ? run.get("RESULT_MSG") : run.get("ERROR_MSG"));
         lg.put("PROCESS_CNT", run.get("PROCESS_CNT"));
         lg.put("REMARK",      cut("[" + runTypeName(sRunType) + "] " + str(run.get("RESULT_MSG")), 4000));
         try {
@@ -218,7 +252,7 @@ public class BatchRunner implements ApplicationContextAware {
     /**
      * PL/SQL 프로시저 실행 : 표준 형식 (p_param, o_cnt, o_msg) → 인자가 맞지 않으면 파라미터 없이 호출
      */
-    private BatchResult runProc(String sTarget, String sParam, int nTimeoutMin) throws SQLException {
+    private BatchResult runProc(Long nRunId, String sTarget, String sParam, int nTimeoutMin) throws SQLException {
 
         checkTarget("PROC", sTarget);
 
@@ -226,6 +260,7 @@ public class BatchRunner implements ApplicationContextAware {
             con.setAutoCommit(true);
 
             try (CallableStatement cs = con.prepareCall("{call " + sTarget + "(?, ?, ?)}")) {
+                watch(nRunId, cs);
                 cs.setString(1, sParam.isEmpty() ? null : sParam);
                 cs.registerOutParameter(2, Types.NUMERIC);
                 cs.registerOutParameter(3, Types.VARCHAR);
@@ -236,11 +271,12 @@ public class BatchRunner implements ApplicationContextAware {
                 return BatchResult.of(nCnt, cs.getString(3));
 
             } catch (SQLException e) {
-                if (e.getErrorCode() != ORA_WRONG_CALL) throw e;
+                if (e.getErrorCode() != ORA_WRONG_CALL || stopMap.containsKey(nRunId)) throw e;
             }
 
             // 파라미터 없는 프로시저
             try (CallableStatement cs = con.prepareCall("{call " + sTarget + "}")) {
+                watch(nRunId, cs);
                 if (nTimeoutMin > 0) cs.setQueryTimeout(nTimeoutMin * 60);
                 cs.execute();
                 return BatchResult.of(0, null);
@@ -251,18 +287,95 @@ public class BatchRunner implements ApplicationContextAware {
     /**
      * 자바 Job 실행 (BatchJob 빈), 제한 시간이 있으면 지난 뒤 중단 요청
      */
-    private BatchResult runJava(String sTarget, Map<String, String> params, int nTimeoutMin) throws Exception {
+    private BatchResult runJava(Long nRunId, String sTarget, Map<String, String> params, int nTimeoutMin) throws Exception {
 
         BatchJob job = findJob(sTarget);
 
-        if (nTimeoutMin <= 0) return job.execute(params);
-
+        // 실행 중지 · 제한 시간 : 별도 스레드에서 실행하고 중단 요청(interrupt) 가능하게
         Future<BatchResult> f = javaPool.submit(() -> job.execute(params));
+        if (nRunId != null) runningMap.put(nRunId, () -> f.cancel(true));
         try {
-            return f.get(nTimeoutMin, TimeUnit.MINUTES);
+            return nTimeoutMin > 0 ? f.get(nTimeoutMin, TimeUnit.MINUTES) : f.get();
         } catch (TimeoutException e) {
             f.cancel(true);
             throw e;
+        } catch (CancellationException e) {
+            throw new IllegalStateException("실행 중지");
+        }
+    }
+
+    /** PL/SQL 문장 취소 등록 (실행 중지) */
+    private void watch(Long nRunId, CallableStatement cs) {
+        if (nRunId == null) return;
+        runningMap.put(nRunId, () -> {
+            try {
+                cs.cancel();
+            } catch (SQLException e) {
+                log.warn("## [ BATCH ] 문장 취소 실패 : {}", nRunId, e);
+            }
+        });
+    }
+
+    // ------------------------------------------------------------------ 실행 중지 · 기간 정지 · 재기동
+
+    /** 이 톰캣에서 실행 중인 실행ID */
+    public Set<Long> runningIds() {
+        return runningMap.keySet();
+    }
+
+    /**
+     * 실행 중지 : 이 톰캣에서 실행 중이면 취소 요청 → 정지(X) 기록 (실행 스레드에서)
+     * @return true : 이 톰캣에서 실행 중이라 중지 요청함
+     */
+    public boolean stopLocal(Long nRunId, String sStopBy) {
+        Runnable r = runningMap.get(nRunId);
+        if (r == null) return false;
+        stopMap.put(nRunId, (sStopBy == null || sStopBy.isEmpty()) ? BATCH_USER : sStopBy);
+        r.run();
+        log.info("## [ BATCH ] 실행 중지 요청 : 실행ID {} ({})", nRunId, sStopBy);
+        return true;
+    }
+
+    /** 기간 정지 중인지 (dAt 이 정지 시작 ~ 종료 안, 종료 없으면 재기동할 때까지) */
+    public static boolean isPaused(Map<String, Object> def, LocalDateTime dAt) {
+        LocalDateTime dFrom = BatchSchedule.toDateTime(def.get("PAUSE_START_DATE"));
+        if (dFrom == null || dAt == null || dAt.isBefore(dFrom)) return false;
+        LocalDateTime dTo = BatchSchedule.toDateTime(def.get("PAUSE_END_DATE"));
+        return dTo == null || dAt.isBefore(dTo);
+    }
+
+    /**
+     * 이력 1건 바로 기록 (기간 정지 · 재기동 · 놓친 실행 한도 초과 등 : 실행 없이 시작 = 종료)
+     * @param sStatus X 정지 · Z 재기동 · K 건너뜀
+     */
+    public void recordEvent(Map<String, Object> def, String sRunType, String sStatus, String sUserId, String sMsg) {
+
+        Map<String, Object> run = newRun(def, sRunType, sUserId, sStatus);
+        run.put("RESULT_MSG", cut(sMsg, 4000));
+        run.put("ELAPSED_MS", 0);
+        commonDao.insert(NS + "insertRun", run);
+        commonDao.update(NS + "updateRunEnd", run);
+
+        Map<String, Object> lg = new HashMap<>();
+        lg.put("USER_ID",    run.get("RUN_USER"));
+        lg.put("PROGRAM_ID", def.get("BATCH_ID"));
+        lg.put("METHOD_NM",  cut(str(def.get("EXEC_TARGET")), 200));
+        lg.put("RUN_ID",     run.get("RUN_ID"));
+        lg.put("ELAPSED_MS", 0);
+        lg.put("RESULT_CD",  ST_OK);
+        lg.put("REMARK",     cut("[" + runTypeName(sRunType) + "] " + str(sMsg), 4000));
+        try {
+            commonDao.insert(NS + "insertBatchLog", lg);
+        } catch (Exception e) {
+            log.warn("## [ BATCH ] 로그 기록 실패 : {}", def.get("BATCH_ID"), e);
+        }
+        log.info("## [ BATCH ] {} {} : {}", def.get("BATCH_ID"), runTypeName(sRunType), sMsg);
+    }
+
+    /** 놓친 실행 여러 회 : 오래된 순서대로 하나씩 (앞 실행이 끝난 뒤 다음) */
+    public void catchUp(String sBatchId, List<LocalDateTime> times, String sUserId) {
+        for (LocalDateTime t : times) {
+            run(sBatchId, RUN_MISFIRE, sUserId, t);
         }
     }
 
@@ -321,7 +434,20 @@ public class BatchRunner implements ApplicationContextAware {
     }
 
     private static String runTypeName(String s) {
-        return RUN_MANUAL.equals(s) ? "수동" : (RUN_MISFIRE.equals(s) ? "놓친 실행" : "스케줄");
+        if (RUN_MANUAL.equals(s))  return "수동";
+        if (RUN_MISFIRE.equals(s)) return "놓친 실행";
+        if (RUN_PAUSE.equals(s))   return "기간 정지";
+        if (RUN_RESUME.equals(s))  return "재기동";
+        return "스케줄";
+    }
+
+    private static Long toLong(Object o) {
+        if (o instanceof Number) return ((Number) o).longValue();
+        try {
+            return o == null ? null : Long.valueOf(String.valueOf(o).trim());
+        } catch (NumberFormatException e) {
+            return null;
+        }
     }
 
     private static String str(Object o) {
