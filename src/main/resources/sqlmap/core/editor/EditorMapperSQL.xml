@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+                     "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!--
+    편집기(webapp/editor/besEditor.html) 이미지 올리기 · 보기 SQL (erp.core.editor.web.EditorController)
+    - 프로파일 : EDITOR_IMAGE_PATH (저장 폴더) · EDITOR_IMAGE_MAX_MB (최대 크기)
+    2026.12.09  Built1  최초 생성
+-->
+<mapper namespace="Editor">
+
+    <!-- 프로파일 값 (EDITOR_IMAGE_PATH · EDITOR_IMAGE_MAX_MB) -->
+    <select id="selectProfileValue" parameterType="map" resultType="string">
+        select /* Editor.selectProfileValue */
+               sp.profile_value
+          from sys_profile sp
+         where sp.profile_cd = #{PROFILE_CD}
+    </select>
+
+</mapper>

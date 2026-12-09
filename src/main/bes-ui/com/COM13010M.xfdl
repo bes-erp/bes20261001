@@ -112,23 +112,59 @@
               <Calendar id="cal_due_date" taborder="7" left="95" top="66" width="130" height="24" dateformat="yyyy-MM-dd" cssclass="font_WF"/>
               <Static id="sta_due_hint" taborder="8" text="언제까지 필요한지 (지나면 목록에 붉은색)" left="235" top="66" right="12" height="24" verticalAlign="middle" cssclass="font_WF_titleCnt"/>
               <Static id="sta_req_content" taborder="9" text="*요청내용" left="10" top="94" width="80" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF"/>
-              <TextArea id="txa_req_content" taborder="10" left="95" top="94" right="12" bottom="270" maxlength="4000" lengthunit="utf8" wordWrap="char" scrollbartype="auto" cssclass="font_WF" displaynulltext="바꾸고 싶은 내용 · 이유 · 위치(버튼 · 항목 이름)를 적어 주세요."/>
-              <Static id="sta_req_user" taborder="11" text="요청자" left="10" bottom="240" width="80" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF"/>
-              <Static id="sta_req_user_val" taborder="12" text="" left="95" bottom="240" right="12" height="24" verticalAlign="middle" cssclass="font_WF"/>
-              <Static id="sta_proc_line" taborder="13" text="" left="10" right="12" bottom="228" height="1" background="#D5DEEA"/>
-              <Static id="sta_status_cd" taborder="14" text="처리상태" left="10" bottom="196" width="80" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF"/>
-              <Static id="sta_status_val" taborder="15" text="" left="95" bottom="196" width="70" height="24" verticalAlign="middle" cssclass="font_WF"/>
-              <Button id="btn_reopen" taborder="20" text="다시 열기" bottom="196" right="12" width="72" height="24" cssclass="btn_WF_process" onclick="fn_reopen_onclick" tooltiptext="완료 · 반려 요청을 다시 처리 상태로 (관리자)"/>
-              <Button id="btn_reject" taborder="19" text="반려" bottom="196" right="88" width="60" height="24" cssclass="btn_WF_process" onclick="fn_reject_onclick" tooltiptext="요청 반려 (관리자, 처리내용에 사유 입력)"/>
-              <Button id="btn_complete" taborder="18" text="완료" bottom="196" right="152" width="60" height="24" cssclass="btn_WF_process" onclick="fn_complete_onclick" tooltiptext="개발 완료 처리 (담당자 · 관리자)"/>
-              <Button id="btn_cancel" taborder="17" text="담당취소" bottom="196" right="216" width="72" height="24" cssclass="btn_WF_process" onclick="fn_cancel_onclick" tooltiptext="담당 취소 → 접수 상태로 (담당자 · 관리자)"/>
-              <Button id="btn_take" taborder="16" text="담당하기" bottom="196" right="292" width="72" height="24" cssclass="btn_WF_process" onclick="fn_take_onclick" tooltiptext="이 요청을 내가 개발 (담당자 = 나, 처리중)"/>
-              <Static id="sta_plan_date" taborder="21" text="완료예정일" left="10" bottom="166" width="80" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF"/>
-              <Calendar id="cal_plan_date" taborder="22" left="95" bottom="166" width="130" height="24" dateformat="yyyy-MM-dd" cssclass="font_WF"/>
-              <Static id="sta_proc_info" taborder="23" text="" left="235" bottom="166" right="12" height="24" verticalAlign="middle" cssclass="font_WF_titleCnt"/>
-              <Static id="sta_process_content" taborder="24" text="처리내용" left="10" bottom="136" width="80" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF"/>
-              <TextArea id="txa_process_content" taborder="25" left="95" right="12" bottom="32" height="128" maxlength="4000" lengthunit="utf8" wordWrap="char" scrollbartype="auto" cssclass="font_WF" displaynulltext="처리 결과 · 반려 사유 (담당자 · 관리자 입력)"/>
-              <Static id="sta_writer" taborder="26" text="" left="95" bottom="6" right="12" height="22" verticalAlign="middle" cssclass="font_WF_titleCnt"/>
+              <WebBrowser id="web_req_content" taborder="10" left="95" top="94" right="12" bottom="336" border="1px solid #B9C3D0"/>
+              <Static id="sta_file" taborder="11" text="첨부파일" left="10" bottom="306" width="80" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF"/>
+              <Static id="sta_file_hint" taborder="12" text="" left="95" bottom="306" right="290" height="24" verticalAlign="middle" cssclass="font_WF_titleCnt"/>
+              <Button id="btn_fileDown" taborder="15" text="내려받기" bottom="306" height="24" right="12" width="90" onclick="fn_fileDown" tooltiptext="체크한 첨부파일 내려받기 (여러 개는 zip 1개, 체크가 없으면 선택한 파일, 저장된 파일만)" cssclass="btn_WF_searchClear"/>
+              <Button id="btn_fileDel" taborder="14" text="파일삭제" bottom="306" height="24" right="btn_fileDown:2" width="90" onclick="fn_fileDel" tooltiptext="체크한 첨부파일을 목록에서 빼기 (체크가 없으면 선택한 파일, 저장해야 반영)" cssclass="btn_WF_delRow"/>
+              <Button id="btn_fileAdd" taborder="13" text="파일추가" bottom="306" height="24" right="btn_fileDel:2" width="90" onclick="fn_fileAdd" tooltiptext="첨부할 파일 선택 (여러 개 가능, 저장하면 올림)" cssclass="btn_WF_addRow"/>
+              <Grid id="grd_file" taborder="16" left="95" right="12" bottom="206" height="96" binddataset="ds_file" selecttype="row" autoenter="none" autofittype="none" cssclass="font_WF_grid" oncelldblclick="fn_grd_file_oncelldblclick" onheadclick="fn_grd_file_onheadclick" nodatatext="첨부파일이 없습니다.">
+                <Formats>
+                  <Format id="default">
+                    <Columns>
+                      <Column size="36"/>
+                      <Column size="30"/>
+                      <Column size="250"/>
+                      <Column size="80"/>
+                      <Column size="56"/>
+                    </Columns>
+                    <Rows>
+                      <Row size="24" band="head"/>
+                      <Row size="24"/>
+                    </Rows>
+                    <Band id="head">
+                      <Cell text="No"/>
+                      <Cell col="1" text="N" edittype="checkbox" displaytype="checkboxcontrol" checkboxtruevalue="Y" checkboxfalsevalue="N"/>
+                      <Cell col="2" text="파일명"/>
+                      <Cell col="3" text="크기"/>
+                      <Cell col="4" text="상태"/>
+                    </Band>
+                    <Band id="body">
+                      <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNewNo' : ''" text="expr:currow+1" edittype="none" textAlign="center"/>
+                      <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="1" text="bind:CHK" displaytype="checkboxcontrol" edittype="checkbox" textAlign="center" checkboxtruevalue="Y" checkboxfalsevalue="N"/>
+                      <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="2" text="bind:FILE_NM" edittype="none" textAlign="left" tooltiptext="bind:FILE_NM"/>
+                      <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="3" text="bind:FILE_SIZE_TXT" edittype="none" textAlign="right"/>
+                      <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="4" text="expr:dataset.getRowType(currow) == 2 ? '추가' : '저장'" edittype="none" textAlign="center"/>
+                    </Band>
+                  </Format>
+                </Formats>
+              </Grid>
+              <Static id="sta_req_user" taborder="17" text="요청자" left="10" bottom="176" width="80" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF"/>
+              <Static id="sta_req_user_val" taborder="18" text="" left="95" bottom="176" right="12" height="24" verticalAlign="middle" cssclass="font_WF"/>
+              <Static id="sta_proc_line" taborder="19" text="" left="10" right="12" bottom="170" height="1" background="#D5DEEA"/>
+              <Static id="sta_status_cd" taborder="20" text="처리상태" left="10" bottom="138" width="80" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF"/>
+              <Static id="sta_status_val" taborder="21" text="" left="95" bottom="138" width="70" height="24" verticalAlign="middle" cssclass="font_WF"/>
+              <Button id="btn_reopen" taborder="26" text="다시 열기" bottom="138" right="12" width="72" height="24" cssclass="btn_WF_process" onclick="fn_reopen_onclick" tooltiptext="완료 · 반려 요청을 다시 처리 상태로 (관리자)"/>
+              <Button id="btn_reject" taborder="25" text="반려" bottom="138" right="88" width="60" height="24" cssclass="btn_WF_process" onclick="fn_reject_onclick" tooltiptext="요청 반려 (관리자, 처리내용에 사유 입력)"/>
+              <Button id="btn_complete" taborder="24" text="완료" bottom="138" right="152" width="60" height="24" cssclass="btn_WF_process" onclick="fn_complete_onclick" tooltiptext="개발 완료 처리 (담당자 · 관리자)"/>
+              <Button id="btn_cancel" taborder="23" text="담당취소" bottom="138" right="216" width="72" height="24" cssclass="btn_WF_process" onclick="fn_cancel_onclick" tooltiptext="담당 취소 → 접수 상태로 (담당자 · 관리자)"/>
+              <Button id="btn_take" taborder="22" text="담당하기" bottom="138" right="292" width="72" height="24" cssclass="btn_WF_process" onclick="fn_take_onclick" tooltiptext="이 요청을 내가 개발 (담당자 = 나, 처리중)"/>
+              <Static id="sta_plan_date" taborder="27" text="완료예정일" left="10" bottom="110" width="80" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF"/>
+              <Calendar id="cal_plan_date" taborder="28" left="95" bottom="110" width="130" height="24" dateformat="yyyy-MM-dd" cssclass="font_WF"/>
+              <Static id="sta_proc_info" taborder="29" text="" left="235" bottom="110" right="12" height="24" verticalAlign="middle" cssclass="font_WF_titleCnt"/>
+              <Static id="sta_process_content" taborder="30" text="처리내용" left="10" bottom="80" width="80" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF"/>
+              <TextArea id="txa_process_content" taborder="31" left="95" right="12" bottom="32" height="72" maxlength="4000" lengthunit="utf8" wordWrap="char" scrollbartype="auto" cssclass="font_WF" displaynulltext="처리 결과 · 반려 사유 (담당자 · 관리자 입력)"/>
+              <Static id="sta_writer" taborder="32" text="" left="95" bottom="6" right="12" height="22" verticalAlign="middle" cssclass="font_WF_titleCnt"/>
             </Layout>
           </Layouts>
         </Div>
@@ -151,12 +187,17 @@
  *                   - 상태 · 담당자 · 완료일은 처리 버튼으로만 바뀜 (processRequest.do)
  *                   - 홈 화면 수정사항 요청 카드 : 관리자 전체 · 그 외 내 요청 (더보기 · 더블클릭 → 이 화면)
  *                   - 서버에서 한 번 더 확인 : 권한 · 상태 (JM-ALT-10380 · 10400), 필수 (JM-ERR-10060)
+ *                   - 요청내용 : 글 + 이미지 편집기 (webapp/editor/besEditor.html, Ctrl+V 로 캡처 이미지 붙여넣기)
+ *                   - 첨부파일 : 공지사항등록과 같은 방식 (파일추가 · 파일삭제 · 내려받기, 저장 후 한 개씩 올림)
+ *                     추가 · 삭제는 요청 항목을 고칠 수 있을 때만, 내려받기는 누구나 (서버 파일 확인 후 1개 원본 · 여러 개 zip)
  *---------------------------------------------------------------------------------------
  * 변경일            변경자            변경내역
  *---------------------------------------------------------------------------------------
  * 2026-12-08        Built1            최초작성 (공지사항등록 SYS14010M 목록 · 상세 배치, 템플릿 TPL10000M 조회조건 표준)
  * 2026-12-08        Built1            처리 흐름 변경 : 개발자 [담당하기] · [완료] · [담당취소], 관리자 [반려] · [다시 열기],
  *                                     희망완료일(요청자 필수) · 완료예정일(담당자), 목록 희망완료일(지나면 붉은색), 요청범위 내 담당
+ * 2026-12-09        Built1            요청내용 편집기 (이미지 붙여넣기, WebBrowser + gfn_editorInit), 첨부파일 (com_request_file)
+ * 2026-12-09        Built1            요청 선택 시 상세 · 처리 버튼 · 요청내용이 안 바뀌던 문제 (없어진 txa_req_content 참조 오류 제거)
  ***************************************************************************************/
 
 
@@ -181,11 +222,31 @@ this.fv_required = [
      ["PROGRAM_ID" , "cbo_program_id" , "화면"]
     ,["REQ_TITLE"  , "edt_req_title"  , "제목"]
     ,["DUE_DATE"   , "cal_due_date"   , "희망완료일"]
-    ,["REQ_CONTENT", "txa_req_content", "요청내용"]
+    ,["REQ_CONTENT", "web_req_content", "요청내용"]
 ];
 
 // 요청 항목 (처리 버튼 전에 바뀌었으면 먼저 저장)
 this.fv_reqCols = ["PROGRAM_ID", "PRIORITY_CD", "REQ_TITLE", "DUE_DATE", "REQ_CONTENT"];
+
+// 요청내용 편집기 ID (gfn_editorInit), 편집기에 표시 중인 행
+this.fv_edId      = "";
+this.fv_edRow     = -1;
+
+// 첨부파일 : 고른 파일(가상 파일) · 저장 후 올릴 목록 · 실패 목록, 크기 · 형식 기준 (프로파일 REQ_FILE_MAX_MB · REQ_FILE_EXT)
+this.fv_vfiles      = {};
+this.fv_vkeySeq     = 0;
+this.fv_upQueue     = [];
+this.fv_upFail      = [];
+this.fv_upMiss      = [];
+this.fv_upReqId     = "";
+this.fv_fileReqId   = "";
+this.fv_fileLoading = false;
+this.fv_skipCheck   = false;
+this.fv_maxMb       = 10;
+this.fv_defaultExt  = "pdf,hwp,hwpx,doc,docx,xls,xlsx,ppt,pptx,txt,csv,zip,jpg,jpeg,png,gif";
+this.fv_extList     = [];
+this.fv_downReqId   = "";
+this.fv_downSeq     = "";
 
 // 처리 버튼 (오른쪽부터 보이는 버튼만 차례로 배치)
 this.fv_procBtns = ["btn_reopen", "btn_reject", "btn_complete", "btn_cancel", "btn_take"];
@@ -216,6 +277,17 @@ this.fn_init = function(obj:Form, e:nexacro.LoadEventInfo)
 
     // 그리드 컬럼 맞춤 : 제목만 늘어남
     this.gfn_gridFitCol(this.grd_request, [0, 1, 2, 4, 5, 6, 7, 8, 9]);
+    this.gfn_gridFitCol(this.div_edit.form.grd_file, [0, 1, 3, 4]);
+
+    // 요청내용 편집기 (글 + 이미지, Ctrl+V 붙여넣기)
+    this.fv_edId = this.gfn_editorInit(this.div_edit.form.web_req_content, { onchange : "fn_editor_onchange", placeholder : "바꾸고 싶은 내용 · 이유 · 위치(버튼 · 항목 이름)를 적어 주세요. 캡처한 화면은 Ctrl+V 로 붙여 넣으면 됩니다." });
+
+    // 첨부파일 기준 (프로파일 REQ_FILE_MAX_MB · REQ_FILE_EXT)
+    var nMax = parseInt(this.gfn_getProfile("REQ_FILE_MAX_MB", "10"), 10);
+    this.fv_maxMb   = (nMax >= 1 && nMax <= 20) ? nMax : 10;
+    this.fv_extList = this.fn_extList(this.gfn_getProfile("REQ_FILE_EXT", this.fv_defaultExt));
+    this.div_edit.form.sta_file_hint.set_text("파일 1개 " + this.fv_maxMb + "MB 이하");
+    this.div_edit.form.sta_file_hint.set_tooltiptext("가능한 형식 : " + this.fv_extList.join(", "));
 
     // 관리자 여부 · 요청범위 기본값
     this.fv_admin  = this.gfn_isProfileUser("REQ_ADMIN_USER_LIST");
@@ -246,7 +318,8 @@ this.fn_init = function(obj:Form, e:nexacro.LoadEventInfo)
  */
 this.fn_search = function(obj, e)
 {
-    if (this.gfn_dataSetChange(this.ds_request))
+    this.fn_flushEditor();
+    if (this.fn_isChanged())
     {
         this.gfn_msgConfirm("NM-CNF-10020", "저장하지 않은 변경사항이 있습니다. 다시 조회하시겠습니까?", function() { this.fn_searchRequest(); });   // 저장하지 않은 변경사항이 있습니다. 다시 조회하시겠습니까?
         return;
@@ -291,6 +364,7 @@ this.fn_new = function(obj, e)
 
     this.gfn_setRowCount(this.ds_request, this.div_title.form.sta_titleCnt);
     this.fn_setEdit();
+    this.fn_showContent();
     this.div_edit.form.cbo_program_id.setFocus();
 };
 
@@ -302,7 +376,15 @@ this.fn_new = function(obj, e)
  */
 this.fn_save = function(obj, e)
 {
-    if (!this.gfn_dataSetChange(this.ds_request))
+    // 편집기에서 방금 입력한 내용까지 반영, 이미지 올리는 중이면 기다림
+    this.fn_flushEditor();
+    if (this.gfn_editorUploading(this.fv_edId))
+    {
+        this.gfn_msgBox("NM-ALT-10660");   // 이미지를 올리는 중입니다. 잠시 뒤 다시 저장해 주세요.
+        return;
+    }
+
+    if (!this.fn_isChanged())
     {
         this.gfn_msgBox("NM-ALT-10020");   // 변경된 데이터가 존재하지 않습니다.
         return;
@@ -329,6 +411,8 @@ this.fn_delete = function(obj, e)
         this.ds_request.deleteRow(nRow);
         this.gfn_setRowCount(this.ds_request, this.div_title.form.sta_titleCnt);
         this.fn_setEdit();
+        this.fn_showContent();
+        this.fn_searchFile();
         return;
     }
 
@@ -357,6 +441,8 @@ this.fn_delete = function(obj, e)
  */
 this.fn_callBack = function(sSvcID, nErrCd, sErrMsg)
 {
+    if (sSvcID == "selectRequestFileList") this.fv_fileLoading = false;
+
     if (nErrCd < 0)
     {
         this.gfn_msgBox("NM-ERR-10030", [sErrMsg]);   // 처리 중 오류가 발생했습니다. {1}
@@ -368,13 +454,22 @@ this.fn_callBack = function(sSvcID, nErrCd, sErrMsg)
         case "selectRequestList":
             this.gfn_gridSearchAfter(this.grd_request, this.div_title.form.sta_titleCnt, false);
 
+            this.fv_skipCheck = true;
             if (!this.gfn_isNull(this.fv_keepId))
             {
                 var nRow = this.ds_request.findRow("REQ_ID", this.fv_keepId);
                 if (nRow >= 0) this.ds_request.set_rowposition(nRow);
                 this.fv_keepId = "";
             }
+            this.fv_skipCheck = false;
+
             this.fn_setEdit();
+            this.fn_showContent();
+            this.fn_searchFile();
+            break;
+
+        case "selectRequestFileList":
+            this.gfn_gridCheckReset(this.div_edit.form.grd_file);
             break;
 
         case "processRequest":
@@ -383,15 +478,7 @@ this.fn_callBack = function(sSvcID, nErrCd, sErrMsg)
             break;
 
         case "saveRequest":
-            if (!this.gfn_isNull(this.fv_saveClientKey))
-            {
-                var nSave = this.ds_saveResult.findRow("CLIENT_KEY", this.fv_saveClientKey);
-                if (nSave >= 0) this.fv_keepId = String(this.ds_saveResult.getColumn(nSave, "REQ_ID"));
-            }
-            this.fv_saveClientKey = "";
-
-            this.gfn_msgBox("NM-ALT-10000");   // 정상적으로 저장 되었습니다.
-            this.fn_searchRequest();
+            this.fn_afterSave();
             break;
     }
 };
@@ -431,8 +518,21 @@ this.fn_saveRequest = function()
         else if (this.gfn_isNull(this.fv_keepId))                        this.fv_keepId = String(this.ds_request.getColumn(nRow, "REQ_ID") || "");
     }
 
+    // 첨부를 올릴 요청 (신규는 저장 후 CLIENT_KEY 로 REQ_ID 를 찾음) · 추가한 첨부 (저장 후 올림)
+    this.fv_upReqId = (nRow >= 0 && this.ds_request.getRowType(nRow) != Dataset.ROWTYPE_INSERT) ? String(this.ds_request.getColumn(nRow, "REQ_ID") || "") : "";
+    this.fv_upQueue = [];
+    this.fv_upMiss  = [];
+    for (var i = 0; i < this.ds_file.rowcount; i++)
+    {
+        if (this.ds_file.getRowType(i) != Dataset.ROWTYPE_INSERT) continue;
+
+        var objV = this.fv_vfiles[this.ds_file.getColumn(i, "VKEY")];
+        if (objV) this.fv_upQueue.push({ vfile : objV, name : this.ds_file.getColumn(i, "FILE_NM") });
+        else      this.fv_upMiss.push(this.ds_file.getColumn(i, "FILE_NM"));
+    }
+
     this.ds_saveResult.clearData();
-    this.gfn_transaction("saveRequest", this.fv_svcUrl + "saveRequest.do", "inRequest=ds_request:U", "ds_saveResult=outSaveRequest", "", "fn_callBack");
+    this.gfn_transaction("saveRequest", this.fv_svcUrl + "saveRequest.do", "inRequest=ds_request:U inFile=ds_file:U", "ds_saveResult=outSaveRequest", "", "fn_callBack");
 };
 
 
@@ -456,7 +556,8 @@ this.fn_validate = function()
 
             this.ds_request.set_rowposition(r);
             this.gfn_msgBox("NM-ALT-10010", [arr[2]]);   // {1} 항목은 필수입니다.
-            this.div_edit.form[arr[1]].setFocus();
+            if (arr[0] == "REQ_CONTENT") this.gfn_editorFocus(this.fv_edId);
+            else                         this.div_edit.form[arr[1]].setFocus();
             return false;
         }
     }
@@ -520,9 +621,13 @@ this.fn_setEdit = function()
     objF.cbo_priority_cd.set_readonly(!bEdit);
     objF.edt_req_title.set_readonly(!bEdit);
     objF.cal_due_date.set_readonly(!bEdit);
-    objF.txa_req_content.set_readonly(!bEdit);
+    // 요청내용 편집기 읽기 전용은 fn_showContent (gfn_editorSetHtml) 에서
 
     objF.cal_plan_date.set_readonly(!bProc);
+
+    // 첨부 : 추가 · 삭제는 요청 항목을 고칠 수 있을 때, 내려받기는 누구나
+    objF.btn_fileAdd.set_enable(bRow && bEdit);
+    objF.btn_fileDel.set_enable(bRow && bEdit);
     objF.txa_process_content.set_readonly(!bProc);
 
     // 처리 버튼
@@ -587,6 +692,14 @@ this.fn_process = function(sAction, sMsgNum, sMsgTxt)
     var nRow = this.ds_request.rowposition;
     if (nRow < 0 || this.ds_request.getRowType(nRow) == Dataset.ROWTYPE_INSERT) return;
 
+    // 편집기 내용 반영, 첨부 변경이 있으면 먼저 저장
+    this.fn_flushEditor();
+    if (this.fn_isFileChanged() || this.gfn_editorUploading(this.fv_edId))
+    {
+        this.gfn_msgBox("NM-ALT-10500");   // 저장하지 않은 변경사항이 있습니다. 먼저 저장해 주세요.
+        return;
+    }
+
     // 다른 행 변경 · 이 행의 요청 항목 변경 확인
     for (var r = 0; r < this.ds_request.rowcount; r++)
     {
@@ -632,6 +745,302 @@ this.fn_process = function(sAction, sMsgNum, sMsgTxt)
 
 
 /**
+ * @description  저장 후 : 추가한 첨부를 한 개씩 올림 (신규 요청은 서버가 돌려준 REQ_ID) → 끝나면 안내 · 재조회
+ */
+this.fn_afterSave = function()
+{
+    var sId = this.fv_upReqId;
+    if (this.gfn_isNull(sId) && !this.gfn_isNull(this.fv_saveClientKey))
+    {
+        var nSave = this.ds_saveResult.findRow("CLIENT_KEY", this.fv_saveClientKey);
+        if (nSave >= 0) sId = String(this.ds_saveResult.getColumn(nSave, "REQ_ID"));
+    }
+    this.fv_saveClientKey = "";
+    this.fv_upReqId = sId || "";
+    if (!this.gfn_isNull(this.fv_upReqId) && this.gfn_isNull(this.fv_keepId)) this.fv_keepId = this.fv_upReqId;
+
+    this.fv_upFail = (this.fv_upMiss || []).slice();
+    this.fv_upMiss = [];
+
+    if (this.fv_upQueue.length > 0 && this.gfn_isNull(this.fv_upReqId))
+    {
+        for (var i = 0; i < this.fv_upQueue.length; i++) this.fv_upFail.push(this.fv_upQueue[i].name);
+        this.fv_upQueue = [];
+    }
+    this.fn_uploadNext();
+};
+
+
+/**
+ * @description  첨부 한 개 올리기 (FileUpTransfer → saveRequestFile.do), 없으면 마무리
+ */
+this.fn_uploadNext = function()
+{
+    if (this.fv_upQueue.length == 0)
+    {
+        this.fn_finishSave();
+        return;
+    }
+
+    var objItem = this.fv_upQueue[0];
+
+    this.fut_file.clearFileList();
+    this.fut_file.clearPostDataList();
+    this.fut_file.addFile("file", objItem.vfile);
+    this.fut_file.setPostData("REQ_ID", this.fv_upReqId);
+    this.fut_file.upload(this.fv_svcUrl + "saveRequestFile.do");
+};
+
+
+/**
+ * @description  저장 마무리 : 안내 (첨부 실패가 있으면 NM-ALT-10630) → 재조회 (저장한 요청 다시 선택)
+ */
+this.fn_finishSave = function()
+{
+    this.fv_upQueue = [];
+    this.fv_upReqId = "";
+    this.fv_vfiles  = {};
+
+    if (this.fv_upFail.length > 0) this.gfn_msgBox("NM-ALT-10630", [this.fv_upFail.length, this.fv_upFail.join(", ")]);   // 요청은 저장했지만 첨부파일 {1}개를 올리지 못했습니다. {2}
+    else                           this.gfn_msgBox("NM-ALT-10000");                                                      // 정상적으로 저장 되었습니다.
+    this.fv_upFail = [];
+
+    this.ds_file.clearData();
+    this.fn_searchRequest();
+};
+
+
+/**
+ * @description  선택한 요청 내용을 편집기에 표시 (행 이동 · 조회 · 신규 · 삭제 후), 고칠 수 없으면 읽기 전용
+ */
+this.fn_showContent = function()
+{
+    var nRow = this.ds_request.rowposition;
+    this.fv_edRow = nRow;
+    this.gfn_editorSetHtml(this.fv_edId, nRow < 0 ? "" : this.ds_request.getColumn(nRow, "REQ_CONTENT"), nRow < 0 || !this.fn_canEdit(nRow));
+};
+
+
+/**
+ * @description  편집기 내용 변경 → 표시 중인 행 REQ_CONTENT (0.3초 모아서)
+ * @param        {sId : String} 편집기 ID  {sHtml : String} 내용
+ */
+this.fn_editor_onchange = function(sId, sHtml)
+{
+    var nRow = this.fv_edRow;
+    if (sId != this.fv_edId || nRow < 0 || nRow >= this.ds_request.rowcount || !this.fn_canEdit(nRow)) return;
+
+    if (String(this.ds_request.getColumn(nRow, "REQ_CONTENT") || "") != String(sHtml || "")) this.ds_request.setColumn(nRow, "REQ_CONTENT", sHtml);
+};
+
+
+/**
+ * @description  편집기에서 방금 입력한 내용(0.3초 모으기 전)까지 Dataset 에 반영 (저장 · 처리 · 행 이동 전)
+ */
+this.fn_flushEditor = function()
+{
+    var sHtml = this.gfn_editorGetHtml(this.fv_edId);
+    if (sHtml != null) this.fn_editor_onchange(this.fv_edId, sHtml);
+};
+
+
+/**
+ * @description  변경 여부 : 요청 · 첨부
+ */
+this.fn_isChanged = function()
+{
+    return this.gfn_dataSetChange(this.ds_request) || this.fn_isFileChanged();
+};
+
+this.fn_isFileChanged = function()
+{
+    if (this.ds_file.getDeletedRowCount() > 0) return true;
+    for (var i = 0; i < this.ds_file.rowcount; i++)
+    {
+        if (this.ds_file.getRowType(i) == Dataset.ROWTYPE_INSERT) return true;
+    }
+    return false;
+};
+
+
+/**
+ * @description  선택한 요청의 첨부 목록 조회 (저장된 요청만)
+ */
+this.fn_searchFile = function()
+{
+    var nRow = this.ds_request.rowposition;
+    var sId  = (nRow < 0 || this.ds_request.getRowType(nRow) == Dataset.ROWTYPE_INSERT) ? "" : String(this.ds_request.getColumn(nRow, "REQ_ID") || "");
+
+    if (this.fv_fileLoading && sId == this.fv_fileReqId) return;
+
+    this.ds_file.clearData();
+    this.fv_vfiles = {};
+    this.gfn_gridCheckReset(this.div_edit.form.grd_file);
+    this.fv_fileReqId = sId;
+
+    if (this.gfn_isNull(sId)) return;
+
+    this.fv_fileLoading = true;
+    this.ds_fileSearch.clearData();
+    this.ds_fileSearch.setColumn(this.ds_fileSearch.addRow(), "REQ_ID", sId);
+
+    this.gfn_transaction("selectRequestFileList", this.fv_svcUrl + "selectRequestFileList.do", "inSearch=ds_fileSearch", "ds_file=outSelectRequestFileList", "", "fn_callBack");
+};
+
+
+/**
+ * @description  파일추가 : 파일 선택 창 (여러 개)
+ * @event        div_edit.btn_fileAdd : onclick
+ */
+this.fn_fileAdd = function(obj, e)
+{
+    if (this.ds_request.rowposition < 0 || !this.fn_canEdit(this.ds_request.rowposition)) return;
+    this.fdlg_file.open("첨부파일 선택", FileDialog.MULTILOAD);
+};
+
+
+/**
+ * @description  파일삭제 : 체크한 파일 (없으면 선택한 파일) 목록에서 빼기 (저장해야 반영)
+ * @event        div_edit.btn_fileDel : onclick
+ */
+this.fn_fileDel = function(obj, e)
+{
+    var arrRow = this.fn_fileRows();
+    if (arrRow.length == 0)
+    {
+        this.gfn_msgBox("NM-ALT-10440");   // 첨부파일을 선택해 주세요.
+        return;
+    }
+    for (var i = arrRow.length - 1; i >= 0; i--)
+    {
+        var sKey = this.ds_file.getColumn(arrRow[i], "VKEY");
+        if (!this.gfn_isNull(sKey)) delete this.fv_vfiles[sKey];
+        this.ds_file.deleteRow(arrRow[i]);
+    }
+    this.gfn_gridCheckReset(this.div_edit.form.grd_file);
+};
+
+
+/**
+ * @description  내려받기 : 체크한 파일 (없으면 선택한 파일)
+ * @event        div_edit.btn_fileDown : onclick
+ */
+this.fn_fileDown = function(obj, e)
+{
+    var arrRow = this.fn_fileRows();
+    if (arrRow.length == 0)
+    {
+        this.gfn_msgBox("NM-ALT-10440");   // 첨부파일을 선택해 주세요.
+        return;
+    }
+    this.fn_downloadFile(arrRow);
+};
+
+this.fn_fileRows = function()
+{
+    var arrRow = [];
+    for (var i = 0; i < this.ds_file.rowcount; i++)
+    {
+        if (this.ds_file.getColumn(i, "CHK") == "Y") arrRow.push(i);
+    }
+    if (arrRow.length == 0 && this.ds_file.rowposition >= 0) arrRow.push(this.ds_file.rowposition);
+    return arrRow;
+};
+
+
+/**
+ * @description  첨부 내려받기 : 서버 파일 확인 (checkRequestFile.do) → 내려받기 (1개 원본 · 여러 개 zip)
+ *               저장하지 않은 파일은 NM-ALT-10450, 서버에 없는 파일은 NM-ALT-10520
+ */
+this.fn_downloadFile = function(arrRow)
+{
+    var arrSeq = [];
+    for (var i = 0; i < arrRow.length; i++)
+    {
+        var sSeq = this.ds_file.getColumn(arrRow[i], "FILE_SEQ");
+        if (this.ds_file.getRowType(arrRow[i]) == Dataset.ROWTYPE_INSERT || this.gfn_isNull(sSeq))
+        {
+            this.gfn_msgBox("NM-ALT-10450");   // 저장하지 않은 첨부파일은 내려받을 수 없습니다. 저장한 뒤 내려받아 주세요.
+            return;
+        }
+        arrSeq.push(String(sSeq));
+    }
+
+    this.fv_downReqId = String(this.ds_file.getColumn(arrRow[0], "REQ_ID"));
+    this.fv_downSeq   = arrSeq.join(",");
+
+    this.ds_fileChk.clearData();
+    this.ds_fileChk.addRow();
+    this.ds_fileChk.setColumn(0, "REQ_ID"  , this.fv_downReqId);
+    this.ds_fileChk.setColumn(0, "FILE_SEQ", this.fv_downSeq);
+
+    this.gfn_transaction("checkRequestFile", this.fv_svcUrl + "checkRequestFile.do", "inSearch=ds_fileChk", "ds_fileMissing=outMissingFileList", "", "fn_checkFileCallback");
+};
+
+this.fn_checkFileCallback = function(sSvcID, nErrCd, sErrMsg)
+{
+    if (nErrCd < 0)
+    {
+        this.gfn_msgBox("NM-ERR-10030", [sErrMsg]);   // 처리 중 오류가 발생했습니다. {1}
+        return;
+    }
+
+    var nMiss = this.ds_fileMissing.rowcount;
+    if (nMiss > 0)
+    {
+        var arrNm = [];
+        for (var i = 0; i < nMiss && i < 3; i++) arrNm.push(this.ds_fileMissing.getColumn(i, "FILE_NM"));
+        this.gfn_msgBox("NM-ALT-10520", [arrNm.join(", ") + (nMiss > 3 ? " 외 " + (nMiss - 3) + "건" : "")]);   // 서버에서 첨부파일을 찾을 수 없습니다. ({1}) ...
+        return;
+    }
+
+    this.fdt_file.clearPostDataList();
+    this.fdt_file.setPostData("REQ_ID"  , this.fv_downReqId);
+    this.fdt_file.setPostData("FILE_SEQ", this.fv_downSeq);
+    this.fdt_file.download(this.fv_svcUrl + "downloadRequestFile.do");
+};
+
+this.fn_sizeText = function(vSize)
+{
+    var n = parseFloat(vSize);
+    if (isNaN(n) || n < 0) return "";
+    if (n < 1024)          return n + " B";
+    if (n < 1024 * 1024)   return (Math.round(n / 1024 * 10) / 10) + " KB";
+    return (Math.round(n / 1024 / 1024 * 10) / 10) + " MB";
+};
+
+this.fn_extList = function(sList)
+{
+    var arr = String(sList || "").split(",");
+    var out = [];
+    for (var i = 0; i < arr.length; i++)
+    {
+        var s = String(arr[i]).trim().replace(/^\*?\./, "").toLowerCase();
+        if (s != "" && out.indexOf(s) < 0) out.push(s);
+    }
+    return out;
+};
+
+this.fn_fileExt = function(sName)
+{
+    var s = String(sName || "");
+    var n = s.lastIndexOf(".");
+    return (n < 0 || n == s.length - 1) ? "" : s.substring(n + 1).toLowerCase();
+};
+
+this.fn_vfileSize = function(objV)
+{
+    try
+    {
+        if (objV._handle && objV._handle.size >= 0) return objV._handle.size;
+        if (objV.size >= 0) return objV.size;
+    }
+    catch (ex) {}
+    return -1;
+};
+
+
+/**
  * @description  코드명 찾기 (콤보 Dataset CODE → CODE_NM)
  */
 this.fn_codeNm = function(objDs, sCode)
@@ -655,12 +1064,129 @@ this.fn_today = function()
  * 8. 이벤트
  ***************************************************************************************/
 /**
+ * @description  요청 행 이동 전 : 편집기 내용 반영, 첨부 변경이 있으면 확인 (이동하면 추가 · 삭제한 첨부는 없어짐)
+ * @event        ds_request : canrowposchange
+ */
+this.fn_ds_request_canrowposchange = function(obj, e)
+{
+    if (this.fv_skipCheck) return true;
+
+    this.fn_flushEditor();
+    if (e.newrow < 0 || !this.fn_isFileChanged()) return true;
+
+    var nNext = e.newrow;
+    this.gfn_msgConfirm("NM-CNF-10060", "변경사항이 존재합니다. 계속하시겠습니까?", function()   // 변경사항이 존재합니다. 계속하시겠습니까?
+    {
+        this.ds_file.clearData();
+        this.fv_vfiles = {};
+        this.fv_skipCheck = true;
+        this.ds_request.set_rowposition(nNext);
+        this.fv_skipCheck = false;
+    });
+    return false;
+};
+
+
+/**
+ * @description  첨부 파일 선택 창 닫힘 : 형식 · 크기 확인 후 목록에 추가 (저장하면 올림)
+ * @event        fdlg_file : onclose
+ */
+this.fn_fdlg_file_onclose = function(obj, e)
+{
+    var arrFile = e.virtualfiles;
+    if (!arrFile || arrFile.length == 0) return;
+
+    // 첨부 목록을 조회하면 ds_file 컬럼이 서버 결과로 바뀌어 VKEY 가 없어짐 → 없으면 다시 추가
+    if (this.ds_file.getColumnInfo("VKEY") == null) this.ds_file.addColumn("VKEY", "STRING", 20);
+
+    var arrBadExt  = [];
+    var arrBigSize = [];
+    for (var i = 0; i < arrFile.length; i++)
+    {
+        var objV  = arrFile[i];
+        var sName = String(objV.filename || objV.name || "");
+        var nSize = this.fn_vfileSize(objV);
+
+        if (this.fv_extList.indexOf(this.fn_fileExt(sName)) < 0) { arrBadExt.push(sName);  continue; }
+        if (nSize > this.fv_maxMb * 1024 * 1024)                 { arrBigSize.push(sName); continue; }
+
+        var bDup = false;
+        for (var k = 0; k < this.ds_file.rowcount; k++)
+        {
+            if (this.ds_file.getRowType(k) == Dataset.ROWTYPE_INSERT && this.ds_file.getColumn(k, "FILE_NM") == sName && String(this.ds_file.getColumn(k, "FILE_SIZE")) == String(nSize)) { bDup = true; break; }
+        }
+        if (bDup) continue;
+
+        var sKey = "V" + (++this.fv_vkeySeq);
+        this.fv_vfiles[sKey] = objV;
+
+        var nRow = this.ds_file.addRow();
+        this.ds_file.setColumn(nRow, "REQ_ID"       , this.fv_fileReqId);
+        this.ds_file.setColumn(nRow, "FILE_NM"      , sName);
+        this.ds_file.setColumn(nRow, "FILE_SIZE"    , nSize >= 0 ? nSize : null);
+        this.ds_file.setColumn(nRow, "FILE_SIZE_TXT", this.fn_sizeText(nSize));
+        this.ds_file.setColumn(nRow, "VKEY"         , sKey);
+    }
+
+    if (arrBadExt.length > 0)       this.gfn_msgBox("NM-ALT-10410", [arrBadExt.join(", "), this.fv_extList.join(", ")]);   // 올릴 수 없는 파일 형식입니다. ({1}) 가능한 형식 : {2}
+    else if (arrBigSize.length > 0) this.gfn_msgBox("NM-ALT-10400", [this.fv_maxMb, arrBigSize.join(", ")]);              // 첨부파일은 {1}MB 이하만 올릴 수 있습니다. ({2})
+};
+
+
+/**
+ * @description  첨부 올리기 결과 (HTTP 200 이어도 서버 오류 ErrorCode < 0 이면 실패)
+ * @event        fut_file : onsuccess · onerror
+ */
+this.fn_fut_file_onsuccess = function(obj, e)
+{
+    var nErr = parseInt(e.errorcode, 10);
+    if (!isNaN(nErr) && nErr < 0)
+    {
+        this.fn_fut_file_onerror(obj, e);
+        return;
+    }
+    this.fv_upQueue.shift();
+    this.fn_uploadNext();
+};
+
+this.fn_fut_file_onerror = function(obj, e)
+{
+    var objItem = this.fv_upQueue.shift();
+    var sMsg    = String(e.errormsg || e.statuscode || "").replace(/\s+/g, " ").trim();
+
+    if (objItem) this.fv_upFail.push(objItem.name + (sMsg == "" ? "" : " : " + sMsg));
+    this.fn_uploadNext();
+};
+
+this.fn_fdt_file_onerror = function(obj, e)
+{
+    this.gfn_msgBox("NM-ERR-10030", [String(e.errormsg || e.statuscode || "")]);   // 처리 중 오류가 발생했습니다. {1}
+};
+
+
+/**
+ * @description  첨부 더블클릭 : 내려받기 (체크 칸 제외), 머리글 체크 : 전체 선택 · 해제
+ */
+this.fn_grd_file_oncelldblclick = function(obj, e)
+{
+    if (e.row >= 0 && e.cell != 1) this.fn_downloadFile([e.row]);
+};
+
+this.fn_grd_file_onheadclick = function(obj, e)
+{
+    this.gfn_gridCheckAll(obj, e);
+};
+
+
+/**
  * @description  요청 행 이동 : 상세 입력 영역 갱신
  * @event        ds_request : onrowposchanged
  */
 this.fn_ds_request_onrowposchanged = function(obj, e)
 {
     this.fn_setEdit();
+    this.fn_showContent();
+    this.fn_searchFile();
 };
 
 
@@ -721,7 +1247,7 @@ this.fn_search_onkeyup = function(obj, e)
           <Row/>
         </Rows>
       </Dataset>
-      <Dataset id="ds_request" onrowposchanged="fn_ds_request_onrowposchanged" oncolumnchanged="fn_ds_request_oncolumnchanged">
+      <Dataset id="ds_request" canrowposchange="fn_ds_request_canrowposchange" onrowposchanged="fn_ds_request_onrowposchanged" oncolumnchanged="fn_ds_request_oncolumnchanged">
         <ColumnInfo>
           <Column id="REQ_ID" type="STRING" size="20"/>
           <Column id="CLIENT_KEY" type="STRING" size="50"/>
@@ -729,7 +1255,7 @@ this.fn_search_onkeyup = function(obj, e)
           <Column id="PROGRAM_ID" type="STRING" size="20"/>
           <Column id="PROGRAM_NM" type="STRING" size="100"/>
           <Column id="REQ_TITLE" type="STRING" size="300"/>
-          <Column id="REQ_CONTENT" type="STRING" size="4000"/>
+          <Column id="REQ_CONTENT" type="STRING" size="1000000"/>
           <Column id="PRIORITY_CD" type="STRING" size="10"/>
           <Column id="PRIORITY_NM" type="STRING" size="50"/>
           <Column id="REQ_USER_ID" type="STRING" size="50"/>
@@ -743,6 +1269,7 @@ this.fn_search_onkeyup = function(obj, e)
           <Column id="PLAN_DATE" type="STRING" size="8"/>
           <Column id="TAKE_DATE" type="STRING" size="20"/>
           <Column id="DELAY_YN" type="STRING" size="1"/>
+          <Column id="FILE_CNT" type="INT" size="10"/>
           <Column id="HANDLER_USER_NM" type="STRING" size="100"/>
           <Column id="PROCESS_CONTENT" type="STRING" size="4000"/>
           <Column id="COMPLETE_DATE" type="STRING" size="10"/>
@@ -837,12 +1364,44 @@ this.fn_search_onkeyup = function(obj, e)
           </Row>
         </Rows>
       </Dataset>
+      <Dataset id="ds_fileSearch">
+        <ColumnInfo>
+          <Column id="REQ_ID" type="STRING" size="20"/>
+        </ColumnInfo>
+      </Dataset>
+      <Dataset id="ds_file">
+        <ColumnInfo>
+          <Column id="CHK" type="STRING" size="1"/>
+          <Column id="REQ_ID" type="STRING" size="20"/>
+          <Column id="FILE_SEQ" type="STRING" size="10"/>
+          <Column id="FILE_NM" type="STRING" size="300"/>
+          <Column id="FILE_SIZE" type="BIGDECIMAL" size="20"/>
+          <Column id="FILE_SIZE_TXT" type="STRING" size="30"/>
+          <Column id="VKEY" type="STRING" size="20"/>
+          <Column id="CREATE_BY" type="STRING" size="50"/>
+          <Column id="CREATE_DATE" type="STRING" size="20"/>
+        </ColumnInfo>
+      </Dataset>
+      <Dataset id="ds_fileChk">
+        <ColumnInfo>
+          <Column id="REQ_ID" type="STRING" size="20"/>
+          <Column id="FILE_SEQ" type="STRING" size="2000"/>
+        </ColumnInfo>
+      </Dataset>
+      <Dataset id="ds_fileMissing">
+        <ColumnInfo>
+          <Column id="FILE_SEQ" type="STRING" size="20"/>
+          <Column id="FILE_NM" type="STRING" size="500"/>
+        </ColumnInfo>
+      </Dataset>
+      <FileDialog id="fdlg_file" onclose="fn_fdlg_file_onclose"/>
+      <FileUpTransfer id="fut_file" onsuccess="fn_fut_file_onsuccess" onerror="fn_fut_file_onerror"/>
+      <FileDownTransfer id="fdt_file" onerror="fn_fdt_file_onerror"/>
     </Objects>
     <Bind>
       <BindItem id="item0" compid="div_edit.form.cbo_program_id" propid="value" datasetid="ds_request" columnid="PROGRAM_ID"/>
       <BindItem id="item1" compid="div_edit.form.cbo_priority_cd" propid="value" datasetid="ds_request" columnid="PRIORITY_CD"/>
       <BindItem id="item2" compid="div_edit.form.edt_req_title" propid="value" datasetid="ds_request" columnid="REQ_TITLE"/>
-      <BindItem id="item3" compid="div_edit.form.txa_req_content" propid="value" datasetid="ds_request" columnid="REQ_CONTENT"/>
       <BindItem id="item4" compid="div_edit.form.sta_status_val" propid="text" datasetid="ds_request" columnid="STATUS_NM"/>
       <BindItem id="item6" compid="div_edit.form.cal_due_date" propid="value" datasetid="ds_request" columnid="DUE_DATE"/>
       <BindItem id="item7" compid="div_edit.form.cal_plan_date" propid="value" datasetid="ds_request" columnid="PLAN_DATE"/>

@@ -1,23 +1,42 @@
 package erp.com.web;
 
+import java.io.File;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipOutputStream;
 
 import jakarta.annotation.Resource;
+import jakarta.servlet.ServletContext;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.multipart.MultipartHttpServletRequest;
 
 import com.nexacro.java.xapi.data.DataSet;
 import com.nexacro.uiadapter.jakarta.core.annotation.ParamDataSet;
 import com.nexacro.uiadapter.jakarta.core.data.NexacroResult;
 
 import erp.core.service.CommonService;
+import erp.core.util.HtmlSanitizer;
 import erp.core.util.MessageFinder;
 import erp.core.util.SessionUserInfo;
+import erp.core.util.UploadFileStore;
 import lombok.extern.slf4j.Slf4j;
 
 /**
@@ -32,12 +51,20 @@ import lombok.extern.slf4j.Slf4j;
  * - 상태 · 담당자 · 담당일시 · 완료일시는 processRequest.do (처리 버튼) 로만 변경, 저장(saveRequest.do)으로는 바뀌지 않음
  * - 처리는 DB 상태 조건으로 update (동시에 다른 사람이 처리한 경우 0건 → JM-ALT-10400)
  * - 신규 요청 ID 는 outSaveRequest (CLIENT_KEY → REQ_ID) 로 돌려줌 → 화면이 저장한 요청을 다시 선택
+ * - 요청내용 : 편집기 HTML (글 + 이미지), 저장 전 HtmlSanitizer 로 허용 태그만 남김
+ * - 첨부파일 (bcom.com_request_file, 공지사항 첨부와 같은 방식)
+ *   추가 · 삭제 : 요청 항목을 고칠 수 있는 사람 (관리자 · 접수 상태인 본인 요청), 아니면 JM-ALT-10380
+ *   저장 : saveRequest.do 로 요청 · 첨부 삭제 행 → 화면이 saveRequestFile.do 로 추가 파일을 한 개씩 올림
+ *   내려받기 : checkRequestFile.do (서버 파일 확인) → downloadRequestFile.do (1개 원래 파일 · 여러 개 zip), 로그인 사용자 누구나
+ *   서버 폴더 : 프로파일 REQ_FILE_PATH (없으면 WEB-INF/import/com), 크기 REQ_FILE_MAX_MB, 형식 REQ_FILE_EXT
  *
  * 수정일자      수정자    수정내용
  * ----------  --------  ---------------------------------------------
  * 2026.12.08  Built1    최초 생성
  * 2026.12.08  Built1    처리 흐름 변경 : 개발자 담당하기 · 완료 · 담당취소, 관리자 반려 · 다시 열기 (processRequest.do),
  *                       희망완료일(요청자) · 완료예정일(담당자) · 담당일시 추가
+ * 2026.12.09  Built1    첨부파일 (selectRequestFileList · saveRequestFile · checkRequestFile · downloadRequestFile),
+ *                       요청내용 편집기 HTML 정리 (HtmlSanitizer)
  * </pre>
  */
 @Slf4j
@@ -71,12 +98,25 @@ public class COM13010MController {
     // 행 상태 키 (공통 서비스와 같음)
     private static final String ROW_TYPE_KEY = "DataSetRowType";
 
+    // 첨부파일 프로파일 (저장 폴더 · 최대 크기 · 확장자) 와 기본값 (공지사항 SYS14010MController 와 같은 기준)
+    public  static final String PROFILE_FILE_PATH   = "REQ_FILE_PATH";
+    public  static final String PROFILE_FILE_MAX_MB = "REQ_FILE_MAX_MB";
+    public  static final String PROFILE_FILE_EXT    = "REQ_FILE_EXT";
+    public  static final String DEFAULT_FILE_PATH   = "WEB-INF/import/com";   // 웹 루트 기준, 업무 약어 폴더
+    private static final int    DEFAULT_MAX_MB      = 10;
+    private static final int    LIMIT_MAX_MB        = 20;     // web.xml multipart max-file-size · nginx client_max_body_size
+    private static final String DEFAULT_FILE_EXT    = "pdf,hwp,hwpx,doc,docx,xls,xlsx,ppt,pptx,txt,csv,zip,jpg,jpeg,png,gif";
+
     // 요청자가 바꾸는 항목 · 담당자가 바꾸는 항목 (권한이 없으면 DB 값으로 되돌림)
     private static final String[] REQ_COLS  = { "PROGRAM_ID", "REQ_TITLE", "REQ_CONTENT", "PRIORITY_CD", "DUE_DATE", "REMARK" };
     private static final String[] PROC_COLS = { "PLAN_DATE", "PROCESS_CONTENT" };
 
     @Resource(name = "commonService")
     private CommonService commonService;
+
+    // 첨부파일 저장 폴더 상대 경로 기준 (웹 루트)
+    @Autowired
+    private ServletContext servletContext;
 
     /**
      * 요청 목록 · 화면 목록(콤보) 조회
@@ -109,7 +149,8 @@ public class COM13010MController {
      * @return outSaveRequest (CLIENT_KEY, REQ_ID : 신규 요청), saveCount
      */
     @RequestMapping(value = "saveRequest.do")
-    public NexacroResult saveRequest(@ParamDataSet(name = "inRequest", required = false) List<Map<String, Object>> inRequest) throws Exception {
+    public NexacroResult saveRequest(@ParamDataSet(name = "inRequest", required = false) List<Map<String, Object>> inRequest
+                                   , @ParamDataSet(name = "inFile",    required = false) List<Map<String, Object>> inFile) throws Exception {
 
         NexacroResult result = new NexacroResult();
 
@@ -123,6 +164,7 @@ public class COM13010MController {
             int nType = rowType(row);
 
             if (nType == DataSet.ROW_TYPE_INSERTED) {
+                row.put("REQ_CONTENT", HtmlSanitizer.clean(str0(row.get("REQ_CONTENT"))));
                 checkRequired(row);
 
                 // 요청자 · 접수 상태로 등록 (처리 항목 없음)
@@ -149,19 +191,52 @@ public class COM13010MController {
                 throw new IllegalArgumentException(MessageFinder.getMessage("JM-ALT-10380", str(db.get("REQ_TITLE"))));   // 수정할 수 없는 요청입니다. ({1}) ...
             }
 
-            // 권한 없는 항목은 DB 값 그대로
-            if (bReq) checkRequired(row);
+            // 권한 없는 항목은 DB 값 그대로 (요청내용은 편집기 HTML 정리)
+            if (bReq) {
+                row.put("REQ_CONTENT", HtmlSanitizer.clean(str0(row.get("REQ_CONTENT"))));
+                checkRequired(row);
+            }
             else      for (String c : REQ_COLS)  row.put(c, db.get(c));
             if (!bProc) for (String c : PROC_COLS) row.put(c, db.get(c));
         }
 
-        // 2. 저장 (신규 REQ_ID 는 insertRequest selectKey 로 행에 채워짐)
-        Map<String, Integer> countMap = commonService.saveAll(PROGRAM_ID, "Request", rows);
+        // 2. 첨부 삭제 행 : 요청 항목을 고칠 수 있는 요청만, 저장 후 지울 서버 파일 (DB 경로 기준, 화면 값은 쓰지 않음)
+        List<Map<String, Object>> fileDeletes = new ArrayList<>();
+        List<String>              delPaths    = new ArrayList<>();
+        Map<String, Boolean>      editMap     = new HashMap<>();
+
+        if (inFile != null) {
+            for (Map<String, Object> f : inFile) {
+                if (rowType(f) != DataSet.ROW_TYPE_DELETED || f.get("FILE_SEQ") == null) continue;
+
+                String sReqId = str(f.get("REQ_ID"));
+                Boolean bOk = editMap.get(sReqId);
+                if (bOk == null) {
+                    Map<String, Object> db = selectRequest(f.get("REQ_ID"));
+                    bOk = canEditRequest(db, sUserId, bAdmin);
+                    if (!bOk) throw new IllegalArgumentException(MessageFinder.getMessage("JM-ALT-10380", str(db.get("REQ_TITLE"))));   // 수정할 수 없는 요청입니다. ({1}) ...
+                    editMap.put(sReqId, bOk);
+                }
+
+                String sPath = commonService.selectOne(PROGRAM_ID + ".selectRequestFilePath", f);
+                if (sPath != null) delPaths.add(sPath);
+                fileDeletes.add(f);
+            }
+        }
+        for (Map<String, Object> row : rows) {
+            if (rowType(row) != DataSet.ROW_TYPE_DELETED) continue;
+            for (Map<String, Object> f : commonService.selectList(PROGRAM_ID + ".selectRequestFilePathList", row)) {
+                if (f.get("SAVE_FILE_PATH") != null) delPaths.add(String.valueOf(f.get("SAVE_FILE_PATH")));
+            }
+        }
+
+        // 3. 저장 : 첨부 삭제 → 요청 (한 트랜잭션, 신규 REQ_ID 는 insertRequest selectKey 로 행에 채워짐, 요청 삭제 시 첨부 행은 외래키로 삭제)
+        Map<String, Integer> countMap = commonService.saveAll(PROGRAM_ID, "RequestFile", fileDeletes, "Request", rows);
 
         int saveCount = 0;
         for (Integer n : countMap.values()) saveCount += n == null ? 0 : n;
 
-        // 3. 신규 요청 ID 돌려주기 (화면 CLIENT_KEY 기준)
+        // 4. 신규 요청 ID 돌려주기 (화면 CLIENT_KEY 기준)
         List<Map<String, Object>> saved = new ArrayList<>();
         for (Map<String, Object> row : rows) {
             if (rowType(row) != DataSet.ROW_TYPE_INSERTED) continue;
@@ -172,7 +247,17 @@ public class COM13010MController {
         }
         result.addDataSet("outSaveRequest", saved);
 
-        log.debug("## [ COM13010M.saveRequest ] saveCount : {}, 관리자 : {}", saveCount, bAdmin);
+        // 5. 지운 첨부의 서버 파일 삭제 (저장이 끝난 뒤, 실패해도 저장 결과는 유지)
+        if (!delPaths.isEmpty()) {
+            File objBase = UploadFileStore.baseDir(profile(PROFILE_FILE_PATH), DEFAULT_FILE_PATH, servletContext);
+            for (String sPath : delPaths) {
+                if (!UploadFileStore.deleteQuietly(UploadFileStore.resolve(objBase, sPath))) {
+                    log.warn("## [ COM13010M.saveRequest ] 첨부파일 삭제 실패 (없거나 사용 중) : {}", sPath);
+                }
+            }
+        }
+
+        log.debug("## [ COM13010M.saveRequest ] saveCount : {}, 관리자 : {}, 첨부 삭제 : {}", saveCount, bAdmin, delPaths.size());
 
         commonService.addSaveCount(result, saveCount);
 
@@ -265,6 +350,299 @@ public class COM13010MController {
         commonService.addSaveCount(result, nCnt);
 
         return result;
+    }
+
+    /**
+     * 요청 첨부파일 목록
+     * @param inSearch REQ_ID
+     * @return outSelectRequestFileList
+     */
+    @RequestMapping(value = "selectRequestFileList.do")
+    public NexacroResult selectRequestFileList(@ParamDataSet(name = "inSearch", required = false) Map<String, Object> inSearch) throws Exception {
+
+        NexacroResult result = new NexacroResult();
+
+        commonService.select(result, PROGRAM_ID, inSearch == null ? new HashMap<>() : inSearch, "selectRequestFileList");
+
+        return result;
+    }
+
+    /**
+     * 요청 첨부파일 올리기 (넥사크로 FileUpTransfer, 요청 저장 후 한 개씩)
+     * <pre>
+     * - 요청 항목을 고칠 수 있는 사람만 (관리자 · 접수 상태인 본인 요청), 아니면 JM-ALT-10380
+     * - 확장자 · 크기 확인 (JM-ALT-10310 · 10300), 서버 폴더 / yyyyMM / 임의값 으로 저장, DB 오류 시 저장한 파일 삭제
+     * </pre>
+     * @param request multipart (REQ_ID, 파일)
+     * @return outSaveRequestFile (FILE_SEQ, FILE_NM, FILE_SIZE)
+     */
+    @RequestMapping(value = "saveRequestFile.do")
+    public NexacroResult saveRequestFile(MultipartHttpServletRequest request) throws Exception {
+
+        NexacroResult result = new NexacroResult();
+
+        // 1. 로그인 · 요청 · 권한 확인
+        String  sUserId = SessionUserInfo.getLoginUserRequired().getUserId();
+        Long    nReqId  = toLong(request.getParameter("REQ_ID"));
+
+        Map<String, Object> db = selectRequest(nReqId);
+        if (!canEditRequest(db, sUserId, isAdmin(sUserId))) {
+            throw new IllegalArgumentException(MessageFinder.getMessage("JM-ALT-10380", str(db.get("REQ_TITLE"))));   // 수정할 수 없는 요청입니다. ({1}) ...
+        }
+
+        // 2. 파일 확인 : 확장자 · 크기 (모든 파일 확인 후 저장)
+        int         nMaxMb = maxMb();
+        Set<String> setExt = UploadFileStore.extensionSet(profile(PROFILE_FILE_EXT), DEFAULT_FILE_EXT);
+
+        List<MultipartFile> files = new ArrayList<>();
+        for (List<MultipartFile> list : request.getMultiFileMap().values()) {
+            for (MultipartFile f : list) {
+                if (f == null || f.isEmpty()) continue;
+
+                String sName = UploadFileStore.cleanFileName(f.getOriginalFilename());
+                if (sName.isEmpty() || !setExt.contains(UploadFileStore.extension(sName))) {
+                    throw new IllegalArgumentException(MessageFinder.getMessage("JM-ALT-10310", sName));   // 허용되지 않은 첨부파일 형식입니다. ({1})
+                }
+                if (f.getSize() > nMaxMb * 1024L * 1024L) {
+                    throw new IllegalArgumentException(MessageFinder.getMessage("JM-ALT-10300", nMaxMb, sName));   // 첨부파일 크기가 {1}MB를 넘습니다. ({2})
+                }
+                files.add(f);
+            }
+        }
+
+        // 3. 서버 폴더에 저장 → DB 등록 (DB 오류 시 이번에 저장한 파일 삭제)
+        File objBase = UploadFileStore.baseDir(profile(PROFILE_FILE_PATH), DEFAULT_FILE_PATH, servletContext);
+
+        List<File>                savedFiles = new ArrayList<>();
+        List<Map<String, Object>> rows       = new ArrayList<>();
+        try {
+            for (MultipartFile f : files) {
+                String sRel    = UploadFileStore.newRelativePath();
+                File   objFile = UploadFileStore.resolve(objBase, sRel);
+                if (objFile == null || (!objFile.getParentFile().isDirectory() && !objFile.getParentFile().mkdirs())) {
+                    throw new IllegalStateException(MessageFinder.getMessage("JM-ERR-10180", sRel));   // 첨부파일 저장 폴더를 사용할 수 없습니다. ({1})
+                }
+
+                f.transferTo(objFile);
+                savedFiles.add(objFile);
+
+                Map<String, Object> row = new HashMap<>();
+                row.put(ROW_TYPE_KEY,     DataSet.ROW_TYPE_INSERTED);
+                row.put("REQ_ID",         nReqId);
+                row.put("FILE_NM",        UploadFileStore.cleanFileName(f.getOriginalFilename()));
+                row.put("SAVE_FILE_PATH", sRel);
+                row.put("FILE_SIZE",      f.getSize());
+                rows.add(row);
+            }
+
+            commonService.addSaveCount(result, commonService.saveList(PROGRAM_ID, "RequestFile", rows));
+
+        } catch (Exception e) {
+            for (File objFile : savedFiles) UploadFileStore.deleteQuietly(objFile);
+            throw e;
+        }
+
+        // 4. 결과 : 등록한 파일 (FILE_SEQ 는 insertRequestFile selectKey)
+        List<Map<String, Object>> out = new ArrayList<>();
+        for (Map<String, Object> row : rows) {
+            Map<String, Object> m = new HashMap<>();
+            m.put("FILE_SEQ",  row.get("FILE_SEQ"));
+            m.put("FILE_NM",   row.get("FILE_NM"));
+            m.put("FILE_SIZE", row.get("FILE_SIZE"));
+            out.add(m);
+        }
+        result.addDataSet("outSaveRequestFile", out);
+
+        log.debug("## [ COM13010M.saveRequestFile ] REQ_ID : {}, 파일 : {}건, 사용자 : {}", nReqId, rows.size(), sUserId);
+
+        return result;
+    }
+
+    /**
+     * 내려받기 전 서버 파일 확인 (DB 는 공용 · 파일은 PC 마다 다른 로컬 개발 환경 안내)
+     * @param inSearch REQ_ID, FILE_SEQ (쉼표 구분)
+     * @return outMissingFileList (FILE_SEQ, FILE_NM) : 서버에 없는 파일
+     */
+    @RequestMapping(value = "checkRequestFile.do")
+    public NexacroResult checkRequestFile(@ParamDataSet(name = "inSearch", required = false) Map<String, Object> inSearch) throws Exception {
+
+        SessionUserInfo.getLoginUserRequired();
+
+        Map<String, Object> param  = inSearch == null ? new HashMap<>() : inSearch;
+        Long                nReqId = toLong(str(param.get("REQ_ID")));
+        File                objBase = UploadFileStore.baseDir(profile(PROFILE_FILE_PATH), DEFAULT_FILE_PATH, servletContext);
+
+        List<Map<String, Object>> missing = new ArrayList<>();
+        for (Long nSeq : toLongList(str(param.get("FILE_SEQ")))) {
+            Map<String, Object> row     = selectRequestFile(nReqId, nSeq);
+            File                objFile = row == null ? null : UploadFileStore.resolve(objBase, String.valueOf(row.get("SAVE_FILE_PATH")));
+
+            if (objFile == null || !objFile.isFile()) {
+                Map<String, Object> m = new HashMap<>();
+                m.put("FILE_SEQ", nSeq);
+                m.put("FILE_NM",  row == null ? String.valueOf(nSeq) : String.valueOf(row.get("FILE_NM")));
+                missing.add(m);
+                log.warn("## [ COM13010M.checkRequestFile ] 서버 파일 없음 : {}-{} ({})", nReqId, nSeq, row == null ? "DB 행 없음" : row.get("SAVE_FILE_PATH"));
+            }
+        }
+
+        NexacroResult result = new NexacroResult();
+        result.addDataSet("outMissingFileList", missing);
+        return result;
+    }
+
+    /**
+     * 첨부 내려받기 (넥사크로 FileDownTransfer) : 1개 원래 파일, 여러 개 zip (요청제목_첨부.zip)
+     * @param request  REQ_ID, FILE_SEQ (쉼표 구분)
+     * @param response 파일 (없으면 404 text/plain)
+     */
+    @RequestMapping(value = "downloadRequestFile.do")
+    public void downloadRequestFile(HttpServletRequest request, HttpServletResponse response) throws Exception {
+        try {
+            writeRequestFile(request, response);
+        } catch (IllegalArgumentException e) {
+            log.warn("## [ COM13010M.downloadRequestFile ] {}", e.getMessage());
+            if (!response.isCommitted()) {
+                response.reset();
+                response.setStatus(HttpServletResponse.SC_NOT_FOUND);
+                response.setContentType("text/plain; charset=UTF-8");
+                response.getWriter().write(e.getMessage() == null ? "" : e.getMessage());
+            }
+        }
+    }
+
+    // 내려받기 본 처리
+    private void writeRequestFile(HttpServletRequest request, HttpServletResponse response) throws Exception {
+
+        SessionUserInfo.getLoginUserRequired();
+
+        Long       nReqId  = toLong(request.getParameter("REQ_ID"));
+        List<Long> seqList = toLongList(request.getParameter("FILE_SEQ"));
+
+        if (nReqId == null || seqList.isEmpty()) {
+            throw new IllegalArgumentException(MessageFinder.getMessage("JM-ALT-10320", nReqId + "-" + request.getParameter("FILE_SEQ")));   // 첨부파일을 찾을 수 없습니다. ({1})
+        }
+
+        File objBase = UploadFileStore.baseDir(profile(PROFILE_FILE_PATH), DEFAULT_FILE_PATH, servletContext);
+
+        List<String> nameList = new ArrayList<>();
+        List<File>   fileList = new ArrayList<>();
+        for (Long nSeq : seqList) {
+            Map<String, Object> row = selectRequestFile(nReqId, nSeq);
+            if (row == null) {
+                throw new IllegalArgumentException(MessageFinder.getMessage("JM-ALT-10320", nReqId + "-" + nSeq));   // 첨부파일을 찾을 수 없습니다. ({1})
+            }
+
+            String sName   = String.valueOf(row.get("FILE_NM"));
+            File   objFile = UploadFileStore.resolve(objBase, String.valueOf(row.get("SAVE_FILE_PATH")));
+            if (objFile == null || !objFile.isFile()) {
+                throw new IllegalArgumentException(MessageFinder.getMessage("JM-ALT-10320", sName));   // 첨부파일을 찾을 수 없습니다. ({1})
+            }
+            nameList.add(sName);
+            fileList.add(objFile);
+        }
+
+        // 1개 : 원래 파일
+        if (fileList.size() == 1) {
+            writeHeader(response, nameList.get(0), "application/octet-stream");
+            response.setContentLengthLong(fileList.get(0).length());
+            try (InputStream in = Files.newInputStream(fileList.get(0).toPath()); OutputStream out = response.getOutputStream()) {
+                in.transferTo(out);
+                out.flush();
+            }
+            return;
+        }
+
+        // 여러 개 : zip 1개 (항목 이름 UTF-8, 같은 이름은 뒤에 (2) · (3))
+        Map<String, Object> db = selectRequest(nReqId);
+        String sZip = safeFileName(str(db.get("REQ_TITLE"))) + "_첨부.zip";
+
+        writeHeader(response, sZip, "application/zip");
+
+        Set<String> used = new HashSet<>();
+        try (ZipOutputStream zip = new ZipOutputStream(response.getOutputStream(), StandardCharsets.UTF_8)) {
+            for (int i = 0; i < fileList.size(); i++) {
+                zip.putNextEntry(new ZipEntry(uniqueName(nameList.get(i), used)));
+                Files.copy(fileList.get(i).toPath(), zip);
+                zip.closeEntry();
+            }
+            zip.finish();
+        }
+    }
+
+    // 첨부 1건 (REQ_ID · FILE_SEQ)
+    private Map<String, Object> selectRequestFile(Long nReqId, Long nSeq) {
+        if (nReqId == null || nSeq == null) return null;
+        Map<String, Object> key = new HashMap<>();
+        key.put("REQ_ID",   nReqId);
+        key.put("FILE_SEQ", nSeq);
+        return commonService.selectOne(PROGRAM_ID + ".selectRequestFile", key);
+    }
+
+    // 첨부파일 최대 크기(MB) : 프로파일 REQ_FILE_MAX_MB (1 ~ 20, 그 외 · 미등록 10)
+    private int maxMb() {
+        try {
+            int n = Integer.parseInt(String.valueOf(profile(PROFILE_FILE_MAX_MB)).trim());
+            return (n >= 1 && n <= LIMIT_MAX_MB) ? n : DEFAULT_MAX_MB;
+        } catch (NumberFormatException e) {
+            return DEFAULT_MAX_MB;
+        }
+    }
+
+    // 프로파일 값 (없으면 null)
+    private String profile(String sProfileCd) {
+        return commonService.selectOne(PROGRAM_ID + ".selectProfileValue", Collections.singletonMap("PROFILE_CD", sProfileCd));
+    }
+
+    // 내려받기 응답 머리글 : 파일명 UTF-8 (공백 %20), 캐시 안 함
+    private void writeHeader(HttpServletResponse response, String sName, String sContentType) {
+        String sEnc = URLEncoder.encode(sName, StandardCharsets.UTF_8).replace("+", "%20");
+        response.setContentType(sContentType);
+        response.setHeader("Content-Disposition", "attachment; filename=\"" + sEnc + "\"; filename*=UTF-8''" + sEnc);
+        response.setHeader("Cache-Control", "no-store");
+    }
+
+    // 파일 이름에 쓸 수 없는 문자 → _ (윈도우 기준), 너무 길면 자름
+    private String safeFileName(String s) {
+        String sName = s == null ? "" : s.replaceAll("[\\\\/:*?\"<>|\\r\\n\\t]", "_").trim();
+        if (sName.isEmpty()) sName = "화면수정요청";
+        return sName.length() > 80 ? sName.substring(0, 80) : sName;
+    }
+
+    // zip 안 같은 이름 : 이름(2).확장자
+    private String uniqueName(String sName, Set<String> used) {
+        String sResult = sName;
+        int    nDot    = sName.lastIndexOf('.');
+        String sBase   = nDot > 0 ? sName.substring(0, nDot) : sName;
+        String sExt    = nDot > 0 ? sName.substring(nDot) : "";
+        for (int n = 2; used.contains(sResult.toLowerCase()); n++) sResult = sBase + "(" + n + ")" + sExt;
+        used.add(sResult.toLowerCase());
+        return sResult;
+    }
+
+    // 쉼표 구분 숫자 목록 (잘못된 값 · 중복 제외, 순서 유지)
+    private List<Long> toLongList(String s) {
+        Set<Long> set = new LinkedHashSet<>();
+        if (s != null) {
+            for (String sPart : s.split(",")) {
+                Long n = toLong(sPart);
+                if (n != null) set.add(n);
+            }
+        }
+        return new ArrayList<>(set);
+    }
+
+    private Long toLong(String s) {
+        try {
+            return (s == null || s.trim().isEmpty()) ? null : Long.valueOf(s.trim());
+        } catch (NumberFormatException e) {
+            return null;
+        }
+    }
+
+    // null 이면 null, 아니면 문자열 (요청내용 정리용)
+    private String str0(Object o) {
+        return o == null ? null : String.valueOf(o);
     }
 
     // 요청 1건 (DB 값), 없으면 JM-ALT-10390

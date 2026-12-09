@@ -277,7 +277,7 @@ commit;
 --   NOTICE_FILE_PATH   : 서버 저장 폴더 (서버에서만 사용), 상대 경로는 웹 루트(webapp) 기준, 폴더가 없으면 자동 생성
 --                        기본 WEB-INF/import/sys (업무 약어 sys · com · hrm 폴더 → 년월 폴더, 브라우저로 직접 열 수 없음, Git 제외)
 --                        운영 서버는 백업 대상 폴더로 지정 (예. D:\BES\upload\notice)
---   NOTICE_FILE_MAX_MB : 파일 1개 최대 크기(MB), 화면 안내 · 서버 확인 (init_yn Y, 1 ~ 20, nginx client_max_body_size 20M 이하)
+--   NOTICE_FILE_MAX_MB : 파일 1개 최대 크기(MB), 화면 안내 · 서버 확인 (init_yn Y, 1 ~ 50, web.xml 50MB · nginx client_max_body_size 55M 이상)
 --   NOTICE_FILE_EXT    : 올릴 수 있는 확장자 (쉼표 구분, 소문자), 화면 · 서버 모두 확인 (init_yn Y)
 --   이미 등록된 경우 값(profile_value)은 바꾸지 않음 → 값 변경은 프로파일등록 화면에서
 merge into sys_profile sp
@@ -308,13 +308,13 @@ using (select 'NOTICE_FILE_MAX_MB' profile_cd from dual) src
 when matched then update set
        sp.profile_name = '공지첨부파일최대크기(MB)'
       ,sp.init_yn      = 'Y'
-      ,sp.remark       = '공지사항 첨부파일 1개 최대 크기(MB), 1 ~ 20 (nginx client_max_body_size 20M), 미등록 · 잘못된 값은 10'
+      ,sp.remark       = '공지사항 첨부파일 1개 최대 크기(MB), 1 ~ 50 (web.xml 50MB · nginx client_max_body_size 55M 이상), 미등록 · 잘못된 값은 10'
       ,sp.update_date  = sysdate
       ,sp.update_by    = 'ADMIN'
 when not matched then insert
       (profile_cd, profile_name, profile_value, init_yn, remark, create_date, create_by, update_date, update_by)
 values
-      ('NOTICE_FILE_MAX_MB', '공지첨부파일최대크기(MB)', '10', 'Y', '공지사항 첨부파일 1개 최대 크기(MB), 1 ~ 20 (nginx client_max_body_size 20M), 미등록 · 잘못된 값은 10', sysdate, 'ADMIN', sysdate, 'ADMIN')
+      ('NOTICE_FILE_MAX_MB', '공지첨부파일최대크기(MB)', '50', 'Y', '공지사항 첨부파일 1개 최대 크기(MB), 1 ~ 50 (web.xml 50MB · nginx client_max_body_size 55M 이상), 미등록 · 잘못된 값은 10', sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
 merge into sys_profile sp
 using (select 'NOTICE_FILE_EXT' profile_cd from dual) src
@@ -414,5 +414,144 @@ when not matched then insert
 values
       ('BATCH_RUN_KEEP_DAYS', '배치이력보관일수', '90', 'N', '배치 실행 이력(sys_batch_run) 보관 일수, 지나면 로그 백업 배치(SYS_LOG_BACKUP)가 삭제 (일 단위)', sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
+
+commit;
+
+-- ------------------------------------------------------------------------------------------------
+-- [추가] 2026.12.09 CORP_ALL_USER_LIST : 전체법인사용자 (휴무일등록 COM10020M, 이 부분만 실행해도 됨)
+-- ------------------------------------------------------------------------------------------------
+-- CORP_ALL_USER_LIST : 전체법인사용자
+merge into sys_profile sp
+using (select 'CORP_ALL_USER_LIST' profile_cd from dual) src
+   on (sp.profile_cd = src.profile_cd)
+when matched then update set
+       sp.profile_name = '전체법인사용자'
+      ,sp.init_yn      = 'N'
+      ,sp.remark       = '휴무일등록(COM10020M) 등에서 모든 법인을 조회 · 저장할 수 있는 사용자ID, 쉼표(,) 구분, * : 전체 사용자 (그 외 사용자는 로그인 사용자 회사 법인만)'
+      ,sp.update_date  = sysdate
+      ,sp.update_by    = 'ADMIN'
+when not matched then insert
+      (profile_cd, profile_name, profile_value, init_yn, remark, create_date, create_by, update_date, update_by)
+values
+      ('CORP_ALL_USER_LIST', '전체법인사용자', 'ADMIN', 'N', '휴무일등록(COM10020M) 등에서 모든 법인을 조회 · 저장할 수 있는 사용자ID, 쉼표(,) 구분, * : 전체 사용자 (그 외 사용자는 로그인 사용자 회사 법인만)', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+commit;
+
+-- ------------------------------------------------------------------------------------------------
+-- [추가] 2026.12.09 BATCH_CATCHUP_MAX : 배치소급실행최대회수 (이 부분만 실행해도 됨)
+-- ------------------------------------------------------------------------------------------------
+merge into sys_profile sp
+using (select 'BATCH_CATCHUP_MAX' profile_cd from dual) src
+   on (sp.profile_cd = src.profile_cd)
+when matched then update set
+       sp.profile_name = '배치소급실행최대회수'
+      ,sp.init_yn      = 'N'
+      ,sp.remark       = '배치 놓친 실행 "모두 소급 실행" 최대 회수 (1 ~ 1000, 기본 100), 넘는 회차는 건너뜀으로 이력 1줄'
+      ,sp.update_date  = sysdate
+      ,sp.update_by    = 'ADMIN'
+when not matched then insert
+      (profile_cd, profile_name, profile_value, init_yn, remark, create_date, create_by, update_date, update_by)
+values
+      ('BATCH_CATCHUP_MAX', '배치소급실행최대회수', '100', 'N', '배치 놓친 실행 "모두 소급 실행" 최대 회수 (1 ~ 1000, 기본 100), 넘는 회차는 건너뜀으로 이력 1줄', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+commit;
+
+-- ------------------------------------------------------------------------------------------------
+-- [추가] 2026.12.09 화면수정요청 첨부 · 편집기 이미지 (이 부분만 실행해도 됨)
+--   이미 등록된 경우 값(profile_value)은 바꾸지 않음 → 값 변경은 프로파일등록 화면에서
+-- ------------------------------------------------------------------------------------------------
+-- REQ_FILE_PATH : 요청첨부저장폴더
+merge into sys_profile sp
+using (select 'REQ_FILE_PATH' profile_cd from dual) src
+   on (sp.profile_cd = src.profile_cd)
+when matched then update set
+       sp.profile_name = '요청첨부저장폴더'
+      ,sp.init_yn      = 'N'
+      ,sp.remark       = '화면수정요청(COM13010M) 첨부파일 저장 폴더 (절대 경로 또는 웹 루트 기준 상대 경로), 비어 있으면 WEB-INF/import/com'
+      ,sp.update_date  = sysdate
+      ,sp.update_by    = 'ADMIN'
+when not matched then insert
+      (profile_cd, profile_name, profile_value, init_yn, remark, create_date, create_by, update_date, update_by)
+values
+      ('REQ_FILE_PATH', '요청첨부저장폴더', 'WEB-INF/import/com', 'N', '화면수정요청(COM13010M) 첨부파일 저장 폴더 (절대 경로 또는 웹 루트 기준 상대 경로), 비어 있으면 WEB-INF/import/com', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- REQ_FILE_MAX_MB : 요청첨부최대크기
+merge into sys_profile sp
+using (select 'REQ_FILE_MAX_MB' profile_cd from dual) src
+   on (sp.profile_cd = src.profile_cd)
+when matched then update set
+       sp.profile_name = '요청첨부최대크기'
+      ,sp.init_yn      = 'Y'
+      ,sp.remark       = '화면수정요청 첨부파일 1개 최대 크기 MB (1 ~ 20, 그 외 10)'
+      ,sp.update_date  = sysdate
+      ,sp.update_by    = 'ADMIN'
+when not matched then insert
+      (profile_cd, profile_name, profile_value, init_yn, remark, create_date, create_by, update_date, update_by)
+values
+      ('REQ_FILE_MAX_MB', '요청첨부최대크기', '10', 'Y', '화면수정요청 첨부파일 1개 최대 크기 MB (1 ~ 20, 그 외 10)', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- REQ_FILE_EXT : 요청첨부확장자
+merge into sys_profile sp
+using (select 'REQ_FILE_EXT' profile_cd from dual) src
+   on (sp.profile_cd = src.profile_cd)
+when matched then update set
+       sp.profile_name = '요청첨부확장자'
+      ,sp.init_yn      = 'Y'
+      ,sp.remark       = '화면수정요청 첨부 가능 확장자 (쉼표 구분)'
+      ,sp.update_date  = sysdate
+      ,sp.update_by    = 'ADMIN'
+when not matched then insert
+      (profile_cd, profile_name, profile_value, init_yn, remark, create_date, create_by, update_date, update_by)
+values
+      ('REQ_FILE_EXT', '요청첨부확장자', 'pdf,hwp,hwpx,doc,docx,xls,xlsx,ppt,pptx,txt,csv,zip,jpg,jpeg,png,gif', 'Y', '화면수정요청 첨부 가능 확장자 (쉼표 구분)', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- EDITOR_IMAGE_PATH : 편집기이미지저장폴더
+merge into sys_profile sp
+using (select 'EDITOR_IMAGE_PATH' profile_cd from dual) src
+   on (sp.profile_cd = src.profile_cd)
+when matched then update set
+       sp.profile_name = '편집기이미지저장폴더'
+      ,sp.init_yn      = 'N'
+      ,sp.remark       = '편집기(요청내용 · 공지 내용) 붙여넣은 이미지 저장 폴더 (절대 경로 또는 웹 루트 기준 상대 경로), 비어 있으면 WEB-INF/import/editor'
+      ,sp.update_date  = sysdate
+      ,sp.update_by    = 'ADMIN'
+when not matched then insert
+      (profile_cd, profile_name, profile_value, init_yn, remark, create_date, create_by, update_date, update_by)
+values
+      ('EDITOR_IMAGE_PATH', '편집기이미지저장폴더', 'WEB-INF/import/editor', 'N', '편집기(요청내용 · 공지 내용) 붙여넣은 이미지 저장 폴더 (절대 경로 또는 웹 루트 기준 상대 경로), 비어 있으면 WEB-INF/import/editor', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- EDITOR_IMAGE_MAX_MB : 편집기이미지최대크기
+merge into sys_profile sp
+using (select 'EDITOR_IMAGE_MAX_MB' profile_cd from dual) src
+   on (sp.profile_cd = src.profile_cd)
+when matched then update set
+       sp.profile_name = '편집기이미지최대크기'
+      ,sp.init_yn      = 'Y'
+      ,sp.remark       = '편집기 이미지 1개 최대 크기 MB (1 ~ 20, 그 외 10)'
+      ,sp.update_date  = sysdate
+      ,sp.update_by    = 'ADMIN'
+when not matched then insert
+      (profile_cd, profile_name, profile_value, init_yn, remark, create_date, create_by, update_date, update_by)
+values
+      ('EDITOR_IMAGE_MAX_MB', '편집기이미지최대크기', '10', 'Y', '편집기 이미지 1개 최대 크기 MB (1 ~ 20, 그 외 10)', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+commit;
+
+-- ------------------------------------------------------------------------------------------------
+-- [변경] 2026.12.09 공지 첨부 최대 크기 10 → 50MB (이 부분만 실행해도 됨, 실행 후 다시 로그인)
+-- ------------------------------------------------------------------------------------------------
+update sys_profile
+   set profile_value = '50'
+      ,remark        = '공지사항 첨부파일 1개 최대 크기(MB), 1 ~ 50 (web.xml 50MB · nginx client_max_body_size 55M 이상), 미등록 · 잘못된 값은 10'
+      ,update_date   = sysdate
+      ,update_by     = 'ADMIN'
+ where profile_cd    = 'NOTICE_FILE_MAX_MB';
 
 commit;

@@ -109,7 +109,7 @@
               <CheckBox id="chk_popup_yn" taborder="9" text="로그인 팝업" left="185" top="66" width="105" height="24" truevalue="Y" falsevalue="N" cssclass="font_WF" tooltiptext="게시 기간 중 로그인하면 팝업으로 표시"/>
               <CheckBox id="chk_use_yn" taborder="10" text="사용" left="295" top="66" width="70" height="24" truevalue="Y" falsevalue="N" cssclass="font_WF" tooltiptext="해제하면 게시 기간이어도 보이지 않음"/>
               <Static id="sta_notice_content" taborder="11" text="*내용" left="10" top="94" width="95" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF"/>
-              <TextArea id="txa_notice_content" taborder="12" left="110" top="94" right="12" bottom="212" maxlength="4000" lengthunit="utf8" wordWrap="char" scrollbartype="auto" cssclass="font_WF"/>
+              <WebBrowser id="web_notice_content" taborder="12" left="110" top="94" right="12" bottom="212" border="1px solid #B9C3D0"/>
               <Static id="sta_file" taborder="13" text="첨부파일" left="10" bottom="182" width="95" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF"/>
               <Static id="sta_file_hint" taborder="14" text="" left="110" bottom="182" right="290" height="24" verticalAlign="middle" cssclass="font_WF_titleCnt"/>
               <Button id="btn_fileDown" taborder="17" text="내려받기" bottom="182" height="24" right="12" width="90" onclick="fn_fileDown" tooltiptext="체크한 첨부파일 내려받기 (여러 개는 zip 1개, 체크가 없으면 선택한 파일, 저장된 파일만)" cssclass="btn_WF_searchClear"/>
@@ -175,6 +175,9 @@
  * 2026-12-07        Built1            첨부 목록 5줄 표시 (높이 98 → 146 : 머리글 24 + 5줄 x 24 + 테두리), 내용 칸은 그만큼 줄임
  * 2026-12-07        Built1            공지 목록 넓이 500 → 486 : 첨부 칸 오른쪽 끝에서 딱 잘리게 (No~첨부 합계 484 + 테두리 2, 상태 칸은 가로 스크롤)
  * 2026-12-08        Built1            내려받기 전 서버 파일 확인 (checkNoticeFile.do) : 없으면 NM-ALT-10520 안내 (전에는 아무 반응 없음)
+ * 2026-12-09        Built1            내용 편집기 (글 + 이미지, Ctrl+V 로 캡처 이미지 붙여넣기 : WebBrowser + gfn_editorInit)
+ * 2026-12-09        Built1            첨부 안내에 총 건수 표시 (n건 · 파일 1개 nMB 이하), 첨부 최대 크기 상한 20 → 50MB
+ *                                     첨부 안내 점(·) 앞뒤 공백 2칸 → 1칸 : "첨부파일"과 건수 사이 간격과 맞춤
  ***************************************************************************************/
 
 
@@ -203,6 +206,10 @@ this.fv_upNoticeId = "";
 this.fv_upFail     = [];
 this.fv_upMiss     = [];
 
+// 내용 편집기 ID (gfn_editorInit), 편집기에 표시 중인 행
+this.fv_edId       = "";
+this.fv_edRow      = -1;
+
 // 행 이동 확인 (첨부 변경이 있을 때) : true 면 확인 없이 이동
 this.fv_skipCheck  = false;
 
@@ -215,7 +222,7 @@ this.fv_defaultExt = "pdf,hwp,hwpx,doc,docx,xls,xlsx,ppt,pptx,txt,csv,zip,jpg,jp
 this.fv_required = [
      ["NOTICE_TITLE"  , "edt_notice_title"  , "제목"]
     ,["START_DATE"    , "cal_start_date"    , "게시시작일"]
-    ,["NOTICE_CONTENT", "txa_notice_content", "내용"]
+    ,["NOTICE_CONTENT", "web_notice_content", "내용"]
 ];
 
 
@@ -244,11 +251,14 @@ this.fn_init = function(obj:Form, e:nexacro.LoadEventInfo)
     this.gfn_gridFitCol(this.grd_notice, [0, 2, 3, 4, 5, 6, 7]);
     this.gfn_gridFitCol(this.div_edit.form.grd_file, [0, 1, 3, 4]);   // 첨부 그리드는 div_edit 안 (this.grd_file 로는 찾지 못해 맞춤이 안 되던 문제)
 
+    // 내용 편집기 (글 + 이미지, Ctrl+V 붙여넣기)
+    this.fv_edId = this.gfn_editorInit(this.div_edit.form.web_notice_content, { onchange : "fn_editor_onchange", placeholder : "공지 내용을 입력하세요. 캡처한 이미지는 Ctrl+V 로 붙여 넣으면 됩니다." });
+
     // 첨부파일 기준 (프로파일 NOTICE_FILE_MAX_MB · NOTICE_FILE_EXT)
     var nMax = parseInt(this.gfn_getProfile("NOTICE_FILE_MAX_MB", "10"), 10);
-    this.fv_maxMb   = (nMax >= 1 && nMax <= 20) ? nMax : 10;
+    this.fv_maxMb   = (nMax >= 1 && nMax <= 50) ? nMax : 10;
     this.fv_extList = this.fn_extList(this.gfn_getProfile("NOTICE_FILE_EXT", this.fv_defaultExt));
-    this.div_edit.form.sta_file_hint.set_text("파일 1개 " + this.fv_maxMb + "MB 이하");
+    this.fn_setFileHint();
     this.div_edit.form.sta_file_hint.set_tooltiptext("가능한 형식 : " + this.fv_extList.join(", "));
 
     // 초기화
@@ -271,6 +281,7 @@ this.fn_init = function(obj:Form, e:nexacro.LoadEventInfo)
  */
 this.fn_search = function(obj, e)
 {
+    this.fn_flushEditor();
     if (this.fn_isChanged())
     {
         this.gfn_msgConfirm("NM-CNF-10020", "저장하지 않은 변경사항이 있습니다. 다시 조회하시겠습니까?", function() { this.fn_searchNotice(); });   // 저장하지 않은 변경사항이 있습니다. 다시 조회하시겠습니까?
@@ -314,6 +325,14 @@ this.fn_new = function(obj, e)
  */
 this.fn_save = function(obj, e)
 {
+    // 편집기에서 방금 입력한 내용까지 반영, 이미지 올리는 중이면 기다림
+    this.fn_flushEditor();
+    if (this.gfn_editorUploading(this.fv_edId))
+    {
+        this.gfn_msgBox("NM-ALT-10660");   // 이미지를 올리는 중입니다. 잠시 뒤 다시 저장해 주세요.
+        return;
+    }
+
     if (!this.fn_isChanged())
     {
         this.gfn_msgBox("NM-ALT-10020");   // 변경된 데이터가 존재하지 않습니다.
@@ -344,6 +363,7 @@ this.fn_delete = function(obj, e)
         this.fv_skipCheck = false;
         this.gfn_setRowCount(this.ds_notice, this.div_title.form.sta_titleCnt);
         this.fn_setEdit();
+        this.fn_showContent();
         this.fn_searchFile();
         return;
     }
@@ -483,6 +503,7 @@ this.fn_callBack = function(sSvcID, nErrCd, sErrMsg)
             this.fv_skipCheck = false;
 
             this.fn_setEdit();
+            this.fn_showContent();
             this.fn_searchFile();
             break;
 
@@ -684,6 +705,7 @@ this.fn_addNotice = function()
 
     this.gfn_setRowCount(this.ds_notice, this.div_title.form.sta_titleCnt);
     this.fn_setEdit();
+    this.fn_showContent();
     this.div_edit.form.edt_notice_title.setFocus();
 };
 
@@ -744,7 +766,8 @@ this.fn_validate = function()
 
             this.fn_moveRow(r);
             this.gfn_msgBox("NM-ALT-10010", [arr[2]]);   // {1} 항목은 필수입니다.
-            this.div_edit.form[arr[1]].setFocus();
+            if (arr[0] == "NOTICE_CONTENT") this.gfn_editorFocus(this.fv_edId);
+            else                            this.div_edit.form[arr[1]].setFocus();
             return false;
         }
 
@@ -803,6 +826,40 @@ this.fn_setEdit = function()
     }
     this.div_titleEdit.form.sta_selNotice.set_text(sText);
     this.div_edit.form.sta_writer.set_text(sInfo);
+};
+
+
+/**
+ * @description  선택한 공지 내용을 편집기에 표시 (행 이동 · 조회 · 신규 · 삭제 후)
+ */
+this.fn_showContent = function()
+{
+    var nRow = this.ds_notice.rowposition;
+    this.fv_edRow = nRow;
+    this.gfn_editorSetHtml(this.fv_edId, nRow < 0 ? "" : this.ds_notice.getColumn(nRow, "NOTICE_CONTENT"), nRow < 0);
+};
+
+
+/**
+ * @description  편집기 내용 변경 → 표시 중인 행 NOTICE_CONTENT (0.3초 모아서)
+ * @param        {sId : String} 편집기 ID  {sHtml : String} 내용
+ */
+this.fn_editor_onchange = function(sId, sHtml)
+{
+    var nRow = this.fv_edRow;
+    if (sId != this.fv_edId || nRow < 0 || nRow >= this.ds_notice.rowcount) return;
+
+    if (String(this.ds_notice.getColumn(nRow, "NOTICE_CONTENT") || "") != String(sHtml || "")) this.ds_notice.setColumn(nRow, "NOTICE_CONTENT", sHtml);
+};
+
+
+/**
+ * @description  편집기에서 방금 입력한 내용(0.3초 모으기 전)까지 Dataset 에 반영 (저장 · 조회 · 행 이동 전)
+ */
+this.fn_flushEditor = function()
+{
+    var sHtml = this.gfn_editorGetHtml(this.fv_edId);
+    if (sHtml != null) this.fn_editor_onchange(this.fv_edId, sHtml);
 };
 
 
@@ -956,6 +1013,7 @@ this.fn_today = function()
  */
 this.fn_ds_notice_canrowposchange = function(obj, e)
 {
+    this.fn_flushEditor();
     if (this.fv_skipCheck || e.newrow < 0 || !this.fn_isFileChanged()) return true;
 
     var nNext = e.newrow;
@@ -977,6 +1035,7 @@ this.fn_ds_notice_canrowposchange = function(obj, e)
 this.fn_ds_notice_onrowposchanged = function(obj, e)
 {
     this.fn_setEdit();
+    this.fn_showContent();
     this.fn_searchFile();
 };
 
@@ -1118,6 +1177,25 @@ this.fn_grd_file_oncelldblclick = function(obj, e)
 
 
 /**
+ * @description  첨부 안내 : 총 건수 · 파일 1개 최대 크기 (예 : 2건 · 파일 1개 50MB 이하)
+ */
+this.fn_setFileHint = function()
+{
+    this.div_edit.form.sta_file_hint.set_text(this.ds_file.rowcount + "건 · 파일 1개 " + this.fv_maxMb + "MB 이하");
+};
+
+
+/**
+ * @description  첨부 행 수가 바뀌면 (조회 · 추가 · 삭제) 건수 안내 다시 표시
+ * @event        ds_file : onload, onrowsetchanged
+ */
+this.fn_ds_file_onchange = function(obj, e)
+{
+    this.fn_setFileHint();
+};
+
+
+/**
  * @description  첨부 목록 헤더 체크 : 전체 체크 · 해제
  * @event        div_edit.grd_file : onheadclick
  * @see          gfn_gridCheckAll
@@ -1153,7 +1231,7 @@ this.fn_search_onkeyup = function(obj, e)
           <Column id="NOTICE_ID" type="STRING" size="20"/>
           <Column id="CLIENT_KEY" type="STRING" size="50"/>
           <Column id="NOTICE_TITLE" type="STRING" size="300"/>
-          <Column id="NOTICE_CONTENT" type="STRING" size="4000"/>
+          <Column id="NOTICE_CONTENT" type="STRING" size="1000000"/>
           <Column id="START_DATE" type="STRING" size="8"/>
           <Column id="END_DATE" type="STRING" size="8"/>
           <Column id="MUST_YN" type="STRING" size="1"/>
@@ -1173,7 +1251,7 @@ this.fn_search_onkeyup = function(obj, e)
           <Column id="NOTICE_ID" type="STRING" size="20"/>
         </ColumnInfo>
       </Dataset>
-      <Dataset id="ds_file">
+      <Dataset id="ds_file" onload="fn_ds_file_onchange" onrowsetchanged="fn_ds_file_onchange">
         <ColumnInfo>
           <Column id="CHK" type="STRING" size="1"/>
           <Column id="NOTICE_ID" type="STRING" size="20"/>
@@ -1249,7 +1327,6 @@ this.fn_search_onkeyup = function(obj, e)
       <BindItem id="item3" compid="div_edit.form.chk_must_yn" propid="value" datasetid="ds_notice" columnid="MUST_YN"/>
       <BindItem id="item4" compid="div_edit.form.chk_popup_yn" propid="value" datasetid="ds_notice" columnid="POPUP_YN"/>
       <BindItem id="item5" compid="div_edit.form.chk_use_yn" propid="value" datasetid="ds_notice" columnid="USE_YN"/>
-      <BindItem id="item6" compid="div_edit.form.txa_notice_content" propid="value" datasetid="ds_notice" columnid="NOTICE_CONTENT"/>
     </Bind>
   </Form>
 </FDL>

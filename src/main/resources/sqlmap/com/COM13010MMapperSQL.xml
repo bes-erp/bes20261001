@@ -7,6 +7,8 @@
      2026.12.08  Built1  최초 생성
      2026.12.08  Built1  희망완료일(due_date) · 완료예정일(plan_date) · 담당일시(take_date), 처리 버튼 updateProcess,
                          상태 · 담당자는 updateProcess 로만 변경 (updateRequest 에서 제외), 내 담당 조회 (MY_YN H)
+     2026.12.09  Built1  요청내용 clob (편집기 HTML, jdbcType=CLOB), 첨부파일 com_request_file (목록 · 등록 · 삭제 · 경로),
+                         목록 첨부 건수(FILE_CNT)
      - 날짜 : 목록 · 상세는 yyyy-mm-dd (hh24:mi) 문자로 표시 (화면에서 수정하지 않음)
      - 신규 요청 ID : 시퀀스 com_request_s (selectKey → 행의 REQ_ID, 컨트롤러가 화면에 돌려줌)
      - 요청자 · 담당자 · 완료일시 · 상태 기본값은 컨트롤러가 정함 (화면 값 그대로 저장하지 않음)
@@ -49,6 +51,7 @@
               ,to_char(cr.plan_date, 'yyyymmdd')                                                                      as plan_date
               ,to_char(cr.take_date, 'yyyy-mm-dd hh24:mi')                                                            as take_date
               ,case when cr.status_cd in ('1', '2') and cr.due_date &lt; trunc(sysdate) then 'Y' else 'N' end          as delay_yn
+              ,(select count(*) from com_request_file crf where crf.req_id = cr.req_id)                         as file_cnt
               ,cr.remark
               ,cr.create_by
               ,to_char(cr.create_date, 'yyyy-mm-dd hh24:mi')                                                          as create_date
@@ -172,7 +175,7 @@
             ,nvl(#{REQ_TYPE_CD,jdbcType=VARCHAR}, 'SCR')
             ,#{PROGRAM_ID,jdbcType=VARCHAR}
             ,#{REQ_TITLE}
-            ,#{REQ_CONTENT}
+            ,#{REQ_CONTENT,jdbcType=CLOB}
             ,nvl(#{PRIORITY_CD,jdbcType=VARCHAR}, 'M')
             ,to_date(#{DUE_DATE,jdbcType=VARCHAR}, 'yyyymmdd')
             ,#{REQ_USER_ID}
@@ -193,7 +196,7 @@
         update /* COM13010M.updateRequest */ com_request
            set program_id      = #{PROGRAM_ID,jdbcType=VARCHAR}
               ,req_title       = #{REQ_TITLE}
-              ,req_content     = #{REQ_CONTENT}
+              ,req_content     = #{REQ_CONTENT,jdbcType=CLOB}
               ,priority_cd     = nvl(#{PRIORITY_CD,jdbcType=VARCHAR}, 'M')
               ,due_date        = to_date(#{DUE_DATE,jdbcType=VARCHAR}, 'yyyymmdd')
               ,plan_date       = to_date(#{PLAN_DATE,jdbcType=VARCHAR}, 'yyyymmdd')
@@ -232,5 +235,91 @@
          where req_id          = #{REQ_ID}
            and status_cd       = #{FROM_STATUS}
     </update>
+
+
+    <!-- =========================================================
+         첨부파일 (com_request_file, 공지사항 첨부와 같은 방식)
+         - 목록 : 요청 선택 시 (selectRequestFileList.do)
+         - 등록 : saveRequestFile.do (서버 폴더 저장 후, 파일순번 = 요청별 최대 + 1)
+         - 삭제 : saveRequest.do 첨부 삭제 행 (요청 삭제 시는 외래키 on delete cascade)
+    ========================================================= -->
+    <select id="selectRequestFileList" parameterType="map" resultType="map">
+        select /* COM13010M.selectRequestFileList */
+               'N'                                                as chk
+              ,crf.req_id
+              ,crf.file_seq
+              ,crf.file_nm
+              ,crf.file_size
+              ,case when crf.file_size is null              then null
+                    when crf.file_size &lt; 1024                 then crf.file_size || ' B'
+                    when crf.file_size &lt; 1048576              then rtrim(to_char(round(crf.file_size / 1024, 1), 'FM999990.9'), '.') || ' KB'
+                    else rtrim(to_char(round(crf.file_size / 1048576, 1), 'FM999990.9'), '.') || ' MB'
+               end                                                as file_size_txt
+              ,crf.create_by
+              ,to_char(crf.create_date, 'yyyy-mm-dd hh24:mi')     as create_date
+          from com_request_file crf
+         where crf.req_id = #{REQ_ID}
+         order by crf.file_seq
+    </select>
+
+    <insert id="insertRequestFile" parameterType="map">
+        <selectKey keyProperty="FILE_SEQ" resultType="long" order="BEFORE">
+            select nvl(max(crf.file_seq), 0) + 1 from com_request_file crf where crf.req_id = #{REQ_ID}
+        </selectKey>
+        insert /* COM13010M.insertRequestFile */ into com_request_file (
+             req_id
+            ,file_seq
+            ,file_nm
+            ,save_file_path
+            ,file_size
+            ,create_date
+            ,create_by
+            ,update_date
+            ,update_by
+        ) values (
+             #{REQ_ID}
+            ,#{FILE_SEQ}
+            ,#{FILE_NM}
+            ,#{SAVE_FILE_PATH}
+            ,#{FILE_SIZE}
+            ,sysdate
+            ,#{USER_ID}
+            ,sysdate
+            ,#{USER_ID}
+        )
+    </insert>
+
+    <delete id="deleteRequestFile" parameterType="map">
+        delete /* COM13010M.deleteRequestFile */ from com_request_file
+         where req_id   = #{REQ_ID}
+           and file_seq = #{FILE_SEQ}
+    </delete>
+
+    <!-- 첨부 1건 (내려받기 · 서버 파일 확인) -->
+    <select id="selectRequestFile" parameterType="map" resultType="map">
+        select /* COM13010M.selectRequestFile */
+               crf.file_nm
+              ,crf.save_file_path
+          from com_request_file crf
+         where crf.req_id   = #{REQ_ID}
+           and crf.file_seq = #{FILE_SEQ}
+    </select>
+
+    <!-- 첨부 1건 경로 (삭제 행 → 저장 후 서버 파일 삭제) -->
+    <select id="selectRequestFilePath" parameterType="map" resultType="string">
+        select /* COM13010M.selectRequestFilePath */
+               crf.save_file_path
+          from com_request_file crf
+         where crf.req_id   = #{REQ_ID}
+           and crf.file_seq = #{FILE_SEQ}
+    </select>
+
+    <!-- 요청의 첨부 경로 전체 (요청 삭제 → 저장 후 서버 파일 삭제) -->
+    <select id="selectRequestFilePathList" parameterType="map" resultType="map">
+        select /* COM13010M.selectRequestFilePathList */
+               crf.save_file_path
+          from com_request_file crf
+         where crf.req_id = #{REQ_ID}
+    </select>
 
 </mapper>

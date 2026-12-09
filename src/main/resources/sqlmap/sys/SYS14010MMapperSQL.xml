@@ -5,6 +5,7 @@
 <!-- ************************************************************
      공지사항등록 (SYS14010M) : 공지사항(sys_notice) · 첨부파일(sys_notice_file)
      2026.12.04  Built1  최초 생성
+     2026.12.09  Built1  내용(notice_content) clob : 편집기 HTML (글 + 이미지), jdbcType=CLOB
      - 날짜 : 화면과 yyyymmdd 문자로 주고받음
      - 게시상태(POST_STAT_CD) : STOP 미사용 · WAIT 게시예정 · END 게시종료 · POST 게시중 (오늘 기준)
      - 신규 공지 ID : 시퀀스 sys_notice_s (selectKey → 행의 NOTICE_ID 에 채움, 컨트롤러가 화면에 돌려줌)
@@ -115,7 +116,7 @@
         ) values (
              #{NOTICE_ID}
             ,#{NOTICE_TITLE}
-            ,#{NOTICE_CONTENT,jdbcType=VARCHAR}
+            ,#{NOTICE_CONTENT,jdbcType=CLOB}
             ,nvl(to_date(#{START_DATE,jdbcType=VARCHAR}, 'yyyymmdd'), trunc(sysdate))
             ,to_date(#{END_DATE,jdbcType=VARCHAR}, 'yyyymmdd')
             ,nvl(#{MUST_YN,jdbcType=VARCHAR}, 'N')
@@ -132,7 +133,7 @@
     <update id="updateNotice" parameterType="map">
         update /* SYS14010M.updateNotice */ sys_notice
            set notice_title    = #{NOTICE_TITLE}
-              ,notice_content  = #{NOTICE_CONTENT,jdbcType=VARCHAR}
+              ,notice_content  = #{NOTICE_CONTENT,jdbcType=CLOB}
               ,start_date      = nvl(to_date(#{START_DATE,jdbcType=VARCHAR}, 'yyyymmdd'), start_date)
               ,end_date        = to_date(#{END_DATE,jdbcType=VARCHAR}, 'yyyymmdd')
               ,must_yn         = nvl(#{MUST_YN,jdbcType=VARCHAR}, 'N')

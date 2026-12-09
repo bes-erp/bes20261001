@@ -16,6 +16,12 @@
         <setting name="jdbcTypeForNull" value="NULL"/>
     </settings>
 
+    <!-- 2026.12.09 :: clob 컬럼을 문자열로 조회 (resultType map 에서 Clob 객체로 넘어가 화면에 빈 값으로 보이는 문제)
+         공지 내용 · 요청내용 (편집기 HTML) -->
+    <typeHandlers>
+        <typeHandler javaType="java.lang.Object" jdbcType="CLOB" handler="org.apache.ibatis.type.ClobTypeHandler"/>
+    </typeHandlers>
+
     <!-- 2026.10.01 :: Mapper xml 처리결과 데이터 건수가 0일 경우 조회된 쿼리의 컬럼에 대한 정보를 리턴 -->
     <plugins>    
 	    <plugin interceptor="com.nexacro.uiadapter.jakarta.dao.mybatis.NexacroMybatisMetaDataProvider" />

@@ -22,6 +22,7 @@ import com.nexacro.uiadapter.jakarta.core.annotation.ParamDataSet;
 import com.nexacro.uiadapter.jakarta.core.data.NexacroResult;
 
 import erp.core.service.CommonService;
+import erp.core.util.HtmlSanitizer;
 import erp.core.util.MessageFinder;
 import erp.core.util.SessionUserInfo;
 import erp.core.util.UploadFileStore;
@@ -43,6 +44,8 @@ import lombok.extern.slf4j.Slf4j;
  * ----------  --------  ---------------------------------------------
  * 2026.12.04  Built1    최초 생성
  * 2026.12.04  Built1    첨부파일 기본 저장 폴더 WEB-INF/import/sys (웹 루트 기준, 업무 약어 → 년월)
+ * 2026.12.09  Built1    내용 편집기 HTML 정리 (HtmlSanitizer, 글 + 이미지 붙여넣기)
+ * 2026.12.09  Built1    첨부 최대 크기 상한 20 → 50MB (프로파일 NOTICE_FILE_MAX_MB 1 ~ 50, web.xml 50MB)
  * </pre>
  */
 @Slf4j
@@ -59,7 +62,7 @@ public class SYS14010MController {
     public  static final String PROFILE_FILE_EXT    = "NOTICE_FILE_EXT";
     public  static final String DEFAULT_FILE_PATH   = "WEB-INF/import/sys";   // 웹 루트 기준, 업무 약어(sys · com · hrm) 폴더 (브라우저로 직접 열 수 없는 WEB-INF 아래)
     private static final int    DEFAULT_MAX_MB      = 10;
-    private static final int    LIMIT_MAX_MB        = 20;     // web.xml multipart max-file-size · nginx client_max_body_size
+    private static final int    LIMIT_MAX_MB        = 50;     // web.xml multipart max-file-size (50MB) · nginx client_max_body_size
     private static final String DEFAULT_FILE_EXT    = "pdf,hwp,hwpx,doc,docx,xls,xlsx,ppt,pptx,txt,csv,zip,jpg,jpeg,png,gif";
 
     // 행 상태 키 · 값 (공통 서비스와 같음)
@@ -115,6 +118,12 @@ public class SYS14010MController {
         NexacroResult result = new NexacroResult();
 
         List<Map<String, Object>> noticeRows = inNotice == null ? Collections.emptyList() : inNotice;
+
+        // 0. 내용 : 편집기 HTML (글 + 이미지) → 허용한 태그 · 속성만 남김
+        for (Map<String, Object> row : noticeRows) {
+            if (rowType(row) == DataSet.ROW_TYPE_DELETED || row.get("NOTICE_CONTENT") == null) continue;
+            row.put("NOTICE_CONTENT", HtmlSanitizer.clean(String.valueOf(row.get("NOTICE_CONTENT"))));
+        }
 
         // 1. 첨부파일 : 삭제 행만 (화면에서 추가만 하고 아직 올리지 않은 행 등은 제외)
         List<Map<String, Object>> fileDeletes = new ArrayList<>();
@@ -268,7 +277,7 @@ public class SYS14010MController {
         return result;
     }
 
-    // 첨부파일 최대 크기(MB) : 프로파일 NOTICE_FILE_MAX_MB (1 ~ 20, 그 외 · 미등록 10)
+    // 첨부파일 최대 크기(MB) : 프로파일 NOTICE_FILE_MAX_MB (1 ~ 50, 그 외 · 미등록 10)
     private int maxMb() {
         try {
             int n = Integer.parseInt(String.valueOf(profile(PROFILE_FILE_MAX_MB)).trim());

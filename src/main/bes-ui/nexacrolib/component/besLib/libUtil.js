@@ -22,6 +22,11 @@
  ● this.gfn_msgConfirm              : 확인(예 · 아니오) 메시지 표시 후 [예] 선택 시 함수 실행 (메시지 미등록 시 기본 문구)
  ● this.gfn_searchLayout            : 조회조건 표준 배치 (한 줄 3칸 균등, 라벨 90, 기간 From ~ To, 2줄 이상 · 추가 체크박스, 화면 크기 변경 시 자동) - 2026-12-02
  ● this.gfn_report                  : 리포트(재스퍼) 출력 : PDF 미리보기(새 창) · 내려받기 (서버 core/report/print.do) - 2026-12-07
+ ● this.gfn_editorInit              : 글 + 이미지 편집기(webapp/editor/besEditor.html)를 WebBrowser 에 띄우고 연결 (Ctrl+V 이미지 붙여넣기) - 2026-12-09
+ ● this.gfn_editorSetHtml           : 편집기 내용 넣기 · 읽기 전용 지정
+ ● this.gfn_editorGetHtml           : 편집기 내용 꺼내기 (바뀌지 않았으면 null)
+ ● this.gfn_editorUploading         : 편집기 이미지 올리는 중 여부
+ ● this.gfn_editorFocus             : 편집기로 입력 위치 이동
  ● _gfn_setBrowserIcon (자동 실행)  : 브라우저 탭 · 작업표시줄 아이콘(favicon, manifest) 및 제목 설정
  ● _gfn_setLeaveGuard  (자동 실행)  : 새로고침(F5 · Ctrl+R) · 창 닫기 시 변경사항 확인
  ● _gfn_setHelpKey     (자동 실행)  : F1 키 → 현재 업무 화면 도움말 (브라우저 도움말 열림 차단)
@@ -1058,4 +1063,176 @@ pForm.gfn_report = function(sReportId, objParam, objOpt)
     {
         system.execBrowser(sUrl);
     }
+};
+
+
+/**
+ * @description     글 + 이미지 편집기 (webapp/editor/besEditor.html) 를 WebBrowser 에 띄우고 화면과 연결
+ *                  - 이미지 : Ctrl+V 붙여넣기 · 끌어다 놓기 · [이미지] 버튼 → 서버 core/editor/uploadImage.do 에 올려 글 사이에 표시
+ *                  - 연결 : 브라우저 창 window.besEditorHub (편집기가 열리면 register, 내용이 바뀌면 notify)
+ *                    WebBrowser 내부 함수(callMethod 등)를 쓰지 않아 넥사크로 버전과 관계없이 동작 (HTML5 · 같은 주소)
+ *                  - 편집기가 열리기 전에 넘긴 내용 · 읽기 전용 · 옵션은 기다렸다가 열리면 넣음
+ *                  - 내용이 바뀌면 화면 함수 objOpt.onchange(sId, sHtml) 호출 (0.3초 모아서) → 화면이 Dataset 에 넣음
+ *                  - 오류(형식 · 크기 · 올리기 실패)는 메시지로 안내 (NM-ALT-10410 · 10640 · 10650)
+ * @param           {objWeb : nexacro.WebBrowser}  편집기를 띄울 WebBrowser
+ * @param           {objOpt : Object}             { mode : "edit" · "view", onchange : "fn_xxx", placeholder : "...", maxMb : 10 }
+ * @return          {String} 편집기 ID (gfn_editorSetHtml · gfn_editorGetHtml 등에 사용)
+ * @example         this.fv_edId = this.gfn_editorInit(this.div_edit.form.web_content, { onchange : "fn_editor_onchange", placeholder : "내용 입력" });
+ * @since           2026-12-09
+ */
+pForm.gfn_editorInit = function(objWeb, objOpt)
+{
+    var opt  = objOpt || {};
+    var hub  = this._gfn_editorHub();
+    var sId  = "ed" + (new Date()).getTime() + Math.floor(Math.random() * 10000);
+    var nMax = parseInt(opt.maxMb || this.gfn_getProfile("EDITOR_IMAGE_MAX_MB", "10"), 10);
+
+    hub.items[sId] = {
+         form     : this
+        ,web      : objWeb
+        ,win      : null
+        ,html     : null
+        ,readonly : false
+        ,uploading: 0
+        ,onchange : opt.onchange || ""
+        ,options  : { maxMb : (nMax >= 1 && nMax <= 20) ? nMax : 10, placeholder : opt.placeholder || "" }
+    };
+
+    // 편집기 주소 : svcUrl 기준 (리포트 gfn_report 와 같은 방식, 같은 주소라 로그인 세션 그대로)
+    var objSvc  = nexacro.getEnvironment().services ? nexacro.getEnvironment().services["svcUrl"] : null;
+    var sSvcUrl = (objSvc && objSvc.url) ? objSvc.url : "../bes/";
+    var sUrl    = sSvcUrl + "editor/besEditor.html?id=" + sId + "&mode=" + (opt.mode == "view" ? "view" : "edit");
+
+    if (typeof window != "undefined") sUrl = new URL(sUrl, window.location.href).href;
+
+    objWeb.set_url(sUrl);
+    return sId;
+};
+
+
+/**
+ * @description     편집기 내용 넣기 (행 이동 · 조회 후), 읽기 전용 여부 함께 지정
+ *                  - 태그 없는 예전 내용은 줄바꿈을 살려 표시, 넣은 직후는 변경 없음 상태
+ * @param           {sId : String} gfn_editorInit 결과  {sHtml : String} 내용  {bReadonly : Boolean} 읽기 전용
+ */
+pForm.gfn_editorSetHtml = function(sId, sHtml, bReadonly)
+{
+    var item = this._gfn_editorHub().items[sId];
+    if (!item) return;
+
+    item.html     = this.gfn_isNull(sHtml) ? "" : String(sHtml);
+    item.readonly = !!bReadonly;
+
+    if (item.win && item.win.besEditor)
+    {
+        try
+        {
+            item.win.besEditor.setReadonly(item.readonly);
+            item.win.besEditor.setHtml(item.html);
+        }
+        catch (ex) {}
+    }
+};
+
+
+/**
+ * @description     편집기 내용 꺼내기 (저장 직전 : 0.3초 모으는 사이 입력한 글자까지)
+ * @param           {sId : String} gfn_editorInit 결과
+ * @return          {String} 바뀐 내용, 바뀌지 않았으면 null
+ */
+pForm.gfn_editorGetHtml = function(sId)
+{
+    var item = this._gfn_editorHub().items[sId];
+    if (!item || !item.win || !item.win.besEditor) return null;
+
+    try
+    {
+        return item.win.besEditor.isDirty() ? item.win.besEditor.getHtml() : null;
+    }
+    catch (ex)
+    {
+        return null;
+    }
+};
+
+
+/**
+ * @description     편집기 이미지 올리는 중 여부 (저장 전 확인 : 올리는 중이면 NM-ALT-10660)
+ * @param           {sId : String} gfn_editorInit 결과
+ * @return          {Boolean}
+ */
+pForm.gfn_editorUploading = function(sId)
+{
+    var item = this._gfn_editorHub().items[sId];
+    return !!(item && item.uploading > 0);
+};
+
+
+/**
+ * @description     편집기로 입력 위치 이동
+ * @param           {sId : String} gfn_editorInit 결과
+ */
+pForm.gfn_editorFocus = function(sId)
+{
+    var item = this._gfn_editorHub().items[sId];
+    if (item && item.win && item.win.besEditor)
+    {
+        try { item.win.besEditor.focus(); } catch (ex) {}
+    }
+};
+
+
+/**
+ * @description     (내부) 편집기 연결 객체 : 브라우저 창 하나에 1개 (window.besEditorHub)
+ *                  - register : 편집기가 열림 → 기다리던 내용 · 읽기 전용 · 옵션 넣기
+ *                  - notify   : change (화면 onchange 호출) · uploading (올리는 중 개수) · error (메시지)
+ */
+pForm._gfn_editorHub = function()
+{
+    var root = (typeof window != "undefined") ? window : nexacro;
+    if (root.besEditorHub) return root.besEditorHub;
+
+    var hub = { items : {} };
+
+    hub.register = function(sId, win)
+    {
+        var item = hub.items[sId];
+        if (!item) return;
+
+        item.win = win;
+        try
+        {
+            win.besEditor.setOptions(item.options);
+            win.besEditor.setReadonly(item.readonly);
+            win.besEditor.setHtml(item.html == null ? "" : item.html);
+        }
+        catch (ex) {}
+    };
+
+    hub.notify = function(sId, msg)
+    {
+        var item = hub.items[sId];
+        if (!item || !msg) return;
+
+        var objForm = item.form;
+        switch (msg.type)
+        {
+            case "change":
+                if (item.onchange && typeof objForm[item.onchange] == "function") objForm[item.onchange].call(objForm, sId, msg.html || "");
+                break;
+
+            case "uploading":
+                item.uploading = msg.count || 0;
+                break;
+
+            case "error":
+                if (msg.code == "TYPE")      objForm.gfn_msgBox("NM-ALT-10410", [msg.name || "", "png, jpg, jpeg, gif, webp, bmp"]);   // 올릴 수 없는 파일 형식입니다. ({1}) 가능한 형식 : {2}
+                else if (msg.code == "SIZE") objForm.gfn_msgBox("NM-ALT-10640", [msg.maxMb]);                                       // 이미지는 {1}MB 이하만 넣을 수 있습니다.
+                else                         objForm.gfn_msgBox("NM-ALT-10650", [msg.message || ""]);                               // 이미지를 올리지 못했습니다. ({1})
+                break;
+        }
+    };
+
+    root.besEditorHub = hub;
+    return hub;
 };

@@ -2,6 +2,58 @@
 **☆ [공통] 매일 작업한 내용을 기록하고 push 바랍니다.**
 **☆ [공통] 최근 작업한 내용이 위로 배치, 금일 이후로 작성합니다.**
 
+**☆ [2026-12-09 : dlwmsnw] 업무구분코드(BIZ_CD) 추가, 글 사이 이미지 붙여넣기 편집기 (화면수정요청 · 공지사항), 화면수정요청 첨부파일 **
+ 1. 업무구분코드 BIZ_CD (코드등록에 코드만 추가, 새 화면 없음)
+  - 코드 : SYS 시스템관리 · COM 공통관리 · HRM 인사관리
+    · 속성 : ATTR_CHR1 최상위 메뉴코드 (SYS_TOP · COM_TOP · HRM_TOP), ATTR_CHR2 소스 폴더 (sys · com · hrm), ATTR_CHR3 DB 계정 (bsys · bcom · bhrm)
+    · 업무 추가 시 이 코드에 한 줄 추가, 이후 화면 · 콤보에서 업무 구분이 필요하면 이 코드 사용
+ 2. 이미지 붙여넣기 편집기 (공통)
+  - 편집기 : src\main\webapp\editor\besEditor.html (넥사크로 WebBrowser 안에 띄움)
+    · 캡처한 이미지 Ctrl+V · 끌어다 놓기 · [이미지] 버튼 → 서버 저장 후 글 사이에 이미지 표시
+    · 글자는 서식 없이 붙여넣기 (다른 프로그램 서식 · 글꼴 안 따라옴), Ctrl+B · I · U 굵게 · 기울임 · 밑줄
+    · 보기 모드 : 도구 막대 숨김, 이미지 누르면 새 창으로 크게 보기
+  - 공통 함수 (libUtil.js) : gfn_editorInit · gfn_editorSetHtml · gfn_editorGetHtml · gfn_editorUploading · gfn_editorFocus
+    · 화면 ↔ 편집기 연결 : window.besEditorHub (편집기가 스스로 등록 후 변경 알림, 0.3초 묶어서)
+    · 이미지 올리는 중 저장 막음 (NM-ALT-10660), 크기 초과 NM-ALT-10640, 올리기 실패 NM-ALT-10650
+  - 서버 : erp.core.editor.web.EditorController
+    · core/editor/uploadImage.do : 로그인 · 확장자 · 이미지 형식 · 실제 파일 내용 · 크기 (프로파일 EDITOR_IMAGE_MAX_MB, 기본 10MB) 확인
+      → 프로파일 EDITOR_IMAGE_PATH (기본 WEB-INF/import/editor) / yyyyMM / 임의값.확장자, 오류 JM-ALT-10470 · 10480
+    · core/editor/image.do?f= : 로그인 사용자만 보기, 경로 형식 확인 (다른 폴더 접근 막음)
+  - 저장 내용 HTML 정리 : erp.core.util.HtmlSanitizer (허용 태그 · 속성만 남김, 스크립트 · 외부 이미지 · 이벤트 속성 제거)
+    · 예전 글자만 있는 내용은 줄바꿈 그대로 표시 (기존 데이터 변환 필요 없음)
+  - 적용 화면
+    · 화면수정요청 (COM13010M) 요청내용 : 요청을 고칠 수 없으면 읽기 전용
+    · 공지사항등록 (SYS14010M) 내용, 공지사항 팝업 (SYS14010P) 본문 : 보기 모드 (이미지 표시)
+ 3. 화면수정요청 (COM13010M) 첨부파일 (공지사항 첨부와 같은 방식)
+  - 화면 : 요청내용 아래 첨부파일 목록 (체크 · 파일명 · 크기 · 상태), [파일추가] · [파일삭제] · [내려받기]
+    · 추가 · 삭제 : 요청을 고칠 수 있을 때만 (접수 상태 본인 요청 · 관리자), 내려받기 : 누구나
+    · 형식 · 크기 : 프로파일 REQ_FILE_EXT · REQ_FILE_MAX_MB (기본 10MB), 목록에 첨부 건수 FILE_CNT
+  - 저장 흐름 : saveRequest.do (요청 + 첨부 삭제 행) → saveRequestFile.do 로 추가 파일 한 개씩 올림 (신규 요청은 받은 REQ_ID), 실패 NM-ALT-10630
+  - 내려받기 : checkRequestFile.do (서버 파일 확인, 없으면 NM-ALT-10520) → downloadRequestFile.do (1개 원본 · 여러 개 "제목_첨부.zip")
+  - 서버 폴더 : 프로파일 REQ_FILE_PATH (기본 WEB-INF/import/com), 요청 삭제 시 첨부 행 · 서버 파일 함께 삭제
+  - 서버 : COM13010MController (selectRequestFileList · saveRequestFile · checkRequestFile · downloadRequestFile), SQL COM13010MMapperSQL.xml
+ 4. DB · 데이터 (실행 순서)
+  - system 계정 : bes-db\300.table\com\140.com_request.pdc 맨 아래 [변경] 2026.12.09 (req_content varchar2(4000) → clob)
+               bes-db\300.table\com\141.com_request_file.pdc (신규 테이블 bcom.com_request_file, bsys 권한 · 시노님)
+               bes-db\300.table\sys\160.sys_notice.pdc 맨 아래 [변경] 2026.12.09 (notice_content → clob)
+    · clob 변경 : 새 컬럼 추가 → 값 복사 → 기존 컬럼 삭제 → 이름 변경 (기존 데이터 유지)
+  - bsys 계정 : 코드유형 및 코드 · 메시지 등록 · 프로파일 등록 · 도움말 등록 sql 맨 아래 [추가] · [변경] 2026.12.09 부분만 실행
+    · 메시지 : NM-ALT-10630 · 10640 · 10650 · 10660, JM-ALT-10470 · 10480
+      (처음 10540 ~ 10570 · JM-ALT-10410 · 10420 으로 만들었으나 sdaeunn 휴무일등록(COM10020M)과 번호가 겹쳐 pull 병합 때 변경)
+    · 프로파일 : REQ_FILE_PATH · REQ_FILE_MAX_MB · REQ_FILE_EXT, EDITOR_IMAGE_PATH · EDITOR_IMAGE_MAX_MB
+  - 실행 후 : 넥사크로 Studio Generate → 톰캣 재시작 → 다시 로그인 (프로파일 · 메시지 다시 읽음)
+ 5. 문서
+  - 엑셀 : 코드유형 & 코드 (1.5) · 메시지 등록 (2.0) · 프로파일 등록 (1.9), DB 오브젝트 목록 v1.7 (신규 파일), 프로그램 명세서 (1.5)
+  - 기능설계서 (이전 버전 파일은 그대로 둠) : COM13010M.화면수정요청 v1.1, SYS14010M.공지사항등록 v1.2 (화면 시안 · 항목 · 버튼 · 오브젝트 · 로직)
+ 6. 공지 첨부 (공지사항등록 SYS14010M · 공지사항 팝업 SYS14010P)
+  - 첨부 최대 크기 10 → 50MB : 프로파일 NOTICE_FILE_MAX_MB = 50 (상한 20 → 50), web.xml action 서블릿 multipart 파일 50MB · 요청 55MB
+    · 운영 서버 nginx client_max_body_size 도 55M 이상으로 맞춰야 함
+  - 첨부 안내 : 총 건수 · 파일 1개 최대 크기 (예 : 2건 · 파일 1개 50MB 이하), 추가 · 삭제 · 조회 때 건수 다시 표시
+  - 공지사항 팝업 첨부 목록 머리줄 (No · 전체 선택 체크 · 파일명 · 크기), 머리 체크로 전체 선택 · 해제
+  - 공지 테이블 복구 : 160.sys_notice.pdc 를 전체 실행하면 공지 · 시퀀스가 새로 만들어짐 → 이미 만든 경우 [변경] 부분만 실행
+    · 복구 : flashback table sys_notice to before drop rename to sys_notice_bak → 데이터 옮김 → 첨부 FK · 시퀀스 다시 만듦
+  - clob 조회 : sql-mapper-config.xml typeHandler (Object + CLOB → 문자열), 없으면 내용이 빈 값으로 보임
+
 **☆ [2026-12-08 : dlwmsnw] 공지 첨부 서버 파일 없음 안내, 화면수정요청(COM13010M) 개발 · 홈 화면 수정사항 요청 카드 연결, 기능설계서 · 리포트 가이드 정리 **
  1. 공지 첨부 내려받기 : 서버에 파일이 없으면 안내 메시지 (SYS14010P · SYS14010M)
   - 원인 : DB 는 공용(210.112.232.44), 첨부 파일은 각자 PC 의 WEB-INF\import 에 저장 → 다른 사람이 올린 공지 첨부는 내 서버(PC)에 파일이 없음

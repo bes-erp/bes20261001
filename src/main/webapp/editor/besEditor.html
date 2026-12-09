@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<!--
+ ***************************************************************************************
+ * 프로젝트        : Built1 Enterprise System 구축 프로젝트
+ * 파일명          : besEditor.html (webapp/editor)
+ * 작성자          : Built1
+ * 작성일          : 2026-12-09
+ *
+ * 설명            : 글 + 이미지 편집기 (넥사크로 WebBrowser 안에서 사용)
+ *                   - Ctrl+C · Ctrl+V 로 이미지 붙여넣기, 끌어다 놓기, [이미지] 버튼
+ *                     → 서버 core/editor/uploadImage.do 에 올리고 글 사이에 <img> 로 넣음
+ *                   - 글은 서식 없는 글자로 붙여넣기 (다른 프로그램 서식 · 스크립트가 들어오지 않게)
+ *                   - 굵게 · 기울임 · 밑줄 (버튼 · Ctrl+B / I / U)
+ *                   - 보기 모드 (mode=view) : 도구 막대 없음, 수정 불가, 이미지 누르면 새 창으로 크게
+ *                   - 넥사크로 연결 : 상위 창의 window.besEditorHub (libUtil.js gfn_editorInit)
+ *                     register(id, 이 창) → 화면이 setHtml · getHtml · setReadonly 호출
+ *                     notify(id, { type : ready · change · uploading · error }) → 화면 함수 호출
+ *                   - 저장 내용 : HTML (항상 태그로 시작, 비어 있으면 "")
+ *                     예전 글자만 있는 내용(태그 없음)은 줄바꿈 → <br> 로 바꿔 표시
+ *                   - 서버에서 저장 전에 허용한 태그 · 속성만 남김 (erp.core.util.HtmlSanitizer)
+ *
+ * 주소 매개변수   : id (화면 편집기 ID, 필수) · mode (edit · view)
+ *---------------------------------------------------------------------------------------
+ * 변경일            변경자            변경내역
+ *---------------------------------------------------------------------------------------
+ * 2026-12-09        Built1            최초작성 (화면수정요청 COM13010M 요청내용 · 공지사항 SYS14010M 내용 · SYS14010P 보기)
+ ***************************************************************************************
+-->
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<title>BES 편집기</title>
+<style>
+    html, body { margin: 0; padding: 0; height: 100%; background: #FFFFFF; }
+    body { display: flex; flex-direction: column; font-family: "Malgun Gothic", "맑은 고딕", "Noto Sans KR", sans-serif; font-size: 12px; color: #222222; overflow: hidden; }
+
+    #bar { flex: 0 0 auto; display: flex; align-items: center; gap: 2px; height: 26px; padding: 0 4px; border-bottom: 1px solid #D5DEEA; background: #F4F6F9; user-select: none; }
+    #bar button { height: 20px; min-width: 24px; padding: 0 6px; border: 1px solid transparent; border-radius: 2px; background: transparent; font: inherit; color: #2A3D66; cursor: pointer; }
+    #bar button:hover { border-color: #B9C3D0; background: #FFFFFF; }
+    #bar button.on { border-color: #9AA7B8; background: #E3E9F3; }
+    #bar .sep { width: 1px; height: 14px; margin: 0 4px; background: #C9D3E1; }
+    #bar .hint { margin-left: auto; color: #7A8699; font-size: 11px; }
+    #file { display: none; }
+
+    #ed { flex: 1 1 auto; overflow: auto; padding: 6px 8px; line-height: 1.6; outline: none; word-break: break-all; white-space: normal; }
+    #ed:empty:before { content: attr(data-placeholder); color: #A0A8B4; pointer-events: none; }
+    #ed img { max-width: 100%; height: auto; margin: 2px 0; vertical-align: bottom; border: 1px solid #E3E8EF; }
+    #ed .up { display: inline-block; padding: 2px 8px; margin: 2px 0; border: 1px dashed #9AA7B8; border-radius: 2px; color: #5B6B82; background: #F4F6F9; font-size: 11px; }
+    #ed p { margin: 0; }
+
+    body.ro #ed { background: #F4F6F9; color: #333333; }
+    body.view #bar { display: none; }
+    body.view #ed { background: #FFFFFF; padding: 10px 12px; font-size: 13px; line-height: 1.7; }
+    body.view #ed img { cursor: zoom-in; }
+</style>
+</head>
+<body>
+<div id="bar">
+    <button type="button" data-cmd="bold"      title="굵게 (Ctrl+B)"><b>B</b></button>
+    <button type="button" data-cmd="italic"    title="기울임 (Ctrl+I)"><i>I</i></button>
+    <button type="button" data-cmd="underline" title="밑줄 (Ctrl+U)"><u>U</u></button>
+    <span class="sep"></span>
+    <button type="button" id="btnImg" title="이미지 파일 넣기 (캡처는 Ctrl+V 로 바로 붙여넣기)">이미지</button>
+    <span class="hint">캡처한 이미지는 Ctrl+V 로 붙여넣기</span>
+    <input type="file" id="file" accept="image/*" multiple>
+</div>
+<div id="ed" contenteditable="true" spellcheck="false" data-placeholder=""></div>
+
+<script>
+(function () {
+    "use strict";
+
+    // 1. 매개변수 · 기본값
+    var objQuery  = new URLSearchParams(location.search);
+    var sId       = objQuery.get("id") || "";
+    var sMode     = objQuery.get("mode") === "view" ? "view" : "edit";
+
+    var IMG_EXT   = ["png", "jpg", "jpeg", "gif", "webp", "bmp"];
+    var objOpt    = { maxMb : 10, uploadUrl : "../core/editor/uploadImage.do" };
+
+    var objEd     = document.getElementById("ed");
+    var objFile   = document.getElementById("file");
+    var bReadonly = sMode === "view";
+    var bDirty    = false;
+    var nUploading = 0;
+    var nTimer    = 0;
+    var nUpSeq    = 0;
+
+    if (sMode === "view") document.body.classList.add("view");
+
+    // 2. 넥사크로 연결 (상위 창 window.besEditorHub)
+    function findHub() {
+        var w = window;
+        for (var i = 0; i < 5 && w; i++) {
+            try {
+                if (w.parent && w.parent !== w && w.parent.besEditorHub) return w.parent.besEditorHub;
+            } catch (e) { return null; }
+            w = w.parent === w ? null : w.parent;
+        }
+        try { if (window.top && window.top.besEditorHub) return window.top.besEditorHub; } catch (e) {}
+        return null;
+    }
+
+    function notify(sType, objData) {
+        var hub = findHub();
+        if (!hub || !sId) return;
+        var msg = objData || {};
+        msg.type = sType;
+        try { hub.notify(sId, msg); } catch (e) {}
+    }
+
+    // 3. 내용 넣기 · 꺼내기
+    function escapeText(s) {
+        return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    }
+
+    // 예전 내용(태그 없음) : 글자 그대로 + 줄바꿈 → <br>
+    function toHtml(s) {
+        var sValue = s == null ? "" : String(s);
+        if (sValue.trim() === "") return "";
+        if (/^\s*</.test(sValue)) return sValue;
+        return "<div>" + escapeText(sValue).replace(/\r\n|\r|\n/g, "<br>") + "</div>";
+    }
+
+    function isEmpty() {
+        return objEd.textContent.replace(/​/g, "").trim() === "" && !objEd.querySelector("img");
+    }
+
+    function getHtml() {
+        if (isEmpty()) return "";
+        // 올리는 중 표시는 저장하지 않음
+        var objCopy = objEd.cloneNode(true);
+        var arrUp = objCopy.querySelectorAll(".up");
+        for (var i = 0; i < arrUp.length; i++) arrUp[i].parentNode.removeChild(arrUp[i]);
+        var sHtml = objCopy.innerHTML.trim();
+        return /^</.test(sHtml) ? sHtml : "<div>" + sHtml + "</div>";
+    }
+
+    function setHtml(s) {
+        objEd.innerHTML = toHtml(s);
+        bDirty = false;
+        if (!bReadonly) placeCaretEnd();
+    }
+
+    function setReadonly(b) {
+        bReadonly = sMode === "view" || !!b;
+        objEd.setAttribute("contenteditable", bReadonly ? "false" : "true");
+        document.body.classList.toggle("ro", bReadonly && sMode !== "view");
+        var arrBtn = document.querySelectorAll("#bar button");
+        for (var i = 0; i < arrBtn.length; i++) arrBtn[i].disabled = bReadonly;
+    }
+
+    function setOptions(o) {
+        if (!o) return;
+        if (o.maxMb > 0)   objOpt.maxMb = o.maxMb;
+        if (o.uploadUrl)   objOpt.uploadUrl = o.uploadUrl;
+        if (o.placeholder !== undefined) objEd.setAttribute("data-placeholder", o.placeholder || "");
+    }
+
+    function placeCaretEnd() {
+        try {
+            var r = document.createRange();
+            r.selectNodeContents(objEd);
+            r.collapse(false);
+            var sel = window.getSelection();
+            sel.removeAllRanges();
+            sel.addRange(r);
+        } catch (e) {}
+    }
+
+    // 4. 변경 알림 (0.3초 모아서)
+    function changed() {
+        bDirty = true;
+        clearTimeout(nTimer);
+        nTimer = setTimeout(function () { notify("change", { html : getHtml() }); }, 300);
+    }
+
+    // 5. 커서 위치에 넣기
+    function insertNode(objNode) {
+        var sel = window.getSelection();
+        var r;
+        if (sel.rangeCount > 0 && objEd.contains(sel.getRangeAt(0).commonAncestorContainer)) {
+            r = sel.getRangeAt(0);
+        } else {
+            objEd.focus();
+            r = document.createRange();
+            r.selectNodeContents(objEd);
+            r.collapse(false);
+        }
+        r.deleteContents();
+        r.insertNode(objNode);
+        r.setStartAfter(objNode);
+        r.collapse(true);
+        sel.removeAllRanges();
+        sel.addRange(r);
+    }
+
+    function insertText(sText) {
+        if (!sText) return;
+        if (!document.execCommand("insertText", false, sText)) {
+            insertNode(document.createTextNode(sText));
+        }
+    }
+
+    // 6. 이미지 올리기
+    function fileExt(objF) {
+        var sName = String(objF.name || "");
+        var n = sName.lastIndexOf(".");
+        var sExt = n < 0 ? "" : sName.substring(n + 1).toLowerCase();
+        if (!sExt && objF.type) sExt = objF.type.replace("image/", "").replace("jpeg", "jpg");
+        return sExt;
+    }
+
+    function uploadImages(arrFile) {
+        for (var i = 0; i < arrFile.length; i++) uploadImage(arrFile[i]);
+    }
+
+    function uploadImage(objF) {
+        if (bReadonly || !objF) return;
+
+        var sExt = fileExt(objF);
+        if (IMG_EXT.indexOf(sExt) < 0 || (objF.type && objF.type.indexOf("image/") !== 0)) {
+            notify("error", { code : "TYPE", name : objF.name || "" });
+            return;
+        }
+        if (objF.size > objOpt.maxMb * 1024 * 1024) {
+            notify("error", { code : "SIZE", maxMb : objOpt.maxMb, name : objF.name || "" });
+            return;
+        }
+
+        // 올리는 중 표시
+        var objMark = document.createElement("span");
+        objMark.className = "up";
+        objMark.setAttribute("contenteditable", "false");
+        objMark.setAttribute("data-up", String(++nUpSeq));
+        objMark.textContent = "이미지 올리는 중…";
+        insertNode(objMark);
+
+        nUploading++;
+        notify("uploading", { count : nUploading });
+
+        var objForm = new FormData();
+        objForm.append("file", objF, objF.name && objF.name !== "image.png" ? objF.name : "capture." + (sExt === "jpeg" ? "jpg" : sExt));
+
+        fetch(objOpt.uploadUrl, { method : "POST", body : objForm, credentials : "same-origin" })
+            .then(function (res) {
+                return res.text().then(function (t) {
+                    var o = null;
+                    try { o = JSON.parse(t); } catch (e) {}
+                    if (!res.ok || !o || o.result !== "OK" || !o.url) {
+                        throw new Error((o && o.message) || ("HTTP " + res.status));
+                    }
+                    return o;
+                });
+            })
+            .then(function (o) {
+                var objImg = document.createElement("img");
+                objImg.src = o.url;
+                objImg.alt = "";
+                if (objMark.parentNode) objMark.parentNode.replaceChild(objImg, objMark);
+                else insertNode(objImg);
+            })
+            .catch(function (err) {
+                if (objMark.parentNode) objMark.parentNode.removeChild(objMark);
+                notify("error", { code : "UPLOAD", message : String(err && err.message || err), name : objF.name || "" });
+            })
+            .then(function () {
+                nUploading = Math.max(0, nUploading - 1);
+                notify("uploading", { count : nUploading });
+                changed();
+            });
+    }
+
+    // 7. 이벤트
+    objEd.addEventListener("input", function () { if (!bReadonly) changed(); });
+
+    objEd.addEventListener("paste", function (e) {
+        e.preventDefault();
+        if (bReadonly) return;
+
+        var objData = e.clipboardData || window.clipboardData;
+        if (!objData) return;
+
+        // 이미지가 있으면 이미지 (캡처 · 이미지 복사)
+        var arrImg = [];
+        var arrItem = objData.items || [];
+        for (var i = 0; i < arrItem.length; i++) {
+            if (arrItem[i].kind === "file" && /^image\//.test(arrItem[i].type)) {
+                var f = arrItem[i].getAsFile();
+                if (f) arrImg.push(f);
+            }
+        }
+        if (arrImg.length === 0 && objData.files) {
+            for (var k = 0; k < objData.files.length; k++) {
+                if (/^image\//.test(objData.files[k].type)) arrImg.push(objData.files[k]);
+            }
+        }
+        if (arrImg.length > 0) {
+            uploadImages(arrImg);
+            return;
+        }
+
+        // 글자는 서식 없이
+        insertText(objData.getData("text/plain"));
+        changed();
+    });
+
+    objEd.addEventListener("dragover", function (e) { e.preventDefault(); });
+    objEd.addEventListener("drop", function (e) {
+        e.preventDefault();
+        if (bReadonly) return;
+        var arrF = [];
+        var objList = (e.dataTransfer && e.dataTransfer.files) || [];
+        for (var i = 0; i < objList.length; i++) arrF.push(objList[i]);
+        if (arrF.length > 0) {
+            // 놓은 위치에 커서
+            try {
+                var r = document.caretRangeFromPoint ? document.caretRangeFromPoint(e.clientX, e.clientY) : null;
+                if (r) { var sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(r); }
+            } catch (ex) {}
+            uploadImages(arrF);
+        } else {
+            insertText(e.dataTransfer ? e.dataTransfer.getData("text/plain") : "");
+            changed();
+        }
+    });
+
+    // 보기 모드 : 이미지 누르면 새 창
+    objEd.addEventListener("click", function (e) {
+        if (e.target && e.target.tagName === "IMG" && (bReadonly || sMode === "view")) {
+            window.open(e.target.src, "_blank");
+        }
+    });
+
+    // 도구 막대
+    var arrCmd = document.querySelectorAll("#bar button[data-cmd]");
+    for (var b = 0; b < arrCmd.length; b++) {
+        arrCmd[b].addEventListener("mousedown", function (e) { e.preventDefault(); });
+        arrCmd[b].addEventListener("click", function () {
+            if (bReadonly) return;
+            document.execCommand(this.getAttribute("data-cmd"), false, null);
+            changed();
+            objEd.focus();
+        });
+    }
+    document.getElementById("btnImg").addEventListener("click", function () {
+        if (!bReadonly) objFile.click();
+    });
+    objFile.addEventListener("change", function () {
+        var arr = [];
+        for (var i = 0; i < objFile.files.length; i++) arr.push(objFile.files[i]);
+        objFile.value = "";
+        objEd.focus();
+        uploadImages(arr);
+    });
+
+    // 8. 넥사크로에서 부르는 함수
+    window.besEditor = {
+        setHtml     : setHtml,
+        getHtml     : getHtml,
+        isDirty     : function () { return bDirty; },
+        isUploading : function () { return nUploading > 0; },
+        setReadonly : setReadonly,
+        setOptions  : setOptions,
+        focus       : function () { if (!bReadonly) { objEd.focus(); placeCaretEnd(); } }
+    };
+
+    setReadonly(bReadonly);
+
+    // 9. 준비 완료 알림 (화면이 미리 넘긴 내용 · 옵션을 받아 감)
+    var hub = findHub();
+    if (hub && sId) {
+        try { hub.register(sId, window); } catch (e) {}
+    }
+})();
+</script>
+</body>
+</html>

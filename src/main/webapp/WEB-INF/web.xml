@@ -53,10 +53,11 @@
 		<!-- 2026.12.04 :: 공지사항 첨부파일 올리기 (sys/SYS14010M/saveNoticeFile.do, 넥사크로 FileUpTransfer multipart)
 		     dispatcher-servlet.xml multipartResolver(StandardServletMultipartResolver) 와 함께 사용
 		     최대 파일 20MB · 요청 25MB (nginx client_max_body_size 20M 과 맞춤, 업무 제한은 프로파일 NOTICE_FILE_MAX_MB), 메모리 1MB 넘으면 임시 파일
-		     multipart 가 아닌 일반 넥사크로 요청(text/xml)에는 영향 없음 -->
+		     multipart 가 아닌 일반 넥사크로 요청(text/xml)에는 영향 없음
+		     2026.12.09 :: 공지 첨부 50MB → 최대 파일 50MB · 요청 55MB (운영 nginx client_max_body_size 도 55M 이상으로) -->
 		<multipart-config>
-			<max-file-size>20971520</max-file-size>
-			<max-request-size>26214400</max-request-size>
+			<max-file-size>52428800</max-file-size>
+			<max-request-size>57671680</max-request-size>
 			<file-size-threshold>1048576</file-size-threshold>
 		</multipart-config>
 	</servlet>
