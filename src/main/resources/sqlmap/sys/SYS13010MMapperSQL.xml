@@ -9,6 +9,7 @@
     - 실행 · 실행 이력 기록은 배치 엔진 (core/batch/BAT10000MMapperSQL.xml)
     2026.12.08  Built1  최초 생성
     2026.12.08  Built1  목록 주기 짧게 (한 번만 날짜 제외, 매주 평일 · 주말 · 월~수 · 월수금), 전체는 SCHEDULE_TIP (풍선 도움말)
+    2026.12.09  Built1  기간 정지 (PAUSE_*, PAUSE_STATE · PAUSE_TXT), 실행 중지 요청 (updateStopReq), 정지 · 재기동 이력 구분
 -->
 <mapper namespace="SYS13010M">
 
@@ -32,6 +33,19 @@
               ,sb.use_yn
               ,to_char(sb.last_run_date, 'yyyy-mm-dd hh24:mi')           as last_run_date
               ,sb.last_status_cd
+              <!-- 기간 정지 : PAUSE_STATE Y 정지 중 · W 정지 예정 · 빈 값 없음 -->
+              ,to_char(sb.pause_start_date, 'yyyymmddhh24miss')          as pause_start_date
+              ,to_char(sb.pause_end_date, 'yyyymmddhh24miss')            as pause_end_date
+              ,sb.pause_by
+              ,sb.pause_remark
+              ,case when sb.pause_start_date is null then null
+                    when sb.pause_start_date &gt; sysdate then 'W'
+                    else 'Y'
+               end                                                      as pause_state
+              ,case when sb.pause_start_date is null then null
+                    else to_char(sb.pause_start_date, 'mm-dd hh24:mi') || ' ~ '
+                         || nvl(to_char(sb.pause_end_date, 'mm-dd hh24:mi'), '재기동할 때까지')
+               end                                                      as pause_txt
               <!-- 목록 주기 표시 (짧게, 2026-12-08) : 한 번만, 10분마다, 2시간마다, 매일 02:10, 매주 평일 · 주말 · 월~수 · 월수금 09:00, 매월 1,15,말일 03:00
                    요일은 화면에서 월 ~ 일 순서로 저장 (MON,TUE,...) -->
               ,case sb.schedule_cd
@@ -106,6 +120,31 @@
                  order by sbr.run_id desc)
          where rownum &lt;= 5
     </select>
+
+    <!-- 실행 중지 요청 : 실행 중(R) 이력 (오래된 실행중 제외) -->
+    <update id="updateStopReq" parameterType="map">
+        update /* SYS13010M.updateStopReq */ sys_batch_run sbr
+           set sbr.stop_req_yn = 'Y'
+              ,sbr.stop_by     = #{USER_ID}
+              ,sbr.update_date = sysdate
+         where sbr.batch_id    = #{BATCH_ID}
+           and sbr.status_cd   = 'R'
+           and sbr.start_date  &gt; systimestamp - numtodsinterval(nvl((select case when sb.timeout_min > 0 then sb.timeout_min end
+                                                                     from sys_batch sb
+                                                                    where sb.batch_id = sbr.batch_id), 1440) + 10, 'MINUTE')
+    </update>
+
+    <!-- 기간 정지 : 정지 시작 ~ 종료 (종료 null : 재기동할 때까지) -->
+    <update id="updatePause" parameterType="map">
+        update /* SYS13010M.updatePause */ sys_batch sb
+           set sb.pause_start_date = to_date(#{PAUSE_START_DATE}, 'yyyymmddhh24miss')
+              ,sb.pause_end_date   = to_date(#{PAUSE_END_DATE, jdbcType=VARCHAR}, 'yyyymmddhh24miss')
+              ,sb.pause_by         = #{USER_ID}
+              ,sb.pause_remark     = #{PAUSE_REMARK, jdbcType=VARCHAR}
+              ,sb.update_date      = sysdate
+              ,sb.update_by        = #{USER_ID}
+         where sb.batch_id = #{BATCH_ID}
+    </update>
 
     <!-- 배치ID 중복 확인 (신규) -->
     <select id="selectBatchCnt" parameterType="map" resultType="int">

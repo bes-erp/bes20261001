@@ -1,9 +1,12 @@
 package erp.core.batch;
 
+import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
+import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
@@ -29,12 +32,16 @@ import lombok.extern.slf4j.Slf4j;
  * - 자동 실행 사용 : batch.enabled (config/env/app-{환경}.properties 또는 톰캣 실행 옵션 -Dbatch.enabled=true)
  *   false 이면 스케줄 등록 안 함 (수동 [즉시 실행]은 가능) → 개발자 PC 들이 같은 DB 로 동시에 자동 실행하지 않게
  * - 시작 시 정리 : 이전 실행 중(R) 상태로 남은 이력은 실패(F, 서버 중지로 중단) 처리
- * - 놓친 실행 : 서버가 꺼져 있던 동안 실행했어야 할 배치는 MISFIRE_CD = RUN 이면 시작 후 1회 실행 (SKIP 이면 건너뜀)
+ * - 놓친 실행 : 서버가 꺼져 있던 동안 · 기간 정지 동안 실행했어야 할 회차
+ *     MISFIRE_CD = RUN 1회 실행 (마지막 회차), ALL 모두 소급 실행 (오래된 순, 최대 프로파일 BATCH_CATCHUP_MAX 회, 기본 100), SKIP 건너뜀
+ * - 감시 (3초마다, 자동 실행 꺼진 톰캣도) : 실행 중지 요청 확인 (이 톰캣에서 실행 중인 것만)
+ *   자동 재기동 (30초마다, 자동 실행 사용 톰캣만) : 정지 종료일시가 지난 배치 → 재기동 이력 + 놓친 실행 처리 (여러 톰캣 중 1곳만)
  * - 실행 처리 · 이력 기록은 BatchRunner
  *
  * 수정일자      수정자    수정내용
  * ----------  --------  ---------------------------------------------
  * 2026.12.08  Built1    최초 생성
+ * 2026.12.09  Built1    실행 중지 감시, 기간 정지 · 재기동 (resume), 놓친 실행 모두 소급 (ALL)
  * </pre>
  */
 @Slf4j
@@ -45,6 +52,13 @@ public class BatchScheduler implements SmartLifecycle {
 
     private static final int DEFAULT_THREAD = 3;
     private static final int MAX_THREAD     = 10;
+
+    // 놓친 실행 모두 소급 : 최대 회수 (프로파일 BATCH_CATCHUP_MAX)
+    private static final int DEFAULT_CATCHUP = 100;
+
+    // 감시 주기 (실행 중지 3초, 자동 재기동 30초 = 10번에 1번)
+    private static final long WATCH_MS    = 3000L;
+    private static final int  RESUME_TICK = 10;
 
     @Resource(name = "commonDao")
     private CommonDao commonDao;
@@ -62,6 +76,9 @@ public class BatchScheduler implements SmartLifecycle {
     private final Map<String, ScheduledFuture<?>> futures = new ConcurrentHashMap<>();
 
     private volatile boolean running = false;
+
+    // 감시 횟수 (자동 재기동 확인 주기)
+    private int watchTick = 0;
 
     // ------------------------------------------------------------------ 시작 · 중지 (SmartLifecycle)
 
@@ -82,6 +99,9 @@ public class BatchScheduler implements SmartLifecycle {
             int nCnt = commonDao.update(NS + "updateRunAbort", Collections.emptyMap());
             commonDao.update(NS + "updateBatchAbort", Collections.emptyMap());
             if (nCnt > 0) log.warn("## [ BATCH ] 제한 시간이 지난 실행 중 이력 {}건 실패 처리 (실행하던 서버 중지 등)", nCnt);
+
+            // 감시 : 실행 중지 요청 (모든 톰캣) · 자동 재기동 (자동 실행 사용 톰캣)
+            scheduler.scheduleWithFixedDelay(this::watch, Duration.ofMillis(WATCH_MS));
 
             if (!enabled) {
                 log.info("## [ BATCH ] 자동 실행 사용 안 함 (batch.enabled=false) : 수동 실행만 가능");
@@ -156,6 +176,54 @@ public class BatchScheduler implements SmartLifecycle {
         scheduler.execute(() -> batchRunner.run(sBatchId, BatchRunner.RUN_MANUAL, sUserId, LocalDateTime.now()));
     }
 
+    /**
+     * 재기동 : 기간 정지 해제 → 재기동(Z) 이력 → 정지 동안 놓친 회차를 놓친 실행 설정대로 처리
+     * - 화면 [재기동] (사용자) · 정지 종료일시 지남 (자동, BATCH)
+     * - 여러 톰캣이 같은 배치를 재기동하지 않게 정지 값을 지운 톰캣만 처리
+     * @return true : 재기동함
+     */
+    public boolean resume(String sBatchId, String sUserId) {
+
+        Map<String, Object> def = commonDao.selectOne(NS + "selectBatch", Collections.singletonMap("BATCH_ID", sBatchId));
+        if (def == null || def.get("PAUSE_START_DATE") == null) return false;
+
+        LocalDateTime dPause = BatchSchedule.toDateTime(def.get("PAUSE_START_DATE"));
+        LocalDateTime dEnd   = BatchSchedule.toDateTime(def.get("PAUSE_END_DATE"));
+        LocalDateTime dNow   = LocalDateTime.now();
+
+        Map<String, Object> claim = new HashMap<>();
+        claim.put("BATCH_ID",         sBatchId);
+        claim.put("PAUSE_START_DATE", def.get("PAUSE_START_DATE"));
+        claim.put("USER_ID",          sUserId);
+        if (commonDao.update(NS + "updateResume", claim) == 0) return false;   // 다른 톰캣 · 다른 사용자가 먼저 재기동
+
+        // 정지 동안 놓친 회차 : 정지 시작(또는 마지막 실행) 이후 ~ 지금 (정지 종료가 지나 자동 재기동이면 종료일시까지)
+        LocalDateTime dTo   = (dEnd != null && dEnd.isBefore(dNow)) ? dEnd : dNow;
+        LocalDateTime dLast = BatchSchedule.toDateTime(def.get("LAST_RUN_DATE"));
+        LocalDateTime dFrom = (dLast != null && dLast.isAfter(dPause)) ? dLast : dPause.minusSeconds(1);
+
+        String sMsg = "재기동 (정지 " + view(dPause) + " ~ " + view(dNow) + (BatchRunner.BATCH_USER.equals(sUserId) ? ", 정지 종료일시 지남" : "") + ")";
+        String sCatch = "";
+
+        def.put("PAUSE_START_DATE", null);
+        def.put("PAUSE_END_DATE",   null);
+        try {
+            BatchSchedule s = BatchSchedule.of(def);
+            if ("Y".equals(def.get("USE_YN"))) {
+                sCatch = catchUp(def, s, dFrom, dTo, sUserId, "dry");
+                if (!sCatch.isEmpty()) sMsg += " · " + sCatch;
+            }
+            batchRunner.recordEvent(def, BatchRunner.RUN_RESUME, BatchRunner.ST_RESUME, sUserId, sMsg);
+            if ("Y".equals(def.get("USE_YN"))) catchUp(def, s, dFrom, dTo, sUserId, null);
+        } catch (IllegalArgumentException e) {
+            batchRunner.recordEvent(def, BatchRunner.RUN_RESUME, BatchRunner.ST_RESUME, sUserId, sMsg);
+        }
+
+        // 이 톰캣의 스케줄 다시 등록 (자동 실행 사용 시)
+        reschedule(sBatchId);
+        return true;
+    }
+
     /** 스케줄 등록 여부 */
     public boolean isScheduled(String sBatchId) {
         ScheduledFuture<?> f = futures.get(sBatchId);
@@ -178,13 +246,10 @@ public class BatchScheduler implements SmartLifecycle {
             return;
         }
 
-        // 놓친 실행 : 서버가 꺼져 있던 동안 실행했어야 할 시각이 있으면 1회 실행
-        if (bMisfire && "RUN".equals(def.get("MISFIRE_CD"))) {
-            LocalDateTime dMissed = s.missed(BatchSchedule.toDateTime(def.get("LAST_RUN_DATE")), LocalDateTime.now());
-            if (dMissed != null) {
-                log.info("## [ BATCH ] 놓친 실행 1회 : {} (예정 {})", sBatchId, dMissed);
-                scheduler.execute(() -> batchRunner.run(sBatchId, BatchRunner.RUN_MISFIRE, BatchRunner.BATCH_USER, dMissed));
-            }
+        // 놓친 실행 : 서버가 꺼져 있던 동안 실행했어야 할 회차 (정지 기간 회차는 재기동할 때 처리)
+        if (bMisfire) {
+            LocalDateTime dFrom = BatchSchedule.toDateTime(def.get("LAST_RUN_DATE"));
+            catchUp(def, s, dFrom, LocalDateTime.now(), BatchRunner.BATCH_USER, null);
         }
 
         BatchTrigger trigger = new BatchTrigger(s);
@@ -192,6 +257,96 @@ public class BatchScheduler implements SmartLifecycle {
                 () -> batchRunner.run(sBatchId, BatchRunner.RUN_SCHEDULE, BatchRunner.BATCH_USER, trigger.planned()), trigger);
 
         if (f != null) futures.put(sBatchId, f);
+    }
+
+    /**
+     * 놓친 회차 처리 (MISFIRE_CD : RUN 마지막 1회 · ALL 모두 오래된 순 최대 n회 · SKIP 건너뜀)
+     * - 정지 기간 안의 회차는 제외 (재기동할 때 처리)
+     * @param sMode "dry" : 실행하지 않고 처리 내용 문구만 (재기동 이력 메시지)
+     * @return 처리 내용 문구 (놓친 회차 없으면 "")
+     */
+    private String catchUp(Map<String, Object> def, BatchSchedule s, LocalDateTime dFrom, LocalDateTime dTo, String sUserId, String sMode) {
+
+        String sBatchId = BatchSchedule.str(def.get("BATCH_ID"));
+        String sMisfire = BatchSchedule.str(def.get("MISFIRE_CD"));
+        int    nMax     = catchUpMax();
+
+        List<LocalDateTime> all = new ArrayList<>();
+        for (LocalDateTime t : s.between(dFrom, dTo, 100000)) {
+            if (!BatchRunner.isPaused(def, t)) all.add(t);
+        }
+        if (all.isEmpty()) return "";
+
+        boolean bDry = "dry".equals(sMode);
+        List<LocalDateTime> runList = new ArrayList<>();
+        String sText;
+
+        if ("SKIP".equals(sMisfire)) {
+            sText = "놓친 " + all.size() + "회 건너뜀";
+        } else if ("ALL".equals(sMisfire)) {
+            runList.addAll(all.subList(0, Math.min(all.size(), nMax)));
+            sText = "놓친 " + all.size() + "회 소급 실행" + (all.size() > nMax ? " (최대 " + nMax + "회, " + (all.size() - nMax) + "회 건너뜀)" : "");
+        } else {
+            runList.add(all.get(all.size() - 1));
+            sText = "놓친 " + all.size() + "회 중 마지막 1회 실행";
+        }
+        if (bDry) return sText;
+
+        log.info("## [ BATCH ] {} : {}", sBatchId, sText);
+
+        // 한도를 넘어 건너뛴 회차 : 이력 1줄
+        if ("ALL".equals(sMisfire) && all.size() > nMax) {
+            batchRunner.recordEvent(def, BatchRunner.RUN_MISFIRE, BatchRunner.ST_SKIP, sUserId,
+                    "놓친 " + all.size() + "회 중 최대 " + nMax + "회만 소급 실행, " + (all.size() - nMax) + "회 건너뜀 (프로파일 BATCH_CATCHUP_MAX)");
+        }
+        if (!runList.isEmpty()) {
+            String sUser = (sUserId == null || sUserId.isEmpty()) ? BatchRunner.BATCH_USER : sUserId;
+            scheduler.execute(() -> batchRunner.catchUp(sBatchId, runList, sUser));
+        }
+        return sText;
+    }
+
+    /**
+     * 감시 (3초마다) : 실행 중지 요청 확인, 30초마다 자동 재기동
+     */
+    private void watch() {
+        try {
+            // 1. 실행 중지 요청 (이 톰캣에서 실행 중인 것만)
+            if (!batchRunner.runningIds().isEmpty()) {
+                Map<String, Object> p = new HashMap<>();
+                p.put("RUN_ID_LIST", new ArrayList<>(batchRunner.runningIds()));
+                List<Map<String, Object>> list = commonDao.selectList(NS + "selectStopReqList", p);
+                for (Map<String, Object> m : list) {
+                    batchRunner.stopLocal(((Number) m.get("RUN_ID")).longValue(), BatchSchedule.str(m.get("STOP_BY")));
+                }
+            }
+
+            // 2. 자동 재기동 : 정지 종료일시가 지난 배치 (자동 실행 사용 톰캣만)
+            if (enabled && ++watchTick >= RESUME_TICK) {
+                watchTick = 0;
+                List<Map<String, Object>> due = commonDao.selectList(NS + "selectResumeDueList", Collections.emptyMap());
+                for (Map<String, Object> m : due) {
+                    resume(BatchSchedule.str(m.get("BATCH_ID")), BatchRunner.BATCH_USER);
+                }
+            }
+        } catch (Exception e) {
+            log.warn("## [ BATCH ] 감시 오류", e);
+        }
+    }
+
+    /** 놓친 실행 모두 소급 최대 회수 (프로파일 BATCH_CATCHUP_MAX, 1 ~ 1000, 기본 100) */
+    private int catchUpMax() {
+        try {
+            String v = commonDao.selectOne(NS + "selectProfileValue", Collections.singletonMap("PROFILE_CD", "BATCH_CATCHUP_MAX"));
+            int n = Integer.parseInt(String.valueOf(v).trim());
+            return (n >= 1 && n <= 1000) ? n : DEFAULT_CATCHUP;
+        } catch (Exception e) {
+            return DEFAULT_CATCHUP;
+        }
+    }
+
+    private static String view(LocalDateTime d) {
+        return d == null ? "" : d.withNano(0).toString().replace('T', ' ').substring(0, 16);
     }
 
     /** 실행 스레드 수 (프로파일 BATCH_THREAD_CNT) */

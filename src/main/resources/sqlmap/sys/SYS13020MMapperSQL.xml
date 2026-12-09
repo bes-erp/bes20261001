@@ -7,6 +7,7 @@
     - 조회기간(FROM_DATE ~ TO_DATE, yyyyMMdd) 필수 : 시작일시(start_date) 인덱스(ix02) 사용
     - 배치를 삭제해도 이력의 배치명(실행 당시)으로 조회
     2026.12.08  Built1  최초 생성
+    2026.12.09  Built1  실행구분 기간 정지(PAUSE) · 재기동(RESUME), 결과 정지(X) · 재기동(Z) 이름
 -->
 <mapper namespace="SYS13020M">
 
@@ -20,9 +21,9 @@
               ,nvl(sb.batch_name, sbr.batch_name)                                  as "BATCH_NAME"
               ,case when sb.batch_id is null then 'Y' else 'N' end                 as "DELETED_YN"
               ,sbr.run_type_cd                                                     as "RUN_TYPE_CD"
-              ,decode(sbr.run_type_cd, 'SCHEDULE', '스케줄', 'MANUAL', '수동', 'MISFIRE', '놓친 실행', sbr.run_type_cd) as "RUN_TYPE_NM"
+              ,decode(sbr.run_type_cd, 'SCHEDULE', '스케줄', 'MANUAL', '수동', 'MISFIRE', '놓친 실행', 'PAUSE', '기간 정지', 'RESUME', '재기동', sbr.run_type_cd) as "RUN_TYPE_NM"
               ,sbr.status_cd                                                       as "STATUS_CD"
-              ,decode(sbr.status_cd, 'R', '실행중', 'S', '성공', 'F', '실패', 'K', '건너뜀', sbr.status_cd) as "STATUS_NM"
+              ,decode(sbr.status_cd, 'R', '실행중', 'S', '성공', 'F', '실패', 'K', '건너뜀', 'X', '정지', 'Z', '재기동', sbr.status_cd) as "STATUS_NM"
               ,sbr.process_cnt                                                     as "PROCESS_CNT"
               ,sbr.elapsed_ms                                                      as "ELAPSED_MS"
               ,round(sbr.elapsed_ms / 1000, 1)                                     as "ELAPSED_SEC"

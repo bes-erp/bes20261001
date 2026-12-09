@@ -8,6 +8,7 @@
     2026.12.08  Built1  최초 생성
     2026.12.08  Built1  여러 톰캣이 같은 DB 를 쓸 때 : 서버 시작 정리는 제한 시간(+10분)이 지난 실행중 이력만 실패 처리
                         (다른 PC 톰캣이 켜질 때 지금 돌고 있는 배치를 실패로 바꾸던 문제), 오래된 실행중 이력은 실행 중 건수에서 제외
+    2026.12.09  Built1  기간 정지 · 재기동 (pause_start_date · pause_end_date, updateResume · selectResumeDueList), 실행 중지 요청 (selectStopReqList)
 -->
 <mapper namespace="BAT10000M">
 
@@ -30,6 +31,8 @@
               ,sb.use_yn
               ,sb.last_run_date
               ,sb.last_status_cd
+              ,sb.pause_start_date
+              ,sb.pause_end_date
     </sql>
 
     <!-- 사용 중인 배치 (톰캣 시작 시 스케줄 등록) -->
@@ -194,7 +197,42 @@
          where sbr.run_id = #{RUN_ID}
     </insert>
 
-    <!-- 프로파일 값 (BATCH_THREAD_CNT) -->
+    <!-- 실행 중지 요청 : 이 톰캣에서 실행 중인 실행ID 중 화면에서 [실행 중지] 누른 것 -->
+    <select id="selectStopReqList" parameterType="map" resultType="map">
+        select /* BAT10000M.selectStopReqList */
+               sbr.run_id
+              ,sbr.stop_by
+          from sys_batch_run sbr
+         where sbr.status_cd   = 'R'
+           and sbr.stop_req_yn = 'Y'
+           and sbr.run_id in
+        <foreach collection="RUN_ID_LIST" item="id" open="(" separator="," close=")">
+               #{id}
+        </foreach>
+    </select>
+
+    <!-- 자동 재기동 대상 : 정지 종료일시가 지난 배치 -->
+    <select id="selectResumeDueList" resultType="map">
+        select /* BAT10000M.selectResumeDueList */ sb.batch_id
+          from sys_batch sb
+         where sb.pause_start_date is not null
+           and sb.pause_end_date   &lt;= sysdate
+    </select>
+
+    <!-- 재기동 : 정지 값 지움 (읽을 때와 같은 정지 시작일시일 때만 → 여러 톰캣 · 사용자 중 1곳만 처리) -->
+    <update id="updateResume" parameterType="map">
+        update /* BAT10000M.updateResume */ sys_batch sb
+           set sb.pause_start_date = null
+              ,sb.pause_end_date   = null
+              ,sb.pause_by         = null
+              ,sb.pause_remark     = null
+              ,sb.update_date      = sysdate
+              ,sb.update_by        = nvl(#{USER_ID, jdbcType=VARCHAR}, 'BATCH')
+         where sb.batch_id         = #{BATCH_ID}
+           and sb.pause_start_date = #{PAUSE_START_DATE, jdbcType=TIMESTAMP}
+    </update>
+
+    <!-- 프로파일 값 (BATCH_THREAD_CNT · BATCH_CATCHUP_MAX) -->
     <select id="selectProfileValue" parameterType="map" resultType="string">
         select /* BAT10000M.selectProfileValue */ sp.profile_value
           from sys_profile sp

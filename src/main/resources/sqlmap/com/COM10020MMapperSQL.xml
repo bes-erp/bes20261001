@@ -1,0 +1,163 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+                     "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!-- ************************************************************
+     휴무일등록 (COM10020M) : 법인별 휴무일(com_holiday), 법정공휴일(com_legal_holiday), 법인(hrm_corp)
+     - 날짜는 화면 · 서버 모두 yyyymmdd 문자열
+     - 토 · 일 판단 : to_char(날짜, 'DY', 'NLS_DATE_LANGUAGE=ENGLISH') in ('SAT', 'SUN') (DB 언어 설정과 무관)
+     2026.12.08  Built1  최초 생성
+     2026.12.09  Built1  본인 법인만 (MY_CORP_CD : 전체법인사용자가 아니면 로그인 사용자 회사), 복사 대상 회사휴무 → 창립기념일 · 기타
+************************************************************* -->
+<mapper namespace="COM10020M">
+
+    <!-- 토 · 일 여부 -->
+    <sql id="weekend">
+        to_char(${col}, 'DY', 'NLS_DATE_LANGUAGE=ENGLISH') in ('SAT', 'SUN')
+    </sql>
+
+    <!-- 법인 목록 (콤보 : 오늘 유효한 법인) -->
+    <select id="selectCorpList" parameterType="map" resultType="map">
+        select /* COM10020M.selectCorpList */
+               hc.corp_cd                                          as "CODE"
+              ,hc.corp_nm_s                                        as "CODE_NM"
+              ,hc.corp_nm                                          as "CORP_NM"
+          from hrm_corp hc
+         where trunc(sysdate) between hc.start_date and nvl(hc.end_date, to_date('99991231', 'yyyymmdd'))
+        <if test='MY_CORP_CD != null'>
+           and hc.corp_cd = #{MY_CORP_CD}
+        </if>
+         order by hc.corp_cd
+    </select>
+
+    <!-- 법인 건수 (저장 확인) -->
+    <select id="selectCorpCnt" parameterType="map" resultType="int">
+        select /* COM10020M.selectCorpCnt */ count(*)
+          from hrm_corp hc
+         where hc.corp_cd = #{CORP_CD}
+    </select>
+
+    <!-- 휴무일 목록 (법인 · 연도) -->
+    <select id="selectHolidayList" parameterType="map" resultType="map">
+        select /* COM10020M.selectHolidayList */
+               'N'                                                 as "CHK"
+              ,ch.corp_cd                                          as "CORP_CD"
+              ,to_char(ch.holiday_date, 'yyyymmdd')                as "HOLIDAY_DATE"
+              ,to_char(ch.holiday_date, 'DY', 'NLS_DATE_LANGUAGE=KOREAN')  as "DOW"
+              ,ch.holiday_nm                                       as "HOLIDAY_NM"
+              ,ch.holiday_type_cd                                  as "HOLIDAY_TYPE_CD"
+              ,ch.off_yn                                           as "OFF_YN"
+              ,ch.remark                                           as "REMARK"
+              ,to_char(ch.update_date, 'yyyy-mm-dd hh24:mi')       as "UPDATE_DATE"
+              ,ch.update_by                                        as "UPDATE_BY"
+          from com_holiday ch
+         where ch.corp_cd      = #{CORP_CD}
+           and ch.holiday_date &gt;= to_date(#{YEAR} || '0101', 'yyyymmdd')
+           and ch.holiday_date &lt;  to_date((#{YEAR} + 1) || '0101', 'yyyymmdd')
+        <if test='HOLIDAY_TYPE_CD != null and HOLIDAY_TYPE_CD != ""'>
+           and ch.holiday_type_cd = #{HOLIDAY_TYPE_CD}
+        </if>
+         order by ch.holiday_date
+    </select>
+
+    <!-- 법정공휴일 (연도, 토 · 일 제외) : [법정공휴일 불러오기] -->
+    <select id="selectLegalList" parameterType="map" resultType="map">
+        select /* COM10020M.selectLegalList */
+               to_char(clh.holiday_date, 'yyyymmdd')               as "HOLIDAY_DATE"
+              ,to_char(clh.holiday_date, 'DY', 'NLS_DATE_LANGUAGE=KOREAN') as "DOW"
+              ,clh.holiday_nm                                      as "HOLIDAY_NM"
+              ,clh.holiday_type_cd                                 as "HOLIDAY_TYPE_CD"
+              ,'Y'                                                 as "OFF_YN"
+              ,clh.remark                                          as "REMARK"
+          from com_legal_holiday clh
+         where clh.holiday_date &gt;= to_date(#{YEAR} || '0101', 'yyyymmdd')
+           and clh.holiday_date &lt;  to_date((#{YEAR} + 1) || '0101', 'yyyymmdd')
+           and not (<include refid="weekend"><property name="col" value="clh.holiday_date"/></include>)
+         order by clh.holiday_date
+    </select>
+
+    <!-- 작년 휴무일 → 올해 날짜 (창립기념일 FOUNDING · 기타 ETC 만, 2/29 · 올해 토 · 일 제외) : [작년 휴무일 복사] -->
+    <select id="selectCopyList" parameterType="map" resultType="map">
+        select /* COM10020M.selectCopyList */
+               to_char(t.copy_date, 'yyyymmdd')                    as "HOLIDAY_DATE"
+              ,to_char(t.copy_date, 'DY', 'NLS_DATE_LANGUAGE=KOREAN')    as "DOW"
+              ,t.holiday_nm                                        as "HOLIDAY_NM"
+              ,t.holiday_type_cd                                   as "HOLIDAY_TYPE_CD"
+              ,t.off_yn                                            as "OFF_YN"
+              ,t.remark                                            as "REMARK"
+              ,case when <include refid="weekend"><property name="col" value="t.copy_date"/></include> then 'Y' else 'N' end as "WEEKEND_YN"
+          from (select add_months(ch.holiday_date, 12) copy_date
+                      ,ch.holiday_nm
+                      ,ch.holiday_type_cd
+                      ,ch.off_yn
+                      ,ch.remark
+                  from com_holiday ch
+                 where ch.corp_cd         = #{CORP_CD}
+                   and ch.holiday_date    &gt;= to_date((#{YEAR} - 1) || '0101', 'yyyymmdd')
+                   and ch.holiday_date    &lt;  to_date(#{YEAR} || '0101', 'yyyymmdd')
+                   and ch.holiday_type_cd in ('FOUNDING', 'ETC')
+                   and to_char(ch.holiday_date, 'mmdd') != '0229') t
+         order by t.copy_date
+    </select>
+
+    <!-- 프로파일 값 (CORP_ALL_USER_LIST : 전체 법인 사용자) -->
+    <select id="selectProfileValue" parameterType="map" resultType="string">
+        select /* COM10020M.selectProfileValue */ sp.profile_value
+          from sys_profile sp
+         where sp.profile_cd = #{PROFILE_CD}
+    </select>
+
+    <!-- 같은 법인 · 날짜 건수 (신규 중복 확인) -->
+    <select id="selectHolidayCnt" parameterType="map" resultType="int">
+        select /* COM10020M.selectHolidayCnt */ count(*)
+          from com_holiday ch
+         where ch.corp_cd      = #{CORP_CD}
+           and ch.holiday_date = to_date(#{HOLIDAY_DATE}, 'yyyymmdd')
+    </select>
+
+    <insert id="insertHoliday" parameterType="map">
+        insert /* COM10020M.insertHoliday */ into com_holiday (
+             corp_cd
+            ,holiday_date
+            ,holiday_nm
+            ,holiday_type_cd
+            ,off_yn
+            ,remark
+            ,create_date
+            ,create_by
+            ,update_date
+            ,update_by
+        ) values (
+             #{CORP_CD}
+            ,to_date(#{HOLIDAY_DATE}, 'yyyymmdd')
+            ,#{HOLIDAY_NM}
+            ,#{HOLIDAY_TYPE_CD}
+            ,nvl(#{OFF_YN}, 'Y')
+            ,#{REMARK}
+            ,sysdate
+            ,#{USER_ID}
+            ,sysdate
+            ,#{USER_ID}
+        )
+    </insert>
+
+    <!-- 날짜는 바꾸지 않음 (저장된 행은 화면에서 날짜 수정 불가) -->
+    <update id="updateHoliday" parameterType="map">
+        update /* COM10020M.updateHoliday */ com_holiday
+           set holiday_nm      = #{HOLIDAY_NM}
+              ,holiday_type_cd = #{HOLIDAY_TYPE_CD}
+              ,off_yn          = nvl(#{OFF_YN}, 'Y')
+              ,remark          = #{REMARK}
+              ,update_date     = sysdate
+              ,update_by       = #{USER_ID}
+         where corp_cd      = #{CORP_CD}
+           and holiday_date = to_date(#{HOLIDAY_DATE}, 'yyyymmdd')
+    </update>
+
+    <delete id="deleteHoliday" parameterType="map">
+        delete /* COM10020M.deleteHoliday */ from com_holiday
+         where corp_cd      = #{CORP_CD}
+           and holiday_date = to_date(#{HOLIDAY_DATE}, 'yyyymmdd')
+    </delete>
+
+</mapper>

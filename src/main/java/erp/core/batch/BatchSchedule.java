@@ -31,6 +31,7 @@ import java.util.Set;
  * 수정일자      수정자    수정내용
  * ----------  --------  ---------------------------------------------
  * 2026.12.08  Built1    최초 생성
+ * 2026.12.09  Built1    between 추가 : 기간 안의 실행 시각 목록 (놓친 실행 모두 소급 · 정지 기간)
  * </pre>
  */
 public final class BatchSchedule {
@@ -205,6 +206,23 @@ public final class BatchSchedule {
             last = n;
         }
         return last;
+    }
+
+    /**
+     * from 보다 뒤 ~ to 보다 앞의 실행 시각 (오래된 순, 최대 nMax 개)
+     * - 놓친 실행 모두 소급 : nMax + 1 개를 달라고 해서 한도를 넘는지 확인
+     */
+    public List<LocalDateTime> between(LocalDateTime from, LocalDateTime to, int nMax) {
+
+        List<LocalDateTime> list = new ArrayList<>();
+        LocalDateTime base = (from == null || from.isBefore(start)) ? start.minusSeconds(1) : from;
+        LocalDateTime t    = next(base);
+
+        while (t != null && t.isBefore(to) && list.size() < nMax) {
+            list.add(t);
+            t = next(t);
+        }
+        return list;
     }
 
     private boolean matchDay(LocalDate d) {
