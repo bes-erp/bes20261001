@@ -48,10 +48,10 @@
             <Format id="default">
               <Columns>
                 <Column size="40"/>
-                <Column size="50"/>
-                <Column size="96"/>
-                <Column size="140"/>
-                <Column size="52"/>
+                <Column size="46"/>
+                <Column size="88"/>
+                <Column size="134"/>
+                <Column size="70"/>
               </Columns>
               <Rows>
                 <Row size="28" band="head"/>
@@ -68,8 +68,8 @@
                 <Cell text="expr:currow+1" edittype="none" textAlign="center"/>
                 <Cell col="1" text="bind:BIZ_CD" edittype="none" textAlign="center"/>
                 <Cell col="2" text="bind:BIZ_NM" edittype="none"/>
-                <Cell col="3" text="expr:HANDLER_USER_ID ? (HANDLER_USER_NM || HANDLER_USER_ID) + ' (' + HANDLER_USER_ID + ')' : '(담당자 없음)'" edittype="none" cursor="pointer" color="expr:HANDLER_USER_ID ? '' : '#7A8699'" tooltiptext="돋보기(또는 칸)를 눌러 담당자 선택 (개발자 팝업)" expandshow="show" expandsize="22" expandimage="url('theme://bes_comp/img_WF_finder.png')"/>
-                <Cell col="4" text="expr:comp.parent.fn_pgmCnt(BIZ_CD)" edittype="none" textAlign="center"/>
+                <Cell col="3" text="expr:HANDLER_USER_ID ? (HANDLER_USER_NM || HANDLER_USER_ID) + ' (' + HANDLER_USER_ID + ')' : '(담당자 없음)'" edittype="none" cursor="pointer" color="expr:HANDLER_USER_ID ? '' : '#7A8699'" tooltiptext="돋보기(또는 칸)를 눌러 담당자 선택 (개발자 팝업)" expandshow="show" expandsize="22" expandimage="url('theme://bes_comp/img_grd_finder.png')"/>
+                <Cell col="4" text="expr:PGM_CNT &gt; 0 ? PGM_CNT : ''" edittype="none" textAlign="center"/>
               </Band>
             </Format>
           </Formats>
@@ -114,10 +114,10 @@
               <Band id="body">
                 <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNewNo' : ''" text="expr:currow+1" edittype="none" textAlign="center"/>
                 <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="1" text="bind:CHK" displaytype="checkboxcontrol" edittype="checkbox" textAlign="center" checkboxtruevalue="Y" checkboxfalsevalue="N"/>
-                <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="2" text="expr:PROGRAM_ID ? PROGRAM_ID + ' ' + (PROGRAM_NM || '') : '(화면 선택)'" edittype="none" cursor="expr:dataset.getRowType(currow) == 2 ? 'pointer' : ''" color="expr:PROGRAM_ID ? '' : '#7A8699'" tooltiptext="expr:dataset.getRowType(currow) == 2 ? '돋보기(또는 칸)를 눌러 화면 선택 (화면 선택 팝업)' : PROGRAM_ID + ' ' + (PROGRAM_NM || '')" expandshow="expr:dataset.getRowType(currow) == 2 ? 'show' : 'hide'" expandsize="22" expandimage="url('theme://bes_comp/img_WF_finder.png')"/>
+                <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="2" text="expr:PROGRAM_ID ? PROGRAM_ID + ' ' + (PROGRAM_NM || '') : '(화면 선택)'" edittype="none" cursor="expr:dataset.getRowType(currow) == 2 ? 'pointer' : ''" color="expr:PROGRAM_ID ? '' : '#7A8699'" tooltiptext="expr:dataset.getRowType(currow) == 2 ? '돋보기(또는 칸)를 눌러 화면 선택 (화면 선택 팝업)' : PROGRAM_ID + ' ' + (PROGRAM_NM || '')" expandshow="expr:dataset.getRowType(currow) == 2 ? 'show' : 'hide'" expandsize="22" expandimage="url('theme://bes_comp/img_grd_finder.png')"/>
                 <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="3" text="bind:BIZ_CD" edittype="none" textAlign="center"/>
-                <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="4" text="expr:HANDLER_USER_ID ? (HANDLER_USER_NM || HANDLER_USER_ID) + ' (' + HANDLER_USER_ID + ')' : '(담당자 없음)'" edittype="none" cursor="pointer" color="expr:HANDLER_USER_ID ? '' : '#7A8699'" tooltiptext="돋보기(또는 칸)를 눌러 담당자 선택 (업무 담당자는 빼고 보임)" expandshow="show" expandsize="22" expandimage="url('theme://bes_comp/img_WF_finder.png')"/>
-                <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="5" text="expr:comp.parent.fn_bizHandlerNm(BIZ_CD)" edittype="none" color="#7A8699"/>
+                <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="4" text="expr:HANDLER_USER_ID ? (HANDLER_USER_NM || HANDLER_USER_ID) + ' (' + HANDLER_USER_ID + ')' : '(담당자 없음)'" edittype="none" cursor="pointer" color="expr:HANDLER_USER_ID ? '' : '#7A8699'" tooltiptext="돋보기(또는 칸)를 눌러 담당자 선택 (업무 담당자는 빼고 보임)" expandshow="show" expandsize="22" expandimage="url('theme://bes_comp/img_grd_finder.png')"/>
+                <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="5" text="expr:BIZ_HANDLER_USER_ID ? (BIZ_HANDLER_USER_NM || BIZ_HANDLER_USER_ID) : '(없음)'" edittype="none" color="#7A8699"/>
                 <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="6" text="bind:REMARK" edittype="normal" editmaxlength="1000" tooltiptext="bind:REMARK"/>
               </Band>
             </Format>
@@ -152,6 +152,9 @@
  *                                     화면별 담당자 팝업은 그 업무 담당자 제외, 이미 등록된 화면 제외
  *                                     "화면별" 열 → "예외 화면", 휴무일 체크 글자 줄임, 화면별 담당자 열 너비 (담당자 · 업무 담당자 ↓, 비고 ↑)
  * 2026-12-09        Built1            팝업 칸에 돋보기 버튼 (expandshow, 화면은 신규 행만), 행추가 시 화면 팝업 자동으로 띄우지 않음
+ * 2026-12-09        Built1            돋보기 아이콘 진한 파랑 (img_grd_finder.png, 흰색 img_WF_finder 는 흰 칸에서 안 보임), "예외 화면" 열 넓힘
+ * 2026-12-09        Built1            "업무 담당자" · "예외 화면" : 다른 그리드 값 expr 계산 → 표시용 컬럼에 값 넣기 (fn_syncView, updatecontrol false)
+ *                                     (조회 순서에 따라 "(업무 코드 없음)" · 빈 값으로 남던 문제)
  ***************************************************************************************/
 
 
@@ -282,7 +285,7 @@ this.fn_del_row = function(obj, e)
     this.gfn_delRow(this.grd_pgm);
 
     this.gfn_setRowCount(this.ds_pgm, this.div_titlePgm.form.sta_titleCnt);
-    this.fn_refreshGrid(this.grd_biz);   // 왼쪽 화면별 건수
+    this.fn_syncView();   // 왼쪽 예외 화면 수 · 오른쪽 업무 담당자
 };
 
 
@@ -354,6 +357,9 @@ this.fn_afterSearch = function()
 
     var sUpdBy = this.ds_config.getColumn(0, "UPDATE_BY");
     this.div_config.form.sta_update.set_text(this.gfn_isNull(sUpdBy) ? "아직 저장 안 함 (기본값)" : "수정 " + sUpdBy + " " + this.ds_config.getColumn(0, "UPDATE_DATE"));
+
+    // 표시용 칸 (예외 화면 수 · 업무 담당자)
+    this.fn_syncView();
 
     // 헤더 체크박스 · 건수
     this.gfn_gridCheckReset(this.grd_pgm);
@@ -473,47 +479,36 @@ this.fn_syncTime = function()
 
 
 /*
- * 기능 : 업무별 화면별 담당자 수 (왼쪽 그리드 "화면별" 칸, 행추가 · 행삭제 바로 반영)
- * @param sBizCd 업무
+ * 기능 : 표시용 칸 맞추기 (저장 대상 아님 → 행 상태를 바꾸지 않음 : updatecontrol false)
+ * : 왼쪽 "예외 화면" (PGM_CNT) = 업무별 화면별 담당자 수, 오른쪽 "업무 담당자" (BIZ_HANDLER_USER_ID · NM) = 그 업무 담당자
+ *   (다른 그리드 값을 expr 로 계산하면 조회 순서에 따라 빈 값으로 남아 컬럼에 값을 넣는 방식으로 변경)
  */
-this.fn_pgmCnt = function(sBizCd)
+this.fn_syncView = function()
 {
-    var nCnt = 0;
-    for (var i = 0; i < this.ds_pgm.rowcount; i++)
+    var objBiz = this.ds_biz, objPgm = this.ds_pgm;
+
+    objBiz.set_updatecontrol(false);
+    for (var i = 0; i < objBiz.rowcount; i++)
     {
-        if (this.ds_pgm.getColumn(i, "BIZ_CD") == sBizCd) nCnt++;
+        var sBiz = objBiz.getColumn(i, "BIZ_CD"), nCnt = 0;
+        for (var j = 0; j < objPgm.rowcount; j++)
+        {
+            if (objPgm.getColumn(j, "BIZ_CD") == sBiz) nCnt++;
+        }
+        if (String(objBiz.getColumn(i, "PGM_CNT")) != String(nCnt)) objBiz.setColumn(i, "PGM_CNT", String(nCnt));
     }
-    return nCnt == 0 ? "" : nCnt;
-};
+    objBiz.set_updatecontrol(true);
 
-
-/*
- * 기능 : 업무 담당자 이름 (오른쪽 그리드 참고 칸, 왼쪽에서 바꾸면 바로 반영)
- * @param sBizCd 업무
- */
-this.fn_bizHandlerNm = function(sBizCd)
-{
-    if (this.gfn_isNull(sBizCd)) return "";
-
-    var nBiz = this.ds_biz.findRow("BIZ_CD", sBizCd);
-    if (nBiz < 0) return "(업무 코드 없음)";
-
-    var sUser = this.ds_biz.getColumn(nBiz, "HANDLER_USER_ID");
-    if (this.gfn_isNull(sUser)) return "(없음)";
-
-    return this.ds_biz.getColumn(nBiz, "HANDLER_USER_NM") || sUser;
-};
-
-
-/*
- * 기능 : 다른 Dataset 값으로 계산하는 칸(expr) 다시 그리기
- * : 왼쪽 "화면별" 건수 · 오른쪽 "업무 담당자" 는 상대 그리드 값으로 계산하므로 바뀐 뒤 다시 그림
- * @param objGrid 다시 그릴 그리드
- */
-this.fn_refreshGrid = function(objGrid)
-{
-    objGrid.set_enableredraw(false);
-    objGrid.set_enableredraw(true);
+    objPgm.set_updatecontrol(false);
+    for (var k = 0; k < objPgm.rowcount; k++)
+    {
+        var nBiz  = objBiz.findRow("BIZ_CD", objPgm.getColumn(k, "BIZ_CD"));
+        var sUser = nBiz < 0 ? "" : (objBiz.getColumn(nBiz, "HANDLER_USER_ID") || "");
+        var sNm   = nBiz < 0 ? "" : (objBiz.getColumn(nBiz, "HANDLER_USER_NM") || "");
+        if ((objPgm.getColumn(k, "BIZ_HANDLER_USER_ID") || "") != sUser) objPgm.setColumn(k, "BIZ_HANDLER_USER_ID", sUser);
+        if ((objPgm.getColumn(k, "BIZ_HANDLER_USER_NM") || "") != sNm)   objPgm.setColumn(k, "BIZ_HANDLER_USER_NM", sNm);
+    }
+    objPgm.set_updatecontrol(true);
 };
 
 
@@ -572,7 +567,7 @@ this.fn_ds_pgm_oncolumnchanged = function(obj:nexacro.NormalDataset, e:nexacro.D
     var sPgm = e.newvalue == null ? "" : String(e.newvalue);
     obj.setColumn(e.row, "BIZ_CD", sPgm.substr(0, 3));
 
-    this.fn_refreshGrid(this.grd_biz);   // 왼쪽 화면별 건수
+    this.fn_syncView();   // 왼쪽 예외 화면 수 · 오른쪽 업무 담당자
 };
 
 
@@ -582,7 +577,7 @@ this.fn_ds_pgm_oncolumnchanged = function(obj:nexacro.NormalDataset, e:nexacro.D
  */
 this.fn_ds_biz_oncolumnchanged = function(obj:nexacro.NormalDataset, e:nexacro.DSColChangeEventInfo)
 {
-    if (e.columnid == "HANDLER_USER_ID") this.fn_refreshGrid(this.grd_pgm);
+    if (e.columnid == "HANDLER_USER_ID" || e.columnid == "HANDLER_USER_NM") this.fn_syncView();   // 오른쪽 업무 담당자
 };
 
 
