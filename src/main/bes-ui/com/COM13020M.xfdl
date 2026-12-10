@@ -12,29 +12,12 @@
             <Layout>
               <Static id="sta_title" taborder="0" text="업무 담당자 등록" left="29" top="2" width="229" height="24" cssclass="font_WF_title" fittocontents="width"/>
               <Button id="btn_pageTitle" taborder="1" left="0" top="2" width="24" height="24" cssclass="btn_WF_pageTitle"/>
-              <Button id="btn_save" taborder="3" top="2" height="24" right="4" width="68" onclick="fn_save" tooltiptext="저장 (알림 설정 · 업무별 · 화면별 담당자 한 번에)" cssclass="btn_WF_save" text="저장"/>
+              <Button id="btn_save" taborder="3" top="2" height="24" right="4" width="68" onclick="fn_save" tooltiptext="저장 (업무별 담당자 · 알림 설정, 화면별 담당자 한 번에)" cssclass="btn_WF_save" text="저장"/>
               <Button id="btn_search" taborder="2" top="2" height="24" right="btn_save:2" width="68" onclick="fn_search" tooltiptext="조회" cssclass="btn_WF_search" text="조회"/>
             </Layout>
           </Layouts>
         </Div>
-        <Div id="div_config" taborder="5" left="10" top="div_com:5" height="46" background="#EEF2F9" right="10" formscrolltype="none" formscrollbartype="none" text="" border="1px solid #D5DEEA">
-          <Layouts>
-            <Layout>
-              <Static id="sta_send_time" taborder="0" text="*알림 시점" left="10" top="11" width="90" height="24" verticalAlign="middle" textAlign="right" cssclass="font_WF"/>
-              <Radio id="rdo_send_mode" taborder="1" left="sta_send_time:5" top="11" width="150" height="24" innerdataset="ds_send_mode" codecolumn="CODE" datacolumn="CODE_NM" columncount="2" rowcount="1" direction="vertical" cssclass="font_WF" tooltiptext="즉시 : 등록하자마자 / 시간 지정 : 시간 · 분 · 초 뒤에"/>
-              <Edit id="edt_send_h" taborder="2" left="rdo_send_mode:6" top="11" width="38" height="24" inputtype="digit" maxlength="2" textAlign="right" cssclass="font_WF" tooltiptext="시간 0 ~ 23"/>
-              <Static id="sta_send_h" taborder="3" text="시간" left="edt_send_h:3" top="11" width="28" height="24" verticalAlign="middle" cssclass="font_WF"/>
-              <Edit id="edt_send_m" taborder="4" left="sta_send_h:4" top="11" width="38" height="24" inputtype="digit" maxlength="2" textAlign="right" cssclass="font_WF" tooltiptext="분 0 ~ 59"/>
-              <Static id="sta_send_m" taborder="5" text="분" left="edt_send_m:3" top="11" width="16" height="24" verticalAlign="middle" cssclass="font_WF"/>
-              <Edit id="edt_send_s" taborder="6" left="sta_send_m:4" top="11" width="38" height="24" inputtype="digit" maxlength="2" textAlign="right" cssclass="font_WF" tooltiptext="초 0 ~ 59"/>
-              <Static id="sta_send_s" taborder="7" text="초" left="edt_send_s:3" top="11" width="16" height="24" verticalAlign="middle" cssclass="font_WF"/>
-              <Static id="sta_send_time_hint" taborder="8" text="뒤에 보내기" left="sta_send_s:6" top="11" width="110" height="24" verticalAlign="middle" cssclass="font_WF_titleCnt"/>
-              <CheckBox id="chk_holiday_skip_yn" taborder="9" text="회사 휴무일 제외" left="610" top="11" width="130" height="24" truevalue="Y" falsevalue="N" cssclass="font_WF" tooltiptext="체크하면 요청 작성자 회사(사용자 정보의 회사)의 휴무일(공통관리 &gt; 코드관리 &gt; 휴무일등록 · 토 · 일)에는 알림을 보내지 않음"/>
-              <Static id="sta_update" taborder="10" text="" top="11" right="10" width="175" height="24" verticalAlign="middle" textAlign="right" cssclass="font_WF_titleCnt"/>
-            </Layout>
-          </Layouts>
-        </Div>
-        <Div id="div_titleBiz" taborder="6" text="30" left="10" top="div_config:5" width="380" height="32">
+        <Div id="div_titleBiz" taborder="6" text="30" left="10" top="div_com:5" width="380" height="32">
           <Layouts>
             <Layout>
               <Button id="btn_gridTitle" taborder="0" left="0" top="4" width="24" height="24" cssclass="btn_WF_gridTitle"/>
@@ -43,7 +26,7 @@
             </Layout>
           </Layouts>
         </Div>
-        <Grid id="grd_biz" taborder="7" left="10" top="div_titleBiz:0" width="380" bottom="10" binddataset="ds_biz" selecttype="row" autoenter="select" autofittype="col" cssclass="font_WF_grid" oncellclick="fn_grd_biz_oncellclick" onexpandup="fn_grd_biz_oncellclick">
+        <Grid id="grd_biz" taborder="7" left="10" top="div_titleBiz:0" width="380" bottom="182" binddataset="ds_biz" selecttype="row" autoenter="select" autofittype="col" cssclass="font_WF_grid" oncellclick="fn_grd_biz_oncellclick" onexpandup="fn_grd_biz_oncellclick">
           <Formats>
             <Format id="default">
               <Columns>
@@ -69,18 +52,45 @@
                 <Cell col="1" text="bind:BIZ_CD" edittype="none" textAlign="center"/>
                 <Cell col="2" text="bind:BIZ_NM" edittype="none"/>
                 <Cell col="3" text="expr:HANDLER_USER_ID ? (HANDLER_USER_NM || HANDLER_USER_ID) + ' (' + HANDLER_USER_ID + ')' : '(담당자 없음)'" edittype="none" cursor="pointer" color="expr:HANDLER_USER_ID ? '' : '#7A8699'" tooltiptext="돋보기(또는 칸)를 눌러 담당자 선택 (개발자 팝업)" expandshow="show" expandsize="22" expandimage="url('theme://bes_comp/img_grd_finder.png')"/>
-                <Cell col="4" text="expr:PGM_CNT &gt; 0 ? PGM_CNT : ''" edittype="none" textAlign="center"/>
+                <Cell col="4" text="bind:PGM_CNT_TXT" edittype="none" textAlign="center"/>
               </Band>
             </Format>
           </Formats>
         </Grid>
-        <Div id="div_titlePgm" taborder="8" text="30" left="400" top="div_config:5" height="32" right="10">
+        <Div id="div_titleCfg" taborder="11" text="30" left="10" width="380" bottom="145" height="32">
+          <Layouts>
+            <Layout>
+              <Button id="btn_gridTitle" taborder="0" left="0" top="4" width="24" height="24" cssclass="btn_WF_gridTitle"/>
+              <Static id="sta_gridTitle" taborder="1" text="알림 설정" left="btn_gridTitle:5" top="4" width="68" height="24" cssclass="font_WF_listTitle" fittocontents="width" verticalAlign="middle"/>
+            </Layout>
+          </Layouts>
+        </Div>
+        <Div id="div_bizCfg" taborder="10" left="10" width="380" bottom="10" height="135" background="#EEF2F9" formscrolltype="none" formscrollbartype="none" text="" border="1px solid #D5DEEA">
+          <Layouts>
+            <Layout>
+              <Static id="sta_send_time" taborder="0" text="*알림 시점" left="8" top="10" width="80" height="24" verticalAlign="middle" textAlign="right" cssclass="font_WF"/>
+              <Radio id="rdo_send_mode" taborder="1" left="sta_send_time:8" top="10" width="190" height="24" innerdataset="ds_send_mode" codecolumn="CODE" datacolumn="CODE_NM" columncount="2" rowcount="1" direction="vertical" cssclass="font_WF" tooltiptext="즉시 : 등록하자마자 / 시간 지정 : 시간 · 분 · 초 뒤에"/>
+              <Edit id="edt_send_h" taborder="2" left="96" top="40" width="38" height="24" inputtype="digit" maxlength="2" textAlign="right" cssclass="font_WF" tooltiptext="시간 0 ~ 23"/>
+              <Static id="sta_send_h" taborder="3" text="시간" left="edt_send_h:3" top="40" width="28" height="24" verticalAlign="middle" cssclass="font_WF"/>
+              <Edit id="edt_send_m" taborder="4" left="sta_send_h:4" top="40" width="38" height="24" inputtype="digit" maxlength="2" textAlign="right" cssclass="font_WF" tooltiptext="분 0 ~ 59"/>
+              <Static id="sta_send_m" taborder="5" text="분" left="edt_send_m:3" top="40" width="16" height="24" verticalAlign="middle" cssclass="font_WF"/>
+              <Edit id="edt_send_s" taborder="6" left="sta_send_m:4" top="40" width="38" height="24" inputtype="digit" maxlength="2" textAlign="right" cssclass="font_WF" tooltiptext="초 0 ~ 59"/>
+              <Static id="sta_send_s" taborder="7" text="초" left="edt_send_s:3" top="40" width="16" height="24" verticalAlign="middle" cssclass="font_WF"/>
+              <Static id="sta_send_time_hint" taborder="8" text="뒤에 보냄" left="sta_send_s:6" top="40" right="8" height="24" verticalAlign="middle" cssclass="font_WF_titleCnt"/>
+              <Static id="sta_holiday" taborder="9" text="회사 휴무일" left="8" top="70" width="80" height="24" verticalAlign="middle" textAlign="right" cssclass="font_WF"/>
+              <CheckBox id="chk_holiday_skip_yn" taborder="10" text="제외 (다음 근무일 09:00 에 보냄)" left="sta_holiday:8" top="70" right="8" height="24" truevalue="Y" falsevalue="N" cssclass="font_WF" tooltiptext="체크하면 보낼 날이 요청 작성자 회사(사용자 정보의 회사)의 휴무일(공통관리 &gt; 코드관리 &gt; 휴무일등록 · 토 · 일)일 때 다음 근무일 09:00 에 보냄"/>
+              <Static id="sta_cfgHint" taborder="11" text="※ 화면별 담당자도 알림 시점 · 휴무일은 이 업무 설정을 따름" left="8" top="102" right="8" height="22" cssclass="font_WF_titleCnt" verticalAlign="middle"/>
+              <Static id="sta_cfgNone" taborder="12" text="위 업무별 담당자에서 업무를 고르세요." left="8" top="102" right="8" height="22" verticalAlign="middle" cssclass="font_WF_titleCnt" visible="false"/>
+            </Layout>
+          </Layouts>
+        </Div>
+        <Div id="div_titlePgm" taborder="8" text="30" left="400" top="div_com:5" height="32" right="10">
           <Layouts>
             <Layout>
               <Button id="btn_gridTitle" taborder="0" left="0" top="4" width="24" height="24" cssclass="btn_WF_gridTitle"/>
               <Static id="sta_gridTitle" taborder="1" text="화면별 담당자" left="btn_gridTitle:5" top="4" width="68" height="24" cssclass="font_WF_listTitle" fittocontents="width" verticalAlign="middle"/>
               <Static id="sta_titleCnt" taborder="2" text="| 0건" left="sta_gridTitle:4" top="4" width="40" height="24" cssclass="font_WF_titleCnt" fittocontents="width" verticalAlign="middle"/>
-              <Static id="sta_hint" taborder="3" text="업무 담당자 대신 받는 사람 (알림 : 화면별 → 없으면 업무별)" left="sta_titleCnt:10" top="4" width="330" height="24" cssclass="font_WF_titleCnt" verticalAlign="middle"/>
+              <Static id="sta_hint" taborder="3" text="업무 담당자 대신 받는 사람" left="sta_titleCnt:10" top="4" right="150" height="24" cssclass="font_WF_titleCnt" verticalAlign="middle"/>
               <Button id="btn_delRow" taborder="5" text="행삭제" top="4" width="68" height="24" tooltiptext="행삭제" right="4" onclick="fn_del_row" cssclass="btn_WF_delRow"/>
               <Button id="btn_addRow" taborder="4" text="행추가" top="4" width="68" height="24" tooltiptext="행추가" right="btn_delRow:2" onclick="fn_add_row" cssclass="btn_WF_addRow"/>
             </Layout>
@@ -117,7 +127,7 @@
                 <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="2" text="expr:PROGRAM_ID ? PROGRAM_ID + ' ' + (PROGRAM_NM || '') : '(화면 선택)'" edittype="none" cursor="expr:dataset.getRowType(currow) == 2 ? 'pointer' : ''" color="expr:PROGRAM_ID ? '' : '#7A8699'" tooltiptext="expr:dataset.getRowType(currow) == 2 ? '돋보기(또는 칸)를 눌러 화면 선택 (화면 선택 팝업)' : PROGRAM_ID + ' ' + (PROGRAM_NM || '')" expandshow="expr:dataset.getRowType(currow) == 2 ? 'show' : 'hide'" expandsize="22" expandimage="url('theme://bes_comp/img_grd_finder.png')"/>
                 <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="3" text="bind:BIZ_CD" edittype="none" textAlign="center"/>
                 <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="4" text="expr:HANDLER_USER_ID ? (HANDLER_USER_NM || HANDLER_USER_ID) + ' (' + HANDLER_USER_ID + ')' : '(담당자 없음)'" edittype="none" cursor="pointer" color="expr:HANDLER_USER_ID ? '' : '#7A8699'" tooltiptext="돋보기(또는 칸)를 눌러 담당자 선택 (업무 담당자는 빼고 보임)" expandshow="show" expandsize="22" expandimage="url('theme://bes_comp/img_grd_finder.png')"/>
-                <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="5" text="expr:BIZ_HANDLER_USER_ID ? (BIZ_HANDLER_USER_NM || BIZ_HANDLER_USER_ID) : '(없음)'" edittype="none" color="#7A8699"/>
+                <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="5" text="bind:BIZ_HANDLER_TXT" edittype="none" color="#7A8699"/>
                 <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="6" text="bind:REMARK" edittype="normal" editmaxlength="1000" tooltiptext="bind:REMARK"/>
               </Band>
             </Format>
@@ -134,7 +144,7 @@
  *
  * 화면            : 업무담당자등록 (공통관리 > 요청관리)
  * 설명            : 화면수정요청 알림을 받을 사람 · 보낼 시점
- *                   - 맨 위 알림 설정 : 알림 시점 (즉시 / 시간 지정 : 시간 · 분 · 초), 작성자 회사 휴무일 제외
+ *                   - 왼쪽 아래 업무별 알림 설정 : 알림 시점 (즉시 / 시간 지정 : 시간 · 분 · 초), 회사 휴무일 제외 (다음 근무일 09:00)
  *                   - 왼쪽 업무별 담당자 : 업무(공통코드 BIZ_CD) 1건 = 개발자 1명
  *                   - 오른쪽 화면별 담당자 : 특정 화면만 다른 개발자 (업무 담당자보다 먼저)
  *                   - 담당자 : 개발자(프로파일 REQ_DEV_USER_LIST)만 선택
@@ -153,7 +163,13 @@
  *                                     "화면별" 열 → "예외 화면", 휴무일 체크 글자 줄임, 화면별 담당자 열 너비 (담당자 · 업무 담당자 ↓, 비고 ↑)
  * 2026-12-09        Built1            팝업 칸에 돋보기 버튼 (expandshow, 화면은 신규 행만), 행추가 시 화면 팝업 자동으로 띄우지 않음
  * 2026-12-09        Built1            돋보기 아이콘 진한 파랑 (img_grd_finder.png, 흰색 img_WF_finder 는 흰 칸에서 안 보임), "예외 화면" 열 넓힘
- * 2026-12-09        Built1            "업무 담당자" · "예외 화면" : 다른 그리드 값 expr 계산 → 표시용 컬럼에 값 넣기 (fn_syncView, updatecontrol false)
+ * 2026-12-09        Built1            "업무 담당자" · "예외 화면" : 다른 그리드 값 expr 계산 → 표시용 컬럼에 값 넣기 (fn_syncView)
+ *                                     표시용 컬럼 BIZ_HANDLER_TXT · PGM_CNT_TXT 를 bind (expr 대신) → 값 넣으면 바로 다시 그려짐, 행 상태는 그대로
+ * 2026-12-10        Built1            알림 시점 · 회사 휴무일 제외를 업무별로 : 맨 위 알림 설정 줄 제거 → 왼쪽 아래 업무별 알림 설정 칸 (ds_config 제거, ds_biz 에 바인딩)
+ *                                     알림 설정 제목을 그리드처럼 칸 위로 (div_titleCfg), 시간 안내 글자 잘림 수정
+ *                                     화면별 담당자 마스터 · 디테일 : 선택 업무 것만 표시 (ds_pgm filter), 행추가 · 화면 선택 팝업도 그 업무만
+ *                                     화면별 담당자 제목 겹침 수정 : 업무는 제목 대신 옆 안내 칸에 표시
+ *                                     화면별 담당자는 받는 사람만, 알림 시점 · 휴무일은 그 업무 설정, 휴무일이면 다음 근무일 09:00
  *                                     (조회 순서에 따라 "(업무 코드 없음)" · 빈 값으로 남던 문제)
  ***************************************************************************************/
 
@@ -167,6 +183,7 @@ this.fv_timeSec   = "SEC";      // 알림 시점 : 시간 지정은 초 단위 �
 this.fv_modeDelay = "DELAY";    // 화면 선택 : 시간 지정
 this.fv_maxSec    = 86399;      // 최대 23시간 59분 59초
 this.fv_timeSync  = false;      // 시간 · 분 · 초 ↔ 저장값 맞추는 중 (이벤트 반복 방지)
+this.fv_defH = "0", this.fv_defM = "10", this.fv_defS = "0";   // 시간 지정 처음 고를 때 기본 10분
 this.fv_popRow    = -1;         // 팝업을 연 그리드 행
 
 
@@ -215,14 +232,14 @@ this.fn_search = function(obj:nexacro.Button, e:nexacro.ClickEventInfo)
 
 /*
  * 기능 : 조회 실행
- * : 알림 설정 · 업무별 · 화면별 담당자 · 화면 목록 · 개발자 목록
+ * : 업무별 담당자 · 알림 설정, 화면별 담당자
  */
 this.fn_doSearch = function()
 {
     var sSvcID        = "selectHandler";
     var sSvcURL       = "svcUrl::com/COM13020M/selectHandler.do";
     var sInDatasets   = "";
-    var sOutDatasets  = "ds_config=outSelectNotiConfig ds_biz=outSelectBizHandlerList ds_pgm=outSelectPgmHandlerList";
+    var sOutDatasets  = "ds_biz=outSelectBizHandlerList ds_pgm=outSelectPgmHandlerList";
     var sArgument     = "";
     var sCallbackFunc = "fn_callBack";
 
@@ -232,15 +249,19 @@ this.fn_doSearch = function()
 
 /*
  * 기능 : 저장
- * : 알림 설정 · 업무별 담당자 · 화면별 담당자를 한 번에 저장
+ * : 업무별 담당자 · 알림 설정, 화면별 담당자를 한 번에 저장
  */
 this.fn_save = function(obj:nexacro.Button, e:nexacro.ClickEventInfo)
 {
+    // 다른 업무 화면별 담당자도 같이 확인 · 저장 : 필터 풀기 (확인 실패 · 저장 오류면 다시 걸고, 저장되면 재조회에서 다시 걺)
+    this.ds_pgm.filter("");
+
     // 체크박스만 변경된 행의 상태 정리
     this.gfn_resetSelectionOnlyRows(this.ds_pgm);
 
     if (!this.fn_isChanged())
     {
+        this.fn_filterPgm();
         this.gfn_msgBox("NM-ALT-10020");   // 변경된 데이터가 존재하지 않습니다.
         return;
     }
@@ -249,7 +270,7 @@ this.fn_save = function(obj:nexacro.Button, e:nexacro.ClickEventInfo)
 
     var sSvcID        = "saveHandler";
     var sSvcURL       = "svcUrl::com/COM13020M/saveHandler.do";
-    var sInDatasets   = "inConfig=ds_config:U inBiz=ds_biz:U inPgm=ds_pgm:U";
+    var sInDatasets   = "inBiz=ds_biz:U inPgm=ds_pgm:U";
     var sOutDatasets  = "";
     var sArgument     = "";
     var sCallbackFunc = "fn_callBack";
@@ -268,10 +289,18 @@ this.fn_save = function(obj:nexacro.Button, e:nexacro.ClickEventInfo)
  */
 this.fn_add_row = function(obj, e)
 {
-    this.gfn_addRow(this.grd_pgm, "PROGRAM_ID");
-    this.ds_pgm.setColumn(this.ds_pgm.rowposition, "HANDLER_USER_ID", "");   // 담당자 기본 "(담당자 없음)" (저장 전 선택 필수)
-    this.grd_pgm.showEditor(false);   // 화면 · 담당자는 돋보기를 눌러 팝업으로 선택
+    var nBiz = this.ds_biz.rowposition;
+    if (nBiz < 0) return;
 
+    // 선택한 업무의 화면별 담당자로 추가 (화면 선택 팝업도 이 업무 화면만)
+    var nRow = this.ds_pgm.insertRow(0);
+    this.ds_pgm.setColumn(nRow, "BIZ_CD", this.ds_biz.getColumn(nBiz, "BIZ_CD"));
+    this.ds_pgm.setColumn(nRow, "HANDLER_USER_ID", "");   // 담당자 기본 "(담당자 없음)" (저장 전 선택 필수)
+    this.ds_pgm.set_rowposition(nRow);
+    this.grd_pgm.setFocus();
+    this.grd_pgm.setCellPos(this.gfn_getGridColumnIndex(this.grd_pgm, "PROGRAM_ID"));   // 화면 · 담당자는 돋보기를 눌러 팝업으로 선택
+
+    this.fn_syncView();
     this.gfn_setRowCount(this.ds_pgm, this.div_titlePgm.form.sta_titleCnt);
 };
 
@@ -298,6 +327,7 @@ this.fn_callBack = function(sSvcID, nErrCd, sErrMsg)
     if (nErrCd < 0)
     {
         this.gfn_msgBox("NM-ERR-10030", [sErrMsg]);   // 처리 중 오류가 발생했습니다. {1}
+        this.fn_filterPgm();
         return;
     }
 
@@ -324,39 +354,27 @@ this.fn_callBack = function(sSvcID, nErrCd, sErrMsg)
  */
 this.fn_afterSearch = function()
 {
-    // 알림 설정 : 행이 없으면 기본값 (서버가 항상 1행을 돌려줌, 방어용)
-    if (this.ds_config.rowcount == 0)
-    {
-        var nRow = this.ds_config.addRow();
-        this.ds_config.setColumn(nRow, "NOTI_CD", "REQ");
-        this.ds_config.setColumn(nRow, "SEND_TIME_CD", this.fv_timeImm);
-        this.ds_config.setColumn(nRow, "HOLIDAY_SKIP_YN", "Y");
-    }
-    this.ds_config.set_rowposition(0);
-
-    // 저장값(단위 + 숫자) → 화면값(즉시 / 시간 지정, 시간 · 분 · 초) : 서버가 계산한 SEND_DELAY_SEC 기준
+    // 업무별 : 담당자 빈 값 "(담당자 없음)", 알림 설정 저장값(단위 + 숫자) → 화면값(즉시 / 시간 지정, 시 · 분 · 초)
     this.fv_timeSync = true;
-    var nSec = parseInt(this.ds_config.getColumn(0, "SEND_DELAY_SEC"), 10) || 0;
-    var bImm = (this.ds_config.getColumn(0, "SEND_TIME_CD") == this.fv_timeImm) || nSec <= 0;
-    this.ds_config.setColumn(0, "SEND_MODE", bImm ? this.fv_timeImm : this.fv_modeDelay);
-    this.ds_config.setColumn(0, "SEND_H", bImm ? "" : String(Math.floor(nSec / 3600)));
-    this.ds_config.setColumn(0, "SEND_M", bImm ? "" : String(Math.floor((nSec % 3600) / 60)));
-    this.ds_config.setColumn(0, "SEND_S", bImm ? "" : String(nSec % 60));
-    this.ds_config.setColumn(0, "SEND_TIME_CD",  bImm ? this.fv_timeImm : this.fv_timeSec);
-    this.ds_config.setColumn(0, "SEND_TIME_VAL", bImm ? "" : String(nSec));
-    this.fv_timeSync = false;
-    this.ds_config.applyChange();
-    this.fn_setTimeEnable();
-
-    // 업무별 담당자 : 비어 있으면 "(담당자 없음)" 으로 보이게 (콤보 맨 위 빈 값과 맞춤)
     for (var i = 0; i < this.ds_biz.rowcount; i++)
     {
         if (this.ds_biz.getColumn(i, "HANDLER_USER_ID") == null) this.ds_biz.setColumn(i, "HANDLER_USER_ID", "");
-    }
-    this.ds_biz.applyChange();
 
-    var sUpdBy = this.ds_config.getColumn(0, "UPDATE_BY");
-    this.div_config.form.sta_update.set_text(this.gfn_isNull(sUpdBy) ? "아직 저장 안 함 (기본값)" : "수정 " + sUpdBy + " " + this.ds_config.getColumn(0, "UPDATE_DATE"));
+        var nSec = parseInt(this.ds_biz.getColumn(i, "SEND_DELAY_SEC"), 10) || 0;
+        var bImm = (this.ds_biz.getColumn(i, "SEND_TIME_CD") == this.fv_timeImm) || nSec <= 0;
+        this.ds_biz.setColumn(i, "SEND_MODE", bImm ? this.fv_timeImm : this.fv_modeDelay);
+        this.ds_biz.setColumn(i, "SEND_H", bImm ? "" : String(Math.floor(nSec / 3600)));
+        this.ds_biz.setColumn(i, "SEND_M", bImm ? "" : String(Math.floor((nSec % 3600) / 60)));
+        this.ds_biz.setColumn(i, "SEND_S", bImm ? "" : String(nSec % 60));
+        this.ds_biz.setColumn(i, "SEND_TIME_CD",  bImm ? this.fv_timeImm : this.fv_timeSec);
+        this.ds_biz.setColumn(i, "SEND_TIME_VAL", bImm ? "" : String(nSec));
+        if (this.gfn_isNull(this.ds_biz.getColumn(i, "HOLIDAY_SKIP_YN"))) this.ds_biz.setColumn(i, "HOLIDAY_SKIP_YN", "Y");
+    }
+    this.fv_timeSync = false;
+    this.ds_biz.applyChange();
+    if (this.ds_biz.rowcount > 0 && this.ds_biz.rowposition < 0) this.ds_biz.set_rowposition(0);
+    this.fn_setTimeEnable();
+    this.fn_filterPgm();   // 화면별 담당자 : 선택 업무만
 
     // 표시용 칸 (예외 화면 수 · 업무 담당자)
     this.fn_syncView();
@@ -373,11 +391,11 @@ this.fn_afterSearch = function()
  * : 화면에 특화된 함수
  **************************************************************************************/
 /*
- * 기능 : 변경 여부 (알림 설정 · 업무별 · 화면별)
+ * 기능 : 변경 여부 (업무별 담당자 · 알림 설정, 화면별)
  */
 this.fn_isChanged = function()
 {
-    return this.gfn_dataSetChange(this.ds_config) || this.gfn_dataSetChange(this.ds_biz) || this.gfn_dataSetChange(this.ds_pgm);
+    return this.gfn_dataSetChange(this.ds_biz) || this.gfn_dataSetChange(this.ds_pgm);
 };
 
 
@@ -387,37 +405,47 @@ this.fn_isChanged = function()
  */
 this.fn_validate = function()
 {
-    // 알림 시점 : 시간 지정이면 시간 0 ~ 23 · 분 0 ~ 59 · 초 0 ~ 59, 모두 0 은 안 됨
-    if (this.ds_config.getColumn(0, "SEND_MODE") == this.fv_modeDelay)
+    // 업무별 알림 시점 : 시간 지정이면 시간 0 ~ 23 · 분 0 ~ 59 · 초 0 ~ 59, 모두 0 은 안 됨
+    for (var r = 0; r < this.ds_biz.rowcount; r++)
     {
-        var nH = this.fn_num(this.ds_config.getColumn(0, "SEND_H"));
-        var nM = this.fn_num(this.ds_config.getColumn(0, "SEND_M"));
-        var nS = this.fn_num(this.ds_config.getColumn(0, "SEND_S"));
+        if (this.ds_biz.getColumn(r, "SEND_MODE") != this.fv_modeDelay) continue;
+
+        var nH = this.fn_num(this.ds_biz.getColumn(r, "SEND_H"));
+        var nM = this.fn_num(this.ds_biz.getColumn(r, "SEND_M"));
+        var nS = this.fn_num(this.ds_biz.getColumn(r, "SEND_S"));
         if (nH < 0 || nH > 23 || nM < 0 || nM > 59 || nS < 0 || nS > 59 || (nH + nM + nS) == 0)
         {
             var objForm = this;
-            this.gfn_msgBox("NM-ALT-10700", null, function() { objForm.div_config.form.edt_send_h.setFocus(); });   // 알림 시간을 입력하세요. (시간 0 ~ 23 · 분 0 ~ 59 · 초 0 ~ 59, 모두 0 은 안 됨)
+            this.ds_biz.set_rowposition(r);
+            this.fn_filterPgm();
+            this.gfn_msgBox("NM-ALT-10700", null, function() { objForm.div_bizCfg.form.edt_send_h.setFocus(); });   // 알림 시간을 입력하세요. (시간 0 ~ 23 · 분 0 ~ 59 · 초 0 ~ 59, 모두 0 은 안 됨)
             return false;
         }
     }
 
-    // 화면별 담당자 필수 (신규 · 수정 행)
-    if (!this.gfn_gridCheckRequired(this.grd_pgm, ["PROGRAM_ID", "HANDLER_USER_ID"])) return false;
-
-    // 같은 화면 중복
-    var objSeen = {};
+    // 화면별 담당자 필수 (신규 · 수정 행, 모든 업무) : 실패하면 그 업무로 이동 후 칸 포커스
+    var arrReq = ["PROGRAM_ID", "HANDLER_USER_ID"];
     for (var i = 0; i < this.ds_pgm.rowcount; i++)
     {
-        var sPgm = this.ds_pgm.getColumn(i, "PROGRAM_ID");
+        if (this.ds_pgm.getRowType(i) == Dataset.ROWTYPE_NORMAL) continue;
+        for (var c = 0; c < arrReq.length; c++)
+        {
+            if (!this.gfn_isNull(this.ds_pgm.getColumn(i, arrReq[c]))) continue;
+            var nCol = this.gfn_getGridColumnIndex(this.grd_pgm, arrReq[c]);
+            this.fn_focusPgm(i, arrReq[c], "NM-ALT-10010", [this.gfn_getGridHeaderText(this.grd_pgm, nCol)]);   // {1} 항목은 필수입니다.
+            return false;
+        }
+    }
+
+    // 같은 화면 중복 (모든 업무)
+    var objSeen = {};
+    for (var j = 0; j < this.ds_pgm.rowcount; j++)
+    {
+        var sPgm = this.ds_pgm.getColumn(j, "PROGRAM_ID");
         if (this.gfn_isNull(sPgm)) continue;
         if (objSeen[sPgm])
         {
-            var objForm = this;
-            var nRow    = i;
-            this.gfn_msgBox("NM-ALT-10120", ["화면", sPgm], function()   // 중복된 {1}입니다. {2}
-            {
-                objForm.gfn_gridFocusCell(objForm.grd_pgm, nRow, objForm.gfn_getGridColumnIndex(objForm.grd_pgm, "PROGRAM_ID"));
-            });
+            this.fn_focusPgm(j, "PROGRAM_ID", "NM-ALT-10120", ["화면", sPgm]);   // 중복된 {1}입니다. {2}
             return false;
         }
         objSeen[sPgm] = true;
@@ -432,12 +460,20 @@ this.fn_validate = function()
  */
 this.fn_setTimeEnable = function()
 {
-    var bDelay = (this.ds_config.getColumn(0, "SEND_MODE") == this.fv_modeDelay);
-    var objF   = this.div_config.form;
+    var nRow   = this.ds_biz.rowposition;
+    var objF   = this.div_bizCfg.form;
+    var bRow   = (nRow >= 0);
+    var bDelay = bRow && (this.ds_biz.getColumn(nRow, "SEND_MODE") == this.fv_modeDelay);
+
+    this.div_titleCfg.form.sta_gridTitle.set_text(bRow ? this.ds_biz.getColumn(nRow, "BIZ_CD") + " " + (this.ds_biz.getColumn(nRow, "BIZ_NM") || "") + " 알림 설정" : "알림 설정");
+    objF.rdo_send_mode.set_enable(bRow);
+    objF.chk_holiday_skip_yn.set_enable(bRow);
     objF.edt_send_h.set_enable(bDelay);
     objF.edt_send_m.set_enable(bDelay);
     objF.edt_send_s.set_enable(bDelay);
-    objF.sta_send_time_hint.set_text(bDelay ? "뒤에 보내기" : "등록하자마자 보내기");
+    objF.sta_send_time_hint.set_text(bDelay ? "뒤에 보냄" : "");
+    objF.sta_cfgNone.set_visible(!bRow);
+    objF.sta_cfgHint.set_visible(bRow);
 };
 
 
@@ -453,26 +489,27 @@ this.fn_num = function(v)
 
 
 /*
- * 기능 : 화면값(즉시 / 시간 · 분 · 초) → 저장값 (SEND_TIME_CD · SEND_TIME_VAL)
+ * 기능 : 화면값(즉시 / 시간 · 분 · 초) → 저장값 (SEND_TIME_CD · SEND_TIME_VAL), 업무 행 기준
  * : 즉시 = IMM, 시간 지정 = SEC + 총 초 (시간 x 3600 + 분 x 60 + 초)
  */
-this.fn_syncTime = function()
+this.fn_syncTime = function(nRow)
 {
+    if (nRow == null || nRow < 0) return;
     this.fv_timeSync = true;
-    var objDs = this.ds_config;
-    if (objDs.getColumn(0, "SEND_MODE") == this.fv_modeDelay)
+    var objDs = this.ds_biz;
+    if (objDs.getColumn(nRow, "SEND_MODE") == this.fv_modeDelay)
     {
-        var nH = this.fn_num(objDs.getColumn(0, "SEND_H"));
-        var nM = this.fn_num(objDs.getColumn(0, "SEND_M"));
-        var nS = this.fn_num(objDs.getColumn(0, "SEND_S"));
+        var nH = this.fn_num(objDs.getColumn(nRow, "SEND_H"));
+        var nM = this.fn_num(objDs.getColumn(nRow, "SEND_M"));
+        var nS = this.fn_num(objDs.getColumn(nRow, "SEND_S"));
         var nSec = (nH < 0 || nM < 0 || nS < 0) ? 0 : nH * 3600 + nM * 60 + nS;
-        objDs.setColumn(0, "SEND_TIME_CD",  this.fv_timeSec);
-        objDs.setColumn(0, "SEND_TIME_VAL", nSec > 0 ? String(nSec) : "");
+        objDs.setColumn(nRow, "SEND_TIME_CD",  this.fv_timeSec);
+        objDs.setColumn(nRow, "SEND_TIME_VAL", nSec > 0 ? String(nSec) : "");
     }
     else
     {
-        objDs.setColumn(0, "SEND_TIME_CD",  this.fv_timeImm);
-        objDs.setColumn(0, "SEND_TIME_VAL", "");
+        objDs.setColumn(nRow, "SEND_TIME_CD",  this.fv_timeImm);
+        objDs.setColumn(nRow, "SEND_TIME_VAL", "");
     }
     this.fv_timeSync = false;
 };
@@ -487,73 +524,51 @@ this.fn_syncView = function()
 {
     var objBiz = this.ds_biz, objPgm = this.ds_pgm;
 
-    objBiz.set_updatecontrol(false);
     for (var i = 0; i < objBiz.rowcount; i++)
     {
         var sBiz = objBiz.getColumn(i, "BIZ_CD"), nCnt = 0;
-        for (var j = 0; j < objPgm.rowcount; j++)
+        for (var j = 0; j < objPgm.getRowCountNF(); j++)   // 다른 업무 행 포함 (필터 무시)
         {
-            if (objPgm.getColumn(j, "BIZ_CD") == sBiz) nCnt++;
+            if (objPgm.getColumnNF(j, "BIZ_CD") == sBiz) nCnt++;
         }
-        if (String(objBiz.getColumn(i, "PGM_CNT")) != String(nCnt)) objBiz.setColumn(i, "PGM_CNT", String(nCnt));
+        this.fn_setView(objBiz, i, "PGM_CNT_TXT", nCnt > 0 ? String(nCnt) : "");
     }
-    objBiz.set_updatecontrol(true);
 
-    objPgm.set_updatecontrol(false);
     for (var k = 0; k < objPgm.rowcount; k++)
     {
-        var nBiz  = objBiz.findRow("BIZ_CD", objPgm.getColumn(k, "BIZ_CD"));
+        var sCd   = objPgm.getColumn(k, "BIZ_CD");
+        var nBiz  = this.gfn_isNull(sCd) ? -1 : objBiz.findRow("BIZ_CD", sCd);
         var sUser = nBiz < 0 ? "" : (objBiz.getColumn(nBiz, "HANDLER_USER_ID") || "");
-        var sNm   = nBiz < 0 ? "" : (objBiz.getColumn(nBiz, "HANDLER_USER_NM") || "");
-        if ((objPgm.getColumn(k, "BIZ_HANDLER_USER_ID") || "") != sUser) objPgm.setColumn(k, "BIZ_HANDLER_USER_ID", sUser);
-        if ((objPgm.getColumn(k, "BIZ_HANDLER_USER_NM") || "") != sNm)   objPgm.setColumn(k, "BIZ_HANDLER_USER_NM", sNm);
+        var sNm   = nBiz < 0 ? "" : (objBiz.getColumn(nBiz, "HANDLER_USER_NM") || sUser);
+        this.fn_setView(objPgm, k, "BIZ_HANDLER_TXT", this.gfn_isNull(sCd) ? "" : (sUser ? sNm : "(없음)"));
     }
-    objPgm.set_updatecontrol(true);
 };
+
+
+/*
+ * 기능 : 표시용 칸 값 넣기 (행 상태는 그대로 : 그대로인 행이 "수정" 으로 바뀌지 않게)
+ */
+this.fn_setView = function(objDs, nRow, sCol, sVal)
+{
+    if ((objDs.getColumn(nRow, sCol) || "") == sVal) return;
+
+    var nType = objDs.getRowType(nRow);
+    objDs.setColumn(nRow, sCol, sVal);
+    if (nType == Dataset.ROWTYPE_NORMAL && objDs.getRowType(nRow) != Dataset.ROWTYPE_NORMAL)
+    {
+        // 표시용 칸만 바뀐 행 : 수정 상태 되돌리기 (다른 칸은 바뀌지 않았으므로 applyChange 는 이 행만 정리)
+        objDs.set_updatecontrol(false);
+        objDs.setRowType(nRow, Dataset.ROWTYPE_NORMAL);
+        objDs.set_updatecontrol(true);
+    }
+};
+
 
 
 /***************************************************************************************
  * 8. 이벤트
  * : 화면에서 각 컴포넌트별 이벤트
  **************************************************************************************/
-/*
- * 기능 : 알림 설정 변경
- * : 즉시 ↔ 시간 지정 전환 (시간 지정으로 바꾸면 시간 칸으로 이동), 시간 · 분 · 초 → 저장값 계산
- */
-this.fn_ds_config_oncolumnchanged = function(obj:nexacro.NormalDataset, e:nexacro.DSColChangeEventInfo)
-{
-    if (this.fv_timeSync) return;
-
-    if (e.columnid == "SEND_MODE")
-    {
-        this.fv_timeSync = true;
-        if (e.newvalue == this.fv_modeDelay)
-        {
-            // 처음 고르면 10분을 기본으로 채움 (바로 고쳐 쓰기)
-            if (this.gfn_isNull(obj.getColumn(0, "SEND_H")) && this.gfn_isNull(obj.getColumn(0, "SEND_M")) && this.gfn_isNull(obj.getColumn(0, "SEND_S")))
-            {
-                obj.setColumn(0, "SEND_H", "0");
-                obj.setColumn(0, "SEND_M", "10");
-                obj.setColumn(0, "SEND_S", "0");
-            }
-            var objForm = this;
-            setTimeout(function() { objForm.div_config.form.edt_send_h.setFocus(); }, 0);
-        }
-        else
-        {
-            obj.setColumn(0, "SEND_H", "");
-            obj.setColumn(0, "SEND_M", "");
-            obj.setColumn(0, "SEND_S", "");
-        }
-        this.fv_timeSync = false;
-        this.fn_syncTime();
-        this.fn_setTimeEnable();
-    }
-    else if (e.columnid == "SEND_H" || e.columnid == "SEND_M" || e.columnid == "SEND_S")
-    {
-        this.fn_syncTime();
-    }
-};
 
 
 /*
@@ -572,12 +587,110 @@ this.fn_ds_pgm_oncolumnchanged = function(obj:nexacro.NormalDataset, e:nexacro.D
 
 
 /*
- * 기능 : 업무별 담당자 변경
- * : 오른쪽 "업무 담당자" 참고 칸 다시 그림
+ * 기능 : 업무별 변경
+ * : 담당자 → 오른쪽 "업무 담당자", 알림 시점 → 저장값 계산
  */
 this.fn_ds_biz_oncolumnchanged = function(obj:nexacro.NormalDataset, e:nexacro.DSColChangeEventInfo)
 {
-    if (e.columnid == "HANDLER_USER_ID" || e.columnid == "HANDLER_USER_NM") this.fn_syncView();   // 오른쪽 업무 담당자
+    if (this.fv_timeSync) return;
+
+    // 담당자 → 오른쪽 업무 담당자
+    if (e.columnid == "HANDLER_USER_ID" || e.columnid == "HANDLER_USER_NM")
+    {
+        this.fn_syncView();
+        return;
+    }
+
+    // 알림 시점 : 즉시 ↔ 시간 지정 (처음 고르면 10분), 시간 · 분 · 초 → 저장값
+    if (e.columnid == "SEND_MODE")
+    {
+        this.fv_timeSync = true;
+        if (e.newvalue == this.fv_modeDelay)
+        {
+            if (this.gfn_isNull(obj.getColumn(e.row, "SEND_H")) && this.gfn_isNull(obj.getColumn(e.row, "SEND_M")) && this.gfn_isNull(obj.getColumn(e.row, "SEND_S")))
+            {
+                obj.setColumn(e.row, "SEND_H", this.fv_defH);
+                obj.setColumn(e.row, "SEND_M", this.fv_defM);
+                obj.setColumn(e.row, "SEND_S", this.fv_defS);
+            }
+            var objForm = this;
+            setTimeout(function() { objForm.div_bizCfg.form.edt_send_h.setFocus(); }, 0);
+        }
+        else
+        {
+            obj.setColumn(e.row, "SEND_H", "");
+            obj.setColumn(e.row, "SEND_M", "");
+            obj.setColumn(e.row, "SEND_S", "");
+        }
+        this.fv_timeSync = false;
+        this.fn_syncTime(e.row);
+        this.fn_setTimeEnable();
+    }
+    else if (e.columnid == "SEND_H" || e.columnid == "SEND_M" || e.columnid == "SEND_S")
+    {
+        this.fn_syncTime(e.row);
+    }
+};
+
+
+/*
+ * 기능 : 업무 행 이동 → 아래 알림 설정 칸 · 오른쪽 화면별 담당자가 그 업무로 바뀜
+ */
+this.fn_ds_biz_onrowposchanged = function(obj:nexacro.NormalDataset, e:nexacro.DSRowPosChangeEventInfo)
+{
+    this.fn_setTimeEnable();
+    this.fn_filterPgm();
+};
+
+
+/*
+ * 기능 : 화면별 담당자를 선택 업무 것만 보이게 (마스터 · 디테일)
+ * : 다른 업무 행은 숨김만 (변경 내용 유지, 저장 시 모두 저장), 숨기기 전 체크 해제
+ */
+this.fn_filterPgm = function()
+{
+    var objPgm = this.ds_pgm;
+    for (var i = 0; i < objPgm.rowcount; i++)
+    {
+        if (objPgm.getColumn(i, "CHK") == "Y") objPgm.setColumn(i, "CHK", "N");
+    }
+
+    var nBiz = this.ds_biz.rowposition;
+    var sBiz = nBiz < 0 ? "" : String(this.ds_biz.getColumn(nBiz, "BIZ_CD") || "");
+    var sNm  = nBiz < 0 ? "" : String(this.ds_biz.getColumn(nBiz, "BIZ_NM") || "");
+    objPgm.filter("BIZ_CD == '" + sBiz.replace(/'/g, "") + "'");
+    if (objPgm.rowcount > 0) objPgm.set_rowposition(0);
+
+    // 제목 글자 길이는 그대로 두고 (뒤 건수 · 안내 칸 위치가 제목 길이에 맞춰 다시 계산되지 않음) 안내 칸에 업무 표시
+    this.div_titlePgm.form.sta_hint.set_text((sBiz ? sBiz + " " + sNm + " 화면만 · " : "") + "업무 담당자 대신 받는 사람");
+    this.gfn_gridCheckReset(this.grd_pgm);
+    this.gfn_setRowCount(objPgm, this.div_titlePgm.form.sta_titleCnt);
+    this.fn_syncView();
+};
+
+
+/*
+ * 기능 : 저장 확인 실패한 화면별 담당자 행으로 이동 (필터 푼 상태의 행 번호 → 그 업무 선택 후 보이는 행 번호)
+ */
+this.fn_focusPgm = function(nRaw, sCol, sMsg, arrArg)
+{
+    var sBiz  = this.ds_pgm.getColumn(nRaw, "BIZ_CD");
+    var nView = 0;
+    for (var i = 0; i < nRaw; i++)
+    {
+        if (this.ds_pgm.getColumn(i, "BIZ_CD") == sBiz) nView++;
+    }
+
+    var nBiz = this.ds_biz.findRow("BIZ_CD", sBiz);
+    if (nBiz >= 0 && nBiz != this.ds_biz.rowposition) this.ds_biz.set_rowposition(nBiz);   // onrowposchanged : 필터
+    else this.fn_filterPgm();
+
+    var objForm = this;
+    var nCol    = this.gfn_getGridColumnIndex(this.grd_pgm, sCol);
+    this.gfn_msgBox(sMsg, arrArg, function()
+    {
+        objForm.gfn_gridFocusCell(objForm.grd_pgm, nView, nCol);
+    });
 };
 
 
@@ -619,14 +732,18 @@ this.fn_grd_pgm_oncellclick = function(obj, e)
     {
         if (this.ds_pgm.getRowType(e.row) != Dataset.ROWTYPE_INSERT) return;
 
+        var sCur    = this.ds_pgm.getColumn(e.row, "PROGRAM_ID");
         var arrUsed = [];
-        for (var i = 0; i < this.ds_pgm.rowcount; i++)
+        for (var i = 0; i < this.ds_pgm.getRowCountNF(); i++)   // 다른 업무 행 포함 (필터 무시)
         {
-            var s = this.ds_pgm.getColumn(i, "PROGRAM_ID");
-            if (i != e.row && !this.gfn_isNull(s)) arrUsed.push(s);
+            var s = this.ds_pgm.getColumnNF(i, "PROGRAM_ID");
+            if (!this.gfn_isNull(s) && s != sCur) arrUsed.push(s);
         }
+        var sBiz = this.ds_pgm.getColumn(e.row, "BIZ_CD");
+        var nBiz = this.ds_biz.findRow("BIZ_CD", sBiz);
         this.gfn_openPopup("popProgram", "com::COM90010P.xfdl", 640, 520,
-            { pTitle : "화면 선택 (화면별 담당자)", pExclude : arrUsed.join(",") }, "fn_popupCallback");
+            { pTitle : (nBiz < 0 ? "" : this.ds_biz.getColumn(nBiz, "BIZ_NM") + " ") + "화면 선택 (화면별 담당자)",
+              pBizCd : sBiz, pBizFix : "Y", pExclude : arrUsed.join(",") }, "fn_popupCallback");
         return;
     }
 
@@ -664,6 +781,8 @@ this.fn_popupCallback = function(sPopupId, sReturn)
     {
         this.ds_pgm.setColumn(nRow, "PROGRAM_NM", obj.PROGRAM_NM);
         this.ds_pgm.setColumn(nRow, "PROGRAM_ID", obj.PROGRAM_ID);   // oncolumnchanged : 업무 · 건수
+        this.ds_pgm.setColumn(nRow, "BIZ_CD", String(obj.PROGRAM_ID).substr(0, 3));
+        this.fn_syncView();
 
         // 이미 고른 담당자가 그 업무 담당자와 같으면 비움
         var nBiz = this.ds_biz.findRow("BIZ_CD", this.ds_pgm.getColumn(nRow, "BIZ_CD"));
@@ -687,22 +806,6 @@ this.fn_popupCallback = function(sPopupId, sReturn)
 };
 ]]></Script>
     <Objects>
-      <Dataset id="ds_config" useclientlayout="true" oncolumnchanged="fn_ds_config_oncolumnchanged">
-        <ColumnInfo>
-          <Column id="NOTI_CD" type="STRING" size="30"/>
-          <Column id="SEND_TIME_CD" type="STRING" size="30"/>
-          <Column id="SEND_TIME_VAL" type="STRING" size="10"/>
-          <Column id="HOLIDAY_SKIP_YN" type="STRING" size="1"/>
-          <Column id="REMARK" type="STRING" size="4000"/>
-          <Column id="SEND_DELAY_SEC" type="STRING" size="20"/>
-          <Column id="UPDATE_DATE" type="STRING" size="20"/>
-          <Column id="UPDATE_BY" type="STRING" size="50"/>
-          <Column id="SEND_MODE" type="STRING" size="10"/>
-          <Column id="SEND_H" type="STRING" size="2"/>
-          <Column id="SEND_M" type="STRING" size="2"/>
-          <Column id="SEND_S" type="STRING" size="2"/>
-        </ColumnInfo>
-      </Dataset>
       <Dataset id="ds_send_mode">
         <ColumnInfo>
           <Column id="CODE" type="STRING" size="10"/>
@@ -719,13 +822,22 @@ this.fn_popupCallback = function(sPopupId, sReturn)
           </Row>
         </Rows>
       </Dataset>
-      <Dataset id="ds_biz" useclientlayout="true" oncolumnchanged="fn_ds_biz_oncolumnchanged">
+      <Dataset id="ds_biz" useclientlayout="true" oncolumnchanged="fn_ds_biz_oncolumnchanged" onrowposchanged="fn_ds_biz_onrowposchanged">
         <ColumnInfo>
           <Column id="BIZ_CD" type="STRING" size="30"/>
           <Column id="BIZ_NM" type="STRING" size="100"/>
           <Column id="HANDLER_USER_ID" type="STRING" size="30"/>
           <Column id="HANDLER_USER_NM" type="STRING" size="50"/>
           <Column id="PGM_CNT" type="STRING" size="10"/>
+          <Column id="PGM_CNT_TXT" type="STRING" size="10"/>
+          <Column id="SEND_TIME_CD" type="STRING" size="30"/>
+          <Column id="SEND_TIME_VAL" type="STRING" size="10"/>
+          <Column id="HOLIDAY_SKIP_YN" type="STRING" size="1"/>
+          <Column id="SEND_DELAY_SEC" type="STRING" size="20"/>
+          <Column id="SEND_MODE" type="STRING" size="10"/>
+          <Column id="SEND_H" type="STRING" size="2"/>
+          <Column id="SEND_M" type="STRING" size="2"/>
+          <Column id="SEND_S" type="STRING" size="2"/>
           <Column id="REMARK" type="STRING" size="4000"/>
         </ColumnInfo>
       </Dataset>
@@ -739,16 +851,17 @@ this.fn_popupCallback = function(sPopupId, sReturn)
           <Column id="HANDLER_USER_NM" type="STRING" size="50"/>
           <Column id="BIZ_HANDLER_USER_ID" type="STRING" size="30"/>
           <Column id="BIZ_HANDLER_USER_NM" type="STRING" size="50"/>
+          <Column id="BIZ_HANDLER_TXT" type="STRING" size="60"/>
           <Column id="REMARK" type="STRING" size="4000"/>
         </ColumnInfo>
       </Dataset>
     </Objects>
     <Bind>
-      <BindItem id="item0" compid="div_config.form.rdo_send_mode" propid="value" datasetid="ds_config" columnid="SEND_MODE"/>
-      <BindItem id="item1" compid="div_config.form.edt_send_h" propid="value" datasetid="ds_config" columnid="SEND_H"/>
-      <BindItem id="item2" compid="div_config.form.edt_send_m" propid="value" datasetid="ds_config" columnid="SEND_M"/>
-      <BindItem id="item3" compid="div_config.form.edt_send_s" propid="value" datasetid="ds_config" columnid="SEND_S"/>
-      <BindItem id="item4" compid="div_config.form.chk_holiday_skip_yn" propid="value" datasetid="ds_config" columnid="HOLIDAY_SKIP_YN"/>
+      <BindItem id="item0" compid="div_bizCfg.form.rdo_send_mode" propid="value" datasetid="ds_biz" columnid="SEND_MODE"/>
+      <BindItem id="item1" compid="div_bizCfg.form.edt_send_h" propid="value" datasetid="ds_biz" columnid="SEND_H"/>
+      <BindItem id="item2" compid="div_bizCfg.form.edt_send_m" propid="value" datasetid="ds_biz" columnid="SEND_M"/>
+      <BindItem id="item3" compid="div_bizCfg.form.edt_send_s" propid="value" datasetid="ds_biz" columnid="SEND_S"/>
+      <BindItem id="item4" compid="div_bizCfg.form.chk_holiday_skip_yn" propid="value" datasetid="ds_biz" columnid="HOLIDAY_SKIP_YN"/>
     </Bind>
   </Form>
 </FDL>

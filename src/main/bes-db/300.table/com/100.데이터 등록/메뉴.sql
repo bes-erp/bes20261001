@@ -25,6 +25,8 @@ select cm.*
 --   2026.12.08 :: 공통관리 > 요청관리 메뉴 추가 (24000 요청관리, 24010 화면수정요청 COM13010M)
 --   2026.12.08 :: 공통관리 > 코드관리 > 휴무일등록 추가 (21020 COM10020M), 공통관리 순서 +10 (맨 아래 순서 보정 update)
 --   2026.12.09 :: 공통관리 > 요청관리 > 업무담당자등록 추가 (24020 COM13020M, 순서 20120 : 화면수정요청 다음)
+--   2026.12.10 :: 공통관리 > 전자결재 > 결재양식 추가 (25000 전자결재, 25010 결재양식 COM14010M, 순서 20130 · 20140)
+--   2026.12.10 :: 공통관리 > 전자결재 > 결재상신 · 결재함 추가 (25020 COM14020M · 25030 COM14030M, 순서 20150 · 20160)
 -- ------------------------------------------------------------------------------------------------
 
 -- [시스템관리]
@@ -684,6 +686,77 @@ when not matched then insert
 values
       (24020, 'COM_REQ', 'COM_REQ_10020', '업무담당자등록', 'com::COM13020M.xfdl', 3, 20120, 'Y'
       ,'Y', 'N', 'Y', 'Y', 'Y', 'N', 'N', 'N', 'N'
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+commit;
+
+
+-- ------------------------------------------------------------------------------------------------
+-- [추가] 2026.12.10 전자결재 · 결재양식 메뉴 (공통관리 > 전자결재 > 결재양식 COM14010M, 이 부분만 실행해도 됨)
+--   순서 20130 · 20140 : 업무담당자등록(20120) 다음, 겹치는 메뉴 없음 (인사관리는 30000 부터)
+--   실행 후 com\100.데이터 등록\권한 등록.sql 2번 다시 실행 (시스템관리자 권한에 새 메뉴 추가) → 다시 로그인
+--   다른 권한은 권한등록 화면 [신규 메뉴 가져오기] 로 추가 후 저장 (양식 내려받기는 전 직원이 쓰도록)
+-- ------------------------------------------------------------------------------------------------
+-- 25000 : 전자결재
+merge into com_menu cm
+using (select 'COM_TOP' parent_menu_cd, 'COM_APR' child_menu_cd from dual) src
+   on (cm.parent_menu_cd = src.parent_menu_cd and cm.child_menu_cd = src.child_menu_cd)
+when not matched then insert
+      (menu_id, parent_menu_cd, child_menu_cd, child_menu_nm, child_page_ulr, child_menu_level, child_menu_seq, user_yn
+      ,btn_search_yn, btn_search_init_yn, btn_save_yn, btn_add_row_yn, btn_del_row_yn, btn_excel_down_yn, btn_excel_up_yn, btn_print_yn, btn_batch_yn
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      (25000, 'COM_TOP', 'COM_APR', '전자결재', null, 2, 20130, 'Y'
+      ,'N', 'N', 'N', 'N', 'N', 'N', 'N', 'N', 'N'
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- 25010 : 결재양식 (com::COM14010M.xfdl)
+merge into com_menu cm
+using (select 'COM_APR' parent_menu_cd, 'COM_APR_10010' child_menu_cd from dual) src
+   on (cm.parent_menu_cd = src.parent_menu_cd and cm.child_menu_cd = src.child_menu_cd)
+when not matched then insert
+      (menu_id, parent_menu_cd, child_menu_cd, child_menu_nm, child_page_ulr, child_menu_level, child_menu_seq, user_yn
+      ,btn_search_yn, btn_search_init_yn, btn_save_yn, btn_add_row_yn, btn_del_row_yn, btn_excel_down_yn, btn_excel_up_yn, btn_print_yn, btn_batch_yn
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      (25010, 'COM_APR', 'COM_APR_10010', '결재양식', 'com::COM14010M.xfdl', 3, 20140, 'Y'
+      ,'Y', 'Y', 'N', 'N', 'N', 'N', 'N', 'N', 'N'
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+commit;
+
+
+-- ------------------------------------------------------------------------------------------------
+-- [추가] 2026.12.10 전자결재 결재상신 · 결재함 메뉴 (공통관리 > 전자결재, 이 부분만 실행해도 됨)
+--   순서 20150 · 20160 : 결재양식(20140) 다음
+--   실행 후 com\100.데이터 등록\권한 등록.sql 2번 다시 실행 + commit (시스템관리자 권한에 새 메뉴) → 다시 로그인
+-- ------------------------------------------------------------------------------------------------
+-- 25020 : 결재상신 (com::COM14020M.xfdl)
+merge into com_menu cm
+using (select 'COM_APR' parent_menu_cd, 'COM_APR_10020' child_menu_cd from dual) src
+   on (cm.parent_menu_cd = src.parent_menu_cd and cm.child_menu_cd = src.child_menu_cd)
+when not matched then insert
+      (menu_id, parent_menu_cd, child_menu_cd, child_menu_nm, child_page_ulr, child_menu_level, child_menu_seq, user_yn
+      ,btn_search_yn, btn_search_init_yn, btn_save_yn, btn_add_row_yn, btn_del_row_yn, btn_excel_down_yn, btn_excel_up_yn, btn_print_yn, btn_batch_yn
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      (25020, 'COM_APR', 'COM_APR_10020', '결재상신', 'com::COM14020M.xfdl', 3, 20150, 'Y'
+      ,'Y', 'Y', 'Y', 'N', 'N', 'N', 'N', 'N', 'N'
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- 25030 : 결재함 (com::COM14030M.xfdl)
+merge into com_menu cm
+using (select 'COM_APR' parent_menu_cd, 'COM_APR_10030' child_menu_cd from dual) src
+   on (cm.parent_menu_cd = src.parent_menu_cd and cm.child_menu_cd = src.child_menu_cd)
+when not matched then insert
+      (menu_id, parent_menu_cd, child_menu_cd, child_menu_nm, child_page_ulr, child_menu_level, child_menu_seq, user_yn
+      ,btn_search_yn, btn_search_init_yn, btn_save_yn, btn_add_row_yn, btn_del_row_yn, btn_excel_down_yn, btn_excel_up_yn, btn_print_yn, btn_batch_yn
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      (25030, 'COM_APR', 'COM_APR_10030', '결재함', 'com::COM14030M.xfdl', 3, 20160, 'Y'
+      ,'Y', 'Y', 'N', 'N', 'N', 'N', 'N', 'N', 'N'
       ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
 

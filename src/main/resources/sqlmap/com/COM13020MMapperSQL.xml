@@ -7,36 +7,34 @@
      2026.12.09  Built1  최초 생성
      2026.12.09  Built1  알림 시점 확인 : selectNotiTimeCnt → selectNotiTimeSec (초 환산, 화면 시간 · 분 · 초 → SEC + 총 초)
      2026.12.09  Built1  담당자 콤보 SQL(selectDevUserList) 삭제 → 사용자 선택 팝업 COM90020P, 화면별 담당자 화면명(program_nm)
-     - 알림 설정   : com_req_noti_config (알림종류 REQ 1행, 없으면 기본값 즉시 · 휴무일 보내지 않음)
-     - 업무별 담당 : com_req_biz_handler (업무 = 공통코드 BIZ_CD, 코드에 있는 업무는 담당자가 없어도 목록에 보임)
+     2026.12.10  Built1  알림 설정 업무별 : selectNotiConfig · updateNotiConfig (com_req_noti_config) 삭제 → selectBizConfig, 업무별 조회 · 저장에 알림 설정 컬럼
+     - 업무별 담당 · 알림 설정 : com_req_biz_handler (업무 = 공통코드 BIZ_CD, 코드에 있는 업무는 행이 없어도 기본값으로 보임)
+       알림 시점 send_time_cd + send_time_val (보내기까지 초 = 값 x NOTI_TIME_CD attr_num1), 회사 휴무일 제외 holiday_skip_yn
      - 화면별 담당 : com_req_pgm_handler (업무 담당자 대신 받는 사람, 화면 1개 = 1명)
      - 담당자 선택 : 사용자 선택 팝업 COM90020P (개발자 = 프로파일 REQ_DEV_USER_LIST), 화면 선택 : 화면 선택 팝업 COM90010P
-     - 다른 화면 · 기능에서 쓰는 SQL (알림 개발용) : selectNotiTarget · selectNotiConfig · selectHolidayOffCnt
-       → COM13020MController 의 static 함수 (findNotiTarget · selectNotiConfig · isHolidaySkip · isHolidaySkipCorp) 로 사용
+     - 다른 화면 · 기능에서 쓰는 SQL (알림 개발용) : selectNotiTarget · selectBizConfig · selectHolidayOffCnt · selectUserCorp
+       → COM13020MController 의 static 함수 (findNotiTarget · selectNotiConfig · calcSendTime · isHoliday · isHolidayCorp) 로 사용
      - 회사 휴무일 : 작성자 회사 = com_user_info_v.company_cd (로그인 세션 COMPANY_CD 와 같은 값)
 ************************************************************* -->
 <mapper namespace="COM13020M">
 
-    <!-- 알림 설정 (알림종류 REQ) : 행이 없으면 기본값, 초 환산(SEND_DELAY_SEC) = 숫자 x 코드 attr_num1 -->
-    <select id="selectNotiConfig" parameterType="map" resultType="map">
-        select /* COM13020M.selectNotiConfig */
-               'REQ'                                                     as noti_cd
-              ,nvl(crnc.send_time_cd, 'IMM')                             as send_time_cd
-              ,crnc.send_time_val                                        as send_time_val
-              ,nvl(crnc.holiday_skip_yn, 'Y')                            as holiday_skip_yn
-              ,crnc.remark                                               as remark
-              ,nvl(crnc.send_time_val, 0) * nvl(cc.attr_num1, 0)         as send_delay_sec
-              ,to_char(crnc.update_date, 'yyyy-mm-dd hh24:mi')           as update_date
-              ,crnc.update_by                                            as update_by
+    <!-- 업무 알림 설정 (BIZ_CD) : 행이 없으면 기본값 (즉시 · 휴무일 제외), 초 환산(SEND_DELAY_SEC) = 값 x 코드 attr_num1 -->
+    <select id="selectBizConfig" parameterType="map" resultType="map">
+        select /* COM13020M.selectBizConfig */
+               #{BIZ_CD}                                                 as biz_cd
+              ,nvl(crbh.send_time_cd, 'IMM')                             as send_time_cd
+              ,crbh.send_time_val                                        as send_time_val
+              ,nvl(crbh.holiday_skip_yn, 'Y')                            as holiday_skip_yn
+              ,nvl(crbh.send_time_val, 0) * nvl(cc.attr_num1, 0)         as send_delay_sec
           from dual d
-          left outer join com_req_noti_config crnc
-            on crnc.noti_cd = 'REQ'
+          left outer join com_req_biz_handler crbh
+            on crbh.biz_cd = #{BIZ_CD}
           left outer join com_code cc
             on cc.code_type = 'NOTI_TIME_CD'
-           and cc.code      = nvl(crnc.send_time_cd, 'IMM')
+           and cc.code      = nvl(crbh.send_time_cd, 'IMM')
     </select>
 
-    <!-- 업무별 담당자 : 공통코드 BIZ_CD (유효한 코드, 정렬순서) + 담당자 + 화면별 담당 건수 -->
+    <!-- 업무별 담당자 : 공통코드 BIZ_CD (유효한 코드, 정렬순서) + 담당자 + 알림 설정 (행이 없으면 즉시 · 휴무일 제외) + 화면별 담당 건수 -->
     <select id="selectBizHandlerList" parameterType="map" resultType="map">
         select /* COM13020M.selectBizHandlerList */
                cc.code                                                   as biz_cd
@@ -46,12 +44,19 @@
               ,(select count(*)
                   from com_req_pgm_handler crph
                  where crph.biz_cd = cc.code)                            as pgm_cnt
+              ,nvl(crbh.send_time_cd, 'IMM')                             as send_time_cd
+              ,crbh.send_time_val                                        as send_time_val
+              ,nvl(crbh.holiday_skip_yn, 'Y')                            as holiday_skip_yn
+              ,nvl(crbh.send_time_val, 0) * nvl(nt.attr_num1, 0)         as send_delay_sec
               ,crbh.remark                                               as remark
           from com_code cc
           left outer join com_req_biz_handler crbh
             on crbh.biz_cd = cc.code
           left outer join com_user cu
             on cu.user_id = crbh.handler_user_id
+          left outer join com_code nt
+            on nt.code_type = 'NOTI_TIME_CD'
+           and nt.code      = nvl(crbh.send_time_cd, 'IMM')
          where cc.code_type = 'BIZ_CD'
            and trunc(sysdate) between cc.start_date and trunc(nvl(cc.end_date, to_date('9999-12-31', 'yyyy-mm-dd')))
          order by cc.sort_order
@@ -141,6 +146,7 @@
     ========================================================= -->
 
     <!-- 알림 대상 : 화면별 담당자 → 없으면 업무(화면ID 앞 세 글자) 담당자, 둘 다 없으면 행 없음
+         알림 시점 · 휴무일 제외는 화면별 담당자여도 그 업무 설정
          PROGRAM_ID : 요청 대상 화면 (com_request.program_id) -->
     <select id="selectNotiTarget" parameterType="map" resultType="map">
         select /* COM13020M.selectNotiTarget */
@@ -148,13 +154,22 @@
               ,cu.user_name                                              as handler_user_nm
               ,cu.email_address
               ,t.handler_type                                            as handler_type
+              ,t.biz_cd
+              ,t.send_delay_sec
+              ,t.holiday_skip_yn
           from (select nvl(crph.handler_user_id, crbh.handler_user_id)   as handler_user_id
                       ,case when crph.handler_user_id is not null then 'PGM' else 'BIZ' end as handler_type
+                      ,upper(substr(#{PROGRAM_ID}, 1, 3))                as biz_cd
+                      ,nvl(crbh.send_time_val, 0) * nvl(cc.attr_num1, 0) as send_delay_sec
+                      ,nvl(crbh.holiday_skip_yn, 'Y')                    as holiday_skip_yn
                   from dual d
                   left outer join com_req_pgm_handler crph
                     on crph.program_id = upper(#{PROGRAM_ID})
                   left outer join com_req_biz_handler crbh
-                    on crbh.biz_cd     = upper(substr(#{PROGRAM_ID}, 1, 3))) t
+                    on crbh.biz_cd     = upper(substr(#{PROGRAM_ID}, 1, 3))
+                  left outer join com_code cc
+                    on cc.code_type    = 'NOTI_TIME_CD'
+                   and cc.code         = nvl(crbh.send_time_cd, 'IMM')) t
           join com_user cu
             on cu.user_id = t.handler_user_id
          where t.handler_user_id is not null
@@ -185,27 +200,9 @@
 
     <!-- =========================================================
          저장 (공통 서비스 saveAll)
-         - NotiConfig · BizHandler : 화면 행 상태와 관계없이 merge (update 이름으로 실행, 컨트롤러가 행 상태를 수정으로 맞춤)
+         - BizHandler : 화면 행 상태와 관계없이 merge (update 이름으로 실행, 컨트롤러가 행 상태를 수정으로 맞춤), 담당자 + 알림 설정
          - PgmHandler : 신규 · 수정 · 삭제 (화면ID 는 신규에서만, 수정은 담당자 · 비고)
     ========================================================= -->
-    <update id="updateNotiConfig" parameterType="map">
-        merge /* COM13020M.updateNotiConfig */
-         into com_req_noti_config crnc
-        using (select 'REQ' noti_cd from dual) src
-           on (crnc.noti_cd = src.noti_cd)
-         when matched then update set
-              crnc.send_time_cd    = #{SEND_TIME_CD}
-             ,crnc.send_time_val   = #{SEND_TIME_VAL,jdbcType=NUMERIC}
-             ,crnc.holiday_skip_yn = #{HOLIDAY_SKIP_YN}
-             ,crnc.remark          = #{REMARK,jdbcType=VARCHAR}
-             ,crnc.update_date     = sysdate
-             ,crnc.update_by       = #{USER_ID}
-         when not matched then insert
-              (noti_cd, send_time_cd, send_time_val, holiday_skip_yn, remark, create_date, create_by, update_date, update_by)
-       values
-              ('REQ', #{SEND_TIME_CD}, #{SEND_TIME_VAL,jdbcType=NUMERIC}, #{HOLIDAY_SKIP_YN}, #{REMARK,jdbcType=VARCHAR}, sysdate, #{USER_ID}, sysdate, #{USER_ID})
-    </update>
-
     <update id="updateBizHandler" parameterType="map">
         merge /* COM13020M.updateBizHandler */
          into com_req_biz_handler crbh
@@ -213,13 +210,16 @@
            on (crbh.biz_cd = src.biz_cd)
          when matched then update set
               crbh.handler_user_id = #{HANDLER_USER_ID,jdbcType=VARCHAR}
+             ,crbh.send_time_cd    = #{SEND_TIME_CD}
+             ,crbh.send_time_val   = #{SEND_TIME_VAL,jdbcType=NUMERIC}
+             ,crbh.holiday_skip_yn = #{HOLIDAY_SKIP_YN}
              ,crbh.remark          = #{REMARK,jdbcType=VARCHAR}
              ,crbh.update_date     = sysdate
              ,crbh.update_by       = #{USER_ID}
          when not matched then insert
-              (biz_cd, handler_user_id, remark, create_date, create_by, update_date, update_by)
+              (biz_cd, handler_user_id, send_time_cd, send_time_val, holiday_skip_yn, remark, create_date, create_by, update_date, update_by)
        values
-              (#{BIZ_CD}, #{HANDLER_USER_ID,jdbcType=VARCHAR}, #{REMARK,jdbcType=VARCHAR}, sysdate, #{USER_ID}, sysdate, #{USER_ID})
+              (#{BIZ_CD}, #{HANDLER_USER_ID,jdbcType=VARCHAR}, #{SEND_TIME_CD}, #{SEND_TIME_VAL,jdbcType=NUMERIC}, #{HOLIDAY_SKIP_YN}, #{REMARK,jdbcType=VARCHAR}, sysdate, #{USER_ID}, sysdate, #{USER_ID})
     </update>
 
     <insert id="insertPgmHandler" parameterType="map">

@@ -59,7 +59,7 @@
  * 화면            : 화면 선택 팝업 (공통)
  * 설명            : 메뉴에 등록된 화면(프로그램ID)을 업무 · 검색어로 찾아 선택
  *                   - 호출 : this.gfn_openPopup("popProgram", "com::COM90010P.xfdl", 640, 520, {pBizCd, pExclude, pTitle}, "콜백")
- *                   - 넘기는 값 : pBizCd 처음 업무 (선택), pExclude 뺄 화면ID 쉼표 구분 (선택), pTitle 제목 (선택)
+ *                   - 넘기는 값 : pBizCd 처음 업무 (선택), pBizFix Y 면 그 업무만 (콤보 막음), pExclude 뺄 화면ID 쉼표 구분 (선택), pTitle 제목 (선택)
  *                   - 돌려주는 값 : JSON 문자열 {PROGRAM_ID, PROGRAM_NM, BIZ_CD}, 닫기는 빈 값
  *                   - 사용 : 화면수정요청(COM13010M) 화면, 업무담당자등록(COM13020M) 화면별 담당자
  *                   - 서버 : com/COM90010P/selectProgramList.do
@@ -94,6 +94,7 @@ this.fn_init = function(obj:nexacro.Form, e:nexacro.LoadEventInfo)
 
     if (!this.gfn_isNull(objFrame.pTitle)) this.sta_title.set_text(String(objFrame.pTitle));
     this.fv_bizCd = this.gfn_isNull(objFrame.pBizCd) ? "" : String(objFrame.pBizCd);
+    this.fv_bizFix = (objFrame.pBizFix == "Y") && !!this.fv_bizCd;   // 업무 고정 : 콤보 막음
 
     var sExclude = this.gfn_isNull(objFrame.pExclude) ? "" : String(objFrame.pExclude);
     var arr = sExclude.split(",");
@@ -151,6 +152,7 @@ this.fn_callBack = function(sSvcID, nErrCd, sErrMsg)
             var sBiz = this.fv_bizCd;
             this.fv_bizCd = "";
             this.cbo_biz_cd.set_value(sBiz);
+            if (this.fv_bizFix) this.cbo_biz_cd.set_enable(false);
             this.fn_search();
         }
     }

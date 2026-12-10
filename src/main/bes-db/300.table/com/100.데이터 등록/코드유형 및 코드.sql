@@ -4017,3 +4017,215 @@ values
 ;
 
 commit;
+
+-- ------------------------------------------------------------------------------------------------
+-- [추가] 2026.12.10 REQ_STATUS_CD 5 확인완료 : 요청자가 완료 결과를 [확인 완료] (화면수정요청 COM13010M, 이 부분만 실행해도 됨)
+-- ------------------------------------------------------------------------------------------------
+merge into com_code cc
+using (select 'REQ_STATUS_CD' code_type, '5' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when matched then update set
+       cc.code_nm     = '확인완료'
+      ,cc.code_nm_s   = '확인완료'
+      ,cc.sort_order  = 1040
+      ,cc.remark      = '요청자가 완료 결과 확인 ([확인 완료]), [재요청] 은 처리중(2) 으로'
+      ,cc.update_date = sysdate
+      ,cc.update_by   = 'ADMIN'
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('REQ_STATUS_CD', '5', '확인완료', '확인완료', to_date('19000101', 'yyyymmdd'), null, 1040
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,'요청자가 완료 결과 확인 ([확인 완료]), [재요청] 은 처리중(2) 으로', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+commit;
+
+
+-- ------------------------------------------------------------------------------------------------
+-- [추가] 2026.12.10 전자결재 : 결재상태 APPR_STATUS_CD · 결재결과 APPR_RESULT_CD (이 부분만 실행해도 됨)
+-- ------------------------------------------------------------------------------------------------
+-- [코드유형] APPR_STATUS_CD
+merge into com_code_type cct
+using (select 'APPR_STATUS_CD' code_type from dual) src
+   on (cct.code_type = src.code_type)
+when not matched then insert
+      (code_type, code_type_nm, code_type_nm_s, start_date, end_date, create_type_cd, remark, create_date, create_by, update_date, update_by)
+values
+      ('APPR_STATUS_CD', '결재상태코드', '결재상태', to_date('19000101', 'yyyymmdd'), null, 'S', '전자결재 문서 상태 (결재상신 COM14020M · 결재함 COM14030M)', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- [코드] APPR_STATUS_CD
+-- APPR_STATUS_CD TMP : 임시저장
+merge into com_code cc
+using (select 'APPR_STATUS_CD' code_type, 'TMP' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('APPR_STATUS_CD', 'TMP', '임시저장', '임시저장', to_date('19000101', 'yyyymmdd'), null, 1000
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,'작성 중 (작성자만 보임, 고치기 · 삭제 가능)', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- APPR_STATUS_CD ING : 진행중
+merge into com_code cc
+using (select 'APPR_STATUS_CD' code_type, 'ING' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('APPR_STATUS_CD', 'ING', '진행중', '진행중', to_date('19000101', 'yyyymmdd'), null, 1010
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,'상신 후 결재 중 (다음 결재자 차례)', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- APPR_STATUS_CD DONE : 완료
+merge into com_code cc
+using (select 'APPR_STATUS_CD' code_type, 'DONE' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('APPR_STATUS_CD', 'DONE', '완료', '완료', to_date('19000101', 'yyyymmdd'), null, 1020
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,'마지막 결재자 승인', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- APPR_STATUS_CD REJ : 반려
+merge into com_code cc
+using (select 'APPR_STATUS_CD' code_type, 'REJ' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('APPR_STATUS_CD', 'REJ', '반려', '반려', to_date('19000101', 'yyyymmdd'), null, 1030
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,'결재자가 반려 (작성자가 고쳐서 다시 상신 가능)', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- APPR_STATUS_CD RET : 회수
+merge into com_code cc
+using (select 'APPR_STATUS_CD' code_type, 'RET' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('APPR_STATUS_CD', 'RET', '회수', '회수', to_date('19000101', 'yyyymmdd'), null, 1040
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,'작성자가 회수 (아무도 결재하기 전, 고쳐서 다시 상신 가능)', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- [코드유형] APPR_RESULT_CD
+merge into com_code_type cct
+using (select 'APPR_RESULT_CD' code_type from dual) src
+   on (cct.code_type = src.code_type)
+when not matched then insert
+      (code_type, code_type_nm, code_type_nm_s, start_date, end_date, create_type_cd, remark, create_date, create_by, update_date, update_by)
+values
+      ('APPR_RESULT_CD', '결재결과코드', '결재결과', to_date('19000101', 'yyyymmdd'), null, 'S', '전자결재 결재선 칸 결과 (차례 전이면 빈 값)', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- [코드] APPR_RESULT_CD
+-- APPR_RESULT_CD SUBMIT : 상신
+merge into com_code cc
+using (select 'APPR_RESULT_CD' code_type, 'SUBMIT' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('APPR_RESULT_CD', 'SUBMIT', '상신', '상신', to_date('19000101', 'yyyymmdd'), null, 1000
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,'1번 작성자 칸 (상신함)', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- APPR_RESULT_CD WAIT : 대기
+merge into com_code cc
+using (select 'APPR_RESULT_CD' code_type, 'WAIT' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('APPR_RESULT_CD', 'WAIT', '대기', '대기', to_date('19000101', 'yyyymmdd'), null, 1010
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,'지금 결재할 차례', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- APPR_RESULT_CD APPR : 승인
+merge into com_code cc
+using (select 'APPR_RESULT_CD' code_type, 'APPR' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('APPR_RESULT_CD', 'APPR', '승인', '승인', to_date('19000101', 'yyyymmdd'), null, 1020
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,'승인함', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- APPR_RESULT_CD REJ : 반려
+merge into com_code cc
+using (select 'APPR_RESULT_CD' code_type, 'REJ' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('APPR_RESULT_CD', 'REJ', '반려', '반려', to_date('19000101', 'yyyymmdd'), null, 1030
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,'반려함', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+commit;

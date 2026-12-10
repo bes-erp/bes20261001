@@ -1,0 +1,533 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<FDL version="2.1">
+  <Form id="COM14030M" width="1080" height="705" titletext="결재함" onload="fn_init">
+    <Layouts>
+      <Layout height="705" mobileorientation="landscape" width="1080">
+        <Static id="sta_margin_left" taborder="0" text="10" left="0" top="0" width="10" height="705" background="aqua" textAlign="center" visible="false"/>
+        <Static id="sta_margin_top" taborder="1" text="10" left="0" top="0" width="1080" height="10" background="aqua" textAlign="center" visible="false"/>
+        <Static id="sta_margin_right" taborder="2" text="10" left="1070" top="0" width="10" height="705" background="aqua" textAlign="center" visible="false"/>
+        <Static id="sta_margin_bottom" taborder="3" text="10" left="0" top="695" width="1080" height="10" background="aqua" textAlign="center" visible="false"/>
+        <Div id="div_com" taborder="4" text="28" left="10" top="sta_margin_top:0" height="28" right="10">
+          <Layouts>
+            <Layout>
+              <Static id="sta_title" taborder="0" text="결재함" left="29" top="2" width="229" height="24" cssclass="font_WF_title" fittocontents="width"/>
+              <Button id="btn_pageTitle" taborder="1" left="0" top="2" width="24" height="24" cssclass="btn_WF_pageTitle"/>
+            </Layout>
+          </Layouts>
+        </Div>
+        <Div id="div_search" taborder="5" left="10" top="div_com:5" height="46" background="#EEF2F9" right="10" formscrolltype="none" formscrollbartype="none" text="" border="1px solid #D5DEEA">
+          <Layouts>
+            <Layout>
+              <Static id="sta_box_cd" taborder="0" text="문서함" left="10" top="11" width="60" height="24" verticalAlign="middle" textAlign="right" cssclass="font_WF"/>
+              <Combo id="cbo_box_cd" taborder="1" left="sta_box_cd:5" top="11" width="150" height="24" innerdataset="ds_cbo_box" codecolumn="CODE" datacolumn="CODE_NM" cssclass="font_WF" onitemchanged="fn_search"/>
+              <Static id="sta_search_txt" taborder="2" text="검색어" left="cbo_box_cd:20" top="11" width="60" height="24" verticalAlign="middle" textAlign="right" cssclass="font_WF"/>
+              <Edit id="edt_search_txt" taborder="3" left="sta_search_txt:5" top="11" width="240" height="24" maxlength="100" cssclass="font_WF" displaynulltext="제목 · 양식명 · 작성자" onkeyup="fn_search_onkeyup"/>
+              <Button id="btn_searchClear" taborder="5" text="초기화" top="11" height="24" width="68" right="4" tooltiptext="초기화" onclick="fn_searchClear" cssclass="btn_WF_searchClear"/>
+              <Button id="btn_search" taborder="4" text="조회" top="11" height="24" width="68" right="btn_searchClear:2" tooltiptext="조회" onclick="fn_search" cssclass="btn_WF_search"/>
+            </Layout>
+          </Layouts>
+        </Div>
+        <Div id="div_title" taborder="6" text="32" left="10" top="div_search:5" height="32" width="470">
+          <Layouts>
+            <Layout>
+              <Button id="btn_gridTitle" taborder="0" left="0" top="4" width="24" height="24" cssclass="btn_WF_gridTitle"/>
+              <Static id="sta_gridTitle" taborder="1" text="결재 문서" left="btn_gridTitle:5" top="4" width="68" height="24" cssclass="font_WF_listTitle" fittocontents="width" verticalAlign="middle"/>
+              <Static id="sta_titleCnt" taborder="2" text="| 0건" left="sta_gridTitle:4" top="4" width="40" height="24" cssclass="font_WF_titleCnt" fittocontents="width" verticalAlign="middle"/>
+            </Layout>
+          </Layouts>
+        </Div>
+        <Grid id="grd_box" taborder="7" left="10" top="div_title:0" width="470" bottom="10" binddataset="ds_box" selecttype="row" autoenter="none" autofittype="col" cssclass="font_WF_grid" nodatatext="결재할 문서가 없습니다.">
+          <Formats>
+            <Format id="default">
+              <Columns>
+                <Column size="36"/>
+                <Column size="56"/>
+                <Column size="90"/>
+                <Column size="140"/>
+                <Column size="64"/>
+                <Column size="104"/>
+                <Column size="56"/>
+              </Columns>
+              <Rows>
+                <Row size="28" band="head"/>
+                <Row size="28"/>
+              </Rows>
+              <Band id="head">
+                <Cell text="No"/>
+                <Cell col="1" text="상태"/>
+                <Cell col="2" text="양식"/>
+                <Cell col="3" text="제목"/>
+                <Cell col="4" text="작성자"/>
+                <Cell col="5" text="상신일"/>
+                <Cell col="6" text="내 결재"/>
+              </Band>
+              <Band id="body">
+                <Cell text="expr:currow+1" textAlign="center"/>
+                <Cell col="1" text="bind:STATUS_NM" textAlign="center" cssclass="expr:STATUS_CD == 'ING' ? 'besHomeSt2' : (STATUS_CD == 'DONE' ? 'besHomeSt3' : (STATUS_CD == 'REJ' ? 'besHomeSt4' : 'besHomeSt1'))"/>
+                <Cell col="2" text="bind:FORM_NM" tooltiptext="bind:FORM_NM"/>
+                <Cell col="3" text="bind:DOC_TITLE" tooltiptext="bind:DOC_TITLE"/>
+                <Cell col="4" text="bind:WRITER_USER_NM" textAlign="center"/>
+                <Cell col="5" text="bind:SUBMIT_DATE" textAlign="center"/>
+                <Cell col="6" text="expr:MY_TURN_YN == 'Y' ? '내 차례' : (MY_RESULT_NM || '')" textAlign="center" color="expr:MY_TURN_YN == 'Y' ? '#2E5AA8' : (MY_RESULT_CD == 'REJ' ? '#C0392B' : '')" tooltiptext="expr:MY_LINE_NM"/>
+              </Band>
+            </Format>
+          </Formats>
+        </Grid>
+        <Div id="div_titleEdit" taborder="8" text="32" left="grd_box:10" top="div_search:5" height="32" right="10">
+          <Layouts>
+            <Layout>
+              <Button id="btn_gridTitle" taborder="0" left="0" top="4" width="24" height="24" cssclass="btn_WF_gridTitle"/>
+              <Static id="sta_gridTitle" taborder="1" text="문서 보기" left="btn_gridTitle:5" top="4" width="68" height="24" cssclass="font_WF_listTitle" fittocontents="width" verticalAlign="middle"/>
+              <Static id="sta_state" taborder="2" text="" left="sta_gridTitle:8" top="4" right="0" height="24" cssclass="font_WF_titleCnt" verticalAlign="middle"/>
+            </Layout>
+          </Layouts>
+        </Div>
+        <Div id="div_edit" taborder="9" left="grd_box:10" top="div_titleEdit:0" right="10" bottom="10" formscrolltype="none" formscrollbartype="none" text="" border="1px solid #D5DEEA">
+          <Layouts>
+            <Layout>
+              <Static id="sta_form" taborder="0" text="양식" left="10" top="10" width="60" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF"/>
+              <Edit id="edt_form_nm" taborder="1" left="75" top="10" right="128" height="24" readonly="true" cssclass="font_WF"/>
+              <Button id="btn_formDown" taborder="2" text="양식 받기" top="10" right="12" width="110" height="24" onclick="fn_formDown" tooltiptext="빈 양식 파일 내려받기" cssclass="btn_WF_searchClear"/>
+              <Static id="sta_title_lbl" taborder="3" text="제목" left="10" top="38" width="60" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF"/>
+              <Edit id="edt_doc_title" taborder="4" left="75" top="38" right="12" height="24" readonly="true" cssclass="font_WF"/>
+              <Static id="sta_writer" taborder="5" text="작성자" left="10" top="66" width="60" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF"/>
+              <Static id="sta_writer_val" taborder="6" text="" left="75" top="66" right="12" height="24" verticalAlign="middle" cssclass="font_WF"/>
+              <Static id="sta_content" taborder="7" text="내용" left="10" top="94" width="60" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF"/>
+              <TextArea id="txa_doc_content" taborder="8" left="75" top="94" right="12" height="70" readonly="true" cssclass="font_WF" wordWrap="char"/>
+              <Static id="sta_file" taborder="9" text="첨부" left="10" top="170" width="60" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF"/>
+              <Static id="sta_file_hint" taborder="10" text="더블클릭 : 내려받기" left="75" top="170" right="110" height="24" verticalAlign="middle" cssclass="font_WF_titleCnt"/>
+              <Button id="btn_fileDown" taborder="11" text="내려받기" top="170" height="24" right="12" width="90" onclick="fn_fileDown" tooltiptext="체크한 첨부파일 내려받기 (여러 개는 zip, 체크가 없으면 선택한 파일)" cssclass="btn_WF_searchClear"/>
+              <Grid id="grd_file" taborder="12" left="75" top="198" right="12" height="82" binddataset="ds_file" selecttype="row" autoenter="none" autofittype="col" cssclass="font_WF_grid" oncelldblclick="fn_grd_file_oncelldblclick" onheadclick="fn_grd_file_onheadclick" nodatatext="첨부파일이 없습니다.">
+                <Formats>
+                  <Format id="default">
+                    <Columns>
+                      <Column size="36"/>
+                      <Column size="30"/>
+                      <Column size="300"/>
+                      <Column size="80"/>
+                    </Columns>
+                    <Rows>
+                      <Row size="24" band="head"/>
+                      <Row size="24"/>
+                    </Rows>
+                    <Band id="head">
+                      <Cell text="No"/>
+                      <Cell col="1" text="N" edittype="checkbox" displaytype="checkboxcontrol" checkboxtruevalue="Y" checkboxfalsevalue="N"/>
+                      <Cell col="2" text="파일명"/>
+                      <Cell col="3" text="크기"/>
+                    </Band>
+                    <Band id="body">
+                      <Cell text="expr:currow+1" textAlign="center"/>
+                      <Cell col="1" text="bind:CHK" displaytype="checkboxcontrol" edittype="checkbox" textAlign="center" checkboxtruevalue="Y" checkboxfalsevalue="N"/>
+                      <Cell col="2" text="bind:FILE_NM" tooltiptext="bind:FILE_NM" color="#2E5AA8"/>
+                      <Cell col="3" text="bind:FILE_SIZE_TXT" textAlign="right"/>
+                    </Band>
+                  </Format>
+                </Formats>
+              </Grid>
+              <Static id="sta_line" taborder="13" text="결재선" left="10" top="288" width="60" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF"/>
+              <Grid id="grd_line" taborder="14" left="75" top="288" right="12" bottom="118" binddataset="ds_line" selecttype="row" autoenter="none" autofittype="col" cssclass="font_WF_grid" nodatatext="">
+                <Formats>
+                  <Format id="default">
+                    <Columns>
+                      <Column size="36"/>
+                      <Column size="120"/>
+                      <Column size="130"/>
+                      <Column size="50"/>
+                      <Column size="110"/>
+                      <Column size="150"/>
+                    </Columns>
+                    <Rows>
+                      <Row size="26" band="head"/>
+                      <Row size="26"/>
+                    </Rows>
+                    <Band id="head">
+                      <Cell text="순서"/>
+                      <Cell col="1" text="칸"/>
+                      <Cell col="2" text="결재자"/>
+                      <Cell col="3" text="결과"/>
+                      <Cell col="4" text="일시"/>
+                      <Cell col="5" text="의견"/>
+                    </Band>
+                    <Band id="body">
+                      <Cell text="bind:LINE_SEQ" textAlign="center"/>
+                      <Cell col="1" text="bind:LINE_NM"/>
+                      <Cell col="2" text="expr:APPROVER_USER_ID ? (APPROVER_USER_NM || APPROVER_USER_ID) + ' (' + APPROVER_USER_ID + ')' : ''"/>
+                      <Cell col="3" text="bind:RESULT_NM" textAlign="center" color="expr:RESULT_CD == 'REJ' ? '#C0392B' : (RESULT_CD == 'WAIT' ? '#2E5AA8' : '')"/>
+                      <Cell col="4" text="bind:RESULT_DATE" textAlign="center"/>
+                      <Cell col="5" text="bind:OPINION" tooltiptext="bind:OPINION"/>
+                    </Band>
+                  </Format>
+                </Formats>
+              </Grid>
+              <Static id="sta_opinion" taborder="15" text="의견" left="10" bottom="80" width="60" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF"/>
+              <TextArea id="txa_opinion" taborder="16" left="75" bottom="44" right="12" height="60" maxlength="1000" lengthunit="utf8" cssclass="font_WF" wordWrap="char" displaynulltext="결재 의견 (반려할 때는 사유 필수)"/>
+              <Button id="btn_reject" taborder="18" text="반려" bottom="10" height="26" right="12" width="80" onclick="fn_reject" tooltiptext="반려 (의견에 사유 필수) → 작성자가 고쳐서 다시 상신" cssclass="btn_WF_delete"/>
+              <Button id="btn_approve" taborder="17" text="승인" bottom="10" height="26" right="btn_reject:4" width="80" onclick="fn_approve" tooltiptext="승인 → 다음 결재자 차례 (마지막이면 완료)" cssclass="btn_WF_save"/>
+              <Static id="sta_turn" taborder="19" text="" left="75" bottom="10" right="180" height="26" verticalAlign="middle" cssclass="font_WF_titleCnt"/>
+            </Layout>
+          </Layouts>
+        </Div>
+      </Layout>
+    </Layouts>
+    <Script type="xscript5.1"><![CDATA[/***************************************************************************************
+ * 프로젝트        : Built1 Enterprise System 구축 프로젝트
+ * 업무구분        : 공통관리
+ * 파일명          : COM14030M.xfdl
+ * 작성자          : Built1
+ * 작성일          : 2026-12-10
+ *
+ * 화면            : 결재함 (공통관리 > 전자결재)
+ * 설명            : 내가 결재자인 문서 보기 · 승인 · 반려
+ *                   - 문서함 : 결재할 문서 (지금 내 차례) · 결재한 문서 · 전체
+ *                   - 승인 : 다음 결재자 차례 (마지막이면 완료), 반려 : 의견에 사유 필수 → 작성자가 고쳐서 다시 상신
+ *                   - 상세 · 첨부 내려받기 : 결재상신 서버 (com/COM14020M/selectDocDetail.do · downloadFile.do)
+ *---------------------------------------------------------------------------------------
+ * 변경일            변경자            변경내역
+ *---------------------------------------------------------------------------------------
+ * 2026-12-10        Built1            화면 및 스크립트 작성
+ ***************************************************************************************/
+
+
+/***************************************************************************************
+ * 1. 폼 변수
+ **************************************************************************************/
+this.fv_svcUrl  = "svcUrl::com/COM14030M/";
+this.fv_docUrl  = "svcUrl::com/COM14020M/";
+this.fv_keepId  = "";
+
+
+/***************************************************************************************
+ * 2. 폼 오픈
+ **************************************************************************************/
+this.fn_init = function(obj:nexacro.Form, e:nexacro.LoadEventInfo)
+{
+    this.gfn_showProgramId(this);
+
+    // 문서함 (화면 고정 값)
+    var arrBox = [["WAIT", "결재할 문서"], ["DONE", "결재한 문서"], ["ALL", "전체"]];
+    for (var i = 0; i < arrBox.length; i++)
+    {
+        var n = this.ds_cbo_box.addRow();
+        this.ds_cbo_box.setColumn(n, "CODE",    arrBox[i][0]);
+        this.ds_cbo_box.setColumn(n, "CODE_NM", arrBox[i][1]);
+    }
+    this.div_search.form.cbo_box_cd.set_value("WAIT");
+
+    this.fn_setDetail();
+    this.fn_searchBox();
+};
+
+
+/***************************************************************************************
+ * 3. 공통 버튼
+ **************************************************************************************/
+this.fn_search = function(obj, e)
+{
+    this.fn_searchBox();
+};
+
+this.fn_searchClear = function(obj, e)
+{
+    this.gfn_searchClear(this.div_search);
+    this.div_search.form.cbo_box_cd.set_value("WAIT");
+    this.fn_searchBox();
+};
+
+
+/***************************************************************************************
+ * 4. 사용자 함수
+ **************************************************************************************/
+this.fn_searchBox = function()
+{
+    var objF = this.div_search.form;
+    this.ds_search.clearData();
+    var nRow = this.ds_search.addRow();
+    this.ds_search.setColumn(nRow, "BOX_CD",     objF.cbo_box_cd.value || "WAIT");
+    this.ds_search.setColumn(nRow, "SEARCH_TXT", this.gfn_isNull(objF.edt_search_txt.value) ? "" : objF.edt_search_txt.value);
+
+    var nBox = this.ds_cbo_box.findRow("CODE", objF.cbo_box_cd.value || "WAIT");
+    this.grd_box.set_nodatatext(nBox < 0 ? "" : this.ds_cbo_box.getColumn(nBox, "CODE_NM") + "이 없습니다.");
+
+    this.gfn_transaction("selectBoxList", this.fv_svcUrl + "selectBoxList.do", "inSearch=ds_search", "ds_box=outSelectBoxList", "", "fn_callBack");
+};
+
+
+/*
+ * 기능 : 선택한 문서 상세 (결재선 · 첨부)
+ */
+this.fn_searchDetail = function()
+{
+    var nRow = this.ds_box.rowposition;
+    this.ds_line.clearData();
+    this.ds_file.clearData();
+    this.div_edit.form.txa_opinion.set_value("");
+    this.fn_setDetail();
+    if (nRow < 0) return;
+
+    this.ds_detail.clearData();
+    this.ds_detail.setColumn(this.ds_detail.addRow(), "DOC_ID", this.ds_box.getColumn(nRow, "DOC_ID"));
+    this.gfn_transaction("selectDocDetail", this.fv_docUrl + "selectDocDetail.do", "inSearch=ds_detail", "ds_line=outSelectLineList ds_file=outSelectFileList", "", "fn_callBack");
+};
+
+
+/*
+ * 기능 : 상세 표시 · 승인 · 반려 버튼 (지금 내 차례일 때만)
+ */
+this.fn_setDetail = function()
+{
+    var nRow = this.ds_box.rowposition;
+    var objF = this.div_edit.form;
+    var bRow = nRow >= 0;
+    var bTurn = bRow && this.ds_box.getColumn(nRow, "MY_TURN_YN") == "Y";
+
+    objF.edt_form_nm.set_value(bRow ? this.ds_box.getColumn(nRow, "FORM_NM") : "");
+    objF.edt_doc_title.set_value(bRow ? this.ds_box.getColumn(nRow, "DOC_TITLE") : "");
+    objF.txa_doc_content.set_value(bRow ? this.ds_box.getColumn(nRow, "DOC_CONTENT") : "");
+    objF.sta_writer_val.set_text(bRow ? (this.ds_box.getColumn(nRow, "WRITER_USER_NM") || "") + " (" + this.ds_box.getColumn(nRow, "WRITER_USER_ID") + ")   상신 " + (this.ds_box.getColumn(nRow, "SUBMIT_DATE") || "") : "");
+    objF.btn_formDown.set_enable(bRow);
+    objF.btn_fileDown.set_enable(bRow);
+
+    objF.txa_opinion.set_readonly(!bTurn);
+    objF.btn_approve.set_enable(bTurn);
+    objF.btn_reject.set_enable(bTurn);
+
+    var sTurn = "";
+    if (bTurn) sTurn = "내 차례 : " + (this.ds_box.getColumn(nRow, "MY_LINE_NM") || "") + " (첨부를 확인하고 승인 또는 반려)";
+    else if (bRow) sTurn = this.ds_box.getColumn(nRow, "STATUS_CD") == "ING" ? "지금 결재할 사람 : " + (this.ds_box.getColumn(nRow, "CUR_USER_NM") || "") : "결재가 끝난 문서";
+    objF.sta_turn.set_text(sTurn);
+    this.div_titleEdit.form.sta_state.set_text(bRow ? this.ds_box.getColumn(nRow, "STATUS_NM") + (this.ds_box.getColumn(nRow, "DONE_DATE") ? " " + this.ds_box.getColumn(nRow, "DONE_DATE") : "") : "");
+};
+
+
+/*
+ * 기능 : 승인 · 반려
+ */
+this.fn_approve = function(obj, e)
+{
+    this.gfn_msgConfirm("NM-CNF-10320", "승인하시겠습니까?", function() { this.fn_process("APPR"); });
+};
+
+this.fn_reject = function(obj, e)
+{
+    var sOp = String(this.div_edit.form.txa_opinion.value || "").trim();
+    if (sOp == "")
+    {
+        var objF = this.div_edit.form;
+        this.gfn_msgBox("NM-ALT-10940", null, function() { objF.txa_opinion.setFocus(); });   // 반려 사유를 의견에 입력하세요.
+        return;
+    }
+    this.gfn_msgConfirm("NM-CNF-10330", "반려하시겠습니까?", function() { this.fn_process("REJ"); });
+};
+
+this.fn_process = function(sAction)
+{
+    var nRow = this.ds_box.rowposition;
+    if (nRow < 0) return;
+
+    this.fv_keepId = String(this.ds_box.getColumn(nRow, "DOC_ID"));
+    this.ds_process.clearData();
+    var n = this.ds_process.addRow();
+    this.ds_process.setColumn(n, "DOC_ID",  this.fv_keepId);
+    this.ds_process.setColumn(n, "ACTION",  sAction);
+    this.ds_process.setColumn(n, "OPINION", String(this.div_edit.form.txa_opinion.value || "").trim());
+
+    this.gfn_transaction("processDoc", this.fv_svcUrl + "processDoc.do", "inProcess=ds_process", "", "", "fn_callBack");
+};
+
+
+/*
+ * 기능 : 양식 받기 · 첨부 내려받기
+ */
+this.fn_formDown = function(obj, e)
+{
+    var nRow = this.ds_box.rowposition;
+    if (nRow < 0) return;
+    this.fdt_file.clearPostDataList();
+    this.fdt_file.setPostData("FORM_CD", this.ds_box.getColumn(nRow, "FORM_CD"));
+    this.fdt_file.download("svcUrl::com/COM14010M/downloadForm.do");
+};
+
+this.fn_fileDown = function(obj, e)
+{
+    var arrRow = [];
+    for (var i = 0; i < this.ds_file.rowcount; i++)
+    {
+        if (this.ds_file.getColumn(i, "CHK") == "Y") arrRow.push(i);
+    }
+    if (arrRow.length == 0 && this.ds_file.rowposition >= 0) arrRow.push(this.ds_file.rowposition);
+    if (arrRow.length == 0)
+    {
+        this.gfn_msgBox("NM-ALT-10440");   // 첨부파일을 선택해 주세요.
+        return;
+    }
+    this.fn_downloadFile(arrRow);
+};
+
+this.fn_downloadFile = function(arrRow)
+{
+    var arrSeq = [];
+    for (var i = 0; i < arrRow.length; i++) arrSeq.push(String(this.ds_file.getColumn(arrRow[i], "FILE_SEQ")));
+
+    this.fdt_file.clearPostDataList();
+    this.fdt_file.setPostData("DOC_ID",   String(this.ds_file.getColumn(arrRow[0], "DOC_ID")));
+    this.fdt_file.setPostData("FILE_SEQ", arrSeq.join(","));
+    this.fdt_file.download(this.fv_docUrl + "downloadFile.do");
+};
+
+
+/***************************************************************************************
+ * 5. CALLBACK
+ **************************************************************************************/
+this.fn_callBack = function(sSvcID, nErrCd, sErrMsg)
+{
+    if (nErrCd < 0)
+    {
+        this.gfn_msgBox("NM-ERR-10030", [sErrMsg]);   // 처리 중 오류가 발생했습니다. {1}
+        if (sSvcID == "processDoc") this.fn_searchBox();
+        return;
+    }
+
+    switch (sSvcID)
+    {
+        case "selectBoxList":
+            this.gfn_setRowCount(this.ds_box, this.div_title.form.sta_titleCnt);
+            if (!this.gfn_isNull(this.fv_keepId))
+            {
+                var nRow = this.ds_box.findRow("DOC_ID", this.fv_keepId);
+                if (nRow >= 0) this.ds_box.set_rowposition(nRow);
+                this.fv_keepId = "";
+            }
+            this.fn_searchDetail();
+            break;
+
+        case "selectDocDetail":
+            if (this.ds_file.getColumnInfo("FILE_SIZE_TXT") == null) this.ds_file.addColumn("FILE_SIZE_TXT", "STRING", 20);
+            for (var i = 0; i < this.ds_file.rowcount; i++) this.ds_file.setColumn(i, "FILE_SIZE_TXT", this.fn_sizeText(this.ds_file.getColumn(i, "FILE_SIZE")));
+            this.ds_file.applyChange();
+            this.gfn_gridCheckReset(this.div_edit.form.grd_file);
+            break;
+
+        case "processDoc":
+            this.gfn_msgBox("NM-ALT-10000");   // 정상적으로 저장 되었습니다.
+            this.fn_searchBox();
+            break;
+    }
+};
+
+
+/***************************************************************************************
+ * 7. 기타 함수
+ **************************************************************************************/
+this.fn_sizeText = function(vSize)
+{
+    var n = parseFloat(vSize);
+    if (isNaN(n) || n < 0) return "";
+    if (n < 1024)          return n + " B";
+    if (n < 1024 * 1024)   return (Math.round(n / 1024 * 10) / 10) + " KB";
+    return (Math.round(n / 1024 / 1024 * 10) / 10) + " MB";
+};
+
+
+/***************************************************************************************
+ * 8. 이벤트
+ **************************************************************************************/
+this.fn_search_onkeyup = function(obj, e)
+{
+    if (e.keycode == 13) this.fn_searchBox();
+};
+
+this.fn_ds_box_onrowposchanged = function(obj, e)
+{
+    this.fn_searchDetail();
+};
+
+this.fn_grd_file_oncelldblclick = function(obj, e)
+{
+    if (e.row >= 0 && e.cell != 1) this.fn_downloadFile([e.row]);
+};
+
+this.fn_grd_file_onheadclick = function(obj, e)
+{
+    this.gfn_gridCheckAll(obj, e);
+};
+
+this.fn_fdt_file_onerror = function(obj, e)
+{
+    this.gfn_msgBox("NM-ERR-10030", [String(e.errormsg || e.statuscode || "")]);   // 처리 중 오류가 발생했습니다. {1}
+};
+]]></Script>
+    <Objects>
+      <Dataset id="ds_search">
+        <ColumnInfo>
+          <Column id="BOX_CD" type="STRING" size="10"/>
+          <Column id="SEARCH_TXT" type="STRING" size="100"/>
+        </ColumnInfo>
+      </Dataset>
+      <Dataset id="ds_cbo_box">
+        <ColumnInfo>
+          <Column id="CODE" type="STRING" size="10"/>
+          <Column id="CODE_NM" type="STRING" size="50"/>
+        </ColumnInfo>
+      </Dataset>
+      <Dataset id="ds_box" useclientlayout="true" onrowposchanged="fn_ds_box_onrowposchanged">
+        <ColumnInfo>
+          <Column id="DOC_ID" type="STRING" size="20"/>
+          <Column id="FORM_CD" type="STRING" size="30"/>
+          <Column id="FORM_NM" type="STRING" size="200"/>
+          <Column id="DOC_TITLE" type="STRING" size="300"/>
+          <Column id="DOC_CONTENT" type="STRING" size="4000"/>
+          <Column id="STATUS_CD" type="STRING" size="10"/>
+          <Column id="STATUS_NM" type="STRING" size="50"/>
+          <Column id="WRITER_USER_ID" type="STRING" size="50"/>
+          <Column id="WRITER_USER_NM" type="STRING" size="50"/>
+          <Column id="CUR_SEQ" type="STRING" size="10"/>
+          <Column id="MY_SEQ" type="STRING" size="10"/>
+          <Column id="MY_LINE_NM" type="STRING" size="100"/>
+          <Column id="MY_RESULT_CD" type="STRING" size="10"/>
+          <Column id="MY_RESULT_NM" type="STRING" size="50"/>
+          <Column id="MY_TURN_YN" type="STRING" size="1"/>
+          <Column id="CUR_USER_NM" type="STRING" size="50"/>
+          <Column id="SUBMIT_DATE" type="STRING" size="20"/>
+          <Column id="DONE_DATE" type="STRING" size="20"/>
+        </ColumnInfo>
+      </Dataset>
+      <Dataset id="ds_detail">
+        <ColumnInfo>
+          <Column id="DOC_ID" type="STRING" size="20"/>
+        </ColumnInfo>
+      </Dataset>
+      <Dataset id="ds_line" useclientlayout="true">
+        <ColumnInfo>
+          <Column id="DOC_ID" type="STRING" size="20"/>
+          <Column id="LINE_SEQ" type="INT" size="10"/>
+          <Column id="LINE_NM" type="STRING" size="100"/>
+          <Column id="APPROVER_USER_ID" type="STRING" size="50"/>
+          <Column id="APPROVER_USER_NM" type="STRING" size="50"/>
+          <Column id="RESULT_CD" type="STRING" size="10"/>
+          <Column id="RESULT_NM" type="STRING" size="50"/>
+          <Column id="RESULT_DATE" type="STRING" size="20"/>
+          <Column id="OPINION" type="STRING" size="1000"/>
+        </ColumnInfo>
+      </Dataset>
+      <Dataset id="ds_file" useclientlayout="true">
+        <ColumnInfo>
+          <Column id="CHK" type="STRING" size="1"/>
+          <Column id="DOC_ID" type="STRING" size="20"/>
+          <Column id="FILE_SEQ" type="STRING" size="10"/>
+          <Column id="FILE_NM" type="STRING" size="300"/>
+          <Column id="FILE_SIZE" type="BIGDECIMAL" size="20"/>
+          <Column id="FILE_SIZE_TXT" type="STRING" size="20"/>
+        </ColumnInfo>
+      </Dataset>
+      <Dataset id="ds_process">
+        <ColumnInfo>
+          <Column id="DOC_ID" type="STRING" size="20"/>
+          <Column id="ACTION" type="STRING" size="10"/>
+          <Column id="OPINION" type="STRING" size="1000"/>
+        </ColumnInfo>
+      </Dataset>
+      <FileDownTransfer id="fdt_file" onerror="fn_fdt_file_onerror"/>
+    </Objects>
+  </Form>
+</FDL>

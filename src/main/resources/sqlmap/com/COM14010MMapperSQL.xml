@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+                     "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!-- ************************************************************
+     결재양식 (COM14010M) : 결재 양식 파일 목록 · 내려받기
+     2026.12.10  Built1  최초 생성
+     - 테이블 : bcom.com_appr_form (파일 내용 file_data blob), 등록 · 교체는 결재양식 등록.sql
+     - 목록에는 파일 내용 제외 (파일크기만), 내려받기는 selectFormFile (blob → byte[])
+************************************************************* -->
+<mapper namespace="COM14010M">
+
+    <!-- 양식 목록 : BIZ_CD (빈 값 전체), SEARCH_TXT (양식명 · 설명 · 파일명, 대소문자 무관), 사용(Y)만 -->
+    <select id="selectFormList" parameterType="map" resultType="map">
+        select /* COM14010M.selectFormList */
+               'N'                                                       as chk
+              ,caf.form_cd
+              ,caf.biz_cd
+              ,nvl(cc.code_nm, caf.biz_cd)                               as biz_nm
+              ,caf.form_nm
+              ,caf.form_desc
+              ,caf.appr_line_desc
+              ,caf.file_nm
+              ,nvl(dbms_lob.getlength(caf.file_data), 0)                 as file_size
+              ,to_char(caf.update_date, 'YYYY-MM-DD')                    as update_date
+          from com_appr_form caf
+          left outer join com_code cc
+            on cc.code_type = 'BIZ_CD'
+           and cc.code      = caf.biz_cd
+         where caf.use_yn = 'Y'
+        <if test='BIZ_CD != null and BIZ_CD != ""'>
+           and caf.biz_cd = #{BIZ_CD}
+        </if>
+        <if test='SEARCH_TXT != null and SEARCH_TXT != ""'>
+           and (   upper(caf.form_nm)   like '%' || upper(trim(#{SEARCH_TXT})) || '%'
+                or upper(caf.form_desc) like '%' || upper(trim(#{SEARCH_TXT})) || '%'
+                or upper(caf.file_nm)   like '%' || upper(trim(#{SEARCH_TXT})) || '%')
+        </if>
+         order by nvl(cc.sort_order, 999), caf.biz_cd, caf.sort_seq, caf.form_nm
+    </select>
+
+    <!-- 내려받기 1건 : 파일 내용(blob)을 byte[] 로 (resultType map 으로 받으면 연결이 닫힌 뒤 읽을 수 없는 Blob 객체) -->
+    <resultMap id="formFileMap" type="map">
+        <result property="FORM_CD"   column="FORM_CD"/>
+        <result property="FILE_NM"   column="FILE_NM"/>
+        <result property="FILE_DATA" column="FILE_DATA" javaType="_byte[]" jdbcType="BLOB" typeHandler="org.apache.ibatis.type.BlobTypeHandler"/>
+    </resultMap>
+
+    <select id="selectFormFile" parameterType="map" resultMap="formFileMap">
+        select /* COM14010M.selectFormFile */
+               caf.form_cd                                               as form_cd
+              ,caf.file_nm                                               as file_nm
+              ,caf.file_data                                             as file_data
+          from com_appr_form caf
+         where caf.form_cd = #{FORM_CD}
+           and caf.use_yn  = 'Y'
+    </select>
+
+</mapper>

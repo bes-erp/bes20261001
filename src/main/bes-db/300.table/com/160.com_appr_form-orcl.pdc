@@ -1,0 +1,85 @@
+-- ------------------------------------------------------------------------------------------------
+--conn system/manager@orcl;   (bsys 로 실행 : 주석 유지)
+-- ------------------------------------------------------------------------------------------------
+-- bsys 계정으로 실행 (system 계정 사용 안 함), conn · grant 줄 주석
+-- drop 줄 주석 : 파일 전체를 실행해도 기존 테이블 · 데이터가 지워지지 않음 (이미 있으면 create 가 ORA-00955 → 무시)
+
+
+-- ------------------------------------------------------------------------------------------------
+-- 결재 양식 (공통관리 > 전자결재 > 결재양식 COM14010M 에서 목록 · 내려받기)
+--   2026.12.10 :: 최초 작성
+--   파일 자체를 DB(file_data, blob)에 저장 : 공유 DB 라서 어느 PC 서버로 접속해도 같은 파일을 내려받음
+--     (첨부파일 · 편집기 이미지는 PC 마다 다른 서버 폴더에 저장 → 다른 PC 에서는 보이지 않음, 양식은 그렇지 않음)
+--   양식 등록 · 교체 : 화면 업로드 없음 → com\100.데이터 등록\결재양식 등록.sql (파일 내용을 hex 로 넣은 PL/SQL 블록)
+--   양식코드는 나중에 전자결재 문서 종류(상신)와 연결할 키
+--   결재선 : 지금은 칸 이름만 (예 : 작성(본인) → 검토(팀장) → 검토(관리팀담당) → 승인(관리팀장)), 사람 지정은 조직도 개발 후
+--   bsys 계정에서 사용 (프로그램 DB 접속 계정) → 시노님
+-- ------------------------------------------------------------------------------------------------
+-- 테이블 삭제 (처음 실행 시 ORA-00942 는 없다는 뜻 → 무시하고 계속)
+--drop table bcom.com_appr_form cascade constraints;   (실수로 전체 실행해도 데이터가 지워지지 않게 주석, 정말 다시 만들 때만 해제)
+
+-- 테이블 생성
+create table bcom.com_appr_form
+(
+     form_cd                 varchar2(30)   not null
+    ,biz_cd                  varchar2(30)   not null
+    ,form_nm                 varchar2(200)  not null
+    ,form_desc               varchar2(1000)
+    ,appr_line_desc          varchar2(500)
+    ,file_nm                 varchar2(300)  not null
+    ,file_size               number         default 0
+    ,file_data               blob
+    ,sort_seq                number         default 0
+    ,use_yn                  varchar2(1)    default 'Y' not null
+    ,remark                  varchar2(4000)
+    ,create_date             date           default sysdate
+    ,create_by               varchar2(50)   default 'ADMIN'
+    ,update_date             date           default sysdate
+    ,update_by               varchar2(50)   default 'ADMIN'
+) tablespace bes_data
+  lob (file_data) store as (tablespace bes_data);
+
+-- 테이블 설명
+comment on table  bcom.com_appr_form                 is '[공통관리] 결재 양식';
+comment on column bcom.com_appr_form.form_cd         is '양식코드 (전자결재 문서 종류와 연결할 키, 예 : EVENT_PAY 경조금신청서)';
+comment on column bcom.com_appr_form.biz_cd          is '업무구분 (공통코드 BIZ_CD : SYS · COM · HRM)';
+comment on column bcom.com_appr_form.form_nm         is '양식명';
+comment on column bcom.com_appr_form.form_desc       is '설명 (사용 안내 · 제출 서류)';
+comment on column bcom.com_appr_form.appr_line_desc  is '결재선 (칸 이름, 사람 지정은 조직도 개발 후)';
+comment on column bcom.com_appr_form.file_nm         is '파일명 (내려받을 때 이름)';
+comment on column bcom.com_appr_form.file_size       is '파일크기 (byte)';
+comment on column bcom.com_appr_form.file_data       is '파일 내용';
+comment on column bcom.com_appr_form.sort_seq        is '정렬순서';
+comment on column bcom.com_appr_form.use_yn          is '사용여부 (N 이면 목록에 안 보임)';
+comment on column bcom.com_appr_form.remark          is '비고';
+
+comment on column bcom.com_appr_form.create_date     is '생성일시';
+comment on column bcom.com_appr_form.create_by       is '생성자';
+comment on column bcom.com_appr_form.update_date     is '수정일시';
+comment on column bcom.com_appr_form.update_by       is '수정자';
+
+
+-- primary 인덱스
+alter table bcom.com_appr_form add constraint com_appr_form_pk primary key (form_cd) using index tablespace bes_index;
+
+
+-- 권한부여
+--grant all on bcom.com_appr_form to bsys;   (bsys 는 권한이 있어 필요 없음, 자기 자신에게 grant 하면 ORA-01749)
+--grant all on bcom.com_appr_form to bhrm;
+
+-- 시노님 생성
+create or replace synonym bsys.com_appr_form for bcom.com_appr_form;
+--create or replace synonym bhrm.com_appr_form for bcom.com_appr_form;
+
+
+-- ----------------------------------------------------------------------------
+--conn bsys/bsys@orcl;   (bsys 로 실행 : 주석 유지)
+-- ----------------------------------------------------------------------------
+-- 데이터 조회 (파일 내용 제외)
+select caf.form_cd, caf.biz_cd, caf.form_nm, caf.file_nm, caf.file_size
+      ,dbms_lob.getlength(caf.file_data) as db_file_size
+      ,caf.appr_line_desc, caf.sort_seq, caf.use_yn, caf.update_date, caf.update_by
+  from com_appr_form caf
+ where 1=1
+ order by caf.biz_cd, caf.sort_seq, caf.form_cd
+;

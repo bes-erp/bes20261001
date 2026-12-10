@@ -1,0 +1,148 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+                     "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!-- ************************************************************
+     결재함 (COM14030M) : 내가 결재자인 문서 조회 · 승인 · 반려
+     2026.12.10  Built1  최초 생성
+     - 테이블 : com_appr_doc (문서) · com_appr_line (결재선)
+     - USER_ID : 로그인 사용자, 처리 SQL 은 모두 "진행중 · 지금 차례(CUR_SEQ) · 결재자 본인" 조건
+     - 상세 · 첨부는 COM14020M (selectDocDetail.do · downloadFile.do)
+************************************************************* -->
+<mapper namespace="COM14030M">
+
+    <!-- 결재함 목록
+         - BOX_CD : WAIT 지금 내 차례 · DONE 내가 승인 · 반려한 문서 · 그 외 전체 (내가 2번 이후 결재자인 상신 문서)
+         - SEARCH_TXT : 제목 · 양식명 · 작성자 이름 -->
+    <select id="selectBoxList" parameterType="map" resultType="map">
+        select /* COM14030M.selectBoxList */
+               cad.doc_id
+              ,cad.form_cd
+              ,caf.form_nm
+              ,cad.doc_title
+              ,cad.doc_content
+              ,cad.status_cd
+              ,nvl(st.code_nm, cad.status_cd)                            as status_nm
+              ,cad.writer_user_id
+              ,wu.user_name                                              as writer_user_nm
+              ,cad.cur_seq
+              ,my.line_seq                                               as my_seq
+              ,my.line_nm                                                as my_line_nm
+              ,my.result_cd                                              as my_result_cd
+              ,nvl(rs.code_nm, case when cad.status_cd = 'ING' and my.line_seq > cad.cur_seq then '예정' end) as my_result_nm
+              ,case when cad.status_cd = 'ING' and cad.cur_seq = my.line_seq and my.result_cd = 'WAIT' then 'Y' else 'N' end as my_turn_yn
+              ,(select cu.user_name
+                  from com_appr_line cal
+                  join com_user cu on cu.user_id = cal.approver_user_id
+                 where cal.doc_id   = cad.doc_id
+                   and cal.line_seq = cad.cur_seq
+                   and cad.status_cd = 'ING')                            as cur_user_nm
+              ,to_char(cad.submit_date, 'YYYY-MM-DD HH24:MI')            as submit_date
+              ,to_char(cad.done_date,   'YYYY-MM-DD HH24:MI')            as done_date
+          from com_appr_line my
+          join com_appr_doc cad
+            on cad.doc_id = my.doc_id
+          join com_appr_form caf
+            on caf.form_cd = cad.form_cd
+          left outer join com_user wu
+            on wu.user_id = cad.writer_user_id
+          left outer join com_code st
+            on st.code_type = 'APPR_STATUS_CD'
+           and st.code      = cad.status_cd
+          left outer join com_code rs
+            on rs.code_type = 'APPR_RESULT_CD'
+           and rs.code      = my.result_cd
+         where my.approver_user_id = #{USER_ID}
+           and my.line_seq  > 1
+           and cad.status_cd != 'TMP'
+        <choose>
+            <when test='BOX_CD == "WAIT"'>
+           and cad.status_cd = 'ING'
+           and cad.cur_seq   = my.line_seq
+           and my.result_cd  = 'WAIT'
+            </when>
+            <when test='BOX_CD == "DONE"'>
+           and my.result_cd in ('APPR', 'REJ')
+            </when>
+        </choose>
+        <if test='SEARCH_TXT != null and SEARCH_TXT != ""'>
+           and (   upper(cad.doc_title) like '%' || upper(trim(#{SEARCH_TXT})) || '%'
+                or upper(caf.form_nm)   like '%' || upper(trim(#{SEARCH_TXT})) || '%'
+                or upper(wu.user_name)  like '%' || upper(trim(#{SEARCH_TXT})) || '%')
+        </if>
+         order by case when cad.status_cd = 'ING' and cad.cur_seq = my.line_seq then 0 else 1 end
+                 ,cad.submit_date desc, cad.doc_id desc
+    </select>
+
+
+    <!-- ************************************************************
+         승인 · 반려 (saveAll 순서 : ProcLine → ProcNext → ProcDoc)
+    ************************************************************* -->
+    <!-- 내 칸 : WAIT → APPR · REJ (의견) -->
+    <update id="updateProcLine" parameterType="map">
+        update /* COM14030M.updateProcLine */ com_appr_line cal
+           set cal.result_cd   = #{TO_RESULT}
+              ,cal.result_date = sysdate
+              ,cal.opinion     = #{OPINION,jdbcType=VARCHAR}
+              ,cal.update_date = sysdate
+              ,cal.update_by   = #{USER_ID}
+         where cal.doc_id           = #{DOC_ID}
+           and cal.line_seq         = #{CUR_SEQ}
+           and cal.approver_user_id = #{USER_ID}
+           and cal.result_cd        = 'WAIT'
+           and exists (select 1
+                         from com_appr_doc cad
+                        where cad.doc_id    = cal.doc_id
+                          and cad.status_cd = 'ING'
+                          and cad.cur_seq   = #{CUR_SEQ})
+    </update>
+
+    <!-- 승인 : 다음 칸 → WAIT (다음 칸이 없으면 0건) -->
+    <update id="updateProcNext" parameterType="map">
+        update /* COM14030M.updateProcNext */ com_appr_line cal
+           set cal.result_cd   = 'WAIT'
+              ,cal.result_date = null
+              ,cal.update_date = sysdate
+              ,cal.update_by   = #{USER_ID}
+         where cal.doc_id    = #{DOC_ID}
+           and cal.line_seq  = #{CUR_SEQ} + 1
+           and cal.result_cd is null
+           and exists (select 1
+                         from com_appr_line me
+                        where me.doc_id           = cal.doc_id
+                          and me.line_seq         = #{CUR_SEQ}
+                          and me.approver_user_id = #{USER_ID}
+                          and me.result_cd        = 'APPR')
+           and exists (select 1
+                         from com_appr_doc cad
+                        where cad.doc_id    = cal.doc_id
+                          and cad.status_cd = 'ING'
+                          and cad.cur_seq   = #{CUR_SEQ})
+    </update>
+
+    <!-- 문서 : 반려 → REJ, 승인 → 다음 칸이 있으면 차례 +1 · 없으면 DONE (완료) -->
+    <update id="updateProcDoc" parameterType="map">
+        update /* COM14030M.updateProcDoc */ com_appr_doc cad
+           set cad.status_cd   = case when #{TO_RESULT} = 'REJ' then 'REJ'
+                                      when exists (select 1 from com_appr_line nx where nx.doc_id = cad.doc_id and nx.line_seq > #{CUR_SEQ}) then 'ING'
+                                      else 'DONE' end
+              ,cad.cur_seq     = case when #{TO_RESULT} = 'REJ' then null
+                                      when exists (select 1 from com_appr_line nx where nx.doc_id = cad.doc_id and nx.line_seq > #{CUR_SEQ}) then #{CUR_SEQ} + 1
+                                      else null end
+              ,cad.done_date   = case when #{TO_RESULT} = 'REJ' then sysdate
+                                      when exists (select 1 from com_appr_line nx where nx.doc_id = cad.doc_id and nx.line_seq > #{CUR_SEQ}) then null
+                                      else sysdate end
+              ,cad.update_date = sysdate
+              ,cad.update_by   = #{USER_ID}
+         where cad.doc_id    = #{DOC_ID}
+           and cad.status_cd = 'ING'
+           and cad.cur_seq   = #{CUR_SEQ}
+           and exists (select 1
+                         from com_appr_line me
+                        where me.doc_id           = cad.doc_id
+                          and me.line_seq         = #{CUR_SEQ}
+                          and me.approver_user_id = #{USER_ID}
+                          and me.result_cd        = #{TO_RESULT})
+    </update>
+
+</mapper>

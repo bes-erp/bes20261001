@@ -1,0 +1,75 @@
+-- ------------------------------------------------------------------------------------------------
+--conn system/manager@orcl;   (bsys 로 실행 : 주석 유지)
+-- ------------------------------------------------------------------------------------------------
+-- bsys 계정으로 실행 (system 계정 사용 안 함), conn · grant 줄 주석
+-- drop 줄 주석 : 파일 전체를 실행해도 기존 테이블 · 데이터가 지워지지 않음 (이미 있으면 create 가 ORA-00955 → 무시)
+
+
+-- ------------------------------------------------------------------------------------------------
+-- [공통관리] 결재 문서 결재선 (문서별 결재 칸 · 결재자 · 결과)
+--   2026.12.10 :: 최초 작성
+--   1번 = 작성자 본인 (상신하면 결과 SUBMIT), 2번부터 결재자 (WAIT 차례 → APPR 승인 · REJ 반려, 아직 차례가 아니면 빈 값)
+--   결과(result_cd, 공통코드 APPR_RESULT_CD) : SUBMIT 상신 · WAIT 대기 · APPR 승인 · REJ 반려
+-- ------------------------------------------------------------------------------------------------
+
+
+-- ------------------------------------------------------------------------------------------------
+-- 테이블 생성
+-- ------------------------------------------------------------------------------------------------
+--drop table bcom.com_appr_line cascade constraints;   (실수로 전체 실행해도 데이터가 지워지지 않게 주석, 정말 다시 만들 때만 해제)
+
+create table bcom.com_appr_line
+(
+     doc_id                  number         not null
+    ,line_seq                number         not null
+    ,line_nm                 varchar2(100)  not null
+    ,approver_user_id        varchar2(50)
+    ,result_cd               varchar2(10)
+    ,result_date             date
+    ,opinion                 varchar2(1000)
+    ,remark                  varchar2(4000)
+    ,create_date             date           default sysdate
+    ,create_by               varchar2(50)   default 'ADMIN'
+    ,update_date             date           default sysdate
+    ,update_by               varchar2(50)   default 'ADMIN'
+) tablespace bes_data;
+
+-- 테이블 설명
+comment on table  bcom.com_appr_line          is '[공통관리] 결재 문서 결재선';
+comment on column bcom.com_appr_line.doc_id         is '문서ID (com_appr_doc)';
+comment on column bcom.com_appr_line.line_seq       is '순서 (1 = 작성자 본인)';
+comment on column bcom.com_appr_line.line_nm        is '칸 이름 (양식 결재선에서 복사)';
+comment on column bcom.com_appr_line.approver_user_id is '결재자 (1번은 작성자)';
+comment on column bcom.com_appr_line.result_cd      is '결과 (공통코드 APPR_RESULT_CD, 차례 전이면 빈 값)';
+comment on column bcom.com_appr_line.result_date    is '결과일시';
+comment on column bcom.com_appr_line.opinion        is '의견 (반려 사유 등)';
+comment on column bcom.com_appr_line.remark         is '비고';
+
+comment on column bcom.com_appr_line.create_date    is '생성일시';
+comment on column bcom.com_appr_line.create_by      is '생성자';
+comment on column bcom.com_appr_line.update_date    is '수정일시';
+comment on column bcom.com_appr_line.update_by      is '수정자';
+
+
+-- primary 인덱스
+alter table bcom.com_appr_line add constraint com_appr_line_pk primary key (doc_id, line_seq) using index tablespace bes_index;
+
+-- normal 인덱스
+create index bcom.com_appr_line_ix01 on bcom.com_appr_line (approver_user_id, result_cd) tablespace bes_index;
+
+-- 외래키 (문서를 지우면 함께 지움)
+alter table bcom.com_appr_line add constraint com_appr_line_fk01 foreign key (doc_id) references bcom.com_appr_doc (doc_id) on delete cascade;
+
+
+-- 권한부여
+--grant all on bcom.com_appr_line to bsys;   (bsys 는 권한이 있어 필요 없음, 자기 자신에게 grant 하면 ORA-01749)
+
+-- 시노님 생성
+create or replace synonym bsys.com_appr_line for bcom.com_appr_line;
+
+
+-- ----------------------------------------------------------------------------
+--conn bsys/bsys@orcl;   (bsys 로 실행 : 주석 유지)
+-- ----------------------------------------------------------------------------
+-- 데이터 조회
+select * from com_appr_line order by doc_id desc, line_seq;

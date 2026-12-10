@@ -3832,3 +3832,582 @@ values
 ;
 
 commit;
+
+-- ------------------------------------------------------------------------------------------------
+-- [추가] 2026.12.09 로그정보조회(SYS12010M) 실행 로그 (이 부분만 실행해도 됨)
+-- ------------------------------------------------------------------------------------------------
+
+-- JM-ALT-10540 : 로그를 선택한 뒤 조회해 주세요.
+merge into sys_message sm
+using (select 'JM-ALT-10540' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'A'
+      ,sm.message_text_ko = '로그를 선택한 뒤 조회해 주세요.'
+      ,sm.message_text_en = 'Please select a log first.'
+      ,sm.message_text_zh = '请先选择日志后再查询。'
+      ,sm.message_text_ja = 'ログを選択してから照会してください。'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: SYS12010MController.selectLogDetailList (실행 로그)'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('JM-ALT-10540', 'A', '로그를 선택한 뒤 조회해 주세요.', 'Please select a log first.', '请先选择日志后再查询。', 'ログを選択してから照会してください。', '기', '시스템 등록 데이터 / 사용: SYS12010MController.selectLogDetailList (실행 로그)', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+commit;
+
+-- ------------------------------------------------------------------------------------------------
+-- [추가] 2026.12.10 알림 (상단 종 아이콘 · 새 알림 팝업) (이 부분만 실행해도 됨)
+-- ------------------------------------------------------------------------------------------------
+
+-- NM-ALT-10730 : {1} 화면 메뉴 권한이 없어 열 수 없습니다.
+merge into sys_message sm
+using (select 'NM-ALT-10730' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'A'
+      ,sm.message_text_ko = '{1} 화면 메뉴 권한이 없어 열 수 없습니다.'
+      ,sm.message_text_en = 'You cannot open the {1} screen because you have no menu permission.'
+      ,sm.message_text_zh = '没有{1}画面的菜单权限，无法打开。'
+      ,sm.message_text_ja = '{1}画面のメニュー権限がないため開けません。'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: Form_Top.fn_openNoti (알림을 눌렀는데 그 화면 메뉴 권한이 없을 때, {1} 프로그램ID)'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('NM-ALT-10730', 'A', '{1} 화면 메뉴 권한이 없어 열 수 없습니다.', 'You cannot open the {1} screen because you have no menu permission.', '没有{1}画面的菜单权限，无法打开。', '{1}画面のメニュー権限がないため開けません。', '기', '시스템 등록 데이터 / 사용: Form_Top.fn_openNoti (알림을 눌렀는데 그 화면 메뉴 권한이 없을 때, {1} 프로그램ID)', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+commit;
+
+-- ------------------------------------------------------------------------------------------------
+-- [추가] 2026.12.10 화면수정요청(COM13010M) 담당자 변경 · 확인 완료 · 재요청 (이 부분만 실행해도 됨)
+-- ------------------------------------------------------------------------------------------------
+
+-- NM-CNF-10230 : {1} 님으로 담당자를 변경하시겠습니까? (새 담당자에게 알림이 가고, 새 담당자가 [담당하기] 를 누르면 처리중이 됩니다.)
+merge into sys_message sm
+using (select 'NM-CNF-10230' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'C'
+      ,sm.message_text_ko = '{1} 님으로 담당자를 변경하시겠습니까? (새 담당자에게 알림이 가고, 새 담당자가 [담당하기] 를 누르면 처리중이 됩니다.)'
+      ,sm.message_text_en = 'Change the person in charge to {1}? (The new person is notified, and the request becomes In progress when they click [Take].)'
+      ,sm.message_text_zh = '要将负责人变更为{1}吗？（通知新负责人，新负责人点击[负责]后变为处理中。）'
+      ,sm.message_text_ja = '担当者を{1}さんに変更しますか？（新しい担当者に通知され、新しい担当者が[担当する]を押すと処理中になります。）'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: COM13010M [담당자 변경] ({1} 새 담당자)'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('NM-CNF-10230', 'C', '{1} 님으로 담당자를 변경하시겠습니까? (새 담당자에게 알림이 가고, 새 담당자가 [담당하기] 를 누르면 처리중이 됩니다.)', 'Change the person in charge to {1}? (The new person is notified, and the request becomes In progress when they click [Take].)', '要将负责人变更为{1}吗？（通知新负责人，新负责人点击[负责]后变为处理中。）', '担当者を{1}さんに変更しますか？（新しい担当者に通知され、新しい担当者が[担当する]を押すと処理中になります。）', '기', '시스템 등록 데이터 / 사용: COM13010M [담당자 변경] ({1} 새 담당자)', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- NM-CNF-10240 : 처리 결과를 확인하고 요청을 마치시겠습니까? (확인완료)
+merge into sys_message sm
+using (select 'NM-CNF-10240' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'C'
+      ,sm.message_text_ko = '처리 결과를 확인하고 요청을 마치시겠습니까? (확인완료)'
+      ,sm.message_text_en = 'Confirm the result and close the request? (Confirmed)'
+      ,sm.message_text_zh = '确认处理结果并结束请求吗？（已确认）'
+      ,sm.message_text_ja = '処理結果を確認して要請を終了しますか？（確認完了）'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: COM13010M [확인 완료]'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('NM-CNF-10240', 'C', '처리 결과를 확인하고 요청을 마치시겠습니까? (확인완료)', 'Confirm the result and close the request? (Confirmed)', '确认处理结果并结束请求吗？（已确认）', '処理結果を確認して要請を終了しますか？（確認完了）', '기', '시스템 등록 데이터 / 사용: COM13010M [확인 완료]', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- NM-CNF-10250 : 다시 처리해 달라고 요청하시겠습니까? (처리중으로 돌아가고 담당자에게 알림이 갑니다.)
+merge into sys_message sm
+using (select 'NM-CNF-10250' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'C'
+      ,sm.message_text_ko = '다시 처리해 달라고 요청하시겠습니까? (처리중으로 돌아가고 담당자에게 알림이 갑니다.)'
+      ,sm.message_text_en = 'Request the work again? (The request returns to In progress and the person in charge is notified.)'
+      ,sm.message_text_zh = '要请求重新处理吗？（返回处理中，并通知负责人。）'
+      ,sm.message_text_ja = '再処理を要請しますか？（処理中に戻り、担当者に通知されます。）'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: COM13010M [재요청]'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('NM-CNF-10250', 'C', '다시 처리해 달라고 요청하시겠습니까? (처리중으로 돌아가고 담당자에게 알림이 갑니다.)', 'Request the work again? (The request returns to In progress and the person in charge is notified.)', '要请求重新处理吗？（返回处理中，并通知负责人。）', '再処理を要請しますか？（処理中に戻り、担当者に通知されます。）', '기', '시스템 등록 데이터 / 사용: COM13010M [재요청]', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- NM-ALT-10740 : 재요청 사유를 확인의견에 입력해 주세요.
+merge into sys_message sm
+using (select 'NM-ALT-10740' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'A'
+      ,sm.message_text_ko = '재요청 사유를 확인의견에 입력해 주세요.'
+      ,sm.message_text_en = 'Please enter the reason for the re-request in the confirmation comment.'
+      ,sm.message_text_zh = '请在确认意见中输入重新请求的原因。'
+      ,sm.message_text_ja = '再要請の理由を確認意見に入力してください。'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: COM13010M [재요청]'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('NM-ALT-10740', 'A', '재요청 사유를 확인의견에 입력해 주세요.', 'Please enter the reason for the re-request in the confirmation comment.', '请在确认意见中输入重新请求的原因。', '再要請の理由を確認意見に入力してください。', '기', '시스템 등록 데이터 / 사용: COM13010M [재요청]', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- JM-ALT-10550 : {1} 님은 이미 이 요청의 담당자입니다.
+merge into sys_message sm
+using (select 'JM-ALT-10550' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'A'
+      ,sm.message_text_ko = '{1} 님은 이미 이 요청의 담당자입니다.'
+      ,sm.message_text_en = '{1} is already in charge of this request.'
+      ,sm.message_text_zh = '{1}已经是此请求的负责人。'
+      ,sm.message_text_ja = '{1}さんはすでにこの要請の担当者です。'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: COM13010MController.processRequest ASSIGN ({1} 사용자ID)'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('JM-ALT-10550', 'A', '{1} 님은 이미 이 요청의 담당자입니다.', '{1} is already in charge of this request.', '{1}已经是此请求的负责人。', '{1}さんはすでにこの要請の担当者です。', '기', '시스템 등록 데이터 / 사용: COM13010MController.processRequest ASSIGN ({1} 사용자ID)', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- JM-ALT-10560 : 재요청 사유를 입력해 주세요.
+merge into sys_message sm
+using (select 'JM-ALT-10560' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'A'
+      ,sm.message_text_ko = '재요청 사유를 입력해 주세요.'
+      ,sm.message_text_en = 'Please enter the reason for the re-request.'
+      ,sm.message_text_zh = '请输入重新请求的原因。'
+      ,sm.message_text_ja = '再要請の理由を入力してください。'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: COM13010MController.processRequest RETRY'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('JM-ALT-10560', 'A', '재요청 사유를 입력해 주세요.', 'Please enter the reason for the re-request.', '请输入重新请求的原因。', '再要請の理由を入力してください。', '기', '시스템 등록 데이터 / 사용: COM13010MController.processRequest RETRY', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+commit;
+
+-- ------------------------------------------------------------------------------------------------
+-- [추가] 2026.12.10 같은 브라우저 다른 계정 로그인 안내 (상단 알림 확인, 이 부분만 실행해도 됨)
+-- ------------------------------------------------------------------------------------------------
+
+-- NM-ALT-10750 : 다른 창(탭)에서 {1} 계정으로 로그인해 이 화면의 로그인 정보가 바뀌었습니다. 다시 로그인해 주세요. (계정을 여러 개 쓰려면 다른 브라우저 · 시크릿 창 사용)
+merge into sys_message sm
+using (select 'NM-ALT-10750' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'A'
+      ,sm.message_text_ko = '다른 창(탭)에서 {1} 계정으로 로그인해 이 화면의 로그인 정보가 바뀌었습니다. 다시 로그인해 주세요. (계정을 여러 개 쓰려면 다른 브라우저 · 시크릿 창 사용)'
+      ,sm.message_text_en = 'Another window (tab) logged in as {1}, so the login of this screen has changed. Please log in again. (Use another browser or a private window for multiple accounts.)'
+      ,sm.message_text_zh = '其他窗口（标签页）以{1}账号登录，此画面的登录信息已变更。请重新登录。（多个账号请使用其他浏览器或无痕窗口）'
+      ,sm.message_text_ja = '別のウィンドウ（タブ）で{1}アカウントにログインしたため、この画面のログイン情報が変わりました。再度ログインしてください。（複数アカウントは別のブラウザ・シークレットウィンドウで）'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: Form_Top 알림 확인 (같은 브라우저 다른 탭에서 다른 계정 로그인, {1} 세션 사용자ID)'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('NM-ALT-10750', 'A', '다른 창(탭)에서 {1} 계정으로 로그인해 이 화면의 로그인 정보가 바뀌었습니다. 다시 로그인해 주세요. (계정을 여러 개 쓰려면 다른 브라우저 · 시크릿 창 사용)', 'Another window (tab) logged in as {1}, so the login of this screen has changed. Please log in again. (Use another browser or a private window for multiple accounts.)', '其他窗口（标签页）以{1}账号登录，此画面的登录信息已变更。请重新登录。（多个账号请使用其他浏览器或无痕窗口）', '別のウィンドウ（タブ）で{1}アカウントにログインしたため、この画面のログイン情報が変わりました。再度ログインしてください。（複数アカウントは別のブラウザ・シークレットウィンドウで）', '기', '시스템 등록 데이터 / 사용: Form_Top 알림 확인 (같은 브라우저 다른 탭에서 다른 계정 로그인, {1} 세션 사용자ID)', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+commit;
+
+
+-- ------------------------------------------------------------------------------------------------
+-- [추가] 2026.12.10 결재양식(COM14010M) (이 부분만 실행해도 됨)
+-- ------------------------------------------------------------------------------------------------
+
+-- NM-ALT-10900 : 내려받을 양식을 선택하세요.
+merge into sys_message sm
+using (select 'NM-ALT-10900' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'A'
+      ,sm.message_text_ko = '내려받을 양식을 선택하세요.'
+      ,sm.message_text_en = 'Select a form to download.'
+      ,sm.message_text_zh = '请选择要下载的表单。'
+      ,sm.message_text_ja = 'ダウンロードする様式を選択してください。'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: COM14010M 결재양식 [내려받기]'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('NM-ALT-10900', 'A', '내려받을 양식을 선택하세요.', 'Select a form to download.', '请选择要下载的表单。', 'ダウンロードする様式を選択してください。', '기', '시스템 등록 데이터 / 사용: COM14010M 결재양식 [내려받기]', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- JM-ALT-10700 : 양식 파일을 찾을 수 없습니다. ({1})
+merge into sys_message sm
+using (select 'JM-ALT-10700' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'A'
+      ,sm.message_text_ko = '양식 파일을 찾을 수 없습니다. ({1})'
+      ,sm.message_text_en = 'The form file could not be found. ({1})'
+      ,sm.message_text_zh = '找不到表单文件。（{1}）'
+      ,sm.message_text_ja = '様式ファイルが見つかりません。（{1}）'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: COM14010MController.downloadForm'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('JM-ALT-10700', 'A', '양식 파일을 찾을 수 없습니다. ({1})', 'The form file could not be found. ({1})', '找不到表单文件。（{1}）', '様式ファイルが見つかりません。（{1}）', '기', '시스템 등록 데이터 / 사용: COM14010MController.downloadForm', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+commit;
+
+
+-- ------------------------------------------------------------------------------------------------
+-- [추가] 2026.12.10 전자결재 결재상신(COM14020M) · 결재함(COM14030M) (이 부분만 실행해도 됨)
+--   번호 : NM-ALT-10910 ~ 10960, NM-CNF-10300 ~ 10330, JM-ALT-10710 ~ 10760 (다른 사람 번호와 겹치지 않게 띄움, 2026.12.10 pull 후 팀원 번호와 겹쳐 다시 바꿈)
+-- ------------------------------------------------------------------------------------------------
+
+-- NM-ALT-10910 : 결재자를 모두 지정하세요. ({1})
+merge into sys_message sm
+using (select 'NM-ALT-10910' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'A'
+      ,sm.message_text_ko = '결재자를 모두 지정하세요. ({1})'
+      ,sm.message_text_en = 'Please assign all approvers. ({1})'
+      ,sm.message_text_zh = '请指定所有审批人。（{1}）'
+      ,sm.message_text_ja = '決裁者をすべて指定してください。（{1}）'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: COM14020M [상신] ({1} 칸 이름)'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('NM-ALT-10910', 'A', '결재자를 모두 지정하세요. ({1})', 'Please assign all approvers. ({1})', '请指定所有审批人。（{1}）', '決裁者をすべて指定してください。（{1}）', '기', '시스템 등록 데이터 / 사용: COM14020M [상신] ({1} 칸 이름)', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- NM-ALT-10920 : 같은 사람을 결재선에 두 번 넣을 수 없습니다. ({1})
+merge into sys_message sm
+using (select 'NM-ALT-10920' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'A'
+      ,sm.message_text_ko = '같은 사람을 결재선에 두 번 넣을 수 없습니다. ({1})'
+      ,sm.message_text_en = 'The same person cannot be added to the approval line twice. ({1})'
+      ,sm.message_text_zh = '同一人员不能在审批线中出现两次。（{1}）'
+      ,sm.message_text_ja = '同じ人を決裁ラインに二度入れることはできません。（{1}）'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: COM14020M [상신] ({1} 칸 이름)'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('NM-ALT-10920', 'A', '같은 사람을 결재선에 두 번 넣을 수 없습니다. ({1})', 'The same person cannot be added to the approval line twice. ({1})', '同一人员不能在审批线中出现两次。（{1}）', '同じ人を決裁ラインに二度入れることはできません。（{1}）', '기', '시스템 등록 데이터 / 사용: COM14020M [상신] ({1} 칸 이름)', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- NM-ALT-10930 : 본인은 결재자로 지정할 수 없습니다. ({1})
+merge into sys_message sm
+using (select 'NM-ALT-10930' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'A'
+      ,sm.message_text_ko = '본인은 결재자로 지정할 수 없습니다. ({1})'
+      ,sm.message_text_en = 'You cannot assign yourself as an approver. ({1})'
+      ,sm.message_text_zh = '不能将本人指定为审批人。（{1}）'
+      ,sm.message_text_ja = '本人を決裁者に指定することはできません。（{1}）'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: COM14020M [상신] ({1} 칸 이름)'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('NM-ALT-10930', 'A', '본인은 결재자로 지정할 수 없습니다. ({1})', 'You cannot assign yourself as an approver. ({1})', '不能将本人指定为审批人。（{1}）', '本人を決裁者に指定することはできません。（{1}）', '기', '시스템 등록 데이터 / 사용: COM14020M [상신] ({1} 칸 이름)', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- NM-ALT-10940 : 반려 사유를 의견에 입력하세요.
+merge into sys_message sm
+using (select 'NM-ALT-10940' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'A'
+      ,sm.message_text_ko = '반려 사유를 의견에 입력하세요.'
+      ,sm.message_text_en = 'Please enter the reason for rejection in the comment.'
+      ,sm.message_text_zh = '请在意见中输入驳回理由。'
+      ,sm.message_text_ja = '差戻し理由を意見に入力してください。'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: COM14030M [반려]'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('NM-ALT-10940', 'A', '반려 사유를 의견에 입력하세요.', 'Please enter the reason for rejection in the comment.', '请在意见中输入驳回理由。', '差戻し理由を意見に入力してください。', '기', '시스템 등록 데이터 / 사용: COM14030M [반려]', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- NM-ALT-10950 : 문서는 저장했지만 첨부파일 {1}개를 올리지 못했습니다. {2}
+merge into sys_message sm
+using (select 'NM-ALT-10950' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'A'
+      ,sm.message_text_ko = '문서는 저장했지만 첨부파일 {1}개를 올리지 못했습니다. {2}'
+      ,sm.message_text_en = 'The document was saved, but {1} attachment(s) could not be uploaded. {2}'
+      ,sm.message_text_zh = '文档已保存，但有 {1} 个附件未能上传。{2}'
+      ,sm.message_text_ja = '文書は保存しましたが、添付ファイル {1} 件をアップロードできませんでした。{2}'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: COM14020M 저장 후 첨부 올리기 실패 ({1} 개수, {2} 파일명)'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('NM-ALT-10950', 'A', '문서는 저장했지만 첨부파일 {1}개를 올리지 못했습니다. {2}', 'The document was saved, but {1} attachment(s) could not be uploaded. {2}', '文档已保存，但有 {1} 个附件未能上传。{2}', '文書は保存しましたが、添付ファイル {1} 件をアップロードできませんでした。{2}', '기', '시스템 등록 데이터 / 사용: COM14020M 저장 후 첨부 올리기 실패 ({1} 개수, {2} 파일명)', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- NM-ALT-10960 : 상신했습니다. 결재 진행은 목록의 결재 차례에서 볼 수 있습니다.
+merge into sys_message sm
+using (select 'NM-ALT-10960' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'A'
+      ,sm.message_text_ko = '상신했습니다. 결재 진행은 목록의 결재 차례에서 볼 수 있습니다.'
+      ,sm.message_text_en = 'Submitted. You can follow the approval progress in the list.'
+      ,sm.message_text_zh = '已提交。可在列表中查看审批进度。'
+      ,sm.message_text_ja = '上申しました。決裁の進行状況は一覧で確認できます。'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: COM14020M [상신] 완료'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('NM-ALT-10960', 'A', '상신했습니다. 결재 진행은 목록의 결재 차례에서 볼 수 있습니다.', 'Submitted. You can follow the approval progress in the list.', '已提交。可在列表中查看审批进度。', '上申しました。決裁の進行状況は一覧で確認できます。', '기', '시스템 등록 데이터 / 사용: COM14020M [상신] 완료', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- NM-CNF-10300 : 상신하시겠습니까? 상신하면 결재가 끝나거나 회수하기 전까지 고칠 수 없습니다.
+merge into sys_message sm
+using (select 'NM-CNF-10300' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'C'
+      ,sm.message_text_ko = '상신하시겠습니까? 상신하면 결재가 끝나거나 회수하기 전까지 고칠 수 없습니다.'
+      ,sm.message_text_en = 'Submit for approval? You cannot edit it until approval ends or you withdraw it.'
+      ,sm.message_text_zh = '要提交审批吗？提交后在审批结束或撤回前无法修改。'
+      ,sm.message_text_ja = '上申しますか？上申すると決裁が終わるか回収するまで修正できません。'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: COM14020M [상신]'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('NM-CNF-10300', 'C', '상신하시겠습니까? 상신하면 결재가 끝나거나 회수하기 전까지 고칠 수 없습니다.', 'Submit for approval? You cannot edit it until approval ends or you withdraw it.', '要提交审批吗？提交后在审批结束或撤回前无法修改。', '上申しますか？上申すると決裁が終わるか回収するまで修正できません。', '기', '시스템 등록 데이터 / 사용: COM14020M [상신]', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- NM-CNF-10310 : 회수하시겠습니까? 회수하면 고쳐서 다시 상신할 수 있습니다.
+merge into sys_message sm
+using (select 'NM-CNF-10310' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'C'
+      ,sm.message_text_ko = '회수하시겠습니까? 회수하면 고쳐서 다시 상신할 수 있습니다.'
+      ,sm.message_text_en = 'Withdraw this document? You can edit and submit it again.'
+      ,sm.message_text_zh = '要撤回吗？撤回后可以修改并重新提交。'
+      ,sm.message_text_ja = '回収しますか？回収すると修正して再度上申できます。'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: COM14020M [회수]'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('NM-CNF-10310', 'C', '회수하시겠습니까? 회수하면 고쳐서 다시 상신할 수 있습니다.', 'Withdraw this document? You can edit and submit it again.', '要撤回吗？撤回后可以修改并重新提交。', '回収しますか？回収すると修正して再度上申できます。', '기', '시스템 등록 데이터 / 사용: COM14020M [회수]', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- NM-CNF-10320 : 승인하시겠습니까?
+merge into sys_message sm
+using (select 'NM-CNF-10320' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'C'
+      ,sm.message_text_ko = '승인하시겠습니까?'
+      ,sm.message_text_en = 'Approve this document?'
+      ,sm.message_text_zh = '要批准吗？'
+      ,sm.message_text_ja = '承認しますか？'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: COM14030M [승인]'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('NM-CNF-10320', 'C', '승인하시겠습니까?', 'Approve this document?', '要批准吗？', '承認しますか？', '기', '시스템 등록 데이터 / 사용: COM14030M [승인]', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- NM-CNF-10330 : 반려하시겠습니까?
+merge into sys_message sm
+using (select 'NM-CNF-10330' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'C'
+      ,sm.message_text_ko = '반려하시겠습니까?'
+      ,sm.message_text_en = 'Reject this document?'
+      ,sm.message_text_zh = '要驳回吗？'
+      ,sm.message_text_ja = '差し戻しますか？'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: COM14030M [반려]'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('NM-CNF-10330', 'C', '반려하시겠습니까?', 'Reject this document?', '要驳回吗？', '差し戻しますか？', '기', '시스템 등록 데이터 / 사용: COM14030M [반려]', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- JM-ALT-10710 : 문서를 찾을 수 없습니다. 다시 조회해 주세요.
+merge into sys_message sm
+using (select 'JM-ALT-10710' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'A'
+      ,sm.message_text_ko = '문서를 찾을 수 없습니다. 다시 조회해 주세요.'
+      ,sm.message_text_en = 'The document could not be found. Please search again.'
+      ,sm.message_text_zh = '找不到文档。请重新查询。'
+      ,sm.message_text_ja = '文書が見つかりません。再度照会してください。'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: COM14020MController · COM14030MController'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('JM-ALT-10710', 'A', '문서를 찾을 수 없습니다. 다시 조회해 주세요.', 'The document could not be found. Please search again.', '找不到文档。请重新查询。', '文書が見つかりません。再度照会してください。', '기', '시스템 등록 데이터 / 사용: COM14020MController · COM14030MController', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- JM-ALT-10720 : 고칠 수 없는 문서입니다. ({1}) 임시저장 · 반려 · 회수 상태인 본인 문서만 고칠 수 있습니다.
+merge into sys_message sm
+using (select 'JM-ALT-10720' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'A'
+      ,sm.message_text_ko = '고칠 수 없는 문서입니다. ({1}) 임시저장 · 반려 · 회수 상태인 본인 문서만 고칠 수 있습니다.'
+      ,sm.message_text_en = 'This document cannot be edited. ({1}) Only your own temporary, rejected or withdrawn documents can be edited.'
+      ,sm.message_text_zh = '该文档无法修改。（{1}）只能修改本人的暂存、驳回或撤回文档。'
+      ,sm.message_text_ja = '修正できない文書です。（{1}）一時保存・差戻し・回収状態の本人の文書のみ修正できます。'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: COM14020MController 저장 · 첨부 · 삭제'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('JM-ALT-10720', 'A', '고칠 수 없는 문서입니다. ({1}) 임시저장 · 반려 · 회수 상태인 본인 문서만 고칠 수 있습니다.', 'This document cannot be edited. ({1}) Only your own temporary, rejected or withdrawn documents can be edited.', '该文档无法修改。（{1}）只能修改本人的暂存、驳回或撤回文档。', '修正できない文書です。（{1}）一時保存・差戻し・回収状態の本人の文書のみ修正できます。', '기', '시스템 등록 데이터 / 사용: COM14020MController 저장 · 첨부 · 삭제', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- JM-ALT-10730 : 결재선이 올바르지 않습니다. ({1}) 결재자를 모두 지정하고, 본인 · 같은 사람은 넣을 수 없습니다.
+merge into sys_message sm
+using (select 'JM-ALT-10730' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'A'
+      ,sm.message_text_ko = '결재선이 올바르지 않습니다. ({1}) 결재자를 모두 지정하고, 본인 · 같은 사람은 넣을 수 없습니다.'
+      ,sm.message_text_en = 'The approval line is not valid. ({1}) Assign all approvers; you and duplicate people cannot be included.'
+      ,sm.message_text_zh = '审批线不正确。（{1}）请指定所有审批人，不能包含本人或重复人员。'
+      ,sm.message_text_ja = '決裁ラインが正しくありません。（{1}）決裁者をすべて指定し、本人・同じ人は入れられません。'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: COM14020MController.saveDoc (상신)'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('JM-ALT-10730', 'A', '결재선이 올바르지 않습니다. ({1}) 결재자를 모두 지정하고, 본인 · 같은 사람은 넣을 수 없습니다.', 'The approval line is not valid. ({1}) Assign all approvers; you and duplicate people cannot be included.', '审批线不正确。（{1}）请指定所有审批人，不能包含本人或重复人员。', '決裁ラインが正しくありません。（{1}）決裁者をすべて指定し、本人・同じ人は入れられません。', '기', '시스템 등록 데이터 / 사용: COM14020MController.saveDoc (상신)', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- JM-ALT-10740 : 처리할 수 없는 문서입니다. ({1}) 다시 조회해 주세요.
+merge into sys_message sm
+using (select 'JM-ALT-10740' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'A'
+      ,sm.message_text_ko = '처리할 수 없는 문서입니다. ({1}) 다시 조회해 주세요.'
+      ,sm.message_text_en = 'This document cannot be processed. ({1}) Please search again.'
+      ,sm.message_text_zh = '无法处理该文档。（{1}）请重新查询。'
+      ,sm.message_text_ja = '処理できない文書です。（{1}）再度照会してください。'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: COM14020MController 회수, COM14030MController 승인 · 반려'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('JM-ALT-10740', 'A', '처리할 수 없는 문서입니다. ({1}) 다시 조회해 주세요.', 'This document cannot be processed. ({1}) Please search again.', '无法处理该文档。（{1}）请重新查询。', '処理できない文書です。（{1}）再度照会してください。', '기', '시스템 등록 데이터 / 사용: COM14020MController 회수, COM14030MController 승인 · 반려', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- JM-ALT-10750 : 볼 수 없는 문서입니다.
+merge into sys_message sm
+using (select 'JM-ALT-10750' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'A'
+      ,sm.message_text_ko = '볼 수 없는 문서입니다.'
+      ,sm.message_text_en = 'You do not have access to this document.'
+      ,sm.message_text_zh = '无权查看该文档。'
+      ,sm.message_text_ja = '閲覧できない文書です。'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: COM14020MController 상세 · 첨부 (작성자 · 결재자만)'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('JM-ALT-10750', 'A', '볼 수 없는 문서입니다.', 'You do not have access to this document.', '无权查看该文档。', '閲覧できない文書です。', '기', '시스템 등록 데이터 / 사용: COM14020MController 상세 · 첨부 (작성자 · 결재자만)', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- JM-ALT-10760 : 반려 사유를 의견에 입력해 주세요.
+merge into sys_message sm
+using (select 'JM-ALT-10760' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'A'
+      ,sm.message_text_ko = '반려 사유를 의견에 입력해 주세요.'
+      ,sm.message_text_en = 'Please enter the reason for rejection in the comment.'
+      ,sm.message_text_zh = '请在意见中输入驳回理由。'
+      ,sm.message_text_ja = '差戻し理由を意見に入力してください。'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: COM14030MController.processDoc (반려)'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('JM-ALT-10760', 'A', '반려 사유를 의견에 입력해 주세요.', 'Please enter the reason for rejection in the comment.', '请在意见中输入驳回理由。', '差戻し理由を意見に入力してください。', '기', '시스템 등록 데이터 / 사용: COM14030MController.processDoc (반려)', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+commit;
