@@ -50,6 +50,9 @@
   - 서버 : COM14020MController (목록 · 상세 · 양식 결재선 · 저장 · 삭제 · 회수 · 첨부 올리기 · 내려받기), COM14030MController (결재함 · 승인 · 반려)
     · 저장 · 승인 SQL 모두 "본인 · 상태 · 지금 차례" 조건 (두 번 누르거나 그 사이 상태가 바뀌면 0건 → 안내)
   - 메시지 : NM-ALT-10910 ~ 10960, NM-CNF-10300 ~ 10330, JM-ALT-10710 ~ 10760 / 코드 : APPR_STATUS_CD · APPR_RESULT_CD
+    · 처음 NM-ALT-10730 ~ 10800 · JM-ALT-10540 ~ 10600 으로 넣었다가 sdaeunn 번호와 겹쳐 결재양식 포함 NM-ALT-10900 ~ 10960 · JM-ALT-10700 ~ 10760 으로 변경
+    · 예전 번호 행 삭제 : delete from sys_message where message_num in (NM-ALT-10760 · 10770 · 10790 · 10800, JM-ALT-10570 ~ 10600)
+    · JM-ALT-10370 (화면수정요청 반려) 문구 변경 : NM-ALT-10510 과 같은 문구라 유니크 인덱스(유형 + 한글 문구)에 걸려 등록되지 않던 문제 (ORA-00001)
   - DB · 데이터 (bsys 계정, 순서대로 · 해당 블록만)
     · bes-db\300.table\com\161.com_appr_form_line → 162.com_appr_doc → 163.com_appr_line → 164.com_appr_file .pdc (신규, 162 먼저 : 외래키)
     · 코드유형 및 코드.sql [추가] 2026.12.10 전자결재 블록

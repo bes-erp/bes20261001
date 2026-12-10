@@ -2923,13 +2923,13 @@ values
       ('JM-ALT-10400', 'A', '처리할 수 없는 요청입니다. ({1}) 다시 조회해 주세요.', 'This request cannot be processed. ({1}) Please search again.', '无法处理该请求。（{1}）请重新查询。', 'この要請は処理できません。（{1}）再度照会してください。', '기', '시스템 등록 데이터 / 사용: COM13010MController.processRequest 권한 · 상태 불일치 ({1} 요청 제목)', sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
 
--- JM-ALT-10370 : 반려 사유를 처리내용에 입력해 주세요.
+-- JM-ALT-10370 : 처리내용에 반려 사유를 입력해 주세요.
 merge into sys_message sm
 using (select 'JM-ALT-10370' message_num from dual) src
    on (sm.message_num = src.message_num)
 when matched then update set
        sm.message_type_cd = 'A'
-      ,sm.message_text_ko = '반려 사유를 처리내용에 입력해 주세요.'
+      ,sm.message_text_ko = '처리내용에 반려 사유를 입력해 주세요.'
       ,sm.message_text_en = 'Please enter the reason for rejection in the processing details.'
       ,sm.message_text_zh = '请在处理内容中输入驳回原因。'
       ,sm.message_text_ja = '差戻し理由を処理内容に入力してください。'
@@ -2940,7 +2940,7 @@ when matched then update set
 when not matched then insert
       (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
 values
-      ('JM-ALT-10370', 'A', '반려 사유를 처리내용에 입력해 주세요.', 'Please enter the reason for rejection in the processing details.', '请在处理内容中输入驳回原因。', '差戻し理由を処理内容に入力してください。', '기', '시스템 등록 데이터 / 사용: COM13010MController.processRequest 반려', sysdate, 'ADMIN', sysdate, 'ADMIN')
+      ('JM-ALT-10370', 'A', '처리내용에 반려 사유를 입력해 주세요.', 'Please enter the reason for rejection in the processing details.', '请在处理内容中输入驳回原因。', '差戻し理由を処理内容に入力してください。', '기', '시스템 등록 데이터 / 사용: COM13010MController.processRequest 반려', sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
 
 -- ------------------------------------------------------------------------------------------------
@@ -4411,3 +4411,27 @@ values
 ;
 
 commit;
+
+
+-- ------------------------------------------------------------------------------------------------
+-- [변경] 2026.12.10 JM-ALT-10370 문구 변경 (이 부분만 실행)
+--   NM-ALT-10510 과 같은 문구라 유니크 인덱스(sys_message_uk01 : 메시지유형 + 한글 문구)에 걸려 등록되지 않던 문제 (ORA-00001)
+-- ------------------------------------------------------------------------------------------------
+-- JM-ALT-10370 : 처리내용에 반려 사유를 입력해 주세요.
+merge into sys_message sm
+using (select 'JM-ALT-10370' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_text_ko = '처리내용에 반려 사유를 입력해 주세요.'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('JM-ALT-10370', 'A', '처리내용에 반려 사유를 입력해 주세요.', 'Please enter the reason for rejection in the processing details.', '请在处理内容中输入驳回原因。', '差戻し理由を処理内容に入力してください。', '기', '시스템 등록 데이터 / 사용: COM13010MController.processRequest 반려', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+commit;
+
+-- 확인 (1건)
+select sm.message_num, sm.message_text_ko from sys_message sm where sm.message_num = 'JM-ALT-10370';
