@@ -1,0 +1,88 @@
+-- ------------------------------------------------------------------------------------------------
+-- [시스템관리] 로그 상세 (bsys.sys_log_detail) : 개발자가 남긴 실행 로그 (호출 위치 · 메시지 · 매개변수)
+--   기록 : PL/SQL bsys.sys_log_pkg.info_p · debug_p · warn_p · error_p (배치 엔진이 실행한 프로시저 → 그 실행 로그에 묶임)
+--          자바   erp.core.log.LogDetail.info · debug · warn · error (화면 서비스 · 자바 배치 Job → 그 요청 · 실행 로그에 묶임)
+--   조회 : 로그정보조회 SYS12010M 로그 상세 [실행 로그] 탭 (sys/SYS12010M/selectLogDetailList.do)
+--   백업 : sys_log_pkg.backup_log_p (배치 SYS_LOG_BACKUP 매일 02:10) 가 sys_log 와 같은 기준(SYS_LOG_BACKUP_DAYS)으로 sys_log_detail_bak 이동
+--   수정 이력
+--     2026.12.09  Built1  최초 작성
+--   ※ 새 테이블 : 처음 한 번만 전체 실행 (다시 실행하면 drop 으로 데이터가 지워짐)
+-- ------------------------------------------------------------------------------------------------
+conn system/manager@orcl;
+-- ------------------------------------------------------------------------------------------------
+
+-- ------------------------------------------------------------------------------------------------
+-- 시퀀스 생성
+-- ------------------------------------------------------------------------------------------------
+-- 시퀀스 삭제 (처음 실행 시 ORA-02289 는 시퀀스가 없다는 뜻 → 무시하고 계속)
+drop   sequence bsys.sys_log_detail_s;
+
+-- 시퀀스 생성
+create sequence bsys.sys_log_detail_s
+minvalue 1
+maxvalue 999999999999999
+start with 1
+increment by 1
+cache 100;
+
+
+-- ------------------------------------------------------------------------------------------------
+-- 테이블 생성
+-- ------------------------------------------------------------------------------------------------
+-- 테이블 삭제 (처음 실행 시 ORA-00942 는 테이블이 없다는 뜻 → 무시하고 계속)
+drop table bsys.sys_log_detail cascade constraints;
+
+-- 테이블 생성
+create table bsys.sys_log_detail
+(
+     detail_id               number         not null
+    ,log_id                  number         not null
+    ,log_date                timestamp      default systimestamp not null
+    ,level_cd                varchar2(10)   not null
+    ,src_cd                  varchar2(10)   not null
+    ,caller_nm               varchar2(500)
+    ,message                 varchar2(4000)
+    ,param_txt               varchar2(4000)
+    ,create_date             date           default sysdate
+    ,create_by               varchar2(50)   default 'SYSTEM'
+) tablespace bes_data;
+
+-- 테이블 설명
+comment on table  bsys.sys_log_detail                   is '[시스템관리] 로그 상세 (개발자 실행 로그 : 호출 위치 · 메시지 · 매개변수, sys_log 1건에 여러 줄)';
+comment on column bsys.sys_log_detail.detail_id          is '상세ID (시퀀스 bsys.sys_log_detail_s, 같은 로그 안 순서는 log_date, detail_id)';
+comment on column bsys.sys_log_detail.log_id             is '로그ID (sys_log.log_id · sys_log_bak.log_id, 외래키 없음 : 로그보다 상세가 먼저 기록될 수 있음)';
+comment on column bsys.sys_log_detail.log_date           is '기록일시';
+comment on column bsys.sys_log_detail.level_cd           is '레벨 (DEBUG, INFO, WARN, ERROR, 프로파일 SYS_LOG_DETAIL_LEVEL 이상만 저장)';
+comment on column bsys.sys_log_detail.src_cd             is '기록 위치 (DB : PL/SQL sys_log_pkg, JAVA : LogDetail)';
+comment on column bsys.sys_log_detail.caller_nm          is '호출 위치 (PL/SQL : 패키지.프로시저:줄, 자바 : 클래스.메소드:줄)';
+comment on column bsys.sys_log_detail.message            is '메시지';
+comment on column bsys.sys_log_detail.param_txt          is '매개변수 · 값 (KEY=VALUE, ...)';
+comment on column bsys.sys_log_detail.create_date        is '생성일시';
+comment on column bsys.sys_log_detail.create_by          is '생성자';
+
+-- primary 인덱스
+alter table bsys.sys_log_detail add constraint sys_log_detail_pk primary key (detail_id) using index tablespace bes_index;
+
+-- normal 인덱스 (로그정보조회 : 로그ID 로 상세 조회 → ix01, 백업 이동 : 기록일시 → ix02)
+create index bsys.sys_log_detail_ix01 on bsys.sys_log_detail (log_id, detail_id) tablespace bes_index;
+create index bsys.sys_log_detail_ix02 on bsys.sys_log_detail (log_date) tablespace bes_index;
+
+-- check 제약
+alter table bsys.sys_log_detail add constraint sys_log_detail_ck01 check (level_cd in ('DEBUG', 'INFO', 'WARN', 'ERROR'));
+alter table bsys.sys_log_detail add constraint sys_log_detail_ck02 check (src_cd in ('DB', 'JAVA'));
+
+-- 권한부여
+--grant all on bsys.sys_log_detail to bcom;
+--grant all on bsys.sys_log_detail to bhrm;
+
+
+-- ------------------------------------------------------------------------------------------------
+conn bsys/bsys@orcl;
+-- ------------------------------------------------------------------------------------------------
+
+-- 데이터 조회 (최근 로그의 상세)
+select sld.*
+  from sys_log_detail sld
+ where sld.log_id = (select max(log_id) from sys_log)
+ order by sld.log_date, sld.detail_id
+;

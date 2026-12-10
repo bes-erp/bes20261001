@@ -114,13 +114,13 @@
               <Calendar id="cal_due_date" taborder="7" left="95" top="66" width="130" height="24" dateformat="yyyy-MM-dd" cssclass="font_WF"/>
               <Static id="sta_due_hint" taborder="8" text="언제까지 필요한지 (지나면 목록에 붉은색)" left="235" top="66" right="12" height="24" verticalAlign="middle" cssclass="font_WF_titleCnt"/>
               <Static id="sta_req_content" taborder="9" text="*요청내용" left="10" top="94" width="80" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF"/>
-              <WebBrowser id="web_req_content" taborder="10" left="95" top="94" right="12" bottom="336" border="1px solid #B9C3D0"/>
-              <Static id="sta_file" taborder="11" text="첨부파일" left="10" bottom="306" width="80" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF"/>
-              <Static id="sta_file_hint" taborder="12" text="" left="95" bottom="306" right="290" height="24" verticalAlign="middle" cssclass="font_WF_titleCnt"/>
-              <Button id="btn_fileDown" taborder="15" text="내려받기" bottom="306" height="24" right="12" width="90" onclick="fn_fileDown" tooltiptext="체크한 첨부파일 내려받기 (여러 개는 zip 1개, 체크가 없으면 선택한 파일, 저장된 파일만)" cssclass="btn_WF_searchClear"/>
-              <Button id="btn_fileDel" taborder="14" text="파일삭제" bottom="306" height="24" right="btn_fileDown:2" width="90" onclick="fn_fileDel" tooltiptext="체크한 첨부파일을 목록에서 빼기 (체크가 없으면 선택한 파일, 저장해야 반영)" cssclass="btn_WF_delRow"/>
-              <Button id="btn_fileAdd" taborder="13" text="파일추가" bottom="306" height="24" right="btn_fileDel:2" width="90" onclick="fn_fileAdd" tooltiptext="첨부할 파일 선택 (여러 개 가능, 저장하면 올림)" cssclass="btn_WF_addRow"/>
-              <Grid id="grd_file" taborder="16" left="95" right="12" bottom="206" height="96" binddataset="ds_file" selecttype="row" autoenter="none" autofittype="none" cssclass="font_WF_grid" oncelldblclick="fn_grd_file_oncelldblclick" onheadclick="fn_grd_file_onheadclick" nodatatext="첨부파일이 없습니다.">
+              <WebBrowser id="web_req_content" taborder="10" left="95" top="94" right="12" bottom="364" border="1px solid #B9C3D0"/>
+              <Static id="sta_file" taborder="11" text="첨부파일" left="10" bottom="334" width="80" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF"/>
+              <Static id="sta_file_hint" taborder="12" text="" left="95" bottom="334" right="290" height="24" verticalAlign="middle" cssclass="font_WF_titleCnt"/>
+              <Button id="btn_fileDown" taborder="15" text="내려받기" bottom="334" height="24" right="12" width="90" onclick="fn_fileDown" tooltiptext="체크한 첨부파일 내려받기 (여러 개는 zip 1개, 체크가 없으면 선택한 파일, 저장된 파일만)" cssclass="btn_WF_searchClear"/>
+              <Button id="btn_fileDel" taborder="14" text="파일삭제" bottom="334" height="24" right="btn_fileDown:2" width="90" onclick="fn_fileDel" tooltiptext="체크한 첨부파일을 목록에서 빼기 (체크가 없으면 선택한 파일, 저장해야 반영)" cssclass="btn_WF_delRow"/>
+              <Button id="btn_fileAdd" taborder="13" text="파일추가" bottom="334" height="24" right="btn_fileDel:2" width="90" onclick="fn_fileAdd" tooltiptext="첨부할 파일 선택 (여러 개 가능, 저장하면 올림)" cssclass="btn_WF_addRow"/>
+              <Grid id="grd_file" taborder="16" left="95" right="12" bottom="234" height="96" binddataset="ds_file" selecttype="row" autoenter="none" autofittype="none" cssclass="font_WF_grid" oncelldblclick="fn_grd_file_oncelldblclick" onheadclick="fn_grd_file_onheadclick" nodatatext="첨부파일이 없습니다.">
                 <Formats>
                   <Format id="default">
                     <Columns>
@@ -151,21 +151,26 @@
                   </Format>
                 </Formats>
               </Grid>
-              <Static id="sta_req_user" taborder="17" text="요청자" left="10" bottom="176" width="80" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF"/>
-              <Static id="sta_req_user_val" taborder="18" text="" left="95" bottom="176" right="12" height="24" verticalAlign="middle" cssclass="font_WF"/>
-              <Static id="sta_proc_line" taborder="19" text="" left="10" right="12" bottom="170" height="1" background="#D5DEEA"/>
-              <Static id="sta_status_cd" taborder="20" text="처리상태" left="10" bottom="138" width="80" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF"/>
-              <Static id="sta_status_val" taborder="21" text="" left="95" bottom="138" width="70" height="24" verticalAlign="middle" cssclass="font_WF"/>
-              <Button id="btn_reopen" taborder="26" text="다시 열기" bottom="138" right="12" width="72" height="24" cssclass="btn_WF_process" onclick="fn_reopen_onclick" tooltiptext="완료 · 반려 요청을 다시 처리 상태로 (관리자)"/>
-              <Button id="btn_reject" taborder="25" text="반려" bottom="138" right="88" width="60" height="24" cssclass="btn_WF_process" onclick="fn_reject_onclick" tooltiptext="요청 반려 (관리자, 처리내용에 사유 입력)"/>
-              <Button id="btn_complete" taborder="24" text="완료" bottom="138" right="152" width="60" height="24" cssclass="btn_WF_process" onclick="fn_complete_onclick" tooltiptext="개발 완료 처리 (담당자 · 관리자)"/>
-              <Button id="btn_cancel" taborder="23" text="담당취소" bottom="138" right="216" width="72" height="24" cssclass="btn_WF_process" onclick="fn_cancel_onclick" tooltiptext="담당 취소 → 접수 상태로 (담당자 · 관리자)"/>
-              <Button id="btn_take" taborder="22" text="담당하기" bottom="138" right="292" width="72" height="24" cssclass="btn_WF_process" onclick="fn_take_onclick" tooltiptext="이 요청을 내가 개발 (담당자 = 나, 처리중)"/>
-              <Static id="sta_plan_date" taborder="27" text="완료예정일" left="10" bottom="110" width="80" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF"/>
-              <Calendar id="cal_plan_date" taborder="28" left="95" bottom="110" width="130" height="24" dateformat="yyyy-MM-dd" cssclass="font_WF"/>
-              <Static id="sta_proc_info" taborder="29" text="" left="235" bottom="110" right="12" height="24" verticalAlign="middle" cssclass="font_WF_titleCnt"/>
-              <Static id="sta_process_content" taborder="30" text="처리내용" left="10" bottom="80" width="80" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF"/>
-              <TextArea id="txa_process_content" taborder="31" left="95" right="12" bottom="32" height="72" maxlength="4000" lengthunit="utf8" wordWrap="char" scrollbartype="auto" cssclass="font_WF" displaynulltext="처리 결과 · 반려 사유 (담당자 · 관리자 입력)"/>
+              <Static id="sta_req_user" taborder="17" text="요청자" left="10" bottom="204" width="80" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF"/>
+              <Static id="sta_req_user_val" taborder="18" text="" left="95" bottom="204" right="12" height="24" verticalAlign="middle" cssclass="font_WF"/>
+              <Static id="sta_proc_line" taborder="19" text="" left="10" right="12" bottom="198" height="1" background="#D5DEEA"/>
+              <Static id="sta_status_cd" taborder="20" text="처리상태" left="10" bottom="166" width="80" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF"/>
+              <Static id="sta_status_val" taborder="21" text="" left="95" bottom="166" width="70" height="24" verticalAlign="middle" cssclass="font_WF"/>
+              <Button id="btn_reopen" taborder="26" text="다시 열기" bottom="166" right="12" width="72" height="24" cssclass="btn_WF_process" onclick="fn_reopen_onclick" tooltiptext="완료 · 반려 요청을 다시 처리 상태로 (관리자)"/>
+              <Button id="btn_reject" taborder="25" text="반려" bottom="166" right="88" width="60" height="24" cssclass="btn_WF_process" onclick="fn_reject_onclick" tooltiptext="요청 반려 (관리자, 처리내용에 사유 입력)"/>
+              <Button id="btn_complete" taborder="24" text="완료" bottom="166" right="152" width="60" height="24" cssclass="btn_WF_process" onclick="fn_complete_onclick" tooltiptext="개발 완료 처리 (담당자 · 관리자)"/>
+              <Button id="btn_cancel" taborder="23" text="담당취소" bottom="166" right="216" width="72" height="24" cssclass="btn_WF_process" onclick="fn_cancel_onclick" tooltiptext="담당 취소 → 접수 상태로 (담당자 · 관리자)"/>
+              <Button id="btn_take" taborder="22" text="담당하기" bottom="166" right="292" width="72" height="24" cssclass="btn_WF_process" onclick="fn_take_onclick" tooltiptext="이 요청을 내가 개발 (담당자 = 나, 처리중)"/>
+              <Static id="sta_plan_date" taborder="27" text="완료예정일" left="10" bottom="138" width="80" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF"/>
+              <Calendar id="cal_plan_date" taborder="28" left="95" bottom="138" width="130" height="24" dateformat="yyyy-MM-dd" cssclass="font_WF"/>
+              <Static id="sta_proc_info" taborder="29" text="" left="235" bottom="138" right="12" height="24" verticalAlign="middle" cssclass="font_WF_titleCnt"/>
+              <Static id="sta_process_content" taborder="30" text="처리내용" left="10" bottom="108" width="80" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF"/>
+              <TextArea id="txa_process_content" taborder="31" left="95" right="12" bottom="60" height="72" maxlength="4000" lengthunit="utf8" wordWrap="char" scrollbartype="auto" cssclass="font_WF" displaynulltext="처리 결과 · 반려 사유 (담당자 · 관리자 입력)"/>
+              <Static id="sta_confirm_content" taborder="35" text="확인의견" left="10" bottom="32" width="80" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF"/>
+              <Edit id="edt_confirm_content" taborder="36" left="95" right="12" bottom="32" height="24" maxlength="1000" lengthunit="utf8" cssclass="font_WF" displaynulltext="완료된 요청 확인 : [확인 완료] 의견 · [재요청] 사유 (요청자)"/>
+              <Button id="btn_assign" taborder="37" text="담당자 변경" bottom="166" right="12" width="88" height="24" visible="false" cssclass="btn_WF_process" onclick="fn_assign_onclick" tooltiptext="이 요청만 다른 개발자에게 (관리자, 접수 · 처리중 → 접수 + 지정 담당자, 새 담당자가 [담당하기] 를 누르면 처리중)"/>
+              <Button id="btn_retry" taborder="38" text="재요청" bottom="166" right="12" width="64" height="24" visible="false" cssclass="btn_WF_process" onclick="fn_retry_onclick" tooltiptext="다시 처리해 달라고 요청 (요청자, 확인의견에 사유 → 처리중, 담당자에게 알림)"/>
+              <Button id="btn_confirm" taborder="39" text="확인 완료" bottom="166" right="12" width="76" height="24" visible="false" cssclass="btn_WF_process" onclick="fn_confirm_onclick" tooltiptext="처리 결과 확인 → 확인완료 (요청자, 담당자에게 알림)"/>
               <Static id="sta_writer" taborder="32" text="" left="95" bottom="6" right="12" height="22" verticalAlign="middle" cssclass="font_WF_titleCnt"/>
             </Layout>
           </Layouts>
@@ -201,6 +206,13 @@
  * 2026-12-09        Built1            요청내용 편집기 (이미지 붙여넣기, WebBrowser + gfn_editorInit), 첨부파일 (com_request_file)
  * 2026-12-09        Built1            요청 선택 시 상세 · 처리 버튼 · 요청내용이 안 바뀌던 문제 (없어진 txa_req_content 참조 오류 제거)
  * 2026-12-09        Built1            화면 선택 : 콤보 → 화면 선택 팝업 (COM90010P, 업무 · 화면ID · 화면명 검색), 화면ID · 화면명 표시칸 + 돋보기 버튼 (진한 파랑 img_grd_finder.png)
+ * 2026-12-10        Built1            알림 : 상단 알림을 누르면 그 요청 선택 (열 때 gv_notiRef, 이미 열려 있으면 fn_openRef)
+ * 2026-12-10        Built1            관리자 [담당자 변경] (개발자 선택 팝업 → 새 · 바뀌기 전 담당자 알림), 요청자 [확인 완료] (→ 확인완료 5) · [재요청] (확인의견 사유 → 처리중)
+ *                                     확인의견 칸 추가 (처리 영역 28px 위로), 상태 조회조건 확인완료
+ * 2026-12-10        Built1            담당자 변경 → 접수 + 지정 담당자 (지정 담당자가 [담당하기] 눌러야 처리중), 지정된 요청은 지정 담당자 · 관리자만 [담당하기]
+ * 2026-12-10        Built1            [재요청] 확인의견을 입력해도 사유 없음 안내가 뜨던 문제 : 처리 버튼 누를 때 입력 중인 값 반영 (fn_applyInput)
+ * 2026-12-10        Built1            ds_request useclientlayout="true" : 모든 요청의 확인의견이 비어 있으면 서버 결과에 CONFIRM_CONTENT 컬럼이 빠져
+ *                                     확인의견을 입력해도 저장 · 재요청이 안 되던 문제 (메뉴등록 ds_menu 와 같은 처리)
  ***************************************************************************************/
 
 
@@ -252,7 +264,7 @@ this.fv_downReqId   = "";
 this.fv_downSeq     = "";
 
 // 처리 버튼 (오른쪽부터 보이는 버튼만 차례로 배치)
-this.fv_procBtns = ["btn_reopen", "btn_reject", "btn_complete", "btn_cancel", "btn_take"];
+this.fv_procBtns = ["btn_reopen", "btn_reject", "btn_complete", "btn_cancel", "btn_take", "btn_assign", "btn_retry", "btn_confirm"];
 
 
 /***************************************************************************************
@@ -308,7 +320,36 @@ this.fn_init = function(obj:Form, e:nexacro.LoadEventInfo)
     // 필수항목 * 붉은색 표기 (div_edit 안 라벨 포함)
     this.gfn_essential(this);
 
+    // 알림으로 열린 경우 : 그 요청을 선택 (상단 알림 Form_Top.fn_openNoti → gv_notiRef)
+    var objApp = nexacro.getApplication();
+    var objRef = objApp.gv_notiRef;
+    if (objRef && objRef.PROGRAM_ID == "COM13010M")
+    {
+        this.fv_keepId    = String(objRef.REF_ID || "");
+        objApp.gv_notiRef = null;
+    }
+
     this.fn_searchRequest();
+};
+
+
+/**
+ * @description  알림에서 이동 (이미 열려 있는 화면) : 조회조건을 기본으로 되돌리고 그 요청 선택
+ *               - 저장하지 않은 변경이 있으면 확인 후 조회 (fn_search)
+ * @param        {sReqId : String} 요청ID
+ * @see          Form_Top.fn_openNoti
+ */
+this.fn_openRef = function(sReqId)
+{
+    if (this.gfn_isNull(sReqId)) return;
+
+    var objS = this.div_search.form;
+    objS.edt_search_txt.set_value("");
+    objS.cbo_status_cd.set_index(0);
+    objS.cbo_my_yn.set_value(this.fv_dev ? "N" : "Y");
+
+    this.fv_keepId = String(sReqId);
+    this.fn_search();
 };
 
 
@@ -606,7 +647,9 @@ this.fn_canProc = function(nRow)
  *               - 완료예정일 · 처리내용 : 관리자 · 처리중인 본인 담당 요청만 입력
  *               - 처리 버튼 (저장된 요청만)
  *                 담당하기 : 개발자 · 접수 / 담당취소 · 완료 : 본인 담당 · 관리자, 처리중
- *                 반려 : 관리자, 접수 · 처리중 / 다시 열기 : 관리자, 완료 · 반려
+ *                 반려 : 관리자, 접수 · 처리중 / 다시 열기 : 관리자, 완료 · 반려 · 확인완료
+ *                 담당자 변경 : 관리자, 접수 · 처리중 / 확인 완료 · 재요청 : 요청자 본인 · 관리자, 완료
+ *               - 확인의견 : 완료된 본인 요청(요청자) · 관리자만 입력
  */
 this.fn_setEdit = function()
 {
@@ -636,13 +679,19 @@ this.fn_setEdit = function()
     // 처리 버튼
     var sStatus = bRow ? String(this.ds_request.getColumn(nRow, "STATUS_CD") || "") : "";
     var bMine   = bRow && String(this.ds_request.getColumn(nRow, "HANDLER_USER_ID") || "").toUpperCase() == this.fv_userId.toUpperCase();
+    var bOwner  = bRow && String(this.ds_request.getColumn(nRow, "REQ_USER_ID") || "").toUpperCase() == this.fv_userId.toUpperCase();
+    var bCheck  = !bNew && sStatus == "3" && (bOwner || this.fv_admin);   // 완료 결과 확인 (요청자)
     var objShow = {
-         btn_take     : !bNew && bRow && sStatus == "1" && this.fv_dev
+         btn_take     : !bNew && bRow && sStatus == "1" && this.fv_dev && (bMine || this.fv_admin || this.gfn_isNull(this.ds_request.getColumn(nRow, "HANDLER_USER_ID")))
         ,btn_cancel   : !bNew && sStatus == "2" && (bMine || this.fv_admin)
         ,btn_complete : !bNew && sStatus == "2" && (bMine || this.fv_admin)
         ,btn_reject   : !bNew && (sStatus == "1" || sStatus == "2") && this.fv_admin
-        ,btn_reopen   : !bNew && (sStatus == "3" || sStatus == "4") && this.fv_admin
+        ,btn_reopen   : !bNew && (sStatus == "3" || sStatus == "4" || sStatus == "5") && this.fv_admin
+        ,btn_assign   : !bNew && (sStatus == "1" || sStatus == "2") && this.fv_admin
+        ,btn_retry    : bCheck
+        ,btn_confirm  : bCheck
     };
+    objF.edt_confirm_content.set_readonly(!bCheck);
     var nRight = 12;
     for (var b = 0; b < this.fv_procBtns.length; b++)
     {
@@ -663,7 +712,10 @@ this.fn_setEdit = function()
         var sHandler  = this.ds_request.getColumn(nRow, "HANDLER_USER_NM") || this.ds_request.getColumn(nRow, "HANDLER_USER_ID") || "-";
         var sTake     = this.ds_request.getColumn(nRow, "TAKE_DATE") || "";
         var sComplete = this.ds_request.getColumn(nRow, "COMPLETE_DATE") || "-";
-        sProc = "담당자 " + sHandler + (sTake ? " (" + sTake + " 담당)" : "") + "  ·  완료일 " + sComplete;
+        var bAssigned = (sStatus == "1" && !this.gfn_isNull(this.ds_request.getColumn(nRow, "HANDLER_USER_ID")));   // 지정 담당자 (담당하기 전)
+        sProc = (bAssigned ? "지정 담당자 " + sHandler + " (담당하기 전)" : "담당자 " + sHandler + (sTake ? " (" + sTake + " 담당)" : "")) + "  ·  완료일 " + sComplete;
+        var sConfirm = this.ds_request.getColumn(nRow, "CONFIRM_DATE") || "";
+        if (sConfirm) sProc += "  ·  확인 " + sConfirm;
 
         if (!bNew)
         {
@@ -671,7 +723,9 @@ this.fn_setEdit = function()
                   + "  ·  수정 " + (this.ds_request.getColumn(nRow, "UPDATE_BY") || "") + " " + (this.ds_request.getColumn(nRow, "UPDATE_DATE") || "");
         }
         var sHint = "";
-        if (!bNew && sStatus == "1" && this.fv_dev && !this.fv_admin) sHint = "직접 개발할 요청이면 [담당하기] 를 누르세요.";
+        if (bCheck && bOwner)                                         sHint = "처리가 끝났습니다. 확인 후 [확인 완료] 또는 [재요청] (확인의견에 사유) 을 누르세요.";
+        else if (!bNew && sStatus == "1" && bMine)                         sHint = "담당자로 지정된 요청입니다. 확인 후 [담당하기] 를 누르세요.";
+        else if (!bNew && sStatus == "1" && this.fv_dev && !this.fv_admin && this.gfn_isNull(this.ds_request.getColumn(nRow, "HANDLER_USER_ID"))) sHint = "직접 개발할 요청이면 [담당하기] 를 누르세요.";
         else if (!bEdit && !bProc)                                    sHint = "접수 상태인 본인 요청만 수정할 수 있습니다.";
         else if (bProc && !this.fv_admin)                             sHint = "완료예정일 · 처리내용 저장 후, 개발이 끝나면 [완료] 를 누르세요.";
         if (sHint) sInfo = sHint + (sInfo ? "  ·  " + sInfo : "");
@@ -693,14 +747,73 @@ this.fn_setEdit = function()
 this.fn_process = function(sAction, sMsgNum, sMsgTxt)
 {
     var nRow = this.ds_request.rowposition;
-    if (nRow < 0 || this.ds_request.getRowType(nRow) == Dataset.ROWTYPE_INSERT) return;
+
+    // 입력 중인 확인의견 · 처리내용을 Dataset 에 반영 (버튼을 바로 누르면 입력값이 아직 반영되지 않아 "사유 없음" 으로 보이던 문제)
+    this.fn_applyInput();
+
+    if (!this.fn_processCheck(nRow)) return;
+
+    // 반려 : 사유 필수
+    if (sAction == "REJECT" && this.gfn_isNull(this.ds_request.getColumn(nRow, "PROCESS_CONTENT")))
+    {
+        this.gfn_msgBox("NM-ALT-10510");   // 반려 사유를 처리내용에 입력해 주세요.
+        this.div_edit.form.txa_process_content.setFocus();
+        return;
+    }
+
+    // 재요청 : 사유 필수 (확인의견)
+    if (sAction == "RETRY" && this.gfn_isNull(String(this.ds_request.getColumn(nRow, "CONFIRM_CONTENT") || "").trim()))
+    {
+        this.gfn_msgBox("NM-ALT-10740");   // 재요청 사유를 확인의견에 입력해 주세요.
+        this.div_edit.form.edt_confirm_content.setFocus();
+        return;
+    }
+
+    this.gfn_msgConfirm(sMsgNum, sMsgTxt, function()
+    {
+        this.fn_processRun(nRow, sAction, null);
+    });
+};
+
+
+/**
+ * @description  입력 중인 값 Dataset 반영 : 확인의견 · 처리내용 · 완료예정일
+ *               - Edit · TextArea 는 포커스가 빠질 때 반영되는데, 입력 후 바로 버튼을 누르면 반영 전에 버튼 처리가 먼저 실행됨
+ */
+this.fn_applyInput = function()
+{
+    var objF = this.div_edit.form;
+    var arr  = [objF.edt_confirm_content, objF.txa_process_content, objF.cal_plan_date];
+    for (var i = 0; i < arr.length; i++)
+    {
+        try { if (arr[i] && !arr[i].readonly) arr[i].updateToDataset(); } catch (e) { trace("[입력 반영] " + e.message); }
+    }
+
+    // 그래도 반영이 안 된 경우 : 확인의견 글자를 직접 넣음
+    var nRow = this.ds_request.rowposition;
+    if (nRow >= 0 && !objF.edt_confirm_content.readonly)
+    {
+        var sTxt = objF.edt_confirm_content.text;
+        if (sTxt != null && String(sTxt) != String(this.ds_request.getColumn(nRow, "CONFIRM_CONTENT") || "")) this.ds_request.setColumn(nRow, "CONFIRM_CONTENT", sTxt);
+    }
+};
+
+
+/**
+ * @description  처리 버튼 전 확인 : 저장된 요청, 다른 변경(다른 행 · 요청 항목 · 첨부)이 있으면 먼저 저장 (NM-ALT-10500)
+ * @param        {nRow : Number} ds_request 행
+ * @return       {Boolean} true : 처리 가능
+ */
+this.fn_processCheck = function(nRow)
+{
+    if (nRow < 0 || this.ds_request.getRowType(nRow) == Dataset.ROWTYPE_INSERT) return false;
 
     // 편집기 내용 반영, 첨부 변경이 있으면 먼저 저장
     this.fn_flushEditor();
     if (this.fn_isFileChanged() || this.gfn_editorUploading(this.fv_edId))
     {
         this.gfn_msgBox("NM-ALT-10500");   // 저장하지 않은 변경사항이 있습니다. 먼저 저장해 주세요.
-        return;
+        return false;
     }
 
     // 다른 행 변경 · 이 행의 요청 항목 변경 확인
@@ -720,30 +833,32 @@ this.fn_process = function(sAction, sMsgNum, sMsgTxt)
         if (bOther || this.ds_request.getDeletedRowCount() > 0)
         {
             this.gfn_msgBox("NM-ALT-10500");   // 저장하지 않은 변경사항이 있습니다. 먼저 저장해 주세요.
-            return;
+            return false;
         }
     }
+    return true;
+};
 
-    // 반려 : 사유 필수
-    if (sAction == "REJECT" && this.gfn_isNull(this.ds_request.getColumn(nRow, "PROCESS_CONTENT")))
-    {
-        this.gfn_msgBox("NM-ALT-10510");   // 반려 사유를 처리내용에 입력해 주세요.
-        this.div_edit.form.txa_process_content.setFocus();
-        return;
-    }
 
-    this.gfn_msgConfirm(sMsgNum, sMsgTxt, function()
-    {
-        this.ds_process.clearData();
-        var nP = this.ds_process.addRow();
-        this.ds_process.setColumn(nP, "REQ_ID"         , this.ds_request.getColumn(nRow, "REQ_ID"));
-        this.ds_process.setColumn(nP, "ACTION"         , sAction);
-        this.ds_process.setColumn(nP, "PLAN_DATE"      , this.ds_request.getColumn(nRow, "PLAN_DATE"));
-        this.ds_process.setColumn(nP, "PROCESS_CONTENT", this.ds_request.getColumn(nRow, "PROCESS_CONTENT"));
+/**
+ * @description  처리 실행 : processRequest.do (완료예정일 · 처리내용 · 확인의견 함께, 담당자 변경은 새 담당자)
+ * @param        {nRow     : Number} ds_request 행
+ * @param        {sAction  : String} TAKE · CANCEL · COMPLETE · REJECT · REOPEN · ASSIGN · CONFIRM · RETRY
+ * @param        {objExtra : Object} 추가 값 (ASSIGN : { HANDLER_USER_ID })
+ */
+this.fn_processRun = function(nRow, sAction, objExtra)
+{
+    this.ds_process.clearData();
+    var nP = this.ds_process.addRow();
+    this.ds_process.setColumn(nP, "REQ_ID"         , this.ds_request.getColumn(nRow, "REQ_ID"));
+    this.ds_process.setColumn(nP, "ACTION"         , sAction);
+    this.ds_process.setColumn(nP, "PLAN_DATE"      , this.ds_request.getColumn(nRow, "PLAN_DATE"));
+    this.ds_process.setColumn(nP, "PROCESS_CONTENT", this.ds_request.getColumn(nRow, "PROCESS_CONTENT"));
+    this.ds_process.setColumn(nP, "CONFIRM_CONTENT", this.ds_request.getColumn(nRow, "CONFIRM_CONTENT"));
+    if (objExtra && objExtra.HANDLER_USER_ID) this.ds_process.setColumn(nP, "HANDLER_USER_ID", objExtra.HANDLER_USER_ID);
 
-        this.fv_keepId = String(this.ds_request.getColumn(nRow, "REQ_ID") || "");
-        this.gfn_transaction("processRequest", this.fv_svcUrl + "processRequest.do", "inProcess=ds_process", "", "", "fn_callBack");
-    });
+    this.fv_keepId = String(this.ds_request.getColumn(nRow, "REQ_ID") || "");
+    this.gfn_transaction("processRequest", this.fv_svcUrl + "processRequest.do", "inProcess=ds_process", "", "", "fn_callBack");
 };
 
 
@@ -1228,6 +1343,23 @@ this.fn_cancel_onclick   = function(obj, e) { this.fn_process("CANCEL"  , "NM-CN
 this.fn_complete_onclick = function(obj, e) { this.fn_process("COMPLETE", "NM-CNF-10140", "선택한 요청을 완료 처리하시겠습니까?"); };
 this.fn_reject_onclick   = function(obj, e) { this.fn_process("REJECT"  , "NM-CNF-10150", "선택한 요청을 반려하시겠습니까?"); };
 this.fn_reopen_onclick   = function(obj, e) { this.fn_process("REOPEN"  , "NM-CNF-10160", "선택한 요청을 다시 처리 상태로 되돌리시겠습니까?"); };
+this.fn_confirm_onclick  = function(obj, e) { this.fn_process("CONFIRM" , "NM-CNF-10240", "처리 결과를 확인하고 요청을 마치시겠습니까? (확인완료)"); };
+this.fn_retry_onclick    = function(obj, e) { this.fn_process("RETRY"   , "NM-CNF-10250", "다시 처리해 달라고 요청하시겠습니까? (처리중으로 돌아가고 담당자에게 알림이 갑니다.)"); };
+
+
+/**
+ * @description  [담당자 변경] (관리자) : 개발자 선택 팝업 (지금 담당자 제외) → 확인 → processRequest.do (ASSIGN)
+ * @event        div_edit.btn_assign : onclick
+ */
+this.fn_assign_onclick = function(obj, e)
+{
+    var nRow = this.ds_request.rowposition;
+    if (!this.fv_admin || !this.fn_processCheck(nRow)) return;
+
+    var sNow = String(this.ds_request.getColumn(nRow, "HANDLER_USER_ID") || "");
+    this.gfn_openPopup("popAssign", "com::COM90020P.xfdl", 520, 480,
+        { pTitle : "새 담당자 선택", pDevOnly : "Y", pExclude : sNow, pExcludeText : sNow ? "(지금 담당자 " + sNow + " 제외)" : "" }, "fn_popupCallback");
+};
 
 
 /**
@@ -1265,6 +1397,18 @@ this.fn_popupCallback = function(sPopupId, sReturn)
     var nRow = this.ds_request.rowposition;
     if (!obj || nRow < 0) return;
 
+    // 담당자 변경 : 확인 후 실행
+    if (sPopupId.indexOf("popAssign") == 0)
+    {
+        if (this.gfn_isNull(obj.USER_ID)) return;
+        var objUser = obj;
+        this.gfn_msgBox("NM-CNF-10230", [(objUser.USER_NM || objUser.USER_ID) + "(" + objUser.USER_ID + ")"], function(sMsgNum, sReturn)
+        {
+            if (sReturn == "Y") this.fn_processRun(nRow, "ASSIGN", { HANDLER_USER_ID : objUser.USER_ID });
+        }, "YN");   // {1} 님으로 담당자를 변경하시겠습니까? ...
+        return;
+    }
+
     if (sPopupId.indexOf("popProgram") == 0)
     {
         this.ds_request.setColumn(nRow, "PROGRAM_ID", obj.PROGRAM_ID);   // oncolumnchanged : 화면명
@@ -1283,7 +1427,7 @@ this.fn_popupCallback = function(sPopupId, sReturn)
           <Row/>
         </Rows>
       </Dataset>
-      <Dataset id="ds_request" canrowposchange="fn_ds_request_canrowposchange" onrowposchanged="fn_ds_request_onrowposchanged" oncolumnchanged="fn_ds_request_oncolumnchanged">
+      <Dataset id="ds_request" useclientlayout="true" canrowposchange="fn_ds_request_canrowposchange" onrowposchanged="fn_ds_request_onrowposchanged" oncolumnchanged="fn_ds_request_oncolumnchanged">
         <ColumnInfo>
           <Column id="REQ_ID" type="STRING" size="20"/>
           <Column id="CLIENT_KEY" type="STRING" size="50"/>
@@ -1309,6 +1453,8 @@ this.fn_popupCallback = function(sPopupId, sReturn)
           <Column id="HANDLER_USER_NM" type="STRING" size="100"/>
           <Column id="PROCESS_CONTENT" type="STRING" size="4000"/>
           <Column id="COMPLETE_DATE" type="STRING" size="10"/>
+          <Column id="CONFIRM_CONTENT" type="STRING" size="1000"/>
+          <Column id="CONFIRM_DATE" type="STRING" size="20"/>
           <Column id="REMARK" type="STRING" size="4000"/>
           <Column id="CREATE_BY" type="STRING" size="50"/>
           <Column id="CREATE_DATE" type="STRING" size="20"/>
@@ -1328,6 +1474,8 @@ this.fn_popupCallback = function(sPopupId, sReturn)
           <Column id="ACTION" type="STRING" size="10"/>
           <Column id="PLAN_DATE" type="STRING" size="8"/>
           <Column id="PROCESS_CONTENT" type="STRING" size="4000"/>
+          <Column id="HANDLER_USER_ID" type="STRING" size="50"/>
+          <Column id="CONFIRM_CONTENT" type="STRING" size="1000"/>
         </ColumnInfo>
       </Dataset>
       <Dataset id="ds_program">
@@ -1377,6 +1525,10 @@ this.fn_popupCallback = function(sPopupId, sReturn)
           <Row>
             <Col id="CODE">4</Col>
             <Col id="CODE_NM">반려</Col>
+          </Row>
+          <Row>
+            <Col id="CODE">5</Col>
+            <Col id="CODE_NM">확인완료</Col>
           </Row>
         </Rows>
       </Dataset>
@@ -1443,6 +1595,7 @@ this.fn_popupCallback = function(sPopupId, sReturn)
       <BindItem id="item6" compid="div_edit.form.cal_due_date" propid="value" datasetid="ds_request" columnid="DUE_DATE"/>
       <BindItem id="item7" compid="div_edit.form.cal_plan_date" propid="value" datasetid="ds_request" columnid="PLAN_DATE"/>
       <BindItem id="item5" compid="div_edit.form.txa_process_content" propid="value" datasetid="ds_request" columnid="PROCESS_CONTENT"/>
+      <BindItem id="item_confirm" compid="div_edit.form.edt_confirm_content" propid="value" datasetid="ds_request" columnid="CONFIRM_CONTENT"/>
     </Bind>
   </Form>
 </FDL>

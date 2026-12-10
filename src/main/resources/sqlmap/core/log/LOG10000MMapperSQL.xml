@@ -5,11 +5,15 @@
 <!--
     로그(LOG10000M) SQL : bsys.sys_log 기록
     2026.11.29  Built1  최초 생성
+    2026.12.09  Built1  로그ID 미리 받기 (실행 로그를 같은 로그에 묶음), 실행 로그(sys_log_detail) 저장
 -->
 <mapper namespace="LOG10000M">
 
-    <!-- 로그 1건 저장 (SysLogAspect → LOG10000MService.insertLog) -->
+    <!-- 로그 1건 저장 (SysLogAspect → LOG10000MService.insertLog) : LOG_ID 가 없으면 새로 받아 넣음 (실행 로그 연결용) -->
     <insert id="insertLog" parameterType="map">
+        <selectKey keyProperty="LOG_ID" resultType="long" order="BEFORE">
+            select nvl(#{LOG_ID, jdbcType=NUMERIC}, sys_log_s.nextval) from dual
+        </selectKey>
         insert /* LOG10000M.insertLog */ into sys_log (
              log_id
             ,log_type_cd
@@ -34,7 +38,7 @@
             ,update_date
             ,update_by
         ) values (
-             sys_log_s.nextval
+             #{LOG_ID}
             ,#{LOG_TYPE_CD}
             ,#{USER_ID,     jdbcType=VARCHAR}
             ,#{PROGRAM_ID,  jdbcType=VARCHAR}
@@ -59,7 +63,39 @@
         )
     </insert>
 
-    <!-- 프로파일 값 조회 (SYS_LOG_SELECT_YN) -->
+    <!-- 새 로그ID (배치 엔진 : 실행 로그를 먼저 묶고 끝나면 이 ID 로 로그 저장) -->
+    <select id="selectNextLogId" resultType="long">
+        select /* LOG10000M.selectNextLogId */ sys_log_s.nextval from dual
+    </select>
+
+    <!-- 실행 로그 1줄 저장 (LogDetail · 배치 엔진, LOG10000MService.insertDetails) -->
+    <insert id="insertDetail" parameterType="map">
+        insert /* LOG10000M.insertDetail */ into sys_log_detail (
+             detail_id
+            ,log_id
+            ,log_date
+            ,level_cd
+            ,src_cd
+            ,caller_nm
+            ,message
+            ,param_txt
+            ,create_date
+            ,create_by
+        ) values (
+             sys_log_detail_s.nextval
+            ,#{LOG_ID}
+            ,nvl(#{LOG_DATE, jdbcType=TIMESTAMP}, systimestamp)
+            ,#{LEVEL_CD}
+            ,nvl(#{SRC_CD, jdbcType=VARCHAR}, 'JAVA')
+            ,#{CALLER_NM, jdbcType=VARCHAR}
+            ,#{MESSAGE,   jdbcType=VARCHAR}
+            ,#{PARAM_TXT, jdbcType=VARCHAR}
+            ,sysdate
+            ,'SYSTEM'
+        )
+    </insert>
+
+    <!-- 프로파일 값 조회 (SYS_LOG_SELECT_YN, SYS_LOG_DETAIL_LEVEL) -->
     <select id="selectProfileValue" parameterType="string" resultType="string">
         select /* LOG10000M.selectProfileValue */
                sp.profile_value

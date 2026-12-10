@@ -4017,3 +4017,32 @@ values
 ;
 
 commit;
+
+-- ------------------------------------------------------------------------------------------------
+-- [추가] 2026.12.10 REQ_STATUS_CD 5 확인완료 : 요청자가 완료 결과를 [확인 완료] (화면수정요청 COM13010M, 이 부분만 실행해도 됨)
+-- ------------------------------------------------------------------------------------------------
+merge into com_code cc
+using (select 'REQ_STATUS_CD' code_type, '5' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when matched then update set
+       cc.code_nm     = '확인완료'
+      ,cc.code_nm_s   = '확인완료'
+      ,cc.sort_order  = 1040
+      ,cc.remark      = '요청자가 완료 결과 확인 ([확인 완료]), [재요청] 은 처리중(2) 으로'
+      ,cc.update_date = sysdate
+      ,cc.update_by   = 'ADMIN'
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('REQ_STATUS_CD', '5', '확인완료', '확인완료', to_date('19000101', 'yyyymmdd'), null, 1040
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,'요청자가 완료 결과 확인 ([확인 완료]), [재요청] 은 처리중(2) 으로', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+commit;

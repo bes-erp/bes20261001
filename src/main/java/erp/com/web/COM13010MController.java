@@ -32,6 +32,7 @@ import com.nexacro.java.xapi.data.DataSet;
 import com.nexacro.uiadapter.jakarta.core.annotation.ParamDataSet;
 import com.nexacro.uiadapter.jakarta.core.data.NexacroResult;
 
+import erp.core.noti.NotiService;
 import erp.core.service.CommonService;
 import erp.core.util.HtmlSanitizer;
 import erp.core.util.MessageFinder;
@@ -47,7 +48,10 @@ import lombok.extern.slf4j.Slf4j;
  * - 개발자 : 프로파일 REQ_DEV_USER_LIST (쉼표 구분, * 전체) + 관리자
  *            접수 요청 [담당하기] → 처리중(2) · 담당자 = 본인 · 완료예정일 (기본 희망완료일)
  *            담당 중인 요청 : 완료예정일 · 처리내용 저장, [완료] (3), [담당취소] (접수로 되돌림)
- * - 관리자 : 프로파일 REQ_ADMIN_USER_LIST → 모든 요청 수정 · 삭제, [반려] (4, 사유 필수), [다시 열기] (완료 · 반려 → 처리중 · 접수)
+ * - 관리자 : 프로파일 REQ_ADMIN_USER_LIST → 모든 요청 수정 · 삭제, [반려] (4, 사유 필수), [다시 열기] (완료 · 반려 · 확인완료 → 처리중 · 접수)
+ *            [담당자 변경] (접수 · 처리중 → 접수, 지정 담당자 = 고른 개발자) : 출장 · 병가 등으로 그 요청만 다른 개발자에게
+ *            지정 담당자가 [담당하기] 를 눌러야 처리중 (지정된 접수 요청은 지정 담당자 · 관리자만 담당하기)
+ * - 요청자 : 완료(3) 된 본인 요청 [확인 완료] → 확인완료(5), [재요청] (확인의견에 사유 필수) → 처리중(2) 같은 담당자
  * - 상태 · 담당자 · 담당일시 · 완료일시는 processRequest.do (처리 버튼) 로만 변경, 저장(saveRequest.do)으로는 바뀌지 않음
  * - 처리는 DB 상태 조건으로 update (동시에 다른 사람이 처리한 경우 0건 → JM-ALT-10400)
  * - 신규 요청 ID 는 outSaveRequest (CLIENT_KEY → REQ_ID) 로 돌려줌 → 화면이 저장한 요청을 다시 선택
@@ -65,6 +69,9 @@ import lombok.extern.slf4j.Slf4j;
  *                       희망완료일(요청자) · 완료예정일(담당자) · 담당일시 추가
  * 2026.12.09  Built1    첨부파일 (selectRequestFileList · saveRequestFile · checkRequestFile · downloadRequestFile),
  *                       요청내용 편집기 HTML 정리 (HtmlSanitizer)
+ * 2026.12.10  Built1    알림 (NotiService → 상단 종 · 새 알림 팝업) : 새 요청 → 담당자, 담당 · 완료 · 반려 → 요청자, 다시 열기 → 담당자
+ * 2026.12.10  Built1    담당자 변경은 접수 + 지정 담당자 (지정 담당자가 [담당하기] 눌러야 처리중), 지정된 요청 담당하기는 지정 담당자 · 관리자만
+ * 2026.12.10  Built1    관리자 담당자 변경 (ASSIGN), 요청자 확인 완료 (CONFIRM → 확인완료 5) · 재요청 (RETRY → 처리중), 확인의견 (confirm_content)
  * </pre>
  */
 @Slf4j
@@ -87,6 +94,7 @@ public class COM13010MController {
     private static final String STATUS_PROGRESS  = "2";
     private static final String STATUS_COMPLETE  = "3";
     private static final String STATUS_REJECT    = "4";
+    private static final String STATUS_CONFIRM   = "5";   // 확인완료 (요청자가 완료 결과 확인)
 
     // 처리 구분 (화면 버튼)
     private static final String ACT_TAKE     = "TAKE";       // 담당하기
@@ -94,6 +102,9 @@ public class COM13010MController {
     private static final String ACT_COMPLETE = "COMPLETE";   // 완료
     private static final String ACT_REJECT   = "REJECT";     // 반려 (관리자)
     private static final String ACT_REOPEN   = "REOPEN";     // 다시 열기 (관리자)
+    private static final String ACT_ASSIGN   = "ASSIGN";     // 담당자 변경 (관리자)
+    private static final String ACT_CONFIRM  = "CONFIRM";    // 확인 완료 (요청자)
+    private static final String ACT_RETRY    = "RETRY";      // 재요청 (요청자)
 
     // 행 상태 키 (공통 서비스와 같음)
     private static final String ROW_TYPE_KEY = "DataSetRowType";
@@ -113,6 +124,10 @@ public class COM13010MController {
 
     @Resource(name = "commonService")
     private CommonService commonService;
+
+    // 알림 (상단 종 아이콘 · 새 알림 팝업) : 새 요청 → 담당자, 담당 · 완료 · 반려 → 요청자, 다시 열기 → 담당자
+    @Resource(name = "notiService")
+    private NotiService notiService;
 
     // 첨부파일 저장 폴더 상대 경로 기준 (웹 루트)
     @Autowired
@@ -247,6 +262,11 @@ public class COM13010MController {
         }
         result.addDataSet("outSaveRequest", saved);
 
+        // 4-1. 새 요청 알림 → 담당자 (업무담당자등록, 알림 실패는 저장에 영향 없음)
+        for (Map<String, Object> m : saved) {
+            notiService.notifyRequest(NotiService.EV_NEW, m.get("REQ_ID"), sUserId);
+        }
+
         // 5. 지운 첨부의 서버 파일 삭제 (저장이 끝난 뒤, 실패해도 저장 결과는 유지)
         if (!delPaths.isEmpty()) {
             File objBase = UploadFileStore.baseDir(profile(PROFILE_FILE_PATH), DEFAULT_FILE_PATH, servletContext);
@@ -268,13 +288,19 @@ public class COM13010MController {
      * 요청 처리 (화면 처리 버튼)
      * <pre>
      * - TAKE     담당하기 : 개발자(REQ_DEV_USER_LIST) · 관리자, 접수(1) → 처리중(2), 담당자 = 본인, 담당일시, 완료예정일 (없으면 희망완료일)
+     *                         담당자가 지정된 접수 요청(담당자 변경)은 지정 담당자 · 관리자만
      * - CANCEL   담당취소 : 본인 담당 · 관리자, 처리중(2) → 접수(1), 담당자 · 담당일시 · 완료예정일 비움
      * - COMPLETE 완료     : 본인 담당 · 관리자, 처리중(2) → 완료(3), 완료일시, 처리내용
      * - REJECT   반려     : 관리자, 접수 · 처리중 → 반려(4), 완료일시, 처리내용(사유) 필수 (JM-ALT-10370), 담당자 없으면 본인
-     * - REOPEN   다시 열기 : 관리자, 완료 · 반려 → 담당자 있으면 처리중 · 없으면 접수, 완료일시 비움
+     * - REOPEN   다시 열기 : 관리자, 완료 · 반려 · 확인완료 → 담당자 있으면 처리중 · 없으면 접수, 완료일시 비움
+     * - ASSIGN   담당자 변경 : 관리자, 접수 · 처리중 → 접수, 지정 담당자 = HANDLER_USER_ID (개발자 · 관리자만, JM-ALT-10500), 담당일시 비움
+     *                         → 지정 담당자가 [담당하기] 를 눌러야 처리중
+     *                         같은 담당자면 JM-ALT-10550, 새 담당자 · 바뀌기 전 담당자에게 알림
+     * - CONFIRM  확인 완료 : 요청자 본인 · 관리자, 완료 → 확인완료(5), 확인의견(CONFIRM_CONTENT, 선택) · 확인일시
+     * - RETRY    재요청    : 요청자 본인 · 관리자, 완료 → 처리중 (같은 담당자), 확인의견에 사유 필수 (JM-ALT-10560), 완료일시 비움
      * - 권한 · 상태가 맞지 않거나 그 사이 다른 사람이 처리한 경우 JM-ALT-10400
      * </pre>
-     * @param inProcess REQ_ID, ACTION, PLAN_DATE (yyyyMMdd), PROCESS_CONTENT
+     * @param inProcess REQ_ID, ACTION, PLAN_DATE (yyyyMMdd), PROCESS_CONTENT, HANDLER_USER_ID (ASSIGN), CONFIRM_CONTENT (CONFIRM · RETRY)
      * @return saveCount
      */
     @RequestMapping(value = "processRequest.do")
@@ -293,6 +319,7 @@ public class COM13010MController {
         String sStatus  = str(db.get("STATUS_CD"));
         String sHandler = str(db.get("HANDLER_USER_ID"));
         boolean bMine   = sHandler.equalsIgnoreCase(sUserId);
+        boolean bOwner  = str(db.get("REQ_USER_ID")).equalsIgnoreCase(sUserId);
 
         // 처리 후 값 (update 조건 : FROM_STATUS = DB 상태)
         Map<String, Object> row = new HashMap<>();
@@ -307,7 +334,7 @@ public class COM13010MController {
         boolean bOk = false;
         switch (sAction) {
             case ACT_TAKE:
-                bOk = bDev && STATUS_RECEIPT.equals(sStatus);
+                bOk = bDev && STATUS_RECEIPT.equals(sStatus) && (isEmpty(sHandler) || bMine || bAdmin);   // 지정 담당자가 있으면 그 사람 · 관리자만
                 row.put("TO_STATUS",       STATUS_PROGRESS);
                 row.put("HANDLER_USER_ID", sUserId);
                 row.put("TAKE_YN",         "Y");
@@ -332,8 +359,37 @@ public class COM13010MController {
                 }
                 break;
             case ACT_REOPEN:
-                bOk = bAdmin && (STATUS_COMPLETE.equals(sStatus) || STATUS_REJECT.equals(sStatus));
+                bOk = bAdmin && (STATUS_COMPLETE.equals(sStatus) || STATUS_REJECT.equals(sStatus) || STATUS_CONFIRM.equals(sStatus));
                 row.put("TO_STATUS",       isEmpty(sHandler) ? STATUS_RECEIPT : STATUS_PROGRESS);
+                break;
+            case ACT_ASSIGN: {
+                String sNew = str(in.get("HANDLER_USER_ID")).toUpperCase();
+                bOk = bAdmin && (STATUS_RECEIPT.equals(sStatus) || STATUS_PROGRESS.equals(sStatus)) && !sNew.isEmpty();
+                if (bOk && sNew.equalsIgnoreCase(sHandler)) {
+                    throw new IllegalArgumentException(MessageFinder.getMessage("JM-ALT-10550", sNew));   // {1} 님은 이미 이 요청의 담당자입니다.
+                }
+                if (bOk && !isAdmin(sNew) && !isProfileUser(PROFILE_DEV, sNew, commonService)) {
+                    throw new IllegalArgumentException(MessageFinder.getMessage("JM-ALT-10500", sNew));   // 담당자는 개발자(프로파일 REQ_DEV_USER_LIST)만 지정할 수 있습니다. ({1})
+                }
+                row.put("TO_STATUS",       STATUS_RECEIPT);   // 지정 담당자가 [담당하기] 눌러야 처리중
+                row.put("HANDLER_USER_ID", sNew);
+                row.put("TAKE_YN",         "N");               // 접수로 바뀌면 담당일시 비움
+                break;
+            }
+            case ACT_CONFIRM:
+                bOk = (bOwner || bAdmin) && STATUS_COMPLETE.equals(sStatus);
+                row.put("TO_STATUS",       STATUS_CONFIRM);
+                row.put("CONFIRM_YN",      "Y");
+                row.put("CONFIRM_CONTENT", in.get("CONFIRM_CONTENT"));
+                break;
+            case ACT_RETRY:
+                bOk = (bOwner || bAdmin) && STATUS_COMPLETE.equals(sStatus);
+                if (bOk && isEmpty(in.get("CONFIRM_CONTENT"))) {
+                    throw new IllegalArgumentException(MessageFinder.getMessage("JM-ALT-10560"));   // 재요청 사유를 입력해 주세요.
+                }
+                row.put("TO_STATUS",       STATUS_PROGRESS);
+                row.put("CONFIRM_YN",      "Y");
+                row.put("CONFIRM_CONTENT", in.get("CONFIRM_CONTENT"));
                 break;
             default:
                 bOk = false;
@@ -346,6 +402,21 @@ public class COM13010MController {
         }
 
         log.debug("## [ COM13010M.processRequest ] {} : {} → {} ({})", sAction, sStatus, row.get("TO_STATUS"), db.get("REQ_ID"));
+
+        // 알림 : 담당 · 완료 · 반려 → 요청자, 다시 열기 · 확인 완료 · 재요청 → 담당자, 담당자 변경 → 새 · 바뀌기 전 담당자 (담당취소는 알림 없음)
+        switch (sAction) {
+            case ACT_TAKE:     notiService.notifyRequest(NotiService.EV_TAKE,     db.get("REQ_ID"), sUserId); break;
+            case ACT_COMPLETE: notiService.notifyRequest(NotiService.EV_COMPLETE, db.get("REQ_ID"), sUserId); break;
+            case ACT_REJECT:   notiService.notifyRequest(NotiService.EV_REJECT,   db.get("REQ_ID"), sUserId); break;
+            case ACT_REOPEN:   notiService.notifyRequest(NotiService.EV_REOPEN,   db.get("REQ_ID"), sUserId); break;
+            case ACT_CONFIRM:  notiService.notifyRequest(NotiService.EV_CONFIRM,  db.get("REQ_ID"), sUserId); break;
+            case ACT_RETRY:    notiService.notifyRequest(NotiService.EV_RETRY,    db.get("REQ_ID"), sUserId); break;
+            case ACT_ASSIGN:
+                notiService.notifyRequest(NotiService.EV_ASSIGN, db.get("REQ_ID"), sUserId);
+                if (!isEmpty(sHandler)) notiService.notifyRequest(NotiService.EV_UNASSIGN, db.get("REQ_ID"), sUserId, sHandler);
+                break;
+            default:           break;
+        }
 
         commonService.addSaveCount(result, nCnt);
 

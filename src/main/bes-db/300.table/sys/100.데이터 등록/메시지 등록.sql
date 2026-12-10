@@ -3832,3 +3832,207 @@ values
 ;
 
 commit;
+
+-- ------------------------------------------------------------------------------------------------
+-- [추가] 2026.12.09 로그정보조회(SYS12010M) 실행 로그 (이 부분만 실행해도 됨)
+-- ------------------------------------------------------------------------------------------------
+
+-- JM-ALT-10540 : 로그를 선택한 뒤 조회해 주세요.
+merge into sys_message sm
+using (select 'JM-ALT-10540' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'A'
+      ,sm.message_text_ko = '로그를 선택한 뒤 조회해 주세요.'
+      ,sm.message_text_en = 'Please select a log first.'
+      ,sm.message_text_zh = '请先选择日志后再查询。'
+      ,sm.message_text_ja = 'ログを選択してから照会してください。'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: SYS12010MController.selectLogDetailList (실행 로그)'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('JM-ALT-10540', 'A', '로그를 선택한 뒤 조회해 주세요.', 'Please select a log first.', '请先选择日志后再查询。', 'ログを選択してから照会してください。', '기', '시스템 등록 데이터 / 사용: SYS12010MController.selectLogDetailList (실행 로그)', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+commit;
+
+-- ------------------------------------------------------------------------------------------------
+-- [추가] 2026.12.10 알림 (상단 종 아이콘 · 새 알림 팝업) (이 부분만 실행해도 됨)
+-- ------------------------------------------------------------------------------------------------
+
+-- NM-ALT-10730 : {1} 화면 메뉴 권한이 없어 열 수 없습니다.
+merge into sys_message sm
+using (select 'NM-ALT-10730' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'A'
+      ,sm.message_text_ko = '{1} 화면 메뉴 권한이 없어 열 수 없습니다.'
+      ,sm.message_text_en = 'You cannot open the {1} screen because you have no menu permission.'
+      ,sm.message_text_zh = '没有{1}画面的菜单权限，无法打开。'
+      ,sm.message_text_ja = '{1}画面のメニュー権限がないため開けません。'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: Form_Top.fn_openNoti (알림을 눌렀는데 그 화면 메뉴 권한이 없을 때, {1} 프로그램ID)'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('NM-ALT-10730', 'A', '{1} 화면 메뉴 권한이 없어 열 수 없습니다.', 'You cannot open the {1} screen because you have no menu permission.', '没有{1}画面的菜单权限，无法打开。', '{1}画面のメニュー権限がないため開けません。', '기', '시스템 등록 데이터 / 사용: Form_Top.fn_openNoti (알림을 눌렀는데 그 화면 메뉴 권한이 없을 때, {1} 프로그램ID)', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+commit;
+
+-- ------------------------------------------------------------------------------------------------
+-- [추가] 2026.12.10 화면수정요청(COM13010M) 담당자 변경 · 확인 완료 · 재요청 (이 부분만 실행해도 됨)
+-- ------------------------------------------------------------------------------------------------
+
+-- NM-CNF-10230 : {1} 님으로 담당자를 변경하시겠습니까? (새 담당자에게 알림이 가고, 새 담당자가 [담당하기] 를 누르면 처리중이 됩니다.)
+merge into sys_message sm
+using (select 'NM-CNF-10230' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'C'
+      ,sm.message_text_ko = '{1} 님으로 담당자를 변경하시겠습니까? (새 담당자에게 알림이 가고, 새 담당자가 [담당하기] 를 누르면 처리중이 됩니다.)'
+      ,sm.message_text_en = 'Change the person in charge to {1}? (The new person is notified, and the request becomes In progress when they click [Take].)'
+      ,sm.message_text_zh = '要将负责人变更为{1}吗？（通知新负责人，新负责人点击[负责]后变为处理中。）'
+      ,sm.message_text_ja = '担当者を{1}さんに変更しますか？（新しい担当者に通知され、新しい担当者が[担当する]を押すと処理中になります。）'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: COM13010M [담당자 변경] ({1} 새 담당자)'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('NM-CNF-10230', 'C', '{1} 님으로 담당자를 변경하시겠습니까? (새 담당자에게 알림이 가고, 새 담당자가 [담당하기] 를 누르면 처리중이 됩니다.)', 'Change the person in charge to {1}? (The new person is notified, and the request becomes In progress when they click [Take].)', '要将负责人变更为{1}吗？（通知新负责人，新负责人点击[负责]后变为处理中。）', '担当者を{1}さんに変更しますか？（新しい担当者に通知され、新しい担当者が[担当する]を押すと処理中になります。）', '기', '시스템 등록 데이터 / 사용: COM13010M [담당자 변경] ({1} 새 담당자)', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- NM-CNF-10240 : 처리 결과를 확인하고 요청을 마치시겠습니까? (확인완료)
+merge into sys_message sm
+using (select 'NM-CNF-10240' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'C'
+      ,sm.message_text_ko = '처리 결과를 확인하고 요청을 마치시겠습니까? (확인완료)'
+      ,sm.message_text_en = 'Confirm the result and close the request? (Confirmed)'
+      ,sm.message_text_zh = '确认处理结果并结束请求吗？（已确认）'
+      ,sm.message_text_ja = '処理結果を確認して要請を終了しますか？（確認完了）'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: COM13010M [확인 완료]'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('NM-CNF-10240', 'C', '처리 결과를 확인하고 요청을 마치시겠습니까? (확인완료)', 'Confirm the result and close the request? (Confirmed)', '确认处理结果并结束请求吗？（已确认）', '処理結果を確認して要請を終了しますか？（確認完了）', '기', '시스템 등록 데이터 / 사용: COM13010M [확인 완료]', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- NM-CNF-10250 : 다시 처리해 달라고 요청하시겠습니까? (처리중으로 돌아가고 담당자에게 알림이 갑니다.)
+merge into sys_message sm
+using (select 'NM-CNF-10250' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'C'
+      ,sm.message_text_ko = '다시 처리해 달라고 요청하시겠습니까? (처리중으로 돌아가고 담당자에게 알림이 갑니다.)'
+      ,sm.message_text_en = 'Request the work again? (The request returns to In progress and the person in charge is notified.)'
+      ,sm.message_text_zh = '要请求重新处理吗？（返回处理中，并通知负责人。）'
+      ,sm.message_text_ja = '再処理を要請しますか？（処理中に戻り、担当者に通知されます。）'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: COM13010M [재요청]'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('NM-CNF-10250', 'C', '다시 처리해 달라고 요청하시겠습니까? (처리중으로 돌아가고 담당자에게 알림이 갑니다.)', 'Request the work again? (The request returns to In progress and the person in charge is notified.)', '要请求重新处理吗？（返回处理中，并通知负责人。）', '再処理を要請しますか？（処理中に戻り、担当者に通知されます。）', '기', '시스템 등록 데이터 / 사용: COM13010M [재요청]', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- NM-ALT-10740 : 재요청 사유를 확인의견에 입력해 주세요.
+merge into sys_message sm
+using (select 'NM-ALT-10740' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'A'
+      ,sm.message_text_ko = '재요청 사유를 확인의견에 입력해 주세요.'
+      ,sm.message_text_en = 'Please enter the reason for the re-request in the confirmation comment.'
+      ,sm.message_text_zh = '请在确认意见中输入重新请求的原因。'
+      ,sm.message_text_ja = '再要請の理由を確認意見に入力してください。'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: COM13010M [재요청]'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('NM-ALT-10740', 'A', '재요청 사유를 확인의견에 입력해 주세요.', 'Please enter the reason for the re-request in the confirmation comment.', '请在确认意见中输入重新请求的原因。', '再要請の理由を確認意見に入力してください。', '기', '시스템 등록 데이터 / 사용: COM13010M [재요청]', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- JM-ALT-10550 : {1} 님은 이미 이 요청의 담당자입니다.
+merge into sys_message sm
+using (select 'JM-ALT-10550' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'A'
+      ,sm.message_text_ko = '{1} 님은 이미 이 요청의 담당자입니다.'
+      ,sm.message_text_en = '{1} is already in charge of this request.'
+      ,sm.message_text_zh = '{1}已经是此请求的负责人。'
+      ,sm.message_text_ja = '{1}さんはすでにこの要請の担当者です。'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: COM13010MController.processRequest ASSIGN ({1} 사용자ID)'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('JM-ALT-10550', 'A', '{1} 님은 이미 이 요청의 담당자입니다.', '{1} is already in charge of this request.', '{1}已经是此请求的负责人。', '{1}さんはすでにこの要請の担当者です。', '기', '시스템 등록 데이터 / 사용: COM13010MController.processRequest ASSIGN ({1} 사용자ID)', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- JM-ALT-10560 : 재요청 사유를 입력해 주세요.
+merge into sys_message sm
+using (select 'JM-ALT-10560' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'A'
+      ,sm.message_text_ko = '재요청 사유를 입력해 주세요.'
+      ,sm.message_text_en = 'Please enter the reason for the re-request.'
+      ,sm.message_text_zh = '请输入重新请求的原因。'
+      ,sm.message_text_ja = '再要請の理由を入力してください。'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: COM13010MController.processRequest RETRY'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('JM-ALT-10560', 'A', '재요청 사유를 입력해 주세요.', 'Please enter the reason for the re-request.', '请输入重新请求的原因。', '再要請の理由を入力してください。', '기', '시스템 등록 데이터 / 사용: COM13010MController.processRequest RETRY', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+commit;
+
+-- ------------------------------------------------------------------------------------------------
+-- [추가] 2026.12.10 같은 브라우저 다른 계정 로그인 안내 (상단 알림 확인, 이 부분만 실행해도 됨)
+-- ------------------------------------------------------------------------------------------------
+
+-- NM-ALT-10750 : 다른 창(탭)에서 {1} 계정으로 로그인해 이 화면의 로그인 정보가 바뀌었습니다. 다시 로그인해 주세요. (계정을 여러 개 쓰려면 다른 브라우저 · 시크릿 창 사용)
+merge into sys_message sm
+using (select 'NM-ALT-10750' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'A'
+      ,sm.message_text_ko = '다른 창(탭)에서 {1} 계정으로 로그인해 이 화면의 로그인 정보가 바뀌었습니다. 다시 로그인해 주세요. (계정을 여러 개 쓰려면 다른 브라우저 · 시크릿 창 사용)'
+      ,sm.message_text_en = 'Another window (tab) logged in as {1}, so the login of this screen has changed. Please log in again. (Use another browser or a private window for multiple accounts.)'
+      ,sm.message_text_zh = '其他窗口（标签页）以{1}账号登录，此画面的登录信息已变更。请重新登录。（多个账号请使用其他浏览器或无痕窗口）'
+      ,sm.message_text_ja = '別のウィンドウ（タブ）で{1}アカウントにログインしたため、この画面のログイン情報が変わりました。再度ログインしてください。（複数アカウントは別のブラウザ・シークレットウィンドウで）'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: Form_Top 알림 확인 (같은 브라우저 다른 탭에서 다른 계정 로그인, {1} 세션 사용자ID)'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('NM-ALT-10750', 'A', '다른 창(탭)에서 {1} 계정으로 로그인해 이 화면의 로그인 정보가 바뀌었습니다. 다시 로그인해 주세요. (계정을 여러 개 쓰려면 다른 브라우저 · 시크릿 창 사용)', 'Another window (tab) logged in as {1}, so the login of this screen has changed. Please log in again. (Use another browser or a private window for multiple accounts.)', '其他窗口（标签页）以{1}账号登录，此画面的登录信息已变更。请重新登录。（多个账号请使用其他浏览器或无痕窗口）', '別のウィンドウ（タブ）で{1}アカウントにログインしたため、この画面のログイン情報が変わりました。再度ログインしてください。（複数アカウントは別のブラウザ・シークレットウィンドウで）', '기', '시스템 등록 데이터 / 사용: Form_Top 알림 확인 (같은 브라우저 다른 탭에서 다른 계정 로그인, {1} 세션 사용자ID)', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+commit;

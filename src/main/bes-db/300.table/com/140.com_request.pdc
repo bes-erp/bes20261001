@@ -13,8 +13,10 @@
 --   2026.12.09 :: 요청내용(req_content) varchar2(4000) → clob (편집기 글 + 이미지 HTML), 첨부파일은 141.com_request_file.pdc
 --                  이미 테이블을 만든 경우 : 맨 아래 [변경] 2026.12.09 부분만 bsys 로 실행 (데이터 유지)
 --                  맨 끝 접속을 bsys 로 바꿈 (이 파일 실행 후 bsys 데이터 쿼리를 바로 이어서 실행해도 되게)
+--   2026.12.10 :: 확인완료(5) · 확인의견(confirm_content) · 확인일시(confirm_date) : 요청자가 완료 결과 [확인 완료] · [재요청]
+--                  이미 테이블을 만든 경우 : 맨 아래 [변경] 2026.12.10 부분만 bsys 로 실행 (데이터 유지)
 --   요청유형(req_type_cd, 공통코드 REQ_TYPE_CD) 으로 구분 : SCR 화면수정 (이후 다른 요청도 같은 테이블 사용)
---   상태(status_cd, 공통코드 REQ_STATUS_CD) : 1 접수 · 2 처리중 · 3 완료 · 4 반려
+--   상태(status_cd, 공통코드 REQ_STATUS_CD) : 1 접수 · 2 처리중 · 3 완료 · 4 반려 · 5 확인완료
 --   bsys 계정에서 사용 (프로그램 DB 접속 계정) → 권한부여 · 시노님 (테이블 · 시퀀스)
 -- ------------------------------------------------------------------------------------------------
 
@@ -57,6 +59,8 @@ create table bcom.com_request
     ,plan_date               date
     ,process_content         varchar2(4000)
     ,complete_date           date
+    ,confirm_content         varchar2(1000)
+    ,confirm_date            date
     ,remark                  varchar2(4000)
     ,create_date             date           default sysdate
     ,create_by               varchar2(50)   default 'ADMIN'
@@ -75,12 +79,14 @@ comment on column bcom.com_request.priority_cd          is '우선순위코드 (
 comment on column bcom.com_request.due_date             is '희망완료일 (요청자 입력, 필수)';
 comment on column bcom.com_request.req_user_id          is '요청자ID';
 comment on column bcom.com_request.req_date             is '요청일시';
-comment on column bcom.com_request.status_cd            is '상태코드 (공통코드 REQ_STATUS_CD : 1 접수 · 2 처리중 · 3 완료 · 4 반려)';
+comment on column bcom.com_request.status_cd            is '상태코드 (공통코드 REQ_STATUS_CD : 1 접수 · 2 처리중 · 3 완료 · 4 반려 · 5 확인완료)';
 comment on column bcom.com_request.handler_user_id      is '담당자ID ([담당하기] 누른 개발자, 관리자 반려 시 담당자가 없으면 관리자)';
 comment on column bcom.com_request.take_date            is '담당일시 ([담당하기] 누른 일시)';
 comment on column bcom.com_request.plan_date            is '완료예정일 (담당자 입력, 담당하기 시 기본 희망완료일)';
 comment on column bcom.com_request.process_content      is '처리내용 (완료 · 반려 사유 등)';
 comment on column bcom.com_request.complete_date        is '완료일시 ([완료] · [반려] 처리 일시)';
+comment on column bcom.com_request.confirm_content      is '확인의견 (요청자 [확인 완료] 의견 · [재요청] 사유)';
+comment on column bcom.com_request.confirm_date         is '확인일시 (요청자 [확인 완료] · [재요청] 누른 일시)';
 comment on column bcom.com_request.remark               is '비고';
 
 comment on column bcom.com_request.create_date          is '생성일시';
@@ -139,8 +145,15 @@ alter table bcom.com_request modify (req_content not null);
 comment on column bcom.com_request.req_content          is '요청내용 (편집기 HTML : 글 + 이미지 주소, 예전 내용은 글자만)';
 
 
--- ----------------------------------------------------------------------------
---conn bsys/bsys@bes;   (bsys 로 실행 : 주석 유지)
+-- ------------------------------------------------------------------------------------------------
+-- [변경] 2026.12.10 요청자 확인 (확인완료 5 · 확인의견 · 확인일시) : 이미 com_request 를 만든 경우 이 부분만 bsys 로 실행 (데이터 유지)
+--   이미 컬럼이 있으면 ORA-01430 → 무시
+-- ------------------------------------------------------------------------------------------------
+alter table bcom.com_request add (confirm_content varchar2(1000));
+alter table bcom.com_request add (confirm_date    date);
+comment on column bcom.com_request.status_cd            is '상태코드 (공통코드 REQ_STATUS_CD : 1 접수 · 2 처리중 · 3 완료 · 4 반려 · 5 확인완료)';
+comment on column bcom.com_request.confirm_content      is '확인의견 (요청자 [확인 완료] 의견 · [재요청] 사유)';
+comment on column bcom.com_request.confirm_date         is '확인일시 (요청자 [확인 완료] · [재요청] 누른 일시)';
 -- ----------------------------------------------------------------------------
 -- 데이터 조회
 select cr.*

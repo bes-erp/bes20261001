@@ -8,6 +8,7 @@
     - BACKUP_YN = 'Y' : 백업 로그(sys_log_bak) 함께 조회 (SYS_LOG_BACKUP_DAYS 지난 로그)
     - 프로그램명 : 메뉴(com_menu) 화면 파일명 기준 (com::COM10010M.xfdl → COM10010M), 배치 · 미등록 화면은 공백
     2026.11.30  Built1  최초 생성
+    2026.12.09  Built1  실행 로그(로그 상세 sys_log_detail · sys_log_detail_bak) : 목록 상세 건수(DETAIL_CNT), selectLogDetailList
 -->
 <mapper namespace="SYS12010M">
 
@@ -63,6 +64,9 @@
               ,lg.error_msg                                                       as "ERROR_MSG"
               ,lg.client_info                                                     as "CLIENT_INFO"
               ,lg.remark                                                          as "REMARK"
+              <!-- 실행 로그 줄 수 (운영 + 백업 : 로그와 상세의 백업 이동 시점이 조금 다를 수 있어 둘 다) -->
+              ,(select count(*) from sys_log_detail sld where sld.log_id = lg.log_id)
+             + (select count(*) from sys_log_detail_bak sldb where sldb.log_id = lg.log_id) as "DETAIL_CNT"
           from (select 'LOG' as log_div
                       ,sl.log_id, sl.log_type_cd, sl.user_id, sl.program_id, sl.method_nm, sl.action_cd, sl.svc_url
                       ,sl.start_date, sl.end_date, sl.elapsed_ms, sl.result_cd, sl.error_msg
@@ -92,6 +96,31 @@
                             group by regexp_replace(cm.child_page_ulr, '^.*::|\.xfdl$', '')) pg
             on pg.program_id = lg.program_id
          order by lg.start_date desc, lg.log_id desc
+    </select>
+
+    <!-- 실행 로그 (선택한 로그 1건의 상세, 운영 + 백업) : 저장 순서(detail_id) 순
+         (시각은 톰캣 · DB 시계가 조금 다를 수 있어 정렬 기준으로 쓰지 않음, 2026-12-09) -->
+    <select id="selectLogDetailList" parameterType="map" resultType="map">
+        select /* SYS12010M.selectLogDetailList */
+               dt.detail_id                                                       as "DETAIL_ID"
+              ,dt.log_id                                                          as "LOG_ID"
+              ,to_char(dt.log_date, 'HH24:MI:SS.FF3')                             as "LOG_TIME"
+              ,to_char(dt.log_date, 'YYYY-MM-DD HH24:MI:SS.FF3')                  as "LOG_DATE"
+              ,dt.level_cd                                                        as "LEVEL_CD"
+              ,dt.src_cd                                                          as "SRC_CD"
+              ,decode(dt.src_cd, 'DB', 'DB', 'JAVA', '자바', dt.src_cd)           as "SRC_NM"
+              ,dt.caller_nm                                                       as "CALLER_NM"
+              ,dt.message                                                         as "MESSAGE"
+              ,dt.param_txt                                                       as "PARAM_TXT"
+          from (select sld.detail_id, sld.log_id, sld.log_date, sld.level_cd, sld.src_cd, sld.caller_nm, sld.message, sld.param_txt
+                  from sys_log_detail sld
+                 where sld.log_id = #{LOG_ID}
+                union all
+                select sldb.detail_id, sldb.log_id, sldb.log_date, sldb.level_cd, sldb.src_cd, sldb.caller_nm, sldb.message, sldb.param_txt
+                  from sys_log_detail_bak sldb
+                 where sldb.log_id = #{LOG_ID}
+               ) dt
+         order by dt.detail_id
     </select>
 
 </mapper>

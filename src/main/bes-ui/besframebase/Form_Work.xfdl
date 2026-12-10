@@ -105,7 +105,7 @@
                 <Cell col="1" text="bind:PROGRAM_NM" textAlign="center"/>
                 <Cell col="2" text="bind:REQ_USER" textAlign="center"/>
                 <Cell col="3" text="bind:TITLE" textAlign="left" tooltiptext="bind:TITLE"/>
-                <Cell col="4" text="bind:STATUS_NM" textAlign="center" cssclass="expr:STATUS_CD=='1'?'besHomeSt1':(STATUS_CD=='2'?'besHomeSt2':(STATUS_CD=='3'?'besHomeSt3':'besHomeSt4'))"/>
+                <Cell col="4" text="bind:STATUS_NM" textAlign="center" cssclass="expr:STATUS_CD=='1'?'besHomeSt1':(STATUS_CD=='2'?'besHomeSt2':(STATUS_CD=='3'||STATUS_CD=='5'?'besHomeSt3':'besHomeSt4'))"/>
                     </Band>
                   </Format>
                 </Formats>
@@ -289,6 +289,8 @@
  * 2026-12-04        Built1            공지사항 카드 실제 데이터 (sys_notice : 필독 · 첨부 표시, 제목 클릭 · 더보기 → SYS14010P), 로그인 팝업 공지(fn_openLoginNotice) 추가
  * 2026-12-08        Built1            화면 수정요청 현황 → 화면 수정사항 요청 : 예시 데이터 대신 실제 요청(com_request), 요약 수정요청 미처리 건수 · 오늘 요청,
  *                                     더보기 · 더블클릭 → 화면수정요청(COM13010M) 열기
+ * 2026-12-10        Built1            화면 수정사항 요청 카드 : 확인완료(5) 상태도 완료와 같은 초록 글자
+ * 2026-12-10        Built1            로그인 팝업 공지 처리 뒤 상단 새 알림 확인 (fn_notiAfterNotice : 알림 팝업이 공지 팝업 위에)
  ***************************************************************************************/
 
 
@@ -405,13 +407,15 @@ this.fn_callBack = function(sSvcID, nErrCd, sErrMsg)
     if (nErrCd < 0)
     {
         trace("[홈] 조회 오류 : " + sErrMsg);
+        if (sSvcID == "homePopupNotice") this.fn_notiAfterNotice();   // 공지 조회 실패해도 알림 확인
         return;
     }
 
-    // 로그인 팝업 공지
+    // 로그인 팝업 공지 → 그 다음 알림 확인 (알림 팝업이 공지 위에 뜨도록)
     if (sSvcID == "homePopupNotice")
     {
         this.fn_showLoginNotice();
+        this.fn_notiAfterNotice();
         return;
     }
 
@@ -964,6 +968,22 @@ this.fn_openLoginNotice = function()
 
     this.ds_popupNotice.clearData();
     this.gfn_transaction("homePopupNotice", this.fv_svcUrl, "inHome=ds_home", "ds_popupNotice=outSelectPopupNoticeList", "", "fn_callBack");
+};
+
+/**
+ * @description  로그인 팝업 공지 처리 뒤 : 상단(Form_Top) 새 알림 확인 → 알림 팝업이 공지 팝업 위에 뜸
+ */
+this.fn_notiAfterNotice = function()
+{
+    try
+    {
+        var objTop = nexacro.getApplication().mainframe.VFrameSetMain.VFrameSetWork.TopFrame;
+        if (objTop && objTop.form && objTop.form.fn_notiCheck) objTop.form.fn_notiCheck();
+    }
+    catch (e)
+    {
+        trace("[홈] 알림 확인 호출 오류 : " + e.message);
+    }
 };
 
 /**

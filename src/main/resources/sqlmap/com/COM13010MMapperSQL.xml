@@ -9,6 +9,7 @@
                          상태 · 담당자는 updateProcess 로만 변경 (updateRequest 에서 제외), 내 담당 조회 (MY_YN H)
      2026.12.09  Built1  요청내용 clob (편집기 HTML, jdbcType=CLOB), 첨부파일 com_request_file (목록 · 등록 · 삭제 · 경로),
                          목록 첨부 건수(FILE_CNT)
+     2026.12.10  Built1  확인완료(5) · 확인의견(confirm_content) · 확인일시(confirm_date) : 요청자 확인 완료 · 재요청, 관리자 담당자 변경
      - 날짜 : 목록 · 상세는 yyyy-mm-dd (hh24:mi) 문자로 표시 (화면에서 수정하지 않음)
      - 신규 요청 ID : 시퀀스 com_request_s (selectKey → 행의 REQ_ID, 컨트롤러가 화면에 돌려줌)
      - 요청자 · 담당자 · 완료일시 · 상태 기본값은 컨트롤러가 정함 (화면 값 그대로 저장하지 않음)
@@ -47,6 +48,8 @@
               ,(select cu.user_name from com_user cu where cu.user_id = cr.handler_user_id)                         as handler_user_nm
               ,cr.process_content
               ,to_char(cr.complete_date, 'yyyy-mm-dd')                                                                as complete_date
+              ,cr.confirm_content
+              ,to_char(cr.confirm_date, 'yyyy-mm-dd hh24:mi')                                                         as confirm_date
               ,to_char(cr.due_date, 'yyyymmdd')                                                                       as due_date
               ,to_char(cr.plan_date, 'yyyymmdd')                                                                      as plan_date
               ,to_char(cr.take_date, 'yyyy-mm-dd hh24:mi')                                                            as take_date
@@ -229,7 +232,11 @@
                                       else take_date end
               ,plan_date       = to_date(#{PLAN_DATE,jdbcType=VARCHAR}, 'yyyymmdd')
               ,process_content = #{PROCESS_CONTENT,jdbcType=VARCHAR}
-              ,complete_date   = case when #{TO_STATUS} in ('3', '4') then sysdate end
+              ,complete_date   = case when #{TO_STATUS} in ('3', '4') then sysdate
+                                      when #{TO_STATUS} = '5'          then complete_date
+                                 end
+              ,confirm_content = case when #{CONFIRM_YN,jdbcType=VARCHAR} = 'Y' then #{CONFIRM_CONTENT,jdbcType=VARCHAR} else confirm_content end
+              ,confirm_date    = case when #{CONFIRM_YN,jdbcType=VARCHAR} = 'Y' then sysdate else confirm_date end
               ,update_date     = sysdate
               ,update_by       = #{USER_ID}
          where req_id          = #{REQ_ID}

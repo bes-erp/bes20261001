@@ -2,6 +2,97 @@
 **☆ [공통] 매일 작업한 내용을 기록하고 push 바랍니다.**
 **☆ [공통] 최근 작업한 내용이 위로 배치, 금일 이후로 작성합니다.**
 
+**☆ [2026-12-10 : sdaeunn] 사업장등록(HRM11020M) 신규, 법인등록 상세 좌우 여백 정리 **
+ 1. 사업장등록 : 법인(hrm_corp) 아래 사업장 (본점 · 지점 · 공장 등)
+  - 조회 : 법인(기본 로그인 사용자 회사, 전체 가능) · 사업장(코드 · 명) · 유효여부
+  - 왼쪽 목록(법인 · 사업장코드 · 사업장명 · 본점) → 오른쪽 상세 (기본 정보 · 사업자 정보 · 연락처 · 4대보험 · 비고)
+  - 법인 · 사업장코드는 신규에서만 입력, 사업장코드는 법인 안에서 유일
+  - 본점은 법인당 1개 (화면 · 서버 확인 + DB unique 인덱스), 기존 본점을 N 으로 바꾸면서 새 본점 Y 를 한 번에 저장 가능
+  - [법인정보 가져오기] : 법인의 사업자번호 · 대표자 · 설립일자(개업일자) · 전화 · 팩스 · 주소 · 세무서 · 지역 · 4대보험을 빈 칸에만 채움
+  - 사업장이 있는 법인은 법인등록에서 삭제 불가 (외래키)
+ 2. 법인등록(HRM11010M) : 법인 상세 그룹박스 · 오른쪽 열 · 넓은 입력란을 오른쪽 기준으로 늘려 좌우 여백 같게, 왼쪽 열 입력란 180 → 210
+ 3. 파일
+  - 화면 : hrm\HRM11020M.xfdl (신규), hrm\HRM11010M.xfdl
+  - 서버 : erp.hrm.web.HRM11020MController, sqlmap\hrm\HRM11020MMapperSQL.xml (패턴 A)
+ 4. DB
+  - 300.table\hrm\110.hrm_biz_place.pdc (system 으로 실행 : 테이블 · 권한 · 시노님), 100.hrm_corp.pdc 먼저
+  - hrm\100.데이터 등록\사업장 등록.sql (테스트 데이터 BT1 본사 · 부산지점, BES 본사)
+  - sys\100.데이터 등록\도움말 등록.sql 의 [신규] 2026.12.10 사업장등록 부분
+  - 메뉴(HRM_ORG_10020 사업장등록)는 이미 등록되어 있음 → 권한등록에서 권한만 확인
+
+**☆ [2026-12-10 : sdaeunn] 화면수정요청 : 관리자 담당자 변경, 요청자 확인 완료 · 재요청 **
+ 1. [담당자 변경] (관리자, 접수 · 처리중) : 출장 · 병가 등으로 그 요청만 다른 개발자에게
+  - 개발자 선택 팝업 (COM90020P, 지금 담당자 제외) → 확인 (NM-CNF-10230) → 접수 · 지정 담당자 = 고른 개발자
+    · 지정 담당자가 [담당하기] 를 눌러야 처리중 (지정된 접수 요청은 지정 담당자 · 관리자만 [담당하기])
+  - 알림 : 새 담당자 [담당 지정], 바뀌기 전 담당자 [담당 변경], 관리자
+  - 업무담당자등록(COM13020M) 기본 담당자는 그대로 (그 요청만 바뀜)
+ 2. 요청자 확인 (완료된 본인 요청, 관리자도 가능)
+  - [확인 완료] → 확인완료(5), 확인의견(선택) · 확인일시 기록, 담당자 · 관리자 알림
+  - [재요청] → 처리중(2) 같은 담당자, 확인의견에 사유 필수 (NM-ALT-10740), 담당자 · 관리자 알림 (주황)
+  - 상세 아래 "확인의견" 칸 추가 (처리 영역 28px 위로), 상태 조회조건 · 코드 REQ_STATUS_CD 5 확인완료
+  - 관리자 [다시 열기] 는 확인완료에서도 가능
+ 3. 파일
+  - 화면 : COM13010M.xfdl, Form_Work.xfdl (홈 카드 확인완료 초록), Form_Top.xfdl · SYS90040P.xfdl (재요청 주황)
+  - 서버 : COM13010MController (ASSIGN · CONFIRM · RETRY), COM13010MMapperSQL (confirm_content · confirm_date), NotiService · NTI10000MMapperSQL (알림구분 4개)
+ 4. DB (bsys)
+  - 300.table\com\140.com_request.pdc 맨 아래 [변경] 2026.12.10 (컬럼 2개 추가)
+  - com\100.데이터 등록\코드유형 및 코드.sql · sys\100.데이터 등록\메시지 등록.sql 의 2026.12.10 부분
+
+**☆ [2026-12-10 : sdaeunn] 알림 : 화면수정요청이 오면 담당자에게 새 알림 팝업, 상단 종 아이콘 알림 목록 **
+ 1. 누구에게 · 언제
+  - 새 요청 → 담당자 (업무담당자등록 COM13020M : 화면별 담당자 → 없으면 업무 담당자)
+  - 담당 · 완료 → 요청자, 반려 → 요청자 · 개발 담당자, 다시 열기 → 지금 담당자 (없으면 위 담당자), 담당취소는 알림 없음
+  - 관리자(프로파일 REQ_ADMIN_USER_LIST, 비어 있으면 ADMIN)에게는 모든 알림을 항상 같이 보냄 (담당자가 없어도)
+  - 내가 한 일은 나에게 보내지 않음 (본인 요청을 본인이 담당하는 경우 등)
+  - 항상 바로 보냄 (업무담당자등록 알림 시점 · 회사 휴무일 제외는 쓰지 않음, 휴무일 제외는 처리 기간 계산용)
+  - 로그인 중이 아니면 다음 로그인 때 팝업
+ 2. 화면
+  - 새 알림 팝업 (SYS90040P, 화면 가운데, 뜰 때 주황으로 3번 반짝) : 로그인하면 바로 · 로그인 중에는 NOTI_POLL_SEC(15초)마다 확인
+    · 알림 누름 · [바로가기] → 읽음 + 화면수정요청(COM13010M) 열고 그 요청 선택, [확인] → 다시 팝업 안 함 (종 목록에는 남음)
+  - 상단 종 아이콘 (로그아웃 버튼 오른쪽) + 안 읽은 건수 (빨간 원) → 알림 목록 (최근 NOTI_LIST_DAYS 30일, 50건)
+    · 안 읽음 굵게 · 읽음 회색, 누르면 읽음 + 해당 화면, [모두 읽음]
+  - 화면 메뉴 권한이 없으면 NM-ALT-10730 안내
+ 3. 서버
+  - core\noti\NotiService.java (알림 기록, 보낼 일시는 DB 시각, 실패해도 요청 저장 · 처리에는 영향 없음)
+  - core\noti\web\NTI10000MController.java : nti/NTI10000M/selectNotiNew · selectNotiList · updateNotiPopup · updateNotiRead.do (받는 사람 = 세션 사용자)
+  - sqlmap\core\noti\NTI10000MMapperSQL.xml, COM13010MController (저장 · 처리 뒤 알림), SysLogAspect (selectNotiNew 반복 호출은 로그 제외)
+  - 담당자 : COM13020MController.findNotiTarget 그대로 사용
+ 4. 화면 파일 : besframebase\Form_Top.xfdl (종 아이콘 · 알림 목록 · 확인 타이머), sys\SYS90040P.xfdl (신규), com\COM13010M.xfdl (fn_openRef),
+              bes_TF_css.xcss (besTopNoti · besTopNotiBadge · besNotiGrid), bes_POP_css.xcss (sta_POP_notiFlash*), _theme_\blue\bes_icon\img_TF_bell.png (신규)
+ 5. DB (bsys)
+  - 300.table\sys\180.sys_noti.pdc (신규, drop 줄 주석 → 전체 실행해도 데이터 안 지워짐)
+  - 600.package\sys\100.sys_log_pkg-oracle.pkg 다시 컴파일 (로그 백업 배치가 NOTI_KEEP_DAYS 90일 지난 알림 삭제)
+  - 100.데이터 등록 : 프로파일 등록.sql (NOTI_POLL_SEC 15 · NOTI_LIST_DAYS · NOTI_KEEP_DAYS) · 메시지 등록.sql (NM-ALT-10730) 의 2026.12.10 부분
+ 6. 각자 PC : Nexacro Studio 프로젝트 Refresh (sys\SYS90040P.xfdl 보이는지) → Generate, 톰캣 재시작, Ctrl+F5 후 다시 로그인 (프로파일은 로그인 때 읽음)
+
+**☆ [2026-12-09 : sdaeunn] 실행 로그 (로그 상세 sys_log_detail) : 개발자가 PL/SQL · 자바에서 남긴 로그를 로그정보조회에서 확인 **
+ 1. 사용법 (호출 위치는 자동 : PL/SQL 패키지.프로시저:줄, 자바 클래스.메소드:줄)
+  - PL/SQL (배치 프로시저 안)
+    · bsys.sys_log_pkg.info_p('대상 조회', 'p_corp_cd=' || p_corp_cd || ', p_ym=' || p_ym);
+    · bsys.sys_log_pkg.debug_p('1건 처리', 'emp_no=' || r.emp_no);   -- SYS_LOG_DETAIL_LEVEL = DEBUG 일 때만 저장
+    · bsys.sys_log_pkg.warn_p('단가 없음 → 0 처리', 'item_cd=' || r.item_cd);
+    · exception when others then bsys.sys_log_pkg.error_p('처리 실패'); raise;   -- 오류 메시지 · 오류 줄 자동
+    · 저장은 autonomous : 배치가 rollback 되어도 실행 로그는 남음
+    · PL/SQL Developer 에서 직접 테스트 : exec bsys.sys_log_pkg.start_log_p('프로그램ID', '설명'); → 실행 → exec bsys.sys_log_pkg.end_log_p;
+      (start_log_p 없이 직접 실행하면 dbms_output 으로만 출력, 저장 안 함)
+  - 자바 (화면 서비스 · 컨트롤러 · 자바 배치 Job 안)
+    · LogDetail.info("대상 조회", LogDetail.kv("CORP_CD", sCorpCd, "YM", sYm));   → CORP_CD=1000, YM=202612
+    · LogDetail.debug("1건 처리", rowMap);   LogDetail.warn("...", "ITEM_CD=" + s);   LogDetail.error("저장 실패", e);
+    · 화면 요청은 그 요청 로그(sys_log 1건)에, 자바 배치 Job 은 그 실행 로그에 묶여 저장 (서버 콘솔에도 출력)
+  - 배치 엔진은 호출 대상 · 매개변수 · 결과(건수 · 메시지 · 오류)를 자동 기록 → 프로시저 · Job 은 업무 로그만 남기면 됨
+  - 비밀번호 · 개인정보 등 민감한 값은 남기지 않음
+ 2. 확인 : 로그정보조회(SYS12010M) 목록 [실행 로그] 칸에 줄 수 → 행 선택 → 아래 [실행 로그 (n)] 탭
+ 3. 레벨 : DEBUG < INFO < WARN < ERROR, 프로파일 SYS_LOG_DETAIL_LEVEL (기본 INFO) 이상만 저장 (1분 안에 반영)
+ 4. 백업 : 로그 백업 배치(SYS_LOG_BACKUP, 매일 02:10)가 SYS_LOG_BACKUP_DAYS 지난 실행 로그를 sys_log_detail_bak 으로 이동, SYS_LOG_BAK_DELETE_DAYS 지나면 삭제
+ 5. DB 반영 (bsys, 순서대로)
+  - 300.table\sys\132.sys_log_detail.pdc · 133.sys_log_detail_bak.pdc : 새 테이블이라 처음 한 번만 전체 실행 (다시 실행하면 drop 으로 데이터 지워짐)
+  - 600.package\sys\100.sys_log_pkg-oracle.pkg 컴파일
+  - 100.데이터 등록 : 프로파일 등록.sql · 메시지 등록.sql · 도움말 등록.sql 의 2026.12.09 실행 로그 부분
+ 6. 파일
+  - 자바 : core\log\LogDetail.java (신규), SysLogAspect, LOG10000MService(impl), core\batch\BatchRunner, job\SampleBatchJob (예시)
+  - SQL : LOG10000MMapperSQL (로그ID 미리 받기 · insertDetail), BAT10000MMapperSQL (insertBatchLog LOG_ID), SYS12010MMapperSQL (DETAIL_CNT · selectLogDetailList)
+  - 화면 : SYS12010M.xfdl (로그 상세 탭 [기본 정보] · [실행 로그]), SYS12010MController (selectLogDetailList.do)
+
 **☆ [2026-12-09 : dlwmsnw] 업무구분코드(BIZ_CD) 추가, 글 사이 이미지 붙여넣기 편집기 (화면수정요청 · 공지사항), 화면수정요청 첨부파일, 업무담당자등록(COM13020M) **
  1. 업무구분코드 BIZ_CD (코드등록에 코드만 추가, 새 화면 없음)
   - 코드 : SYS 시스템관리 · COM 공통관리 · HRM 인사관리

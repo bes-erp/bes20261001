@@ -82,61 +82,61 @@
         <Div id="div_edit" taborder="9" left="grd_corp:10" top="div_titleEdit:0" right="10" bottom="10" formscrolltype="none" formscrollbartype="none" text="" border="1px solid #D5DEEA">
           <Layouts>
             <Layout>
-              <GroupBox id="grb_base" taborder="0" text="기본 정보" left="4" top="4" width="576" height="160"/>
-              <GroupBox id="grb_reg" taborder="1" text="등록 정보" left="4" top="168" width="576" height="132"/>
-              <GroupBox id="grb_tel" taborder="2" text="연락처" left="4" top="304" width="576" height="104"/>
-              <GroupBox id="grb_ins" taborder="3" text="4대보험" left="4" top="412" width="576" bottom="8"/>
-              <Static id="sta_corp_cd" taborder="4" text="*법인코드" left="10" top="24" width="95" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF"/>
-              <Edit id="edt_corp_cd" taborder="5" left="110" top="24" width="180" height="24" maxlength="30" cssclass="font_WF"/>
-              <Static id="sta_start_date" taborder="6" text="*유효시작일" left="300" top="24" width="95" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF"/>
-              <Calendar id="cal_start_date" taborder="7" left="400" top="24" width="170" height="24" dateformat="yyyy-MM-dd" editformat="yyyy-MM-dd" cssclass="font_WF"/>
-              <Static id="sta_corp_nm_s" taborder="8" text="*법인명(약칭)" left="10" top="52" width="95" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF"/>
-              <Edit id="edt_corp_nm_s" taborder="9" left="110" top="52" width="180" height="24" maxlength="100" cssclass="font_WF"/>
-              <Static id="sta_end_date" taborder="10" text="유효종료일" left="300" top="52" width="95" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF"/>
-              <Calendar id="cal_end_date" taborder="11" left="400" top="52" width="170" height="24" dateformat="yyyy-MM-dd" editformat="yyyy-MM-dd" cssclass="font_WF"/>
-              <Static id="sta_corp_nm" taborder="12" text="*법인명(전칭)" left="10" top="80" width="95" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF"/>
-              <Edit id="edt_corp_nm" taborder="13" left="110" top="80" width="460" height="24" maxlength="200" cssclass="font_WF"/>
-              <Static id="sta_corp_trade_nm" taborder="14" text="법인명(상호)" left="10" top="108" width="95" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF"/>
-              <Edit id="edt_corp_trade_nm" taborder="15" left="110" top="108" width="460" height="24" maxlength="200" cssclass="font_WF"/>
-              <Static id="sta_corp_nm_eng" taborder="16" text="법인명(영문)" left="10" top="136" width="95" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF"/>
-              <Edit id="edt_corp_nm_eng" taborder="17" left="110" top="136" width="460" height="24" maxlength="200" cssclass="font_WF"/>
-              <Static id="sta_corp_reg_num" taborder="18" text="*법인등록번호" left="10" top="188" width="95" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF"/>
-              <MaskEdit id="msk_corp_reg_num" taborder="19" left="110" top="188" width="180" height="24" type="string" format="######-#######" clipmode="excludespace" textAlign="left" cssclass="font_WF"/>
-              <Static id="sta_biz_reg_num" taborder="20" text="*사업자번호" left="300" top="188" width="95" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF"/>
-              <MaskEdit id="msk_biz_reg_num" taborder="21" left="400" top="188" width="170" height="24" type="string" format="###-##-#####" clipmode="excludespace" textAlign="left" cssclass="font_WF"/>
-              <Static id="sta_establishment_date" taborder="22" text="*설립일자" left="10" top="216" width="95" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF"/>
-              <Calendar id="cal_establishment_date" taborder="23" left="110" top="216" width="180" height="24" dateformat="yyyy-MM-dd" editformat="yyyy-MM-dd" cssclass="font_WF"/>
-              <Static id="sta_hometax_id" taborder="24" text="홈택스 ID" left="300" top="216" width="95" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF"/>
-              <Edit id="edt_hometax_id" taborder="25" left="400" top="216" width="170" height="24" maxlength="50" cssclass="font_WF"/>
-              <Static id="sta_ceo_nm1" taborder="26" text="*대표자명1" left="10" top="244" width="95" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF"/>
-              <Edit id="edt_ceo_nm1" taborder="27" left="110" top="244" width="180" height="24" maxlength="50" cssclass="font_WF"/>
-              <Static id="sta_ceo_ni1" taborder="28" text="*대표자 주민번호1" left="290" top="244" width="105" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF"/>
-              <MaskEdit id="msk_ceo_ni1" taborder="29" left="400" top="244" width="170" height="24" type="string" format="@@@@@@-@@@@@@@" clipmode="excludespace" textAlign="left" cssclass="font_WF"/>
-              <Static id="sta_ceo_nm2" taborder="30" text="대표자명2" left="10" top="272" width="95" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF"/>
-              <Edit id="edt_ceo_nm2" taborder="31" left="110" top="272" width="180" height="24" maxlength="50" cssclass="font_WF"/>
-              <Static id="sta_ceo_ni2" taborder="32" text="대표자 주민번호2" left="290" top="272" width="105" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF"/>
-              <MaskEdit id="msk_ceo_ni2" taborder="33" left="400" top="272" width="170" height="24" type="string" format="@@@@@@-@@@@@@@" clipmode="excludespace" textAlign="left" cssclass="font_WF"/>
-              <Static id="sta_tel_num" taborder="34" text="전화번호" left="10" top="324" width="95" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF"/>
-              <MaskEdit id="msk_tel_num" taborder="35" left="110" top="324" width="180" height="24" type="string" format="###-####-####" clipmode="excludespace" textAlign="left" cssclass="font_WF" onchanged="fn_tel_onchanged"/>
-              <Static id="sta_fax_num" taborder="36" text="팩스번호" left="300" top="324" width="95" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF"/>
-              <MaskEdit id="msk_fax_num" taborder="37" left="400" top="324" width="170" height="24" type="string" format="###-####-####" clipmode="excludespace" textAlign="left" cssclass="font_WF" onchanged="fn_tel_onchanged"/>
-              <Static id="sta_addr1" taborder="38" text="주소" left="10" top="352" width="95" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF"/>
-              <Edit id="edt_zip_cd" taborder="39" left="110" top="352" width="70" height="24" maxlength="10" cssclass="font_WF" displaynulltext="우편번호"/>
-              <Edit id="edt_addr1" taborder="40" left="184" top="352" width="386" height="24" maxlength="300" cssclass="font_WF"/>
-              <Static id="sta_addr2" taborder="41" text="상세주소" left="10" top="380" width="95" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF"/>
-              <Edit id="edt_addr2" taborder="42" left="110" top="380" width="460" height="24" maxlength="300" cssclass="font_WF"/>
-              <Static id="sta_tax_office_cd" taborder="43" text="*관할세무서" left="10" top="432" width="95" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF"/>
-              <Combo id="cbo_tax_office_cd" taborder="44" left="110" top="432" width="180" height="24" innerdataset="ds_cbo_tax_office_cd" codecolumn="CODE" datacolumn="CODE_NM" cssclass="font_WF" text=""/>
-              <Static id="sta_region_cd" taborder="45" text="지역" left="300" top="432" width="95" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF"/>
-              <Combo id="cbo_region_cd" taborder="46" left="400" top="432" width="170" height="24" innerdataset="ds_cbo_region_cd" codecolumn="CODE" datacolumn="CODE_NM" cssclass="font_WF" text=""/>
-              <Static id="sta_health_ins_num" taborder="47" text="*건강보험" left="10" top="460" width="95" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF"/>
-              <Edit id="edt_health_ins_num" taborder="48" left="110" top="460" width="180" height="24" maxlength="30" cssclass="font_WF"/>
-              <Static id="sta_pension_num" taborder="49" text="*국민연금" left="300" top="460" width="95" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF"/>
-              <Edit id="edt_pension_num" taborder="50" left="400" top="460" width="170" height="24" maxlength="30" cssclass="font_WF"/>
-              <Static id="sta_employ_ins_num" taborder="51" text="*고용보험" left="10" top="488" width="95" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF"/>
-              <Edit id="edt_employ_ins_num" taborder="52" left="110" top="488" width="180" height="24" maxlength="30" cssclass="font_WF"/>
-              <Static id="sta_remark" taborder="53" text="비고" left="10" top="516" width="95" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF"/>
-              <TextArea id="txa_remark" taborder="54" left="110" top="516" width="460" bottom="14" maxlength="4000" lengthunit="utf8" wordWrap="char" scrollbartype="auto" cssclass="font_WF"/>
+              <GroupBox id="grb_base" taborder="0" text="기본 정보" left="4" top="4" right="4" height="160"/>
+              <GroupBox id="grb_reg" taborder="1" text="등록 정보" left="4" top="168" right="4" height="132"/>
+              <GroupBox id="grb_tel" taborder="2" text="연락처" left="4" top="304" right="4" height="104"/>
+              <GroupBox id="grb_ins" taborder="3" text="4대보험" left="4" top="412" right="4" bottom="8"/>
+              <Static id="sta_corp_cd" taborder="4" text="*법인코드" left="14" top="24" width="95" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF"/>
+              <Edit id="edt_corp_cd" taborder="5" left="114" top="24" width="210" height="24" maxlength="30" cssclass="font_WF"/>
+              <Static id="sta_start_date" taborder="6" text="*유효시작일" left="334" top="24" width="105" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF"/>
+              <Calendar id="cal_start_date" taborder="7" left="444" top="24" right="14" height="24" dateformat="yyyy-MM-dd" editformat="yyyy-MM-dd" cssclass="font_WF"/>
+              <Static id="sta_corp_nm_s" taborder="8" text="*법인명(약칭)" left="14" top="52" width="95" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF"/>
+              <Edit id="edt_corp_nm_s" taborder="9" left="114" top="52" width="210" height="24" maxlength="100" cssclass="font_WF"/>
+              <Static id="sta_end_date" taborder="10" text="유효종료일" left="334" top="52" width="105" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF"/>
+              <Calendar id="cal_end_date" taborder="11" left="444" top="52" right="14" height="24" dateformat="yyyy-MM-dd" editformat="yyyy-MM-dd" cssclass="font_WF"/>
+              <Static id="sta_corp_nm" taborder="12" text="*법인명(전칭)" left="14" top="80" width="95" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF"/>
+              <Edit id="edt_corp_nm" taborder="13" left="114" top="80" right="14" height="24" maxlength="200" cssclass="font_WF"/>
+              <Static id="sta_corp_trade_nm" taborder="14" text="법인명(상호)" left="14" top="108" width="95" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF"/>
+              <Edit id="edt_corp_trade_nm" taborder="15" left="114" top="108" right="14" height="24" maxlength="200" cssclass="font_WF"/>
+              <Static id="sta_corp_nm_eng" taborder="16" text="법인명(영문)" left="14" top="136" width="95" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF"/>
+              <Edit id="edt_corp_nm_eng" taborder="17" left="114" top="136" right="14" height="24" maxlength="200" cssclass="font_WF"/>
+              <Static id="sta_corp_reg_num" taborder="18" text="*법인등록번호" left="14" top="188" width="95" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF"/>
+              <MaskEdit id="msk_corp_reg_num" taborder="19" left="114" top="188" width="210" height="24" type="string" format="######-#######" clipmode="excludespace" textAlign="left" cssclass="font_WF"/>
+              <Static id="sta_biz_reg_num" taborder="20" text="*사업자번호" left="334" top="188" width="105" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF"/>
+              <MaskEdit id="msk_biz_reg_num" taborder="21" left="444" top="188" right="14" height="24" type="string" format="###-##-#####" clipmode="excludespace" textAlign="left" cssclass="font_WF"/>
+              <Static id="sta_establishment_date" taborder="22" text="*설립일자" left="14" top="216" width="95" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF"/>
+              <Calendar id="cal_establishment_date" taborder="23" left="114" top="216" width="210" height="24" dateformat="yyyy-MM-dd" editformat="yyyy-MM-dd" cssclass="font_WF"/>
+              <Static id="sta_hometax_id" taborder="24" text="홈택스 ID" left="334" top="216" width="105" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF"/>
+              <Edit id="edt_hometax_id" taborder="25" left="444" top="216" right="14" height="24" maxlength="50" cssclass="font_WF"/>
+              <Static id="sta_ceo_nm1" taborder="26" text="*대표자명1" left="14" top="244" width="95" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF"/>
+              <Edit id="edt_ceo_nm1" taborder="27" left="114" top="244" width="210" height="24" maxlength="50" cssclass="font_WF"/>
+              <Static id="sta_ceo_ni1" taborder="28" text="*대표자 주민번호1" left="334" top="244" width="105" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF"/>
+              <MaskEdit id="msk_ceo_ni1" taborder="29" left="444" top="244" right="14" height="24" type="string" format="@@@@@@-@@@@@@@" clipmode="excludespace" textAlign="left" cssclass="font_WF"/>
+              <Static id="sta_ceo_nm2" taborder="30" text="대표자명2" left="14" top="272" width="95" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF"/>
+              <Edit id="edt_ceo_nm2" taborder="31" left="114" top="272" width="210" height="24" maxlength="50" cssclass="font_WF"/>
+              <Static id="sta_ceo_ni2" taborder="32" text="대표자 주민번호2" left="334" top="272" width="105" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF"/>
+              <MaskEdit id="msk_ceo_ni2" taborder="33" left="444" top="272" right="14" height="24" type="string" format="@@@@@@-@@@@@@@" clipmode="excludespace" textAlign="left" cssclass="font_WF"/>
+              <Static id="sta_tel_num" taborder="34" text="전화번호" left="14" top="324" width="95" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF"/>
+              <MaskEdit id="msk_tel_num" taborder="35" left="114" top="324" width="210" height="24" type="string" format="###-####-####" clipmode="excludespace" textAlign="left" cssclass="font_WF" onchanged="fn_tel_onchanged"/>
+              <Static id="sta_fax_num" taborder="36" text="팩스번호" left="334" top="324" width="105" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF"/>
+              <MaskEdit id="msk_fax_num" taborder="37" left="444" top="324" right="14" height="24" type="string" format="###-####-####" clipmode="excludespace" textAlign="left" cssclass="font_WF" onchanged="fn_tel_onchanged"/>
+              <Static id="sta_addr1" taborder="38" text="주소" left="14" top="352" width="95" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF"/>
+              <Edit id="edt_zip_cd" taborder="39" left="114" top="352" width="70" height="24" maxlength="10" cssclass="font_WF" displaynulltext="우편번호"/>
+              <Edit id="edt_addr1" taborder="40" left="188" top="352" right="14" height="24" maxlength="300" cssclass="font_WF"/>
+              <Static id="sta_addr2" taborder="41" text="상세주소" left="14" top="380" width="95" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF"/>
+              <Edit id="edt_addr2" taborder="42" left="114" top="380" right="14" height="24" maxlength="300" cssclass="font_WF"/>
+              <Static id="sta_tax_office_cd" taborder="43" text="*관할세무서" left="14" top="432" width="95" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF"/>
+              <Combo id="cbo_tax_office_cd" taborder="44" left="114" top="432" width="210" height="24" innerdataset="ds_cbo_tax_office_cd" codecolumn="CODE" datacolumn="CODE_NM" cssclass="font_WF" text=""/>
+              <Static id="sta_region_cd" taborder="45" text="지역" left="334" top="432" width="105" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF"/>
+              <Combo id="cbo_region_cd" taborder="46" left="444" top="432" right="14" height="24" innerdataset="ds_cbo_region_cd" codecolumn="CODE" datacolumn="CODE_NM" cssclass="font_WF" text=""/>
+              <Static id="sta_health_ins_num" taborder="47" text="*건강보험" left="14" top="460" width="95" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF"/>
+              <Edit id="edt_health_ins_num" taborder="48" left="114" top="460" width="210" height="24" maxlength="30" cssclass="font_WF"/>
+              <Static id="sta_pension_num" taborder="49" text="*국민연금" left="334" top="460" width="105" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF"/>
+              <Edit id="edt_pension_num" taborder="50" left="444" top="460" right="14" height="24" maxlength="30" cssclass="font_WF"/>
+              <Static id="sta_employ_ins_num" taborder="51" text="*고용보험" left="14" top="488" width="95" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF"/>
+              <Edit id="edt_employ_ins_num" taborder="52" left="114" top="488" width="210" height="24" maxlength="30" cssclass="font_WF"/>
+              <Static id="sta_remark" taborder="53" text="비고" left="14" top="516" width="95" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF"/>
+              <TextArea id="txa_remark" taborder="54" left="114" top="516" right="14" bottom="14" maxlength="4000" lengthunit="utf8" wordWrap="char" scrollbartype="auto" cssclass="font_WF"/>
             </Layout>
           </Layouts>
         </Div>
@@ -162,6 +162,7 @@
  * 2026-12-02        Built1            상세 화면 정리 : 영역별 그룹박스, 번호 항목 MaskEdit(법인 · 사업자 · 주민 · 전화 · 팩스, 숫자만 저장),
  *                                     넓은 입력란 오른쪽 끝을 유효종료일에 맞춤, 세로 스크롤 제거(비고 TextArea 스크롤), 엑셀다운로드 버튼 제거
  * 2026-12-02        Built1            화면 크기 1007 × 720 → 1080 × 705 (1280 × 960 기준 work 영역)
+ * 2026-12-10        Built1            법인 상세 좌우 여백 균등 : 그룹박스 · 오른쪽 열 입력란 · 넓은 입력란을 오른쪽 기준(right)으로 늘림, 왼쪽 열 입력란 180 → 210
  ***************************************************************************************/
 
 
