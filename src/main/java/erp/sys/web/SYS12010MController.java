@@ -27,6 +27,7 @@ import erp.core.util.MessageFinder;
  * 수정일자      수정자    수정내용
  * ----------  --------  ---------------------------------------------
  * 2026.11.30  Built1    최초 생성
+ * 2026.12.09  Built1    실행 로그(로그 상세) 조회 selectLogDetailList
  * </pre>
  */
 @Controller
@@ -57,6 +58,26 @@ public class SYS12010MController {
         NexacroResult result = new NexacroResult();
 
         commonService.select(result, PROGRAM_ID, inSearch, "selectLogList");
+
+        return result;
+    }
+
+    /**
+     * 실행 로그 (선택한 로그의 상세 : sys_log_detail + sys_log_detail_bak)
+     * @param inSearch 조회조건 (LOG_ID)
+     * @return outSelectLogDetailList
+     */
+    @RequestMapping(value = "selectLogDetailList.do")
+    public NexacroResult selectLogDetailList(@ParamDataSet(name = "inSearch") Map<String, Object> inSearch) throws Exception {
+
+        Object oLogId = inSearch == null ? null : inSearch.get("LOG_ID");
+        if (oLogId == null || String.valueOf(oLogId).trim().isEmpty()) {
+            throw new IllegalArgumentException(MessageFinder.getMessage("JM-ALT-10540"));   // 로그를 선택한 뒤 조회해 주세요.
+        }
+
+        NexacroResult result = new NexacroResult();
+
+        commonService.select(result, PROGRAM_ID, inSearch, "selectLogDetailList");
 
         return result;
     }

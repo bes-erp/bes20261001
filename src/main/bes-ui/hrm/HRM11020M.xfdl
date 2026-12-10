@@ -1,0 +1,795 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<FDL version="2.1">
+  <Form id="HRM11020M" width="1080" height="705" titletext="사업장등록" onload="fn_init">
+    <Layouts>
+      <Layout height="705" mobileorientation="landscape" width="1080">
+        <Static id="sta_margin_left" taborder="0" text="10" left="0" top="0" width="10" height="705" background="aqua" textAlign="center" visible="false"/>
+        <Static id="sta_margin_top" taborder="1" text="10" left="0" top="0" width="1080" height="10" background="aqua" textAlign="center" visible="false"/>
+        <Static id="sta_margin_right" taborder="2" text="10" left="1070" top="0" width="10" height="705" background="aqua" textAlign="center" visible="false"/>
+        <Static id="sta_margin_bottom" taborder="3" text="10" left="0" top="695" width="1080" height="10" background="aqua" textAlign="center" visible="false"/>
+        <Div id="div_com" taborder="4" text="28" left="10" top="sta_margin_top:0" height="28" right="10">
+          <Layouts>
+            <Layout>
+              <Static id="sta_title" taborder="0" text="사업장등록" left="29" top="2" width="229" height="24" cssclass="font_WF_title" fittocontents="width"/>
+              <Button id="btn_pageTitle" taborder="1" left="0" top="2" width="24" height="24" onclick="nfn_searchOpen_onclick" cssclass="btn_WF_pageTitle"/>
+              <Button id="btn_delete" taborder="4" text="삭제" top="2" height="24" right="4" width="68" onclick="fn_delete" tooltiptext="삭제" cssclass="btn_WF_delete"/>
+              <Button id="btn_save" taborder="3" text="저장" top="2" height="24" right="btn_delete:2" width="68" onclick="fn_save" tooltiptext="저장" cssclass="btn_WF_save"/>
+              <Button id="btn_new" taborder="2" text="신규" top="2" height="24" right="btn_save:2" width="68" onclick="fn_new" tooltiptext="신규" cssclass="btn_WF_new"/>
+            </Layout>
+          </Layouts>
+        </Div>
+        <Div id="div_search" taborder="5" left="10" top="div_com:5" height="46" background="#EEF2F9" right="10" formscrolltype="none" formscrollbartype="none" text="" border="1px solid #D5DEEA">
+          <Layouts>
+            <Layout>
+              <Static id="sta_marginTop" taborder="9" text="11" background="aqua" textAlign="center" visible="false" height="11" left="0" top="0" right="0"/>
+              <Static id="sta_marginBottom" taborder="10" text="11" background="aqua" textAlign="center" visible="false" left="0" right="0" height="11" top="35"/>
+              <Static id="sta_margin_left" taborder="11" text="10" left="0" top="0" width="10" background="aqua" textAlign="center" visible="false" bottom="0"/>
+              <Static id="sta_corp_cd" taborder="0" text="법인" left="sta_margin_left:0" top="11" width="100" height="24" verticalAlign="middle" textAlign="right" cssclass="font_WF"/>
+              <Combo id="cbo_corp_cd" taborder="1" left="sta_corp_cd:5" top="sta_marginTop:0" width="140" bottom="sta_marginBottom:0" innerdataset="ds_cbo_corp_s" codecolumn="CODE" datacolumn="CODE_NM" cssclass="font_WF" text=""/>
+              <Static id="sta_biz_txt" taborder="2" text="사업장" left="cbo_corp_cd:10" top="11" width="80" height="24" verticalAlign="middle" textAlign="right" cssclass="font_WF"/>
+              <Edit id="edt_biz_txt" taborder="3" left="sta_biz_txt:5" top="sta_marginTop:0" width="160" bottom="sta_marginBottom:0" maxlength="200" cssclass="font_WF" onkeyup="fn_search_onkeyup" displaynulltext="코드 또는 사업장명"/>
+              <Static id="sta_use_yn" taborder="4" text="유효여부" left="edt_biz_txt:10" top="11" width="80" height="24" verticalAlign="middle" textAlign="right" cssclass="font_WF"/>
+              <Combo id="cbo_use_yn" taborder="5" left="sta_use_yn:5" top="sta_marginTop:0" width="110" bottom="sta_marginBottom:0" innerdataset="ds_cbo_use_yn" codecolumn="CODE" datacolumn="CODE_NM" cssclass="font_WF" text=""/>
+              <Button id="btn_searchClear" taborder="7" text="초기화" top="11" height="24" width="68" right="4" tooltiptext="초기화" onclick="fn_searchClear" cssclass="btn_WF_searchClear"/>
+              <Button id="btn_search" taborder="6" text="조회" top="11" height="24" width="68" right="btn_searchClear:2" tooltiptext="조회" onclick="fn_search" cssclass="btn_WF_search"/>
+            </Layout>
+          </Layouts>
+        </Div>
+        <Div id="div_title" taborder="6" text="32" left="10" top="div_search:5" height="32" width="380">
+          <Layouts>
+            <Layout>
+              <Button id="btn_gridTitle" taborder="0" left="0" top="4" width="24" height="24" cssclass="btn_WF_gridTitle"/>
+              <Static id="sta_gridTitle" taborder="1" text="사업장 목록" left="btn_gridTitle:5" top="4" width="80" height="24" cssclass="font_WF_listTitle" fittocontents="width" verticalAlign="middle"/>
+              <Static id="sta_titleCnt" taborder="2" text="| 0건" left="sta_gridTitle:4" top="4" width="40" height="24" cssclass="font_WF_titleCnt" fittocontents="width" verticalAlign="middle"/>
+            </Layout>
+          </Layouts>
+        </Div>
+        <Grid id="grd_biz" taborder="7" left="10" top="div_title:0" width="380" bottom="10" binddataset="ds_biz" selecttype="row" autoenter="none" autofittype="col" cssclass="font_WF_grid">
+          <Formats>
+            <Format id="default">
+              <Columns>
+                <Column size="36"/>
+                <Column size="64"/>
+                <Column size="72"/>
+                <Column size="160"/>
+                <Column size="44"/>
+              </Columns>
+              <Rows>
+                <Row size="28" band="head"/>
+                <Row size="28"/>
+              </Rows>
+              <Band id="head">
+                <Cell text="No"/>
+                <Cell col="1" text="법인"/>
+                <Cell col="2" text="사업장코드"/>
+                <Cell col="3" text="사업장명"/>
+                <Cell col="4" text="본점"/>
+              </Band>
+              <Band id="body">
+                <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNewNo' : ''" text="expr:currow+1" edittype="none" textAlign="center"/>
+                <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="1" text="bind:CORP_NM_S" edittype="none" textAlign="center"/>
+                <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="2" text="bind:BIZ_PLACE_CD" edittype="none" textAlign="center"/>
+                <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="3" text="bind:BIZ_PLACE_NM" edittype="none" textAlign="left"/>
+                <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="4" text="expr:HEAD_OFFICE_YN == 'Y' ? '본점' : ''" edittype="none" textAlign="center"/>
+              </Band>
+            </Format>
+          </Formats>
+        </Grid>
+        <Div id="div_titleEdit" taborder="8" text="32" left="grd_biz:10" top="div_search:5" height="32" right="10">
+          <Layouts>
+            <Layout>
+              <Button id="btn_gridTitle" taborder="0" left="0" top="4" width="24" height="24" cssclass="btn_WF_gridTitle"/>
+              <Static id="sta_gridTitle" taborder="1" text="사업장 상세" left="btn_gridTitle:5" top="4" width="80" height="24" cssclass="font_WF_listTitle" fittocontents="width" verticalAlign="middle"/>
+              <Static id="sta_selBiz" taborder="2" text="" left="sta_gridTitle:8" top="4" width="200" height="24" cssclass="font_WF_titleCnt" fittocontents="width" verticalAlign="middle"/>
+              <Button id="btn_copyCorp" taborder="3" text="법인정보 가져오기" top="4" height="24" right="4" width="120" onclick="fn_copyCorp" tooltiptext="선택한 법인의 사업자번호 · 대표자 · 주소 · 4대보험 등을 빈 칸에만 채움" cssclass="btn_WF_process"/>
+            </Layout>
+          </Layouts>
+        </Div>
+        <Div id="div_edit" taborder="9" left="grd_biz:10" top="div_titleEdit:0" right="10" bottom="10" formscrolltype="none" formscrollbartype="none" text="" border="1px solid #D5DEEA">
+          <Layouts>
+            <Layout>
+              <GroupBox id="grb_base" taborder="0" text="기본 정보" left="4" top="4" right="4" height="160"/>
+              <GroupBox id="grb_reg" taborder="1" text="사업자 정보" left="4" top="168" right="4" height="132"/>
+              <GroupBox id="grb_tel" taborder="2" text="연락처" left="4" top="304" right="4" height="104"/>
+              <GroupBox id="grb_ins" taborder="3" text="4대보험" left="4" top="412" right="4" bottom="8"/>
+              <Static id="sta_corp_cd" taborder="4" text="*법인" left="14" top="24" width="95" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF"/>
+              <Combo id="cbo_corp_cd" taborder="5" left="114" width="210" top="24" height="24" innerdataset="ds_cbo_corp" codecolumn="CODE" datacolumn="CODE_NM" text="" cssclass="font_WF"/>
+              <Static id="sta_start_date" taborder="6" text="*유효시작일" left="334" top="24" width="105" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF"/>
+              <Calendar id="cal_start_date" taborder="7" left="444" right="14" top="24" height="24" dateformat="yyyy-MM-dd" editformat="yyyy-MM-dd" cssclass="font_WF"/>
+              <Static id="sta_biz_place_cd" taborder="8" text="*사업장코드" left="14" top="52" width="95" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF"/>
+              <Edit id="edt_biz_place_cd" taborder="9" left="114" width="210" top="52" height="24" maxlength="30" cssclass="font_WF"/>
+              <Static id="sta_end_date" taborder="10" text="유효종료일" left="334" top="52" width="105" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF"/>
+              <Calendar id="cal_end_date" taborder="11" left="444" right="14" top="52" height="24" dateformat="yyyy-MM-dd" editformat="yyyy-MM-dd" cssclass="font_WF"/>
+              <Static id="sta_biz_place_nm" taborder="12" text="*사업장명" left="14" top="80" width="95" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF"/>
+              <Edit id="edt_biz_place_nm" taborder="13" left="114" right="14" top="80" height="24" maxlength="200" cssclass="font_WF"/>
+              <Static id="sta_biz_place_nm_eng" taborder="14" text="사업장명(영문)" left="14" top="108" width="95" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF"/>
+              <Edit id="edt_biz_place_nm_eng" taborder="15" left="114" right="14" top="108" height="24" maxlength="200" cssclass="font_WF"/>
+              <Static id="sta_head_office_yn" taborder="16" text="본점여부" left="14" top="136" width="95" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF"/>
+              <CheckBox id="chk_head_office_yn" taborder="17" text="본점 (법인당 1개)" left="114" top="136" width="210" height="24" truevalue="Y" falsevalue="N" cssclass="font_WF"/>
+              <Static id="sta_sort_order" taborder="18" text="정렬순서" left="334" top="136" width="105" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF"/>
+              <Edit id="edt_sort_order" taborder="19" left="444" right="14" top="136" height="24" maxlength="6" inputtype="digit" textAlign="right" cssclass="font_WF"/>
+              <Static id="sta_biz_reg_num" taborder="20" text="*사업자번호" left="14" top="188" width="95" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF"/>
+              <MaskEdit id="msk_biz_reg_num" taborder="21" left="114" width="210" top="188" height="24" type="string" format="###-##-#####" clipmode="excludespace" textAlign="left" cssclass="font_WF"/>
+              <Static id="sta_ceo_nm" taborder="22" text="대표자명" left="334" top="188" width="105" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF"/>
+              <Edit id="edt_ceo_nm" taborder="23" left="444" right="14" top="188" height="24" maxlength="50" cssclass="font_WF"/>
+              <Static id="sta_open_date" taborder="24" text="개업일자" left="14" top="216" width="95" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF"/>
+              <Calendar id="cal_open_date" taborder="25" left="114" width="210" top="216" height="24" dateformat="yyyy-MM-dd" editformat="yyyy-MM-dd" cssclass="font_WF"/>
+              <Static id="sta_tax_office_cd" taborder="26" text="*관할세무서" left="334" top="216" width="105" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF"/>
+              <Combo id="cbo_tax_office_cd" taborder="27" left="444" right="14" top="216" height="24" innerdataset="ds_cbo_tax_office_cd" codecolumn="CODE" datacolumn="CODE_NM" text="" cssclass="font_WF"/>
+              <Static id="sta_biz_type" taborder="28" text="업태" left="14" top="244" width="95" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF"/>
+              <Edit id="edt_biz_type" taborder="29" left="114" width="210" top="244" height="24" maxlength="100" cssclass="font_WF"/>
+              <Static id="sta_region_cd" taborder="30" text="지역" left="334" top="244" width="105" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF"/>
+              <Combo id="cbo_region_cd" taborder="31" left="444" right="14" top="244" height="24" innerdataset="ds_cbo_region_cd" codecolumn="CODE" datacolumn="CODE_NM" text="" cssclass="font_WF"/>
+              <Static id="sta_biz_item" taborder="32" text="종목" left="14" top="272" width="95" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF"/>
+              <Edit id="edt_biz_item" taborder="33" left="114" right="14" top="272" height="24" maxlength="200" cssclass="font_WF"/>
+              <Static id="sta_tel_num" taborder="34" text="전화번호" left="14" top="324" width="95" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF"/>
+              <MaskEdit id="msk_tel_num" taborder="35" left="114" width="210" top="324" height="24" type="string" format="###-####-####" clipmode="excludespace" textAlign="left" onchanged="fn_tel_onchanged" cssclass="font_WF"/>
+              <Static id="sta_fax_num" taborder="36" text="팩스번호" left="334" top="324" width="105" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF"/>
+              <MaskEdit id="msk_fax_num" taborder="37" left="444" right="14" top="324" height="24" type="string" format="###-####-####" clipmode="excludespace" textAlign="left" onchanged="fn_tel_onchanged" cssclass="font_WF"/>
+              <Static id="sta_addr1" taborder="38" text="주소" left="14" top="352" width="95" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF"/>
+              <Edit id="edt_zip_cd" taborder="39" left="114" top="352" width="70" height="24" maxlength="10" cssclass="font_WF" displaynulltext="우편번호"/>
+              <Edit id="edt_addr1" taborder="40" left="188" top="352" right="14" height="24" maxlength="300" cssclass="font_WF"/>
+              <Static id="sta_addr2" taborder="41" text="상세주소" left="14" top="380" width="95" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF"/>
+              <Edit id="edt_addr2" taborder="42" left="114" right="14" top="380" height="24" maxlength="300" cssclass="font_WF"/>
+              <Static id="sta_health_ins_num" taborder="43" text="건강보험" left="14" top="432" width="95" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF"/>
+              <Edit id="edt_health_ins_num" taborder="44" left="114" width="210" top="432" height="24" maxlength="30" cssclass="font_WF"/>
+              <Static id="sta_pension_num" taborder="45" text="국민연금" left="334" top="432" width="105" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF"/>
+              <Edit id="edt_pension_num" taborder="46" left="444" right="14" top="432" height="24" maxlength="30" cssclass="font_WF"/>
+              <Static id="sta_employ_ins_num" taborder="47" text="고용보험" left="14" top="460" width="95" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF"/>
+              <Edit id="edt_employ_ins_num" taborder="48" left="114" width="210" top="460" height="24" maxlength="30" cssclass="font_WF"/>
+              <Static id="sta_industrial_ins_num" taborder="49" text="산재보험" left="334" top="460" width="105" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF"/>
+              <Edit id="edt_industrial_ins_num" taborder="50" left="444" right="14" top="460" height="24" maxlength="30" cssclass="font_WF"/>
+              <Static id="sta_remark" taborder="51" text="비고" left="14" top="488" width="95" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF"/>
+              <TextArea id="txa_remark" taborder="52" left="114" top="488" right="14" bottom="14" maxlength="4000" lengthunit="utf8" wordWrap="char" scrollbartype="auto" cssclass="font_WF"/>
+            </Layout>
+          </Layouts>
+        </Div>
+      </Layout>
+    </Layouts>
+    <Script type="xscript5.1"><![CDATA[/***************************************************************************************
+ * 프로젝트        : Built1 Enterprise System 구축 프로젝트
+ * 업무구분        : 인사관리
+ * 파일명          : HRM11020M.xfdl
+ * 작성자          : Built1
+ * 작성일          : 2026-12-10
+ *
+ * 화면            : 사업장등록
+ * 설명            : 사업장정보(bhrm.hrm_biz_place) 목록 조회 및 상세 등록 · 수정 · 삭제
+ *                   - 법인(hrm_corp) 아래 사업장 (본점 · 지점 · 공장 등), 사업장코드는 법인 안에서 유일
+ *                   - 왼쪽 사업장 목록 선택 → 오른쪽 상세 (기본 정보 · 사업자 정보 · 연락처 · 4대보험)
+ *                   - 본점은 법인당 1개 (화면 · 서버 확인)
+ *                   - [법인정보 가져오기] : 선택한 법인의 사업자번호 · 대표자 · 연락처 · 주소 · 세무서 · 4대보험을 빈 칸에만 채움
+ *---------------------------------------------------------------------------------------
+ * 변경일            변경자            변경내역
+ *---------------------------------------------------------------------------------------
+ * 2026-12-10        Built1            최초작성 (법인등록 HRM11010M 화면 구성 기준)
+ ***************************************************************************************/
+
+
+/***************************************************************************************
+ * 1. 폼 변수
+ ***************************************************************************************/
+
+// 서버 URL 접두어 : [업무구분ID]/[프로그램ID]/ (HRM11020MController)
+this.fv_svcUrl  = "svcUrl::hrm/HRM11020M/";
+
+// 저장 · 삭제 후 재조회 시 다시 선택할 사업장 (법인코드 + "|" + 사업장코드)
+this.fv_keepBiz = "";
+
+// 필수 항목 : [컬럼, 상세 컴포넌트 ID, 항목명]
+this.fv_required = [
+     ["CORP_CD"      , "cbo_corp_cd"      , "법인"]
+    ,["START_DATE"   , "cal_start_date"   , "유효시작일"]
+    ,["BIZ_PLACE_CD" , "edt_biz_place_cd" , "사업장코드"]
+    ,["BIZ_PLACE_NM" , "edt_biz_place_nm" , "사업장명"]
+    ,["BIZ_REG_NUM"  , "msk_biz_reg_num"  , "사업자번호"]
+    ,["TAX_OFFICE_CD", "cbo_tax_office_cd", "관할세무서"]
+];
+
+// [법인정보 가져오기] 대상 : [사업장 컬럼, 법인 콤보 Dataset 컬럼]
+this.fv_copyCols = [
+     ["BIZ_REG_NUM"   , "BIZ_REG_NUM"]
+    ,["CEO_NM"        , "CEO_NM"]
+    ,["OPEN_DATE"     , "OPEN_DATE"]
+    ,["TEL_NUM"       , "TEL_NUM"]
+    ,["FAX_NUM"       , "FAX_NUM"]
+    ,["ZIP_CD"        , "ZIP_CD"]
+    ,["ADDR1"         , "ADDR1"]
+    ,["ADDR2"         , "ADDR2"]
+    ,["TAX_OFFICE_CD" , "TAX_OFFICE_CD"]
+    ,["REGION_CD"     , "REGION_CD"]
+    ,["HEALTH_INS_NUM", "HEALTH_INS_NUM"]
+    ,["PENSION_NUM"   , "PENSION_NUM"]
+    ,["EMPLOY_INS_NUM", "EMPLOY_INS_NUM"]
+];
+
+
+/***************************************************************************************
+ * 2. 폼 오픈
+ ***************************************************************************************/
+/**
+ * @description  화면 초기화
+ *               - 공통코드 조회 (유효여부 : 전체 포함, 관할세무서 · 지역 : 선택 포함)
+ *               - 법인 콤보 조회 (selectInit) → 콜백에서 로그인 사용자 회사로 기본 선택 후 조회
+ * @event        Form : onload
+ */
+this.fn_init = function(obj:Form, e:nexacro.LoadEventInfo)
+{
+    // 화면 제목 옆 프로그램ID 표시
+    this.gfn_showProgramId(this);
+
+    // 공통코드
+    this.gfn_getCode(this, "ds_cbo_use_yn"       , "YN_CD"        , "", "Y");   // 유효여부 (전체 포함)
+    this.gfn_getCode(this, "ds_cbo_tax_office_cd", "TAX_OFFICE_CD", "", "S");   // 관할세무서 (선택 포함)
+    this.gfn_getCode(this, "ds_cbo_region_cd"    , "REGION_CD"    , "", "S");   // 지역 (선택 포함)
+
+    // 초기화
+    this.div_search.form.edt_biz_txt.set_value("");
+    this.gfn_setRowCount(this.ds_biz, this.div_title.form.sta_titleCnt);
+    this.fn_setEdit();
+
+    // 필수항목 * 붉은색 표기 (div_edit 안 라벨 포함)
+    this.gfn_essential(this);
+
+    // 법인 콤보
+    this.gfn_transaction("selectInit", this.fv_svcUrl + "selectInit.do", "", "ds_cbo_corp=outSelectCorpList", "", "fn_callBack");
+};
+
+
+/***************************************************************************************
+ * 3. 공통 버튼
+ ***************************************************************************************/
+/**
+ * @description  조회 : 저장하지 않은 변경사항이 있으면 확인 후 조회
+ * @event        div_search.btn_search : onclick
+ */
+this.fn_search = function(obj, e)
+{
+    if (this.gfn_dataSetChange(this.ds_biz))
+    {
+        this.gfn_msgConfirm("NM-CNF-10020", "저장하지 않은 변경사항이 있습니다. 다시 조회하시겠습니까?", function() { this.fn_searchBiz(); });
+        return;
+    }
+    this.fn_searchBiz();
+};
+
+
+/**
+ * @description  조회초기화 : 법인은 로그인 사용자 회사로 되돌림
+ * @event        div_search.btn_searchClear : onclick
+ */
+this.fn_searchClear = function(obj, e)
+{
+    this.gfn_searchClear(this.div_search);
+    this.div_search.form.cbo_corp_cd.set_value(this.fn_myCorp());
+};
+
+
+/**
+ * @description  신규 : 목록 끝에 새 사업장 행 추가, 사업장코드 입력으로 이동
+ *               - 법인 : 조회조건 법인 (전체면 로그인 사용자 회사, 없으면 첫 번째 법인)
+ *               - 유효시작일 오늘, 본점 N, 정렬순서 = 같은 법인 최대값 + 10
+ * @event        div_com.btn_new : onclick
+ */
+this.fn_new = function(obj, e)
+{
+    var sCorp = this.div_search.form.cbo_corp_cd.value;
+    if (this.gfn_isNull(sCorp)) sCorp = this.fn_myCorp();
+    if (this.gfn_isNull(sCorp))
+    {
+        this.gfn_msgBox("NM-ALT-10010", ["법인"]);   // {1} 항목은 필수입니다. (등록된 법인 없음)
+        return;
+    }
+
+    var nMax = 0;
+    for (var i = 0; i < this.ds_biz.rowcount; i++)
+    {
+        if (this.ds_biz.getColumn(i, "CORP_CD") != sCorp) continue;
+        var n = parseInt(this.ds_biz.getColumn(i, "SORT_ORDER"), 10);
+        if (!isNaN(n) && n > nMax) nMax = n;
+    }
+
+    var nRow = this.ds_biz.addRow();
+
+    this.ds_biz.setColumn(nRow, "CORP_CD"       , sCorp);
+    this.ds_biz.setColumn(nRow, "CORP_NM_S"     , this.fn_corpName(sCorp));
+    this.ds_biz.setColumn(nRow, "HEAD_OFFICE_YN", "N");
+    this.ds_biz.setColumn(nRow, "START_DATE"    , this.fn_today());
+    this.ds_biz.setColumn(nRow, "SORT_ORDER"    , nMax + 10);
+    this.ds_biz.set_rowposition(nRow);
+
+    this.gfn_setRowCount(this.ds_biz, this.div_title.form.sta_titleCnt);
+    this.fn_setEdit();
+    this.div_edit.form.edt_biz_place_cd.setFocus();
+};
+
+
+/**
+ * @description  저장 : 변경 데이터 · 필수 항목 · 중복 · 형식 · 유효기간 · 본점 확인 후 저장
+ * @event        div_com.btn_save : onclick
+ */
+this.fn_save = function(obj, e)
+{
+    if (!this.gfn_checkSaveData(this.ds_biz)) return;   // 변경 데이터 없으면 NM-ALT-10020
+    if (!this.fn_validate()) return;
+
+    this.fn_saveBiz();
+};
+
+
+/**
+ * @description  삭제 : 선택한 사업장 삭제
+ *               - 저장 전 신규 행은 바로 제거, 저장된 사업장은 확인(NM-CNF-10000) 후 삭제 저장
+ * @event        div_com.btn_delete : onclick
+ */
+this.fn_delete = function(obj, e)
+{
+    var nRow = this.ds_biz.rowposition;
+    if (nRow < 0) return;
+
+    // 저장 전 신규 행
+    if (this.ds_biz.getRowType(nRow) == Dataset.ROWTYPE_INSERT)
+    {
+        this.ds_biz.deleteRow(nRow);
+        this.gfn_setRowCount(this.ds_biz, this.div_title.form.sta_titleCnt);
+        this.fn_setEdit();
+        return;
+    }
+
+    this.gfn_msgConfirm("NM-CNF-10000", "선택된 데이터를 삭제하시겠습니까?", function()
+    {
+        this.ds_biz.deleteRow(nRow);
+        this.fv_keepBiz = "";
+        this.fn_saveBiz();
+    });
+};
+
+
+/***************************************************************************************
+ * 4. 화면 버튼
+ ***************************************************************************************/
+/**
+ * @description  법인정보 가져오기 : 선택한 사업장의 법인 정보를 빈 칸에만 채움 (입력한 값은 그대로)
+ *               - 사업자번호 · 대표자(대표자명1) · 개업일자(설립일자) · 전화 · 팩스 · 주소 · 관할세무서 · 지역 · 건강 · 연금 · 고용보험
+ * @event        div_titleEdit.btn_copyCorp : onclick
+ */
+this.fn_copyCorp = function(obj, e)
+{
+    var nRow = this.ds_biz.rowposition;
+    if (nRow < 0) return;
+
+    var nCorp = this.ds_cbo_corp.findRow("CODE", this.ds_biz.getColumn(nRow, "CORP_CD"));
+    if (nCorp < 0) return;
+
+    for (var i = 0; i < this.fv_copyCols.length; i++)
+    {
+        var arr = this.fv_copyCols[i];
+        if (!this.gfn_isNull(this.ds_biz.getColumn(nRow, arr[0]))) continue;
+
+        var sVal = this.ds_cbo_corp.getColumn(nCorp, arr[1]);
+        if (!this.gfn_isNull(sVal)) this.ds_biz.setColumn(nRow, arr[0], sVal);
+    }
+
+    // 전화 · 팩스 번호 형식 다시 지정
+    this.fn_setTelFormat(this.div_edit.form.msk_tel_num);
+    this.fn_setTelFormat(this.div_edit.form.msk_fax_num);
+};
+
+
+/***************************************************************************************
+ * 5. 콜백
+ ***************************************************************************************/
+/**
+ * @description  트랜잭션 콜백
+ *               - selectInit         : 조회조건 법인 콤보(전체 포함) 만들고 로그인 사용자 회사 선택 후 조회
+ *               - selectBizPlaceList : 건수 갱신, 저장한 사업장 다시 선택
+ *               - saveBizPlace       : 저장 완료 안내 후 재조회
+ */
+this.fn_callBack = function(sSvcID, nErrCd, sErrMsg)
+{
+    if (nErrCd < 0)
+    {
+        this.gfn_msgBox("NM-ERR-10030", [sErrMsg]);   // 처리 중 오류가 발생했습니다. {1}
+        return;
+    }
+
+    switch (sSvcID)
+    {
+        case "selectInit":
+            this.ds_cbo_corp_s.clearData();
+            var nAll = this.ds_cbo_corp_s.addRow();
+            this.ds_cbo_corp_s.setColumn(nAll, "CODE"   , "");
+            this.ds_cbo_corp_s.setColumn(nAll, "CODE_NM", "전체");
+            for (var i = 0; i < this.ds_cbo_corp.rowcount; i++)
+            {
+                var nAdd = this.ds_cbo_corp_s.addRow();
+                this.ds_cbo_corp_s.setColumn(nAdd, "CODE"   , this.ds_cbo_corp.getColumn(i, "CODE"));
+                this.ds_cbo_corp_s.setColumn(nAdd, "CODE_NM", this.ds_cbo_corp.getColumn(i, "CODE_NM"));
+            }
+            this.div_search.form.cbo_corp_cd.set_value(this.fn_myCorp());
+            this.fn_searchBiz();
+            break;
+
+        case "selectBizPlaceList":
+            this.gfn_gridSearchAfter(this.grd_biz, this.div_title.form.sta_titleCnt);
+
+            if (!this.gfn_isNull(this.fv_keepBiz))
+            {
+                var arrKey = this.fv_keepBiz.split("|");
+                var nRow   = this.ds_biz.findRowExpr("CORP_CD == '" + arrKey[0] + "' && BIZ_PLACE_CD == '" + arrKey[1] + "'");
+                if (nRow >= 0) this.ds_biz.set_rowposition(nRow);
+                this.fv_keepBiz = "";
+            }
+            this.fn_setEdit();
+            break;
+
+        case "saveBizPlace":
+            this.gfn_msgBox("NM-ALT-10000");   // 정상적으로 저장 되었습니다.
+            this.fn_searchBiz();
+            break;
+    }
+};
+
+
+/***************************************************************************************
+ * 7. 기타 함수
+ ***************************************************************************************/
+/**
+ * @description  사업장 목록 조회 (변경 확인 없이)
+ */
+this.fn_searchBiz = function()
+{
+    var objForm = this.div_search.form;
+
+    this.ds_search.clearData();
+    var nRow = this.ds_search.addRow();
+    this.ds_search.setColumn(nRow, "CORP_CD", objForm.cbo_corp_cd.value);
+    this.ds_search.setColumn(nRow, "BIZ_TXT", objForm.edt_biz_txt.value);
+    this.ds_search.setColumn(nRow, "USE_YN" , objForm.cbo_use_yn.value);
+
+    this.gfn_transaction("selectBizPlaceList", this.fv_svcUrl + "selectBizPlaceList.do", "inSearch=ds_search", "ds_biz=outSelectBizPlaceList", "", "fn_callBack");
+};
+
+
+/**
+ * @description  사업장 저장 트랜잭션 (신규 · 수정 · 삭제 행)
+ */
+this.fn_saveBiz = function()
+{
+    var nRow = this.ds_biz.rowposition;
+    if (nRow >= 0 && this.gfn_isNull(this.fv_keepBiz))
+    {
+        this.fv_keepBiz = this.ds_biz.getColumn(nRow, "CORP_CD") + "|" + this.ds_biz.getColumn(nRow, "BIZ_PLACE_CD");
+    }
+
+    this.gfn_transaction("saveBizPlace", this.fv_svcUrl + "saveBizPlace.do", "inBizPlace=ds_biz:U", "", "", "fn_callBack");
+};
+
+
+/**
+ * @description  필수 항목 · 중복 · 형식 · 유효기간 · 본점 검증 (신규 · 수정 행)
+ *               - 누락 : NM-ALT-10010 ({1} 항목은 필수입니다.) 후 해당 행 선택 · 입력란 이동
+ *               - 사업장코드 중복 (같은 법인, 목록 안) : NM-ALT-10120 (중복된 {1}입니다. {2})
+ *               - 사업자번호 10자리 : NM-ALT-10280 ({1} 형식이 올바르지 않습니다. {2})
+ *               - 유효시작일 > 유효종료일 : NM-ALT-10170
+ *               - 본점 2개 이상 (같은 법인, 목록 안) : NM-ALT-10120
+ *               ※ 목록에 없는 사업장과의 중복 · 본점은 서버에서 다시 확인
+ * @return       {Boolean} true : 통과
+ */
+this.fn_validate = function()
+{
+    var objHead = {};   // 법인별 본점 사업장코드
+
+    for (var r = 0; r < this.ds_biz.rowcount; r++)
+    {
+        var nType = this.ds_biz.getRowType(r);
+        var sCorp = String(this.ds_biz.getColumn(r, "CORP_CD") || "");
+        var sCode = String(this.ds_biz.getColumn(r, "BIZ_PLACE_CD") || "").trim();
+
+        // 본점 (목록 전체 기준)
+        if (this.ds_biz.getColumn(r, "HEAD_OFFICE_YN") == "Y")
+        {
+            if (objHead[sCorp] != null)
+            {
+                this.ds_biz.set_rowposition(r);
+                this.gfn_msgBox("NM-ALT-10120", ["본점", this.fn_corpName(sCorp) + " : " + objHead[sCorp] + ", " + sCode]);   // 중복된 {1}입니다. {2}
+                this.div_edit.form.chk_head_office_yn.setFocus();
+                return false;
+            }
+            objHead[sCorp] = sCode;
+        }
+
+        if (nType != Dataset.ROWTYPE_INSERT && nType != Dataset.ROWTYPE_UPDATE) continue;
+
+        for (var i = 0; i < this.fv_required.length; i++)
+        {
+            var arr = this.fv_required[i];
+            if (!this.gfn_isNull(this.ds_biz.getColumn(r, arr[0]))) continue;
+
+            this.ds_biz.set_rowposition(r);
+            this.gfn_msgBox("NM-ALT-10010", [arr[2]]);   // {1} 항목은 필수입니다.
+            this.div_edit.form[arr[1]].setFocus();
+            return false;
+        }
+
+        // 사업장코드 중복 (신규 행 : 같은 법인의 다른 행과 비교)
+        if (nType == Dataset.ROWTYPE_INSERT)
+        {
+            for (var k = 0; k < this.ds_biz.rowcount; k++)
+            {
+                if (k == r || this.ds_biz.getColumn(k, "CORP_CD") != sCorp) continue;
+                if (String(this.ds_biz.getColumn(k, "BIZ_PLACE_CD") || "").trim() != sCode) continue;
+
+                this.ds_biz.set_rowposition(r);
+                this.gfn_msgBox("NM-ALT-10120", ["사업장코드", sCode]);   // 중복된 {1}입니다. {2}
+                this.div_edit.form.edt_biz_place_cd.setFocus();
+                return false;
+            }
+        }
+
+        // 사업자번호 형식
+        var sBizNo = String(this.ds_biz.getColumn(r, "BIZ_REG_NUM") || "");
+        if (!(/^[0-9\-]+$/.test(sBizNo) && sBizNo.replace(/-/g, "").length == 10))
+        {
+            this.ds_biz.set_rowposition(r);
+            this.gfn_msgBox("NM-ALT-10280", ["사업자번호", "[예시] 000-00-00000"]);   // {1} 형식이 올바르지 않습니다. {2}
+            this.div_edit.form.msk_biz_reg_num.setFocus();
+            return false;
+        }
+
+        var sStart = this.ds_biz.getColumn(r, "START_DATE");
+        var sEnd   = this.ds_biz.getColumn(r, "END_DATE");
+        if (!this.gfn_isNull(sEnd) && String(sStart) > String(sEnd))
+        {
+            this.ds_biz.set_rowposition(r);
+            this.gfn_msgBox("NM-ALT-10170");   // 시작일자가 종료일자보다 늦을 수 없습니다.
+            this.div_edit.form.cal_end_date.setFocus();
+            return false;
+        }
+    }
+    return true;
+};
+
+
+/**
+ * @description  상세 입력 영역 사용 여부 · 선택 사업장 표시
+ *               - 선택한 행이 없으면 비활성
+ *               - 법인 · 사업장코드는 신규 행에서만 입력 (저장 후 변경 불가)
+ */
+this.fn_setEdit = function()
+{
+    var nRow  = this.ds_biz.rowposition;
+    var bEdit = (nRow >= 0);
+    var bNew  = bEdit && this.ds_biz.getRowType(nRow) == Dataset.ROWTYPE_INSERT;
+
+    this.div_edit.set_enable(bEdit);
+    this.div_edit.form.cbo_corp_cd.set_readonly(!bNew);
+    this.div_edit.form.edt_biz_place_cd.set_readonly(!bNew);
+    this.div_com.form.btn_delete.set_enable(bEdit);
+    this.div_titleEdit.form.btn_copyCorp.set_enable(bEdit);
+
+    var sText = "";
+    if (bEdit)
+    {
+        sText = bNew ? "| 신규" : "| " + (this.ds_biz.getColumn(nRow, "CORP_NM_S") || "") + " · "
+                                      + (this.ds_biz.getColumn(nRow, "BIZ_PLACE_CD") || "") + " " + (this.ds_biz.getColumn(nRow, "BIZ_PLACE_NM") || "");
+    }
+    this.div_titleEdit.form.sta_selBiz.set_text(sText);
+
+    // 전화 · 팩스 번호 형식 (지역번호에 맞춤)
+    this.fn_setTelFormat(this.div_edit.form.msk_tel_num);
+    this.fn_setTelFormat(this.div_edit.form.msk_fax_num);
+};
+
+
+/**
+ * @description  전화 · 팩스 번호 마스크 형식 지정 (값은 숫자만 저장)
+ *               - 서울(02)    : 9자리 ##-###-####, 10자리 ##-####-####
+ *               - 그 밖의 번호 : 10자리 ###-###-####, 11자리 ###-####-#### (입력 전 기본)
+ * @param        {MaskEdit} objMsk : 대상 MaskEdit
+ */
+this.fn_setTelFormat = function(objMsk)
+{
+    var sNum = String(objMsk.value || "").replace(/[^0-9]/g, "");
+    var sFmt = "###-####-####";
+
+    if (sNum.indexOf("02") == 0) sFmt = (sNum.length <= 9) ? "##-###-####" : "##-####-####";
+    else if (sNum.length == 10)  sFmt = "###-###-####";
+
+    if (objMsk.format != sFmt) objMsk.set_format(sFmt);
+};
+
+
+/**
+ * @description  로그인 사용자 회사(gds_user_info.COMPANY_CD) 법인코드 (법인 콤보에 없으면 첫 번째, 법인이 없으면 "")
+ * @return       {String} 법인코드
+ */
+this.fn_myCorp = function()
+{
+    if (this.ds_cbo_corp.rowcount == 0) return "";
+
+    var sMyCorp = String(this.gfn_getUserInfo("COMPANY_CD") || "");
+    if (!this.gfn_isNull(sMyCorp) && this.ds_cbo_corp.findRow("CODE", sMyCorp) >= 0) return sMyCorp;
+
+    return this.ds_cbo_corp.getColumn(0, "CODE");
+};
+
+
+/**
+ * @description  법인 약칭 (법인 콤보 기준)
+ * @param        {String} sCorp : 법인코드
+ * @return       {String} 약칭 (없으면 법인코드)
+ */
+this.fn_corpName = function(sCorp)
+{
+    var nRow = this.ds_cbo_corp.findRow("CODE", sCorp);
+    return nRow >= 0 ? this.ds_cbo_corp.getColumn(nRow, "CODE_NM") : sCorp;
+};
+
+
+/**
+ * @description  오늘 날짜 (yyyyMMdd)
+ */
+this.fn_today = function()
+{
+    var d = new Date();
+    return String(d.getFullYear()) + ("0" + (d.getMonth() + 1)).slice(-2) + ("0" + d.getDate()).slice(-2);
+};
+
+
+/***************************************************************************************
+ * 8. 이벤트
+ ***************************************************************************************/
+/**
+ * @description  목록 행 이동 : 상세 입력 영역 갱신
+ * @event        ds_biz : onrowposchanged
+ */
+this.fn_ds_biz_onrowposchanged = function(obj, e)
+{
+    this.fn_setEdit();
+};
+
+
+/**
+ * @description  법인 변경 (신규 행) : 목록의 법인 약칭 갱신
+ * @event        ds_biz : oncolumnchanged
+ */
+this.fn_ds_biz_oncolumnchanged = function(obj, e)
+{
+    if (e.columnid == "CORP_CD") obj.setColumn(e.row, "CORP_NM_S", this.fn_corpName(e.newvalue));
+};
+
+
+/**
+ * @description  전화 · 팩스 번호 입력 후 : 자릿수 · 지역번호에 맞게 형식 다시 지정
+ * @event        div_edit.msk_tel_num, msk_fax_num : onchanged
+ */
+this.fn_tel_onchanged = function(obj, e)
+{
+    this.fn_setTelFormat(obj);
+};
+
+
+/**
+ * @description  조회조건 입력 후 Enter : 조회
+ * @event        div_search.edt_biz_txt : onkeyup
+ */
+this.fn_search_onkeyup = function(obj, e)
+{
+    if (e.keycode == 13) this.fn_search();
+};
+]]></Script>
+    <Objects>
+      <Dataset id="ds_search">
+        <ColumnInfo>
+          <Column id="CORP_CD" type="STRING" size="30"/>
+          <Column id="BIZ_TXT" type="STRING" size="200"/>
+          <Column id="USE_YN" type="STRING" size="10"/>
+        </ColumnInfo>
+        <Rows>
+          <Row/>
+        </Rows>
+      </Dataset>
+      <Dataset id="ds_biz" useclientlayout="true" onrowposchanged="fn_ds_biz_onrowposchanged" oncolumnchanged="fn_ds_biz_oncolumnchanged">
+        <ColumnInfo>
+          <Column id="CORP_CD" type="STRING" size="30"/>
+          <Column id="CORP_NM_S" type="STRING" size="100"/>
+          <Column id="BIZ_PLACE_CD" type="STRING" size="30"/>
+          <Column id="BIZ_PLACE_NM" type="STRING" size="200"/>
+          <Column id="BIZ_PLACE_NM_ENG" type="STRING" size="200"/>
+          <Column id="HEAD_OFFICE_YN" type="STRING" size="1"/>
+          <Column id="START_DATE" type="STRING" size="8"/>
+          <Column id="END_DATE" type="STRING" size="8"/>
+          <Column id="BIZ_REG_NUM" type="STRING" size="20"/>
+          <Column id="CEO_NM" type="STRING" size="50"/>
+          <Column id="OPEN_DATE" type="STRING" size="8"/>
+          <Column id="BIZ_TYPE" type="STRING" size="100"/>
+          <Column id="BIZ_ITEM" type="STRING" size="200"/>
+          <Column id="TEL_NUM" type="STRING" size="20"/>
+          <Column id="FAX_NUM" type="STRING" size="20"/>
+          <Column id="ZIP_CD" type="STRING" size="30"/>
+          <Column id="ADDR1" type="STRING" size="300"/>
+          <Column id="ADDR2" type="STRING" size="300"/>
+          <Column id="TAX_OFFICE_CD" type="STRING" size="30"/>
+          <Column id="REGION_CD" type="STRING" size="30"/>
+          <Column id="HEALTH_INS_NUM" type="STRING" size="30"/>
+          <Column id="PENSION_NUM" type="STRING" size="30"/>
+          <Column id="EMPLOY_INS_NUM" type="STRING" size="30"/>
+          <Column id="INDUSTRIAL_INS_NUM" type="STRING" size="30"/>
+          <Column id="SORT_ORDER" type="INT" size="10"/>
+          <Column id="REMARK" type="STRING" size="4000"/>
+        </ColumnInfo>
+      </Dataset>
+      <Dataset id="ds_cbo_corp" useclientlayout="true">
+        <ColumnInfo>
+          <Column id="CODE" type="STRING" size="30"/>
+          <Column id="CODE_NM" type="STRING" size="100"/>
+          <Column id="BIZ_REG_NUM" type="STRING" size="20"/>
+          <Column id="CEO_NM" type="STRING" size="50"/>
+          <Column id="OPEN_DATE" type="STRING" size="8"/>
+          <Column id="TEL_NUM" type="STRING" size="20"/>
+          <Column id="FAX_NUM" type="STRING" size="20"/>
+          <Column id="ZIP_CD" type="STRING" size="30"/>
+          <Column id="ADDR1" type="STRING" size="300"/>
+          <Column id="ADDR2" type="STRING" size="300"/>
+          <Column id="TAX_OFFICE_CD" type="STRING" size="30"/>
+          <Column id="REGION_CD" type="STRING" size="30"/>
+          <Column id="HEALTH_INS_NUM" type="STRING" size="30"/>
+          <Column id="PENSION_NUM" type="STRING" size="30"/>
+          <Column id="EMPLOY_INS_NUM" type="STRING" size="30"/>
+        </ColumnInfo>
+      </Dataset>
+      <Dataset id="ds_cbo_corp_s">
+        <ColumnInfo>
+          <Column id="CODE" type="STRING" size="30"/>
+          <Column id="CODE_NM" type="STRING" size="100"/>
+        </ColumnInfo>
+      </Dataset>
+      <Dataset id="ds_cbo_use_yn">
+        <ColumnInfo>
+          <Column id="CODE" type="STRING" size="30"/>
+          <Column id="CODE_NM" type="STRING" size="100"/>
+        </ColumnInfo>
+      </Dataset>
+      <Dataset id="ds_cbo_tax_office_cd">
+        <ColumnInfo>
+          <Column id="CODE" type="STRING" size="30"/>
+          <Column id="CODE_NM" type="STRING" size="100"/>
+        </ColumnInfo>
+      </Dataset>
+      <Dataset id="ds_cbo_region_cd">
+        <ColumnInfo>
+          <Column id="CODE" type="STRING" size="30"/>
+          <Column id="CODE_NM" type="STRING" size="100"/>
+        </ColumnInfo>
+      </Dataset>
+    </Objects>
+    <Bind>
+      <BindItem id="item0" compid="div_edit.form.cbo_corp_cd" propid="value" datasetid="ds_biz" columnid="CORP_CD"/>
+      <BindItem id="item1" compid="div_edit.form.cal_start_date" propid="value" datasetid="ds_biz" columnid="START_DATE"/>
+      <BindItem id="item2" compid="div_edit.form.edt_biz_place_cd" propid="value" datasetid="ds_biz" columnid="BIZ_PLACE_CD"/>
+      <BindItem id="item3" compid="div_edit.form.cal_end_date" propid="value" datasetid="ds_biz" columnid="END_DATE"/>
+      <BindItem id="item4" compid="div_edit.form.edt_biz_place_nm" propid="value" datasetid="ds_biz" columnid="BIZ_PLACE_NM"/>
+      <BindItem id="item5" compid="div_edit.form.edt_biz_place_nm_eng" propid="value" datasetid="ds_biz" columnid="BIZ_PLACE_NM_ENG"/>
+      <BindItem id="item6" compid="div_edit.form.chk_head_office_yn" propid="value" datasetid="ds_biz" columnid="HEAD_OFFICE_YN"/>
+      <BindItem id="item7" compid="div_edit.form.edt_sort_order" propid="value" datasetid="ds_biz" columnid="SORT_ORDER"/>
+      <BindItem id="item8" compid="div_edit.form.msk_biz_reg_num" propid="value" datasetid="ds_biz" columnid="BIZ_REG_NUM"/>
+      <BindItem id="item9" compid="div_edit.form.edt_ceo_nm" propid="value" datasetid="ds_biz" columnid="CEO_NM"/>
+      <BindItem id="item10" compid="div_edit.form.cal_open_date" propid="value" datasetid="ds_biz" columnid="OPEN_DATE"/>
+      <BindItem id="item11" compid="div_edit.form.cbo_tax_office_cd" propid="value" datasetid="ds_biz" columnid="TAX_OFFICE_CD"/>
+      <BindItem id="item12" compid="div_edit.form.edt_biz_type" propid="value" datasetid="ds_biz" columnid="BIZ_TYPE"/>
+      <BindItem id="item13" compid="div_edit.form.cbo_region_cd" propid="value" datasetid="ds_biz" columnid="REGION_CD"/>
+      <BindItem id="item14" compid="div_edit.form.edt_biz_item" propid="value" datasetid="ds_biz" columnid="BIZ_ITEM"/>
+      <BindItem id="item15" compid="div_edit.form.msk_tel_num" propid="value" datasetid="ds_biz" columnid="TEL_NUM"/>
+      <BindItem id="item16" compid="div_edit.form.msk_fax_num" propid="value" datasetid="ds_biz" columnid="FAX_NUM"/>
+      <BindItem id="item17" compid="div_edit.form.edt_zip_cd" propid="value" datasetid="ds_biz" columnid="ZIP_CD"/>
+      <BindItem id="item18" compid="div_edit.form.edt_addr1" propid="value" datasetid="ds_biz" columnid="ADDR1"/>
+      <BindItem id="item19" compid="div_edit.form.edt_addr2" propid="value" datasetid="ds_biz" columnid="ADDR2"/>
+      <BindItem id="item20" compid="div_edit.form.edt_health_ins_num" propid="value" datasetid="ds_biz" columnid="HEALTH_INS_NUM"/>
+      <BindItem id="item21" compid="div_edit.form.edt_pension_num" propid="value" datasetid="ds_biz" columnid="PENSION_NUM"/>
+      <BindItem id="item22" compid="div_edit.form.edt_employ_ins_num" propid="value" datasetid="ds_biz" columnid="EMPLOY_INS_NUM"/>
+      <BindItem id="item23" compid="div_edit.form.edt_industrial_ins_num" propid="value" datasetid="ds_biz" columnid="INDUSTRIAL_INS_NUM"/>
+      <BindItem id="item24" compid="div_edit.form.txa_remark" propid="value" datasetid="ds_biz" columnid="REMARK"/>
+    </Bind>
+  </Form>
+</FDL>

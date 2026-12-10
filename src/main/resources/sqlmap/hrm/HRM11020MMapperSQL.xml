@@ -1,0 +1,228 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+                     "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!-- ************************************************************
+     사업장등록 (HRM11020M) : 사업장정보(hrm_biz_place), 법인(hrm_corp) 아래
+     2026.12.10  Built1  최초 생성
+     - 날짜 : 화면과 yyyymmdd 문자로 주고받음
+     - 번호(사업자 · 전화 · 팩스) : 숫자만 주고받음 (하이픈 제거 저장 · 조회, 법인등록과 같은 방식)
+     - 본점 : 법인당 1개 (화면 · 서버 확인 + DB unique 인덱스 hrm_biz_place_uk01)
+************************************************************* -->
+<mapper namespace="HRM11020M">
+
+
+    <!-- 법인 콤보 : 유효한 법인 (CODE · CODE_NM = 약칭), [법인정보 가져오기] 용 상세 항목 포함 -->
+    <select id="selectCorpList" parameterType="map" resultType="map">
+        select /* HRM11020M.selectCorpList */
+               hc.corp_cd                                          as "CODE"
+              ,hc.corp_nm_s                                        as "CODE_NM"
+              ,replace(hc.biz_reg_num, '-')                        as "BIZ_REG_NUM"
+              ,hc.ceo_nm1                                          as "CEO_NM"
+              ,to_char(hc.establishment_date, 'yyyymmdd')          as "OPEN_DATE"
+              ,replace(hc.tel_num, '-')                            as "TEL_NUM"
+              ,replace(hc.fax_num, '-')                            as "FAX_NUM"
+              ,hc.zip_cd                                           as "ZIP_CD"
+              ,hc.addr1                                            as "ADDR1"
+              ,hc.addr2                                            as "ADDR2"
+              ,hc.tax_office_cd                                    as "TAX_OFFICE_CD"
+              ,hc.region_cd                                        as "REGION_CD"
+              ,hc.health_ins_num                                   as "HEALTH_INS_NUM"
+              ,hc.pension_num                                      as "PENSION_NUM"
+              ,hc.employ_ins_num                                   as "EMPLOY_INS_NUM"
+          from hrm_corp hc
+         where trunc(sysdate) between hc.start_date and nvl(hc.end_date, to_date('99991231', 'yyyymmdd'))
+         order by hc.corp_cd
+    </select>
+
+
+    <!-- ************************************************************
+         사업장 목록 조회
+         - CORP_CD  : 법인 (빈 값이면 전체)
+         - BIZ_TXT  : 사업장코드 · 사업장명
+         - USE_YN   : Y 유효 (오늘이 유효시작일 ~ 유효종료일 안), N 종료
+    ************************************************************* -->
+    <select id="selectBizPlaceList" parameterType="map" resultType="map">
+        select /* HRM11020M.selectBizPlaceList */
+               hbp.corp_cd
+              ,hc.corp_nm_s
+              ,hbp.biz_place_cd
+              ,hbp.biz_place_nm
+              ,hbp.biz_place_nm_eng
+              ,hbp.head_office_yn
+              ,to_char(hbp.start_date, 'yyyymmdd')         as start_date
+              ,to_char(hbp.end_date, 'yyyymmdd')           as end_date
+              ,replace(hbp.biz_reg_num, '-')               as biz_reg_num
+              ,hbp.ceo_nm
+              ,to_char(hbp.open_date, 'yyyymmdd')          as open_date
+              ,hbp.biz_type
+              ,hbp.biz_item
+              ,replace(hbp.tel_num, '-')                   as tel_num
+              ,replace(hbp.fax_num, '-')                   as fax_num
+              ,hbp.zip_cd
+              ,hbp.addr1
+              ,hbp.addr2
+              ,hbp.tax_office_cd
+              ,hbp.region_cd
+              ,hbp.health_ins_num
+              ,hbp.pension_num
+              ,hbp.employ_ins_num
+              ,hbp.industrial_ins_num
+              ,hbp.sort_order
+              ,hbp.remark
+          from hrm_biz_place hbp
+              ,hrm_corp      hc
+         where hc.corp_cd = hbp.corp_cd
+
+        <!-- 법인 -->
+        <if test='CORP_CD != null and CORP_CD != ""'>
+           and hbp.corp_cd = #{CORP_CD}
+        </if>
+
+        <!-- 사업장코드 · 사업장명 -->
+        <if test='BIZ_TXT != null and BIZ_TXT != ""'>
+           and (upper(hbp.biz_place_cd) like '%' || upper(#{BIZ_TXT}) || '%'
+                or hbp.biz_place_nm like '%' || #{BIZ_TXT} || '%')
+        </if>
+
+        <!-- 유효여부 -->
+        <if test='USE_YN == "Y"'>
+           and trunc(sysdate) between hbp.start_date and nvl(hbp.end_date, to_date('99991231', 'yyyymmdd'))
+        </if>
+        <if test='USE_YN == "N"'>
+           and not (trunc(sysdate) between hbp.start_date and nvl(hbp.end_date, to_date('99991231', 'yyyymmdd')))
+        </if>
+
+         order by hbp.corp_cd, nvl(hbp.sort_order, 999999), hbp.biz_place_cd
+    </select>
+
+
+    <!-- ************************************************************
+         저장 전 확인 (서버)
+    ************************************************************* -->
+    <!-- 같은 법인 · 사업장코드 건수 (신규 중복) -->
+    <select id="selectBizPlaceCnt" parameterType="map" resultType="int">
+        select /* HRM11020M.selectBizPlaceCnt */ count(*)
+          from hrm_biz_place hbp
+         where hbp.corp_cd      = trim(#{CORP_CD})
+           and hbp.biz_place_cd = trim(#{BIZ_PLACE_CD})
+    </select>
+
+    <!-- 법인의 기존 본점 (이번 저장 대상 사업장은 제외 : 저장 값으로 판단) -->
+    <select id="selectHeadOffice" parameterType="map" resultType="string">
+        select /* HRM11020M.selectHeadOffice */ min(hbp.biz_place_cd)
+          from hrm_biz_place hbp
+         where hbp.corp_cd        = #{CORP_CD}
+           and hbp.head_office_yn = 'Y'
+        <if test='EXCLUDE_LIST != null and EXCLUDE_LIST.size() > 0'>
+           and hbp.biz_place_cd not in
+           <foreach collection="EXCLUDE_LIST" item="item" open="(" separator="," close=")">#{item}</foreach>
+        </if>
+    </select>
+
+
+    <!-- =========================================================
+         사업장 등록 · 수정 · 삭제
+    ========================================================= -->
+    <insert id="insertBizPlace" parameterType="map">
+        insert /* HRM11020M.insertBizPlace */ into hrm_biz_place (
+             corp_cd
+            ,biz_place_cd
+            ,biz_place_nm
+            ,biz_place_nm_eng
+            ,head_office_yn
+            ,start_date
+            ,end_date
+            ,biz_reg_num
+            ,ceo_nm
+            ,open_date
+            ,biz_type
+            ,biz_item
+            ,tel_num
+            ,fax_num
+            ,zip_cd
+            ,addr1
+            ,addr2
+            ,tax_office_cd
+            ,region_cd
+            ,health_ins_num
+            ,pension_num
+            ,employ_ins_num
+            ,industrial_ins_num
+            ,sort_order
+            ,remark
+            ,create_date
+            ,create_by
+            ,update_date
+            ,update_by
+        ) values (
+             trim(#{CORP_CD})
+            ,trim(#{BIZ_PLACE_CD})
+            ,#{BIZ_PLACE_NM}
+            ,#{BIZ_PLACE_NM_ENG}
+            ,nvl(#{HEAD_OFFICE_YN}, 'N')
+            ,nvl(to_date(#{START_DATE}, 'yyyymmdd'), trunc(sysdate))
+            ,to_date(#{END_DATE}, 'yyyymmdd')
+            ,replace(#{BIZ_REG_NUM}, '-')
+            ,#{CEO_NM}
+            ,to_date(#{OPEN_DATE}, 'yyyymmdd')
+            ,#{BIZ_TYPE}
+            ,#{BIZ_ITEM}
+            ,replace(#{TEL_NUM}, '-')
+            ,replace(#{FAX_NUM}, '-')
+            ,#{ZIP_CD}
+            ,#{ADDR1}
+            ,#{ADDR2}
+            ,#{TAX_OFFICE_CD}
+            ,#{REGION_CD}
+            ,#{HEALTH_INS_NUM}
+            ,#{PENSION_NUM}
+            ,#{EMPLOY_INS_NUM}
+            ,#{INDUSTRIAL_INS_NUM}
+            ,#{SORT_ORDER, jdbcType=NUMERIC}
+            ,#{REMARK}
+            ,sysdate
+            ,#{USER_ID}
+            ,sysdate
+            ,#{USER_ID}
+        )
+    </insert>
+
+    <update id="updateBizPlace" parameterType="map">
+        update /* HRM11020M.updateBizPlace */ hrm_biz_place
+           set biz_place_nm        = #{BIZ_PLACE_NM}
+              ,biz_place_nm_eng    = #{BIZ_PLACE_NM_ENG}
+              ,head_office_yn      = nvl(#{HEAD_OFFICE_YN}, 'N')
+              ,start_date          = nvl(to_date(#{START_DATE}, 'yyyymmdd'), start_date)
+              ,end_date            = to_date(#{END_DATE}, 'yyyymmdd')
+              ,biz_reg_num         = replace(#{BIZ_REG_NUM}, '-')
+              ,ceo_nm              = #{CEO_NM}
+              ,open_date           = to_date(#{OPEN_DATE}, 'yyyymmdd')
+              ,biz_type            = #{BIZ_TYPE}
+              ,biz_item            = #{BIZ_ITEM}
+              ,tel_num             = replace(#{TEL_NUM}, '-')
+              ,fax_num             = replace(#{FAX_NUM}, '-')
+              ,zip_cd              = #{ZIP_CD}
+              ,addr1               = #{ADDR1}
+              ,addr2               = #{ADDR2}
+              ,tax_office_cd       = #{TAX_OFFICE_CD}
+              ,region_cd           = #{REGION_CD}
+              ,health_ins_num      = #{HEALTH_INS_NUM}
+              ,pension_num         = #{PENSION_NUM}
+              ,employ_ins_num      = #{EMPLOY_INS_NUM}
+              ,industrial_ins_num  = #{INDUSTRIAL_INS_NUM}
+              ,sort_order          = #{SORT_ORDER, jdbcType=NUMERIC}
+              ,remark              = #{REMARK}
+              ,update_date         = sysdate
+              ,update_by           = #{USER_ID}
+         where corp_cd             = #{CORP_CD}
+           and biz_place_cd        = #{BIZ_PLACE_CD}
+    </update>
+
+    <delete id="deleteBizPlace" parameterType="map">
+        delete /* HRM11020M.deleteBizPlace */ from hrm_biz_place
+         where corp_cd      = #{CORP_CD}
+           and biz_place_cd = #{BIZ_PLACE_CD}
+    </delete>
+
+</mapper>

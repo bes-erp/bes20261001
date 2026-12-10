@@ -1,0 +1,119 @@
+﻿-- ------------------------------------------------------------------------------------------------
+conn system/manager@bes;
+-- ------------------------------------------------------------------------------------------------
+-- [인사관리] 사업장정보 (bhrm.hrm_biz_place) : 법인(hrm_corp) 아래 사업장 (본점 · 지점 · 공장 등)
+--   사용 : 사업장등록 화면 (hrm::HRM11020M.xfdl)
+--   관계 : hrm_corp 1 : N hrm_biz_place (외래키 corp_cd, 사업장이 있는 법인은 삭제 불가)
+--   본점 : 법인당 1개 (unique 인덱스 hrm_biz_place_uk01)
+--   번호(사업자 · 전화 · 팩스) : 숫자만 저장 (화면 MaskEdit, 법인등록과 같은 방식)
+--   수정 이력
+--     2026.12.10  Built1  최초 생성
+--   ※ 새 테이블 : drop 줄은 주석 (실수로 다시 실행해도 데이터가 지워지지 않음, 이미 있으면 ORA-00955 → 무시)
+--   ※ 먼저 100.hrm_corp.pdc (법인) 가 있어야 함
+-- ------------------------------------------------------------------------------------------------
+
+-- 테이블 삭제 (정말 다시 만들 때만 주석 해제)
+--drop table bhrm.hrm_biz_place cascade constraints;
+
+-- 테이블 생성
+create table bhrm.hrm_biz_place
+(
+     corp_cd                 varchar2(30)   not null
+    ,biz_place_cd            varchar2(30)   not null
+    ,biz_place_nm            varchar2(200)  not null
+    ,biz_place_nm_eng        varchar2(200)
+    ,head_office_yn          varchar2(1)    default 'N' not null
+    ,start_date              date           default trunc(sysdate) not null
+    ,end_date                date
+    ,biz_reg_num             varchar2(20)   not null
+    ,ceo_nm                  varchar2(50)
+    ,open_date               date
+    ,biz_type                varchar2(100)
+    ,biz_item                varchar2(200)
+    ,tel_num                 varchar2(20)
+    ,fax_num                 varchar2(20)
+    ,zip_cd                  varchar2(30)
+    ,addr1                   varchar2(300)
+    ,addr2                   varchar2(300)
+    ,tax_office_cd           varchar2(30)   not null
+    ,region_cd               varchar2(30)
+    ,health_ins_num          varchar2(30)
+    ,pension_num             varchar2(30)
+    ,employ_ins_num          varchar2(30)
+    ,industrial_ins_num      varchar2(30)
+    ,sort_order              number
+    ,remark                  varchar2(4000)
+    ,create_date             date           default sysdate
+    ,create_by               varchar2(50)   default 'ADMIN'
+    ,update_date             date           default sysdate
+    ,update_by               varchar2(50)   default 'ADMIN'
+) tablespace bes_data;
+
+-- 테이블 설명
+comment on table  bhrm.hrm_biz_place                     is '[인사관리] 사업장정보 (법인 아래 사업장)';
+comment on column bhrm.hrm_biz_place.corp_cd             is '법인코드 (hrm_corp.corp_cd)';
+comment on column bhrm.hrm_biz_place.biz_place_cd        is '사업장코드 (법인 안에서 유일)';
+comment on column bhrm.hrm_biz_place.biz_place_nm        is '사업장명';
+comment on column bhrm.hrm_biz_place.biz_place_nm_eng    is '사업장명(영문)';
+comment on column bhrm.hrm_biz_place.head_office_yn      is '본점여부 (Y : 본점, 법인당 1개)';
+comment on column bhrm.hrm_biz_place.start_date          is '유효시작일';
+comment on column bhrm.hrm_biz_place.end_date            is '유효종료일 (null : 현재 유효)';
+comment on column bhrm.hrm_biz_place.biz_reg_num         is '사업자번호 (숫자만, 예 : 2158147263)';
+comment on column bhrm.hrm_biz_place.ceo_nm              is '대표자명';
+comment on column bhrm.hrm_biz_place.open_date           is '개업일자';
+comment on column bhrm.hrm_biz_place.biz_type            is '업태';
+comment on column bhrm.hrm_biz_place.biz_item            is '종목';
+comment on column bhrm.hrm_biz_place.tel_num             is '전화번호 (숫자만)';
+comment on column bhrm.hrm_biz_place.fax_num             is '팩스번호 (숫자만)';
+comment on column bhrm.hrm_biz_place.zip_cd              is '우편번호';
+comment on column bhrm.hrm_biz_place.addr1               is '주소1 (기본주소)';
+comment on column bhrm.hrm_biz_place.addr2               is '주소2 (상세주소)';
+comment on column bhrm.hrm_biz_place.tax_office_cd       is '관할세무서코드 (공통코드 : TAX_OFFICE_CD)';
+comment on column bhrm.hrm_biz_place.region_cd           is '지역코드 (공통코드 : REGION_CD)';
+comment on column bhrm.hrm_biz_place.health_ins_num      is '건강보험 사업장관리번호';
+comment on column bhrm.hrm_biz_place.pension_num         is '국민연금 사업장관리번호';
+comment on column bhrm.hrm_biz_place.employ_ins_num      is '고용보험 사업장관리번호';
+comment on column bhrm.hrm_biz_place.industrial_ins_num  is '산재보험 사업장관리번호';
+comment on column bhrm.hrm_biz_place.sort_order          is '정렬순서';
+comment on column bhrm.hrm_biz_place.remark              is '비고';
+comment on column bhrm.hrm_biz_place.create_date         is '생성일시';
+comment on column bhrm.hrm_biz_place.create_by           is '생성자';
+comment on column bhrm.hrm_biz_place.update_date         is '수정일시';
+comment on column bhrm.hrm_biz_place.update_by           is '수정자';
+
+
+-- primary 인덱스
+alter table bhrm.hrm_biz_place add constraint hrm_biz_place_pk primary key (corp_cd, biz_place_cd) using index tablespace bes_index;
+
+-- 외래키 : 법인 (사업장이 있으면 법인 삭제 불가)
+alter table bhrm.hrm_biz_place add constraint hrm_biz_place_fk01 foreign key (corp_cd) references bhrm.hrm_corp (corp_cd);
+
+-- check
+alter table bhrm.hrm_biz_place add constraint hrm_biz_place_ck01 check (head_office_yn in ('Y', 'N'));
+
+-- unique 인덱스 : 본점은 법인당 1개
+create unique index bhrm.hrm_biz_place_uk01 on bhrm.hrm_biz_place (case when head_office_yn = 'Y' then corp_cd end) tablespace bes_index;
+
+-- normal 인덱스
+create index bhrm.hrm_biz_place_ix01 on bhrm.hrm_biz_place (biz_place_nm) tablespace bes_index;
+create index bhrm.hrm_biz_place_ix02 on bhrm.hrm_biz_place (biz_reg_num) tablespace bes_index;
+
+
+-- 권한부여
+grant all on bhrm.hrm_biz_place to bsys;
+--grant all on bhrm.hrm_biz_place to bcom;
+
+-- 시노님 생성
+create or replace synonym bsys.hrm_biz_place for bhrm.hrm_biz_place;
+--create or replace synonym bcom.hrm_biz_place for bhrm.hrm_biz_place;
+
+
+-- ----------------------------------------------------------------------------
+conn bsys/bsys@bes;
+-- ----------------------------------------------------------------------------
+-- 데이터 조회
+select hbp.*
+  from hrm_biz_place hbp
+ where 1=1
+ order by hbp.corp_cd, hbp.sort_order, hbp.biz_place_cd
+;

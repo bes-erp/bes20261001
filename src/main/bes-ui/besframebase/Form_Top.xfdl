@@ -1,6 +1,6 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <FDL version="2.1">
-  <Form id="Form_Top" width="1080" height="50" titletext="공통 상단 영역" cssclass="besTopForm" scrollbartype="none" onload="Form_Top_onload">
+  <Form id="Form_Top" width="1080" height="50" titletext="공통 상단 영역" cssclass="besTopForm" scrollbartype="none" onload="Form_Top_onload" ontimer="Form_Top_ontimer">
     <Objects>
       <!-- 언어 선택 목록 (fn_setLanguageList : 공통 LIB gfn_getLanguageInfo 기준) -->
       <Dataset id="ds_lang">
@@ -9,6 +9,57 @@
           <Column id="LANG_NM" type="STRING" size="50"/>
           <Column id="FLAG" type="STRING" size="256"/>
           <Column id="SEL_YN" type="STRING" size="1"/>
+        </ColumnInfo>
+      </Dataset>
+      <!-- 알림 (nti/NTI10000M) : 새 알림 팝업 · 안 읽은 건수 · 종 목록 · 읽음 처리 입력 -->
+      <Dataset id="ds_notiPopup">
+        <ColumnInfo>
+          <Column id="NOTI_ID" type="STRING" size="20"/>
+          <Column id="NOTI_TYPE_CD" type="STRING" size="10"/>
+          <Column id="EVENT_CD" type="STRING" size="20"/>
+          <Column id="EVENT_NM" type="STRING" size="20"/>
+          <Column id="REF_ID" type="STRING" size="50"/>
+          <Column id="PROGRAM_ID" type="STRING" size="50"/>
+          <Column id="NOTI_TITLE" type="STRING" size="500"/>
+          <Column id="NOTI_CONTENT" type="STRING" size="2000"/>
+          <Column id="SEND_DATE" type="STRING" size="16"/>
+          <Column id="SEND_TXT" type="STRING" size="16"/>
+          <Column id="READ_YN" type="STRING" size="1"/>
+          <Column id="CREATE_BY" type="STRING" size="50"/>
+        </ColumnInfo>
+      </Dataset>
+      <Dataset id="ds_notiList">
+        <ColumnInfo>
+          <Column id="NOTI_ID" type="STRING" size="20"/>
+          <Column id="NOTI_TYPE_CD" type="STRING" size="10"/>
+          <Column id="EVENT_CD" type="STRING" size="20"/>
+          <Column id="EVENT_NM" type="STRING" size="20"/>
+          <Column id="REF_ID" type="STRING" size="50"/>
+          <Column id="PROGRAM_ID" type="STRING" size="50"/>
+          <Column id="NOTI_TITLE" type="STRING" size="500"/>
+          <Column id="NOTI_CONTENT" type="STRING" size="2000"/>
+          <Column id="SEND_DATE" type="STRING" size="16"/>
+          <Column id="SEND_TXT" type="STRING" size="16"/>
+          <Column id="READ_YN" type="STRING" size="1"/>
+          <Column id="CREATE_BY" type="STRING" size="50"/>
+        </ColumnInfo>
+      </Dataset>
+      <Dataset id="ds_notiCnt">
+        <ColumnInfo>
+          <Column id="UNREAD_CNT" type="INT" size="10"/>
+          <Column id="MISMATCH_YN" type="STRING" size="1"/>
+          <Column id="SESSION_USER_ID" type="STRING" size="50"/>
+        </ColumnInfo>
+      </Dataset>
+      <Dataset id="ds_notiUser">
+        <ColumnInfo>
+          <Column id="USER_ID" type="STRING" size="50"/>
+        </ColumnInfo>
+      </Dataset>
+      <Dataset id="ds_notiIn">
+        <ColumnInfo>
+          <Column id="NOTI_ID" type="STRING" size="20"/>
+          <Column id="ALL_YN" type="STRING" size="1"/>
         </ColumnInfo>
       </Dataset>
     </Objects>
@@ -20,7 +71,7 @@
         <Static id="sta_env" taborder="19" text="" left="sta_SystemName:10" top="15" width="48" height="20" visible="false" textAlign="center" verticalAlign="middle" cssclass="besTopEnvDev"/>
         <Button id="btn_language" taborder="7" text="" right="sta_divLang:12" top="12" width="96" height="26" verticalAlign="middle" cssclass="besTopLanguage" cursor="default" tabstop="false" enable="false"/>
         <Static id="sta_divLang" taborder="17" text="" right="btn_user:12" top="17" width="1" height="16" cssclass="besTopDivider"/>
-        <Button id="btn_logout" taborder="6" text="로그아웃" right="20" top="12" width="72" height="26" padding="0px 12px" verticalAlign="middle" wordWrap="none" cssclass="besTopActionButton" cursor="pointer" onclick="btn_logout_onclick"/>
+        <Button id="btn_logout" taborder="6" text="로그아웃" right="56" top="12" width="72" height="26" padding="0px 12px" verticalAlign="middle" wordWrap="none" cssclass="besTopActionButton" cursor="pointer" onclick="btn_logout_onclick"/>
         <Static id="sta_Separator" taborder="5" text="" right="btn_logout:0" top="0" width="10" height="49" padding="0px" visible="false" textAlign="center" cssclass="besTopSeparator"/>
         <Button id="btn_user" taborder="3" text="" right="sta_Separator:0" top="0" width="220" height="49" padding="0px" textAlign="right" verticalAlign="middle" wordWrap="none" cssclass="besTopUser" onclick="btn_user_onclick"/>
         <PopupDiv id="pdv_userInfo" taborder="16" visible="false" left="803" top="50" width="257" height="254" cssclass="besUserPopup">
@@ -70,6 +121,47 @@
             </Layout>
           </Layouts>
         </PopupDiv>
+        <!-- 알림 : 종 아이콘 + 안 읽은 건수 (로그인 중에만, 로그아웃 버튼 오른쪽 끝) -->
+        <Button id="btn_noti" taborder="20" text="" right="20" top="12" width="30" height="26" visible="false" cssclass="besTopNoti" tooltiptext="알림" onclick="btn_noti_onclick"/>
+        <Static id="sta_notiCnt" taborder="21" text="" right="14" top="7" width="18" height="15" visible="false" textAlign="center" verticalAlign="middle" cssclass="besTopNotiBadge" onclick="btn_noti_onclick"/>
+        <!-- 알림 목록 (종 아이콘 누르면, 최근 NOTI_LIST_DAYS 일) -->
+        <PopupDiv id="pdv_noti" taborder="22" visible="false" left="0" top="50" width="380" height="430" cssclass="besUserPopup">
+          <Layouts>
+            <Layout width="380" height="430">
+              <Static id="sta_notiTitle" taborder="0" text="알림" left="16" top="12" width="60" height="24" verticalAlign="middle" cssclass="besUserPopupName"/>
+              <Static id="sta_notiInfo" taborder="1" text="" left="70" top="12" width="150" height="24" verticalAlign="middle" cssclass="besUserPopupSub"/>
+              <Button id="btn_notiReadAll" taborder="2" text="모두 읽음" right="16" top="12" width="76" height="24" cssclass="besUserPopupButton" onclick="pdv_noti_btn_notiReadAll_onclick"/>
+              <Grid id="grd_notiList" taborder="3" left="8" top="46" right="8" bottom="32" binddataset="ds_notiList" autofittype="col" selecttype="row" cssclass="besNotiGrid" oncellclick="pdv_noti_grd_notiList_oncellclick" nodatatext="알림이 없습니다.">
+                <Formats>
+                  <Format id="default">
+                    <Columns>
+                      <Column size="64"/>
+                      <Column size="210"/>
+                      <Column size="80"/>
+                    </Columns>
+                    <Rows>
+                      <Row size="0" band="head"/>
+                      <Row size="26"/>
+                      <Row size="24"/>
+                    </Rows>
+                    <Band id="head">
+                      <Cell/>
+                      <Cell col="1"/>
+                      <Cell col="2"/>
+                    </Band>
+                    <Band id="body">
+                      <Cell text="bind:EVENT_NM" textAlign="center" cursor="pointer" cssclass="expr:READ_YN == 'Y' ? 'notiRead' : (EVENT_CD == 'REJECT' || EVENT_CD == 'RETRY' ? 'notiEventStop' : 'notiEvent')"/>
+                      <Cell col="1" text="bind:NOTI_TITLE" textAlign="left" cursor="pointer" tooltiptext="bind:NOTI_TITLE" cssclass="expr:READ_YN == 'Y' ? 'notiRead' : 'notiUnread'"/>
+                      <Cell col="2" text="bind:SEND_TXT" textAlign="right" cursor="pointer" tooltiptext="bind:SEND_DATE" cssclass="notiTime"/>
+                      <Cell row="1" colspan="3" text="bind:NOTI_CONTENT" textAlign="left" cursor="pointer" tooltiptext="bind:NOTI_CONTENT" cssclass="expr:READ_YN == 'Y' ? 'notiReadSub' : 'notiSub'"/>
+                    </Band>
+                  </Format>
+                </Formats>
+              </Grid>
+              <Static id="sta_notiFoot" taborder="4" text="" left="16" right="16" bottom="6" height="22" verticalAlign="middle" cssclass="besUserPopupSub"/>
+            </Layout>
+          </Layouts>
+        </PopupDiv>
         <!-- ===== 가이드 (컴포넌트를 따라다니도록 상대 좌표) ===== -->
         <Static id="sta_guideLeft" taborder="8" text="20" left="0" top="0" width="20" height="50" visible="false" background="aqua" opacity="0.5" textAlign="center"/>
         <Static id="sta_guideRight" taborder="9" text="20" right="0" top="0" width="20" height="50" visible="false" background="aqua" opacity="0.5" textAlign="center"/>
@@ -114,6 +206,10 @@
  * 2026-12-01        Built1            언어 버튼 : 로그인 후 변경 불가 (표시만, 목록 팝업 연결 해제), 지구본 대신 선택 언어 원형 국기 표시
  * 2026-12-01        Built1            언어 버튼 enable=false : 클릭 · 포커스 테두리 등 반응 없이 국기 + 언어명만 표시 (모양은 xcss [status=disabled] 로 동일 유지)
  * 2026-12-01        Built1            사용자정보 팝업 [비밀번호 변경] → SYS90020P (변경 후 로그인 화면 전환), [사용자정보 수정] → SYS90030P (저장 후 상단 이름 갱신)
+ * 2026-12-10        Built1            알림 : 종 아이콘(btn_noti) + 안 읽은 건수, 알림 목록(pdv_noti), 새 알림 팝업(SYS90040P, 화면 가운데)
+ *                                     로그인하면 확인 → NOTI_POLL_SEC(기본 60초)마다, 알림 누르면 읽음 + 해당 화면 열기 (gv_notiRef · fn_openRef)
+ * 2026-12-10        Built1            로그인 직후 첫 알림 확인은 로그인 팝업 공지 뒤 (알림 팝업이 공지 위에), 같은 브라우저 다른 탭에서 다른 계정 로그인 시 안내 후 로그아웃
+ * 2026-12-10        Built1            알림 확인 15초마다 (NOTI_POLL_SEC 기본 15, 최소 10), 종 아이콘을 로그아웃 버튼 오른쪽으로 (로그아웃 right 20 → 56)
  ***************************************************************************************/
 
 
@@ -129,6 +225,9 @@ this.fv_userIconWidth = 24;
 
 // B 로고 항상 회전 여부 : true 이면 공통 LIB(_gfn_waitLogo)가 로고 이미지를 바꾸지 않음
 this.fv_logoAlwaysSpin = true;
+
+// 로그아웃 버튼 오른쪽 위치 (오른쪽 끝 20 + 종 아이콘 30 + 간격 6, 2026-12-10)
+this.fv_logoutRight = 56;
 
 // 사용자명 글꼴 (xcss .Button.besTopUser 의 font 와 동일하게 유지)
 this.fv_userFont = "12px Malgun Gothic";
@@ -330,6 +429,7 @@ this.fn_setUserInfo = function(sUserName)
     if (!this.gfn_isLogin())
     {
         this.btn_user.set_text("");
+        this.fn_notiStop();   // 알림 확인 멈춤 (2026-12-10)
         return;
     }
 
@@ -347,16 +447,19 @@ this.fn_setUserInfo = function(sUserName)
 
     // 구분선 · 언어 버튼 위치 : 사용자명 버튼 왼쪽에 숫자로 직접 배치 (상대 위치는 너비 변경 시 갱신되지 않음)
     this.fn_setLanguagePos();
+
+    // 알림 확인 시작 : 종 아이콘 표시 · 새 알림 팝업 (2026-12-10)
+    this.fn_notiStart();
 };
 
 /**
  * @description     구분선(sta_divLang) · 언어 버튼(btn_language) 위치 설정
- *                  - 오른쪽 기준 : 로그아웃(20 + 72) + 구분 영역(10) = 102 → 사용자명 버튼 오른쪽 끝
+ *                  - 오른쪽 기준 : 종 아이콘(20 + 30) + 간격(6) + 로그아웃(72) + 구분 영역(10) = 138 → 사용자명 버튼 오른쪽 끝
  *                  - 사용자명 왼쪽 12px 에 구분선, 구분선 왼쪽 12px 에 언어 버튼
  */
 this.fn_setLanguagePos = function()
 {
-    var nUserRight = 20 + this.btn_logout.getOffsetWidth() + this.sta_Separator.getOffsetWidth();
+    var nUserRight = this.fv_logoutRight + this.btn_logout.getOffsetWidth() + this.sta_Separator.getOffsetWidth();
     var nDivRight  = nUserRight + this.btn_user.getOffsetWidth() + 12;
 
     this.sta_divLang.set_right(nDivRight);
@@ -650,6 +753,343 @@ this.fn_popupCallback = function(sPopupId, sReturn)
 this.fn_pwChangedCallback = function(sMessageNum, sReturn)
 {
     this.fn_logout();
+};
+
+
+
+/***************************************************************************************
+ * 7. 알림 (상단 종 아이콘 · 새 알림 팝업 SYS90040P, 2026-12-10)
+ *    - 로그인하면 바로 확인 → NOTI_POLL_SEC(기본 15초)마다 확인, 로그아웃하면 멈춤
+ *    - 새 알림 : 화면 가운데 팝업 (닫거나 이동하면 다시 팝업 안 함), 종 목록에는 남음
+ *    - 알림 누름 : 읽음 처리 → 해당 화면 열기 (화면수정요청은 그 요청 선택)
+ ***************************************************************************************/
+
+// 알림 확인 타이머 ID (주기 · 로그인 직후 첫 확인) · 서버 URL
+this.fv_notiTimerId      = 9101;
+this.fv_notiFirstTimerId = 9102;
+this.fv_notiSvcUrl  = "svcUrl::nti/NTI10000M/";
+
+// 새 알림 팝업이 열려 있는지 · 팝업에 보여준 알림ID
+this.fv_notiPopupOpen = false;
+this.fv_notiShownIds  = [];
+
+/**
+ * @description  알림 확인 시작 (로그인 후) : 종 아이콘 표시, 바로 확인 후 NOTI_POLL_SEC 마다
+ */
+this.fn_notiStart = function()
+{
+    if (!this.gfn_isLogin()) return;
+
+    this.btn_noti.set_visible(true);
+
+    var nSec = parseInt(this.gfn_getProfile("NOTI_POLL_SEC", "15"), 10);
+    if (isNaN(nSec) || nSec < 10) nSec = 15;
+    if (nSec > 3600) nSec = 3600;
+
+    this.killTimer(this.fv_notiTimerId);
+    this.setTimer(this.fv_notiTimerId, nSec * 1000);
+
+    // 첫 확인 : 로그인 팝업 공지가 뜬 뒤에 (알림 팝업이 공지 위에 오도록, Form_Work 가 공지 처리 후 fn_notiCheck 호출)
+    //           공지 조회가 늦거나 실패해도 3초 뒤에는 확인
+    this.killTimer(this.fv_notiFirstTimerId);
+    this.setTimer(this.fv_notiFirstTimerId, 3000);
+};
+
+/**
+ * @description  알림 확인 멈춤 (로그아웃) : 종 아이콘 · 건수 숨김
+ */
+this.fn_notiStop = function()
+{
+    this.killTimer(this.fv_notiTimerId);
+    this.killTimer(this.fv_notiFirstTimerId);
+
+    if (this.btn_noti)    this.btn_noti.set_visible(false);
+    if (this.sta_notiCnt) this.sta_notiCnt.set_visible(false);
+    if (this.pdv_noti && this.pdv_noti.isPopup && this.pdv_noti.isPopup()) this.pdv_noti.closePopup();
+
+    this.ds_notiPopup.clearData();
+    this.ds_notiList.clearData();
+    this.fv_notiShownIds = [];
+};
+
+/**
+ * @description  새 알림 확인 (타이머 · 로그인 직후 · 읽음 처리 뒤)
+ */
+this.fn_notiCheck = function()
+{
+    this.killTimer(this.fv_notiFirstTimerId);
+
+    if (!this.gfn_isLogin())
+    {
+        this.fn_notiStop();
+        return;
+    }
+
+    // 이 화면의 로그인 사용자 (같은 브라우저 다른 탭에서 다른 계정으로 로그인하면 서버 세션이 바뀜 → 서버가 알려 줌)
+    this.ds_notiUser.clearData();
+    this.ds_notiUser.setColumn(this.ds_notiUser.addRow(), "USER_ID", this.gfn_getUserInfo("USER_ID"));
+
+    this.gfn_transaction("selectNotiNew", this.fv_notiSvcUrl + "selectNotiNew.do", "inUser=ds_notiUser", "ds_notiPopup=outNotiPopup ds_notiCnt=outNotiCnt", "", "fn_notiCallBack");
+};
+
+/**
+ * @description  타이머 : 알림 확인
+ * @event        Form : ontimer
+ */
+this.Form_Top_ontimer = function(obj, e)
+{
+    if (e.timerid == this.fv_notiTimerId || e.timerid == this.fv_notiFirstTimerId) this.fn_notiCheck();
+};
+
+/**
+ * @description  알림 트랜잭션 콜백 (오류는 알리지 않음 : 다음 확인 때 다시)
+ *               - selectNotiNew  : 건수 표시, 새 알림이 있고 팝업이 닫혀 있으면 새 알림 팝업
+ *               - selectNotiList : 종 목록 표시
+ *               - updateNotiPopup · updateNotiRead : 건수 · 목록 다시
+ */
+this.fn_notiCallBack = function(sSvcID, nErrCd, sErrMsg)
+{
+    if (nErrCd < 0)
+    {
+        trace("[알림] " + sSvcID + " 오류 : " + sErrMsg);
+        return;
+    }
+
+    switch (sSvcID)
+    {
+        case "selectNotiNew":
+            // 같은 브라우저 다른 탭에서 다른 계정으로 로그인 : 이 화면은 다시 로그인
+            if (this.ds_notiCnt.rowcount > 0 && this.ds_notiCnt.getColumn(0, "MISMATCH_YN") == "Y")
+            {
+                this.fn_notiStop();
+                this.gfn_msgBox("NM-ALT-10750", [String(this.ds_notiCnt.getColumn(0, "SESSION_USER_ID") || "")], "fn_notiMismatchCallback");   // 다른 창(탭)에서 {1} 계정으로 로그인해 ...
+                return;
+            }
+            this.fn_setNotiBadge();
+            if (this.ds_notiPopup.rowcount > 0 && !this.fv_notiPopupOpen) this.fn_openNotiPopup();
+            break;
+
+        case "selectNotiList":
+            this.fn_setNotiBadge();
+            this.fn_showNotiList();
+            break;
+
+        case "updateNotiPopup":
+        case "updateNotiRead":
+        case "updateNotiReadAll":
+            if (this.pdv_noti.isPopup && this.pdv_noti.isPopup()) this.fn_searchNotiList();
+            else this.fn_notiCheck();
+            break;
+    }
+};
+
+/**
+ * @description  다른 계정 로그인 안내 후 이 화면 로그아웃 (서버 세션은 다른 계정이므로 화면만 로그인 화면으로)
+ */
+this.fn_notiMismatchCallback = function(sMessageNum, sReturn)
+{
+    this.fn_logout();
+};
+
+/**
+ * @description  종 아이콘 건수 (0 이면 숨김, 100 이상 99+)
+ */
+this.fn_setNotiBadge = function()
+{
+    var nCnt = this.ds_notiCnt.rowcount > 0 ? nexacro.toNumber(this.ds_notiCnt.getColumn(0, "UNREAD_CNT"), 0) : 0;
+
+    this.sta_notiCnt.set_text(nCnt > 99 ? "99+" : String(nCnt));
+    this.sta_notiCnt.set_width(nCnt > 99 ? 26 : (nCnt > 9 ? 22 : 16));
+    this.sta_notiCnt.set_visible(nCnt > 0 && this.btn_noti.visible);
+    this.btn_noti.set_tooltiptext(nCnt > 0 ? "알림 (안 읽음 " + nCnt + "건)" : "알림");
+    this.sta_notiCnt.set_right(nCnt > 9 ? 10 : 14);   // 종 아이콘 오른쪽 위
+};
+
+/**
+ * @description  새 알림 팝업 (화면 가운데, 모달)
+ */
+this.fn_openNotiPopup = function()
+{
+    this.fv_notiPopupOpen = true;
+    this.fv_notiShownIds  = [];
+    for (var i = 0; i < this.ds_notiPopup.rowcount; i++) this.fv_notiShownIds.push(String(this.ds_notiPopup.getColumn(i, "NOTI_ID")));
+
+    var nHeight = Math.min(560, 180 + this.ds_notiPopup.rowcount * 54);
+
+    var objCF = new ChildFrame();
+    objCF.init("popNoti_" + (new Date()).getTime(), 0, 0, 480, nHeight, null, null, "sys::SYS90040P.xfdl");
+    objCF.set_openalign("center middle");
+    objCF.set_showtitlebar(false);
+    objCF.set_showstatusbar(false);
+    objCF.set_resizable(false);
+    objCF.set_dragmovetype("all");
+    objCF.showModal(nexacro.getApplication().mainframe, { pNotiXml : this.ds_notiPopup.saveXML() }, this, "fn_notiPopupCallback");
+};
+
+/**
+ * @description  새 알림 팝업 닫힘
+ *               - 바로가기 : 그 알림 읽음 + 나머지 팝업 확인 → 화면 열기
+ *               - 닫기     : 보여준 알림 모두 팝업 확인 (종 목록에는 안 읽음으로 남음)
+ */
+this.fn_notiPopupCallback = function(sPopupId, sReturn)
+{
+    this.fv_notiPopupOpen = false;
+
+    var obj  = this.gfn_popupValue(sReturn);
+    var arr  = this.fv_notiShownIds;
+    this.fv_notiShownIds = [];
+
+    if (obj && obj.ACTION == "GO" && !this.gfn_isNull(obj.NOTI_ID))
+    {
+        var arrRest = [];
+        for (var i = 0; i < arr.length; i++) if (arr[i] != obj.NOTI_ID) arrRest.push(arr[i]);
+
+        if (arrRest.length > 0) this.fn_notiUpdate("updateNotiPopup", arrRest);
+        this.fn_notiUpdate("updateNotiRead", [obj.NOTI_ID]);
+        this.fn_openNoti(obj.PROGRAM_ID, obj.REF_ID);
+        return;
+    }
+
+    this.fn_notiUpdate("updateNotiPopup", arr);
+};
+
+/**
+ * @description  팝업 확인 · 읽음 처리
+ * @param        {sSvcID : String} updateNotiPopup · updateNotiRead · updateNotiReadAll (모두 읽음)
+ * @param        {arrIds : Array}  알림ID
+ */
+this.fn_notiUpdate = function(sSvcID, arrIds)
+{
+    var bAll = (sSvcID == "updateNotiReadAll");
+    if (!bAll && (!arrIds || arrIds.length == 0)) return;
+
+    // 같은 서비스가 동시에 돌 수 있어 Dataset 을 매번 새로 만듦
+    var dsIn = new Dataset("ds_notiIn_" + sSvcID);
+    dsIn.copyData(this.ds_notiIn);
+    dsIn.clearData();
+    if (bAll)
+    {
+        dsIn.setColumn(dsIn.addRow(), "ALL_YN", "Y");
+    }
+    else
+    {
+        for (var i = 0; i < arrIds.length; i++) dsIn.setColumn(dsIn.addRow(), "NOTI_ID", arrIds[i]);
+    }
+    this.removeChild(dsIn.name);
+    this.addChild(dsIn.name, dsIn);
+
+    var sUrl = bAll ? "updateNotiRead.do" : sSvcID + ".do";
+    this.gfn_transaction(sSvcID, this.fv_notiSvcUrl + sUrl, "inNoti=" + dsIn.name, "", "", "fn_notiCallBack");
+};
+
+/**
+ * @description  종 아이콘 : 알림 목록 조회 후 표시
+ * @event        btn_noti · sta_notiCnt : onclick
+ */
+this.btn_noti_onclick = function(obj, e)
+{
+    if (!this.gfn_isLogin()) return;
+    this.fn_searchNotiList();
+};
+
+this.fn_searchNotiList = function()
+{
+    this.gfn_transaction("selectNotiList", this.fv_notiSvcUrl + "selectNotiList.do", "", "ds_notiList=outNotiList ds_notiCnt=outNotiCnt", "", "fn_notiCallBack");
+};
+
+/**
+ * @description  알림 목록 표시 : 종 아이콘 아래, 오른쪽 끝을 종 아이콘 오른쪽에 맞춤
+ */
+this.fn_showNotiList = function()
+{
+    var nCnt = this.ds_notiCnt.rowcount > 0 ? nexacro.toNumber(this.ds_notiCnt.getColumn(0, "UNREAD_CNT"), 0) : 0;
+    var nDays = parseInt(this.gfn_getProfile("NOTI_LIST_DAYS", "30"), 10);
+
+    this.pdv_noti.form.sta_notiInfo.set_text(nCnt > 0 ? "안 읽음 " + nCnt + "건" : "모두 읽음");
+    this.pdv_noti.form.btn_notiReadAll.set_enable(nCnt > 0);
+    this.pdv_noti.form.sta_notiFoot.set_text("최근 " + (isNaN(nDays) ? 30 : nDays) + "일 · 누르면 해당 화면으로 이동");
+
+    if (this.pdv_noti.isPopup && this.pdv_noti.isPopup()) return;   // 이미 열려 있으면 내용만 갱신
+
+    var nRight = this.btn_noti.getOffsetLeft() + this.btn_noti.getOffsetWidth();
+    var nLeft  = Math.max(8, nRight - this.pdv_noti.getOffsetWidth());
+    this.pdv_noti.trackPopup(nLeft, this.btn_noti.getOffsetTop() + this.btn_noti.getOffsetHeight() + 6);
+};
+
+/**
+ * @description  알림 목록에서 알림 누름 : 읽음 처리 → 해당 화면 열기
+ * @event        pdv_noti.grd_notiList : oncellclick
+ */
+this.pdv_noti_grd_notiList_oncellclick = function(obj, e)
+{
+    if (e.row < 0) return;
+
+    var sId  = String(this.ds_notiList.getColumn(e.row, "NOTI_ID") || "");
+    var sPgm = String(this.ds_notiList.getColumn(e.row, "PROGRAM_ID") || "");
+    var sRef = String(this.ds_notiList.getColumn(e.row, "REF_ID") || "");
+
+    this.pdv_noti.closePopup();
+
+    if (this.ds_notiList.getColumn(e.row, "READ_YN") != "Y") this.fn_notiUpdate("updateNotiRead", [sId]);
+    this.fn_openNoti(sPgm, sRef);
+};
+
+/**
+ * @description  [모두 읽음]
+ * @event        pdv_noti.btn_notiReadAll : onclick
+ */
+this.pdv_noti_btn_notiReadAll_onclick = function(obj, e)
+{
+    this.fn_notiUpdate("updateNotiReadAll");
+};
+
+/**
+ * @description  알림 화면 열기 : 메뉴에 있는 화면만 (권한 없으면 안내)
+ *               - 화면이 열 때 nexacro.getApplication().gv_notiRef 를 읽어 대상 선택 (화면수정요청 : 요청ID)
+ *               - 이미 열려 있으면 그 화면의 fn_openRef(대상ID) 호출
+ * @param        {sPgmId : String} 프로그램ID (COM13010M)
+ * @param        {sRefId : String} 대상ID (요청ID)
+ */
+this.fn_openNoti = function(sPgmId, sRefId)
+{
+    if (this.gfn_isNull(sPgmId)) return;
+
+    var objApp = nexacro.getApplication();
+    var dsMenu = objApp.gds_menu;
+    var nRow   = -1;
+
+    for (var r = 0; dsMenu && r < dsMenu.rowcount; r++)
+    {
+        var sUrl = String(dsMenu.getColumn(r, "CHILD_PAGE_ULR") || "");
+        if (sUrl.replace(/^.*::/, "").replace(/\.xfdl$/i, "") == sPgmId) { nRow = r; break; }
+    }
+
+    if (nRow < 0)
+    {
+        this.gfn_msgBox("NM-ALT-10730", [sPgmId]);   // {1} 화면 메뉴 권한이 없어 열 수 없습니다.
+        return;
+    }
+
+    var objMdi = objApp.mainframe.VFrameSetMain.VFrameSetWork.HFrameSetWork.VFrameSetContent.MdiFrame;
+    if (!objMdi || !objMdi.form || !objMdi.form.fn_openTab) return;
+
+    var sMenuCd = dsMenu.getColumn(nRow, "CHILD_MENU_CD");
+    var bOpened = objMdi.form.fn_getTabInfo ? !!objMdi.form.fn_getTabInfo(sMenuCd) : false;
+
+    objApp.gv_notiRef = { PROGRAM_ID : sPgmId, REF_ID : sRefId };
+    objMdi.form.fn_openTab(sMenuCd, dsMenu.getColumn(nRow, "CHILD_MENU_NM"), dsMenu.getColumn(nRow, "CHILD_PAGE_ULR"));
+
+    // 이미 열린 화면 : 바로 대상 선택
+    if (bOpened && objMdi.form.fn_getWorkFrameSet)
+    {
+        var objFs    = objMdi.form.fn_getWorkFrameSet();
+        var objFrame = objFs ? objFs["Work_" + String(sMenuCd).replace(/[^a-zA-Z0-9_]/g, "_")] : null;
+        if (objFrame && objFrame.form && objFrame.form.fn_openRef)
+        {
+            objApp.gv_notiRef = null;
+            objFrame.form.fn_openRef(sRefId);
+        }
+    }
 };
 
 ]]></Script>

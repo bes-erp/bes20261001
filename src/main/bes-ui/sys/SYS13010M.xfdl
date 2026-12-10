@@ -87,7 +87,7 @@
             </Layout>
           </Layouts>
         </Div>
-        <Div id="div_edit" taborder="9" left="grd_batch:10" top="div_titleEdit:0" right="10" height="413" formscrolltype="none" formscrollbartype="none" text="" border="1px solid #D5DEEA">
+        <Div id="div_edit" taborder="9" left="grd_batch:10" top="div_titleEdit:0" right="10" height="405" formscrolltype="none" formscrollbartype="none" text="" border="1px solid #D5DEEA">
           <Layouts>
             <Layout>
               <Static id="sta_sec1_bar" taborder="48" text="" left="12" top="10" width="4" height="13" background="#2F5A9E"/>
@@ -106,93 +106,147 @@
               <Edit id="edt_exec_param" taborder="13" left="105" top="112" right="12" height="24" maxlength="1000" lengthunit="utf8" cssclass="font_WF" displaynulltext="예) KEY=VALUE;KEY2=VALUE2 (없으면 비움)"/>
               <Static id="sta_sec2_bar" taborder="49" text="" left="12" top="144" width="4" height="13" background="#2F5A9E"/>
               <Static id="sta_sec2" taborder="14" text="스케줄" left="22" top="140" width="400" height="20" verticalAlign="middle" cssclass="font_WF_listTitle"/>
-              <Static id="sta_schedule_box" taborder="56" text="" left="10" top="258" right="12" height="90" border="0px none,1px solid #C9D4E3,1px solid #C9D4E3,1px solid #C9D4E3"/>
-              <Tab id="tab_schedule" taborder="15" left="10" top="162" right="12" height="96" tabindex="0" onchanged="fn_tab_schedule_onchanged" cssclass="font_WF">
+              <Tab id="tab_schedule" taborder="15" left="10" top="162" right="12" height="176" tabindex="0" onchanged="fn_tab_schedule_onchanged" cssclass="font_WF">
                 <Tabpages>
-                <Tabpage id="tpg_once" text="한 번만" border="1px solid #C9D4E3,1px solid #C9D4E3,0px none,1px solid #C9D4E3">
+                <Tabpage id="tpg_once" text="한 번만" border="1px solid #C9D4E3">
                   <Layouts>
                     <Layout>
-                      <Static id="sta_once_hint" taborder="0" text="아래 실행일시에 한 번만 실행합니다. (종료일시 없음)" left="95" top="6" right="8" height="24" verticalAlign="middle" cssclass="font_WF_titleCnt"/>
+                      <Static id="sta_start_date" taborder="0" text="*실행일시" left="0" top="8" width="90" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF"/>
+                      <Calendar id="cal_start_date" taborder="1" left="95" top="8" width="150" height="24" dateformat="yyyy-MM-dd HH:mm" editformat="yyyy-MM-dd HH:mm" cssclass="font_WF"/>
+                      <Static id="sta_timeout_min" taborder="2" text="제한 시간" left="315" top="8" width="90" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF"/>
+                      <Spin id="spn_timeout_min" taborder="3" left="410" top="8" width="80" height="24" min="0" max="1440" increment="10" cssclass="font_WF"/>
+                      <Static id="sta_timeout_hint" taborder="4" text="분 (0 : 제한 없음)" tooltiptext="제한 시간을 넘으면 실패 처리" left="495" top="8" right="8" height="24" verticalAlign="middle" cssclass="font_WF_titleCnt"/>
+                      <Static id="sta_next" taborder="5" text="다음 실행" left="0" top="35" width="90" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF"/>
+                      <Static id="sta_next_txt" taborder="6" text="" left="95" top="35" right="8" height="24" verticalAlign="middle" color="#1F3D6E" cssclass="font_WF"/>
                     </Layout>
                   </Layouts>
                 </Tabpage>
-                <Tabpage id="tpg_minute" text="N분마다" border="1px solid #C9D4E3,1px solid #C9D4E3,0px none,1px solid #C9D4E3">
+                <Tabpage id="tpg_minute" text="N분마다" border="1px solid #C9D4E3">
                   <Layouts>
                     <Layout>
-                      <Static id="sta_minute" taborder="0" text="*간격" left="0" top="6" width="90" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF"/>
-                      <Spin id="spn_minute" taborder="1" left="95" top="6" width="80" height="24" min="1" max="1440" increment="1" cssclass="font_WF"/>
-                      <Static id="sta_minute_hint" taborder="2" text="분마다 (1 ~ 1440) · 시작일시부터 간격대로" left="180" top="6" right="8" height="24" verticalAlign="middle" cssclass="font_WF_titleCnt"/>
+                      <Static id="sta_minute" taborder="0" text="*간격" left="0" top="8" width="90" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF"/>
+                      <Spin id="spn_minute" taborder="1" left="95" top="8" width="80" height="24" min="1" max="1440" increment="1" cssclass="font_WF"/>
+                      <Static id="sta_minute_hint" taborder="2" text="분마다 (1 ~ 1440) · 시작일시부터 간격대로" left="180" top="8" right="8" height="24" verticalAlign="middle" cssclass="font_WF_titleCnt"/>
+                      <Static id="sta_start_date" taborder="3" text="*시작일시" left="0" top="35" width="90" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF"/>
+                      <Calendar id="cal_start_date" taborder="4" left="95" top="35" width="150" height="24" dateformat="yyyy-MM-dd HH:mm" editformat="yyyy-MM-dd HH:mm" cssclass="font_WF"/>
+                      <Static id="sta_end_date" taborder="5" text="종료일시" left="315" top="35" width="90" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF"/>
+                      <Calendar id="cal_end_date" taborder="6" left="410" top="35" width="150" height="24" dateformat="yyyy-MM-dd HH:mm" editformat="yyyy-MM-dd HH:mm" cssclass="font_WF"/>
+                      <Static id="sta_end_date_hint" taborder="7" text="비우면 계속" left="565" top="35" right="8" height="24" verticalAlign="middle" cssclass="font_WF_titleCnt"/>
+                      <Static id="sta_misfire_cd" taborder="8" text="놓친 실행" left="0" top="62" width="90" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF"/>
+                      <Combo id="cbo_misfire_cd" taborder="9" left="95" top="62" width="210" height="24" innerdataset="ds_cbo_misfire" codecolumn="CODE" datacolumn="CODE_NM" cssclass="font_WF" tooltiptext="서버(톰캣)가 꺼져 있었거나 기간 정지 동안 실행 시각이 지난 경우"/>
+                      <Static id="sta_timeout_min" taborder="10" text="제한 시간" left="315" top="62" width="90" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF"/>
+                      <Spin id="spn_timeout_min" taborder="11" left="410" top="62" width="80" height="24" min="0" max="1440" increment="10" cssclass="font_WF"/>
+                      <Static id="sta_timeout_hint" taborder="12" text="분 (0 : 제한 없음)" tooltiptext="제한 시간을 넘으면 실패 처리" left="495" top="62" right="8" height="24" verticalAlign="middle" cssclass="font_WF_titleCnt"/>
+                      <Static id="sta_next" taborder="13" text="다음 실행" left="0" top="89" width="90" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF"/>
+                      <Static id="sta_next_txt" taborder="14" text="" left="95" top="89" right="8" height="24" verticalAlign="middle" color="#1F3D6E" cssclass="font_WF"/>
                     </Layout>
                   </Layouts>
                 </Tabpage>
-                <Tabpage id="tpg_hour" text="N시간마다" border="1px solid #C9D4E3,1px solid #C9D4E3,0px none,1px solid #C9D4E3">
+                <Tabpage id="tpg_hour" text="N시간마다" border="1px solid #C9D4E3">
                   <Layouts>
                     <Layout>
-                      <Static id="sta_hour" taborder="0" text="*간격" left="0" top="6" width="90" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF"/>
-                      <Spin id="spn_hour" taborder="1" left="95" top="6" width="80" height="24" min="1" max="168" increment="1" cssclass="font_WF"/>
-                      <Static id="sta_hour_hint" taborder="2" text="시간마다 (1 ~ 168) · 시작일시부터 간격대로" left="180" top="6" right="8" height="24" verticalAlign="middle" cssclass="font_WF_titleCnt"/>
+                      <Static id="sta_hour" taborder="0" text="*간격" left="0" top="8" width="90" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF"/>
+                      <Spin id="spn_hour" taborder="1" left="95" top="8" width="80" height="24" min="1" max="168" increment="1" cssclass="font_WF"/>
+                      <Static id="sta_hour_hint" taborder="2" text="시간마다 (1 ~ 168) · 시작일시부터 간격대로" left="180" top="8" right="8" height="24" verticalAlign="middle" cssclass="font_WF_titleCnt"/>
+                      <Static id="sta_start_date" taborder="3" text="*시작일시" left="0" top="35" width="90" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF"/>
+                      <Calendar id="cal_start_date" taborder="4" left="95" top="35" width="150" height="24" dateformat="yyyy-MM-dd HH:mm" editformat="yyyy-MM-dd HH:mm" cssclass="font_WF"/>
+                      <Static id="sta_end_date" taborder="5" text="종료일시" left="315" top="35" width="90" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF"/>
+                      <Calendar id="cal_end_date" taborder="6" left="410" top="35" width="150" height="24" dateformat="yyyy-MM-dd HH:mm" editformat="yyyy-MM-dd HH:mm" cssclass="font_WF"/>
+                      <Static id="sta_end_date_hint" taborder="7" text="비우면 계속" left="565" top="35" right="8" height="24" verticalAlign="middle" cssclass="font_WF_titleCnt"/>
+                      <Static id="sta_misfire_cd" taborder="8" text="놓친 실행" left="0" top="62" width="90" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF"/>
+                      <Combo id="cbo_misfire_cd" taborder="9" left="95" top="62" width="210" height="24" innerdataset="ds_cbo_misfire" codecolumn="CODE" datacolumn="CODE_NM" cssclass="font_WF" tooltiptext="서버(톰캣)가 꺼져 있었거나 기간 정지 동안 실행 시각이 지난 경우"/>
+                      <Static id="sta_timeout_min" taborder="10" text="제한 시간" left="315" top="62" width="90" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF"/>
+                      <Spin id="spn_timeout_min" taborder="11" left="410" top="62" width="80" height="24" min="0" max="1440" increment="10" cssclass="font_WF"/>
+                      <Static id="sta_timeout_hint" taborder="12" text="분 (0 : 제한 없음)" tooltiptext="제한 시간을 넘으면 실패 처리" left="495" top="62" right="8" height="24" verticalAlign="middle" cssclass="font_WF_titleCnt"/>
+                      <Static id="sta_next" taborder="13" text="다음 실행" left="0" top="89" width="90" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF"/>
+                      <Static id="sta_next_txt" taborder="14" text="" left="95" top="89" right="8" height="24" verticalAlign="middle" color="#1F3D6E" cssclass="font_WF"/>
                     </Layout>
                   </Layouts>
                 </Tabpage>
-                <Tabpage id="tpg_daily" text="매일" border="1px solid #C9D4E3,1px solid #C9D4E3,0px none,1px solid #C9D4E3">
+                <Tabpage id="tpg_daily" text="매일" border="1px solid #C9D4E3">
                   <Layouts>
                     <Layout>
-                      <Static id="sta_time_daily" taborder="0" text="*실행 시각" left="0" top="6" width="90" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF"/>
-                      <Edit id="edt_time_daily" taborder="1" left="95" top="6" width="70" height="24" maxlength="5" inputtype="digit,symbol" textAlign="center" cssclass="font_WF" displaynulltext="HH:MI"/>
-                      <Static id="sta_daily_hint" taborder="2" text="매일 이 시각 (24시간, 예 02:10)" left="170" top="6" right="8" height="24" verticalAlign="middle" cssclass="font_WF_titleCnt"/>
+                      <Static id="sta_time_daily" taborder="0" text="*실행 시각" left="0" top="8" width="90" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF"/>
+                      <Edit id="edt_time_daily" taborder="1" left="95" top="8" width="70" height="24" maxlength="5" inputtype="digit,symbol" textAlign="center" cssclass="font_WF" displaynulltext="HH:MI"/>
+                      <Static id="sta_daily_hint" taborder="2" text="매일 이 시각 (24시간, 예 02:10)" left="170" top="8" right="8" height="24" verticalAlign="middle" cssclass="font_WF_titleCnt"/>
+                      <Static id="sta_start_date" taborder="3" text="*시작일시" left="0" top="35" width="90" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF"/>
+                      <Calendar id="cal_start_date" taborder="4" left="95" top="35" width="150" height="24" dateformat="yyyy-MM-dd HH:mm" editformat="yyyy-MM-dd HH:mm" cssclass="font_WF"/>
+                      <Static id="sta_end_date" taborder="5" text="종료일시" left="315" top="35" width="90" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF"/>
+                      <Calendar id="cal_end_date" taborder="6" left="410" top="35" width="150" height="24" dateformat="yyyy-MM-dd HH:mm" editformat="yyyy-MM-dd HH:mm" cssclass="font_WF"/>
+                      <Static id="sta_end_date_hint" taborder="7" text="비우면 계속" left="565" top="35" right="8" height="24" verticalAlign="middle" cssclass="font_WF_titleCnt"/>
+                      <Static id="sta_misfire_cd" taborder="8" text="놓친 실행" left="0" top="62" width="90" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF"/>
+                      <Combo id="cbo_misfire_cd" taborder="9" left="95" top="62" width="210" height="24" innerdataset="ds_cbo_misfire" codecolumn="CODE" datacolumn="CODE_NM" cssclass="font_WF" tooltiptext="서버(톰캣)가 꺼져 있었거나 기간 정지 동안 실행 시각이 지난 경우"/>
+                      <Static id="sta_timeout_min" taborder="10" text="제한 시간" left="315" top="62" width="90" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF"/>
+                      <Spin id="spn_timeout_min" taborder="11" left="410" top="62" width="80" height="24" min="0" max="1440" increment="10" cssclass="font_WF"/>
+                      <Static id="sta_timeout_hint" taborder="12" text="분 (0 : 제한 없음)" tooltiptext="제한 시간을 넘으면 실패 처리" left="495" top="62" right="8" height="24" verticalAlign="middle" cssclass="font_WF_titleCnt"/>
+                      <Static id="sta_next" taborder="13" text="다음 실행" left="0" top="89" width="90" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF"/>
+                      <Static id="sta_next_txt" taborder="14" text="" left="95" top="89" right="8" height="24" verticalAlign="middle" color="#1F3D6E" cssclass="font_WF"/>
                     </Layout>
                   </Layouts>
                 </Tabpage>
-                <Tabpage id="tpg_weekly" text="매주" border="1px solid #C9D4E3,1px solid #C9D4E3,0px none,1px solid #C9D4E3">
+                <Tabpage id="tpg_weekly" text="매주" border="1px solid #C9D4E3">
                   <Layouts>
                     <Layout>
-                      <Static id="sta_week_days" taborder="0" text="*요일" left="0" top="6" width="90" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF"/>
-                      <CheckBox id="chk_mon" taborder="0" text="월" left="95" top="6" width="38" height="24" truevalue="Y" falsevalue="N" onchanged="fn_chk_day_onchanged" cssclass="font_WF"/>
-                      <CheckBox id="chk_tue" taborder="1" text="화" left="133" top="6" width="38" height="24" truevalue="Y" falsevalue="N" onchanged="fn_chk_day_onchanged" cssclass="font_WF"/>
-                      <CheckBox id="chk_wed" taborder="2" text="수" left="171" top="6" width="38" height="24" truevalue="Y" falsevalue="N" onchanged="fn_chk_day_onchanged" cssclass="font_WF"/>
-                      <CheckBox id="chk_thu" taborder="3" text="목" left="209" top="6" width="38" height="24" truevalue="Y" falsevalue="N" onchanged="fn_chk_day_onchanged" cssclass="font_WF"/>
-                      <CheckBox id="chk_fri" taborder="4" text="금" left="247" top="6" width="38" height="24" truevalue="Y" falsevalue="N" onchanged="fn_chk_day_onchanged" cssclass="font_WF"/>
-                      <CheckBox id="chk_sat" taborder="5" text="토" left="285" top="6" width="38" height="24" truevalue="Y" falsevalue="N" onchanged="fn_chk_day_onchanged" cssclass="font_WF"/>
-                      <CheckBox id="chk_sun" taborder="6" text="일" left="323" top="6" width="38" height="24" truevalue="Y" falsevalue="N" onchanged="fn_chk_day_onchanged" cssclass="font_WF"/>
-                      <Static id="sta_time_weekly" taborder="8" text="*실행 시각" left="0" top="34" width="90" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF"/>
-                      <Edit id="edt_time_weekly" taborder="9" left="95" top="34" width="70" height="24" maxlength="5" inputtype="digit,symbol" textAlign="center" cssclass="font_WF" displaynulltext="HH:MI"/>
-                      <Static id="sta_weekly_hint" taborder="10" text="고른 요일의 이 시각 (24시간)" left="170" top="34" right="8" height="24" verticalAlign="middle" cssclass="font_WF_titleCnt"/>
+                      <Static id="sta_week_days" taborder="0" text="*요일" left="0" top="8" width="90" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF"/>
+                      <CheckBox id="chk_mon" taborder="1" text="월" left="95" top="8" width="38" height="24" truevalue="Y" falsevalue="N" onchanged="fn_chk_day_onchanged" cssclass="font_WF"/>
+                      <CheckBox id="chk_tue" taborder="2" text="화" left="133" top="8" width="38" height="24" truevalue="Y" falsevalue="N" onchanged="fn_chk_day_onchanged" cssclass="font_WF"/>
+                      <CheckBox id="chk_wed" taborder="3" text="수" left="171" top="8" width="38" height="24" truevalue="Y" falsevalue="N" onchanged="fn_chk_day_onchanged" cssclass="font_WF"/>
+                      <CheckBox id="chk_thu" taborder="4" text="목" left="209" top="8" width="38" height="24" truevalue="Y" falsevalue="N" onchanged="fn_chk_day_onchanged" cssclass="font_WF"/>
+                      <CheckBox id="chk_fri" taborder="5" text="금" left="247" top="8" width="38" height="24" truevalue="Y" falsevalue="N" onchanged="fn_chk_day_onchanged" cssclass="font_WF"/>
+                      <CheckBox id="chk_sat" taborder="6" text="토" left="285" top="8" width="38" height="24" truevalue="Y" falsevalue="N" onchanged="fn_chk_day_onchanged" cssclass="font_WF"/>
+                      <CheckBox id="chk_sun" taborder="7" text="일" left="323" top="8" width="38" height="24" truevalue="Y" falsevalue="N" onchanged="fn_chk_day_onchanged" cssclass="font_WF"/>
+                      <Static id="sta_time_weekly" taborder="8" text="*실행 시각" left="0" top="35" width="90" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF"/>
+                      <Edit id="edt_time_weekly" taborder="9" left="95" top="35" width="70" height="24" maxlength="5" inputtype="digit,symbol" textAlign="center" cssclass="font_WF" displaynulltext="HH:MI"/>
+                      <Static id="sta_weekly_hint" taborder="10" text="고른 요일의 이 시각 (24시간)" left="170" top="35" right="8" height="24" verticalAlign="middle" cssclass="font_WF_titleCnt"/>
+                      <Static id="sta_start_date" taborder="11" text="*시작일시" left="0" top="62" width="90" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF"/>
+                      <Calendar id="cal_start_date" taborder="12" left="95" top="62" width="150" height="24" dateformat="yyyy-MM-dd HH:mm" editformat="yyyy-MM-dd HH:mm" cssclass="font_WF"/>
+                      <Static id="sta_end_date" taborder="13" text="종료일시" left="315" top="62" width="90" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF"/>
+                      <Calendar id="cal_end_date" taborder="14" left="410" top="62" width="150" height="24" dateformat="yyyy-MM-dd HH:mm" editformat="yyyy-MM-dd HH:mm" cssclass="font_WF"/>
+                      <Static id="sta_end_date_hint" taborder="15" text="비우면 계속" left="565" top="62" right="8" height="24" verticalAlign="middle" cssclass="font_WF_titleCnt"/>
+                      <Static id="sta_misfire_cd" taborder="16" text="놓친 실행" left="0" top="89" width="90" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF"/>
+                      <Combo id="cbo_misfire_cd" taborder="17" left="95" top="89" width="210" height="24" innerdataset="ds_cbo_misfire" codecolumn="CODE" datacolumn="CODE_NM" cssclass="font_WF" tooltiptext="서버(톰캣)가 꺼져 있었거나 기간 정지 동안 실행 시각이 지난 경우"/>
+                      <Static id="sta_timeout_min" taborder="18" text="제한 시간" left="315" top="89" width="90" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF"/>
+                      <Spin id="spn_timeout_min" taborder="19" left="410" top="89" width="80" height="24" min="0" max="1440" increment="10" cssclass="font_WF"/>
+                      <Static id="sta_timeout_hint" taborder="20" text="분 (0 : 제한 없음)" tooltiptext="제한 시간을 넘으면 실패 처리" left="495" top="89" right="8" height="24" verticalAlign="middle" cssclass="font_WF_titleCnt"/>
+                      <Static id="sta_next" taborder="21" text="다음 실행" left="0" top="116" width="90" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF"/>
+                      <Static id="sta_next_txt" taborder="22" text="" left="95" top="116" right="8" height="24" verticalAlign="middle" color="#1F3D6E" cssclass="font_WF"/>
                     </Layout>
                   </Layouts>
                 </Tabpage>
-                <Tabpage id="tpg_monthly" text="매월" border="1px solid #C9D4E3,1px solid #C9D4E3,0px none,1px solid #C9D4E3">
+                <Tabpage id="tpg_monthly" text="매월" border="1px solid #C9D4E3">
                   <Layouts>
                     <Layout>
-                      <Static id="sta_month_days" taborder="0" text="*일자" left="0" top="6" width="90" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF"/>
-                      <Edit id="edt_month_days" taborder="1" left="95" top="6" width="120" height="24" maxlength="100" inputfilter="space" cssclass="font_WF" displaynulltext="예) 1,15,L"/>
-                      <Static id="sta_month_days_hint" taborder="2" text="쉼표 구분, L : 말일 (그 달에 없는 날은 건너뜀)" left="220" top="6" right="8" height="24" verticalAlign="middle" cssclass="font_WF_titleCnt"/>
-                      <Static id="sta_time_monthly" taborder="3" text="*실행 시각" left="0" top="34" width="90" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF"/>
-                      <Edit id="edt_time_monthly" taborder="4" left="95" top="34" width="70" height="24" maxlength="5" inputtype="digit,symbol" textAlign="center" cssclass="font_WF" displaynulltext="HH:MI"/>
+                      <Static id="sta_month_days" taborder="0" text="*일자" left="0" top="8" width="90" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF"/>
+                      <Edit id="edt_month_days" taborder="1" left="95" top="8" width="120" height="24" maxlength="100" inputfilter="space" cssclass="font_WF" displaynulltext="예) 1,15,L"/>
+                      <Static id="sta_month_days_hint" taborder="2" text="쉼표 구분, L : 말일 (그 달에 없는 날은 건너뜀)" left="220" top="8" right="8" height="24" verticalAlign="middle" cssclass="font_WF_titleCnt"/>
+                      <Static id="sta_time_monthly" taborder="3" text="*실행 시각" left="0" top="35" width="90" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF"/>
+                      <Edit id="edt_time_monthly" taborder="4" left="95" top="35" width="70" height="24" maxlength="5" inputtype="digit,symbol" textAlign="center" cssclass="font_WF" displaynulltext="HH:MI"/>
+                      <Static id="sta_monthly_hint" taborder="5" text="고른 일자의 이 시각 (24시간)" left="170" top="35" right="8" height="24" verticalAlign="middle" cssclass="font_WF_titleCnt"/>
+                      <Static id="sta_start_date" taborder="6" text="*시작일시" left="0" top="62" width="90" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF"/>
+                      <Calendar id="cal_start_date" taborder="7" left="95" top="62" width="150" height="24" dateformat="yyyy-MM-dd HH:mm" editformat="yyyy-MM-dd HH:mm" cssclass="font_WF"/>
+                      <Static id="sta_end_date" taborder="8" text="종료일시" left="315" top="62" width="90" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF"/>
+                      <Calendar id="cal_end_date" taborder="9" left="410" top="62" width="150" height="24" dateformat="yyyy-MM-dd HH:mm" editformat="yyyy-MM-dd HH:mm" cssclass="font_WF"/>
+                      <Static id="sta_end_date_hint" taborder="10" text="비우면 계속" left="565" top="62" right="8" height="24" verticalAlign="middle" cssclass="font_WF_titleCnt"/>
+                      <Static id="sta_misfire_cd" taborder="11" text="놓친 실행" left="0" top="89" width="90" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF"/>
+                      <Combo id="cbo_misfire_cd" taborder="12" left="95" top="89" width="210" height="24" innerdataset="ds_cbo_misfire" codecolumn="CODE" datacolumn="CODE_NM" cssclass="font_WF" tooltiptext="서버(톰캣)가 꺼져 있었거나 기간 정지 동안 실행 시각이 지난 경우"/>
+                      <Static id="sta_timeout_min" taborder="13" text="제한 시간" left="315" top="89" width="90" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF"/>
+                      <Spin id="spn_timeout_min" taborder="14" left="410" top="89" width="80" height="24" min="0" max="1440" increment="10" cssclass="font_WF"/>
+                      <Static id="sta_timeout_hint" taborder="15" text="분 (0 : 제한 없음)" tooltiptext="제한 시간을 넘으면 실패 처리" left="495" top="89" right="8" height="24" verticalAlign="middle" cssclass="font_WF_titleCnt"/>
+                      <Static id="sta_next" taborder="16" text="다음 실행" left="0" top="116" width="90" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF"/>
+                      <Static id="sta_next_txt" taborder="17" text="" left="95" top="116" right="8" height="24" verticalAlign="middle" color="#1F3D6E" cssclass="font_WF"/>
                     </Layout>
                   </Layouts>
                 </Tabpage>
                 </Tabpages>
               </Tab>
-              <Static id="sta_start_date" taborder="34" text="*시작일시" left="10" top="264" width="90" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF"/>
-              <Calendar id="cal_start_date" taborder="35" left="105" top="264" width="150" height="24" dateformat="yyyy-MM-dd HH:mm" editformat="yyyy-MM-dd HH:mm" cssclass="font_WF"/>
-              <Static id="sta_end_date" taborder="36" text="종료일시" left="325" top="264" width="90" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF"/>
-              <Calendar id="cal_end_date" taborder="37" left="420" top="264" width="150" height="24" dateformat="yyyy-MM-dd HH:mm" editformat="yyyy-MM-dd HH:mm" cssclass="font_WF"/>
-              <Static id="sta_end_date_hint" taborder="38" text="비우면 계속" left="575" top="264" right="12" height="24" verticalAlign="middle" cssclass="font_WF_titleCnt"/>
-              <Static id="sta_misfire_cd" taborder="39" text="놓친 실행" left="10" top="291" width="90" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF"/>
-              <Combo id="cbo_misfire_cd" taborder="40" left="105" top="291" width="210" height="24" innerdataset="ds_cbo_misfire" codecolumn="CODE" datacolumn="CODE_NM" cssclass="font_WF" tooltiptext="서버(톰캣)가 꺼져 있었거나 기간 정지 동안 실행 시각이 지난 경우"/>
-              <Static id="sta_timeout_min" taborder="41" text="제한 시간" left="325" top="291" width="90" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF"/>
-              <Spin id="spn_timeout_min" taborder="42" left="420" top="291" width="80" height="24" min="0" max="1440" increment="10" cssclass="font_WF"/>
-              <Static id="sta_timeout_hint" taborder="43" text="분 (0 : 제한 없음)" tooltiptext="제한 시간을 넘으면 실패 처리" left="505" top="291" right="12" height="24" verticalAlign="middle" cssclass="font_WF_titleCnt"/>
-              <Static id="sta_next" taborder="44" text="다음 실행" left="10" top="318" width="90" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF"/>
-              <Static id="sta_next_txt" taborder="45" text="" left="105" top="318" right="12" height="24" verticalAlign="middle" color="#1F3D6E" cssclass="font_WF"/>
-              <Static id="sta_pause" taborder="50" text="정지 기간" left="10" top="354" width="90" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF"/>
-              <Calendar id="cal_pause_start" taborder="51" left="105" top="354" width="150" height="24" dateformat="yyyy-MM-dd HH:mm" editformat="yyyy-MM-dd HH:mm" cssclass="font_WF" tooltiptext="정지 시작일시"/>
-              <Static id="sta_pause_tilde" taborder="52" text="~" left="255" top="354" width="16" height="24" textAlign="center" verticalAlign="middle" cssclass="font_WF"/>
-              <Calendar id="cal_pause_end" taborder="53" left="271" top="354" width="150" height="24" dateformat="yyyy-MM-dd HH:mm" editformat="yyyy-MM-dd HH:mm" cssclass="font_WF" tooltiptext="정지 종료일시 (비우면 [재기동] 누를 때까지 정지, 지나면 자동 재기동)"/>
-              <Button id="btn_pause" taborder="54" text="기간 정지" left="427" top="354" width="86" height="24" onclick="fn_pause" tooltiptext="정지 기간 동안 자동 실행 안 함 (종료일시가 지나면 자동 재기동)" cssclass="btn_WF_process"/>
-              <Button id="btn_resume" taborder="55" text="재기동" left="515" top="354" width="74" height="24" onclick="fn_resume" tooltiptext="정지를 풀고 놓친 실행 설정대로 처리" cssclass="btn_WF_searchClear"/>
-              <Static id="sta_remark" taborder="46" text="비고" left="10" top="381" width="90" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF"/>
-              <Edit id="edt_remark" taborder="47" left="105" top="381" right="12" height="24" maxlength="4000" lengthunit="utf8" cssclass="font_WF"/>
+              <Static id="sta_pause" taborder="50" text="정지 기간" left="10" top="346" width="90" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF"/>
+              <Calendar id="cal_pause_start" taborder="51" left="105" top="346" width="150" height="24" dateformat="yyyy-MM-dd HH:mm" editformat="yyyy-MM-dd HH:mm" cssclass="font_WF" tooltiptext="정지 시작일시"/>
+              <Static id="sta_pause_tilde" taborder="52" text="~" left="255" top="346" width="16" height="24" textAlign="center" verticalAlign="middle" cssclass="font_WF"/>
+              <Calendar id="cal_pause_end" taborder="53" left="271" top="346" width="150" height="24" dateformat="yyyy-MM-dd HH:mm" editformat="yyyy-MM-dd HH:mm" cssclass="font_WF" tooltiptext="정지 종료일시 (비우면 [재기동] 누를 때까지 정지, 지나면 자동 재기동)"/>
+              <Button id="btn_pause" taborder="54" text="기간 정지" left="427" top="346" width="86" height="24" onclick="fn_pause" tooltiptext="정지 기간 동안 자동 실행 안 함 (종료일시가 지나면 자동 재기동)" cssclass="btn_WF_process"/>
+              <Button id="btn_resume" taborder="55" text="재기동" left="515" top="346" width="74" height="24" onclick="fn_resume" tooltiptext="정지를 풀고 놓친 실행 설정대로 처리" cssclass="btn_WF_searchClear"/>
+              <Static id="sta_remark" taborder="46" text="비고" left="10" top="373" width="90" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF"/>
+              <Edit id="edt_remark" taborder="47" left="105" top="373" right="12" height="24" maxlength="4000" lengthunit="utf8" cssclass="font_WF"/>
             </Layout>
           </Layouts>
         </Div>
@@ -273,7 +327,8 @@
  * 2026-12-08        Built1            주기 한 번만 : 종료일시 입력 막음 (값 비움), 종료일시 옆 안내 문구 숨김
  * 2026-12-09        Built1            주기 라디오 → 탭 (한 번만 · N분 · N시간 · 매일 · 매주 · 매월, 탭마다 필요한 칸만)
  * 2026-12-09        Built1            화면 열 때 배치가 0건이면 "조회 조건에 일치하는 데이터가 없습니다" 안내 안 함 ([조회] 버튼일 때만)
- * 2026-12-09        Built1            주기 탭 ~ 다음 실행까지 한 테두리 (정지 기간 · 비고 9px 아래로), 스케줄 제목 설명 ( ) 삭제, 주기 탭 높이 84 → 96 · 탭 페이지 스크롤바 없음 (매주 · 매월 스크롤 생김), [기간 정지] · [재기동] · [새로고침] 버튼 폭 (아이콘 + 글자 잘림)
+ * 2026-12-09        Built1            주기 탭 ~ 다음 실행까지 한 테두리 (정지 기간 · 비고 9px 아래로), 스케줄 제목 설명 ( ) 삭제, 주기 탭 페이지 스크롤바 없음, [기간 정지] · [재기동] · [새로고침] 버튼 폭 (아이콘 + 글자 잘림)
+ * 2026-12-09        Built1            주기 탭마다 필요한 칸 모두 탭 안에 정렬 (시작일시 · 종료일시 · 놓친 실행 · 제한 시간 · 다음 실행, 같은 줄 간격 · 2열), 탭 높이 176
  *                                     [실행 중지] : 실행 중인 배치 멈춤 (결과 정지, 주황), 정지 기간 [기간 정지] · [재기동] (재기동 이력)
  *                                     놓친 실행 : 마지막 1회 · 모두 소급 (최대 100회) · 건너뛰기 (서버 꺼짐 · 기간 정지 동안 지난 회차)
  ***************************************************************************************/
@@ -639,7 +694,7 @@ this.fn_callBack = function(sSvcID, nErrCd, sErrMsg)
         case "selectNextList":
             var arr = [];
             for (var i = 0; i < this.ds_next.rowcount; i++) arr.push(this.ds_next.getColumn(i, "NEXT_TXT"));
-            this.div_edit.form.sta_next_txt.set_text(arr.join("   ·   "));
+            this.fn_setNextTxt(arr.join("   ·   "));
             break;
 
         case "saveBatch":
@@ -750,14 +805,27 @@ this.fn_searchRun = function()
 
 
 /**
+ * @description  다음 실행 표시 (주기 탭마다 있는 sta_next_txt 모두)
+ */
+this.fn_setNextTxt = function(sTxt)
+{
+    var objTab = this.div_edit.form.tab_schedule;
+    for (var i = 0; i < objTab.getTabpageCount(); i++)
+    {
+        var objSta = objTab.tabpages[i].form.sta_next_txt;
+        if (objSta) objSta.set_text(sTxt);
+    }
+};
+
+
+/**
  * @description  다음 실행 미리 보기 (선택한 행의 현재 값으로 서버 계산)
  */
 this.fn_searchNext = function()
 {
-    var objSta = this.div_edit.form.sta_next_txt;
     var nRow   = this.ds_batch.rowposition;
 
-    objSta.set_text("");
+    this.fn_setNextTxt("");
     if (nRow < 0 || this.gfn_isNull(this.ds_batch.getColumn(nRow, "SCHEDULE_CD"))) return;
 
     this.ds_preview.clearData();
@@ -879,7 +947,8 @@ this.fn_fail = function(nRow, sCompId, sMsgNum, arrArgs)
 
 
 /**
- * @description  상세 입력 컴포넌트 찾기 (div_edit 또는 주기 탭 안)
+ * @description  상세 입력 컴포넌트 찾기 (div_edit → 지금 고른 주기 탭 → 다른 주기 탭)
+ *               - 시작일시 · 종료일시 · 놓친 실행 · 제한 시간은 탭마다 같은 이름으로 있음 → 지금 탭 것
  */
 this.fn_findComp = function(sCompId)
 {
@@ -887,6 +956,9 @@ this.fn_findComp = function(sCompId)
     if (objF[sCompId]) return objF[sCompId];
 
     var objTab = objF.tab_schedule;
+    var objCur = objTab.tabpages[objTab.tabindex];
+    if (objCur && objCur.form[sCompId]) return objCur.form[sCompId];
+
     for (var i = 0; i < objTab.getTabpageCount(); i++)
     {
         var objPage = objTab.tabpages[i];
@@ -955,7 +1027,7 @@ this.fn_setTypeHint = function()
 
 /**
  * @description  주기 탭 : SCHEDULE_CD 에 맞는 탭 선택 (탭마다 필요한 칸만)
- *               - 한 번만 : 시작일시 = 실행일시, 종료일시 입력 막음 (값이 있으면 비움), 안내 문구 숨김
+ *               - 시작일시 · 종료일시 · 놓친 실행 · 제한 시간 · 다음 실행도 탭 안 (한 번만 : 실행일시 · 제한 시간 · 다음 실행)
  */
 this.fn_setScheduleItems = function()
 {
@@ -968,15 +1040,12 @@ this.fn_setScheduleItems = function()
     if (nTab >= 0 && objF.tab_schedule.tabindex != nTab) objF.tab_schedule.set_tabindex(nTab);
     this.fv_tabSync = false;
 
+    // 한 번만 탭에는 종료일시 칸 없음 → 값이 남아 있으면 비움
     var bOnce = (sCd == "ONCE");
-    objF.sta_start_date.set_text(bOnce ? "*실행일시" : "*시작일시");
-    objF.cal_end_date.set_enable(!bOnce);
-    objF.sta_end_date_hint.set_visible(!bOnce);
     if (bOnce && nRow >= 0 && !this.gfn_isNull(this.ds_batch.getColumn(nRow, "END_DATE")))
     {
         this.ds_batch.setColumn(nRow, "END_DATE", null);
     }
-    this._gfn_essentialStatic(objF.sta_start_date);   // * 붉은색
 };
 
 
@@ -1320,10 +1389,28 @@ this.fn_grd_oncelldblclick = function(obj, e)
       <BindItem id="item8" compid="div_edit.form.tab_schedule.tpg_minute.form.spn_minute" propid="value" datasetid="ds_batch" columnid="INTERVAL_VAL"/>
       <BindItem id="item17" compid="div_edit.form.tab_schedule.tpg_hour.form.spn_hour" propid="value" datasetid="ds_batch" columnid="INTERVAL_VAL"/>
       <BindItem id="item9" compid="div_edit.form.tab_schedule.tpg_monthly.form.edt_month_days" propid="value" datasetid="ds_batch" columnid="MONTH_DAYS"/>
-      <BindItem id="item10" compid="div_edit.form.cal_start_date" propid="value" datasetid="ds_batch" columnid="START_DATE"/>
-      <BindItem id="item11" compid="div_edit.form.cal_end_date" propid="value" datasetid="ds_batch" columnid="END_DATE"/>
-      <BindItem id="item12" compid="div_edit.form.cbo_misfire_cd" propid="value" datasetid="ds_batch" columnid="MISFIRE_CD"/>
-      <BindItem id="item13" compid="div_edit.form.spn_timeout_min" propid="value" datasetid="ds_batch" columnid="TIMEOUT_MIN"/>
+      <BindItem id="item20" compid="div_edit.form.tab_schedule.tpg_once.form.cal_start_date" propid="value" datasetid="ds_batch" columnid="START_DATE"/>
+      <BindItem id="item21" compid="div_edit.form.tab_schedule.tpg_once.form.spn_timeout_min" propid="value" datasetid="ds_batch" columnid="TIMEOUT_MIN"/>
+      <BindItem id="item22" compid="div_edit.form.tab_schedule.tpg_minute.form.cal_start_date" propid="value" datasetid="ds_batch" columnid="START_DATE"/>
+      <BindItem id="item23" compid="div_edit.form.tab_schedule.tpg_minute.form.cal_end_date" propid="value" datasetid="ds_batch" columnid="END_DATE"/>
+      <BindItem id="item24" compid="div_edit.form.tab_schedule.tpg_minute.form.cbo_misfire_cd" propid="value" datasetid="ds_batch" columnid="MISFIRE_CD"/>
+      <BindItem id="item25" compid="div_edit.form.tab_schedule.tpg_minute.form.spn_timeout_min" propid="value" datasetid="ds_batch" columnid="TIMEOUT_MIN"/>
+      <BindItem id="item26" compid="div_edit.form.tab_schedule.tpg_hour.form.cal_start_date" propid="value" datasetid="ds_batch" columnid="START_DATE"/>
+      <BindItem id="item27" compid="div_edit.form.tab_schedule.tpg_hour.form.cal_end_date" propid="value" datasetid="ds_batch" columnid="END_DATE"/>
+      <BindItem id="item28" compid="div_edit.form.tab_schedule.tpg_hour.form.cbo_misfire_cd" propid="value" datasetid="ds_batch" columnid="MISFIRE_CD"/>
+      <BindItem id="item29" compid="div_edit.form.tab_schedule.tpg_hour.form.spn_timeout_min" propid="value" datasetid="ds_batch" columnid="TIMEOUT_MIN"/>
+      <BindItem id="item30" compid="div_edit.form.tab_schedule.tpg_daily.form.cal_start_date" propid="value" datasetid="ds_batch" columnid="START_DATE"/>
+      <BindItem id="item31" compid="div_edit.form.tab_schedule.tpg_daily.form.cal_end_date" propid="value" datasetid="ds_batch" columnid="END_DATE"/>
+      <BindItem id="item32" compid="div_edit.form.tab_schedule.tpg_daily.form.cbo_misfire_cd" propid="value" datasetid="ds_batch" columnid="MISFIRE_CD"/>
+      <BindItem id="item33" compid="div_edit.form.tab_schedule.tpg_daily.form.spn_timeout_min" propid="value" datasetid="ds_batch" columnid="TIMEOUT_MIN"/>
+      <BindItem id="item34" compid="div_edit.form.tab_schedule.tpg_weekly.form.cal_start_date" propid="value" datasetid="ds_batch" columnid="START_DATE"/>
+      <BindItem id="item35" compid="div_edit.form.tab_schedule.tpg_weekly.form.cal_end_date" propid="value" datasetid="ds_batch" columnid="END_DATE"/>
+      <BindItem id="item36" compid="div_edit.form.tab_schedule.tpg_weekly.form.cbo_misfire_cd" propid="value" datasetid="ds_batch" columnid="MISFIRE_CD"/>
+      <BindItem id="item37" compid="div_edit.form.tab_schedule.tpg_weekly.form.spn_timeout_min" propid="value" datasetid="ds_batch" columnid="TIMEOUT_MIN"/>
+      <BindItem id="item38" compid="div_edit.form.tab_schedule.tpg_monthly.form.cal_start_date" propid="value" datasetid="ds_batch" columnid="START_DATE"/>
+      <BindItem id="item39" compid="div_edit.form.tab_schedule.tpg_monthly.form.cal_end_date" propid="value" datasetid="ds_batch" columnid="END_DATE"/>
+      <BindItem id="item40" compid="div_edit.form.tab_schedule.tpg_monthly.form.cbo_misfire_cd" propid="value" datasetid="ds_batch" columnid="MISFIRE_CD"/>
+      <BindItem id="item41" compid="div_edit.form.tab_schedule.tpg_monthly.form.spn_timeout_min" propid="value" datasetid="ds_batch" columnid="TIMEOUT_MIN"/>
       <BindItem id="item14" compid="div_edit.form.edt_remark" propid="value" datasetid="ds_batch" columnid="REMARK"/>
     </Bind>
   </Form>

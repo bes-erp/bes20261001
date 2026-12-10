@@ -2,6 +2,7 @@ package erp.core.log;
 
 import java.sql.Timestamp;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 import jakarta.annotation.Resource;
@@ -27,8 +28,12 @@ import lombok.extern.slf4j.Slf4j;
  * - 조회(SELECT)는 프로파일 SYS_LOG_SELECT_YN = Y 일 때만 기록
  * - 컨트롤러 · 공통 서비스가 요청 속성(LOG_*)으로 사용자 · 결과 · 건수를 넘길 수 있음
  * - 로그 저장 오류는 업무 처리에 영향을 주지 않음 (별도 트랜잭션, 오류 무시)
+ * - 실행 로그 : 요청 동안 LogDetail.info · debug ... 로 남긴 줄을 이 로그(sys_log_detail)에 묶어 저장
+ *              조회 작업이라도 실행 로그가 있으면 기록 (로그정보조회 [실행 로그] 탭)
  *
  * 2026.11.29  Built1  최초 생성
+ * 2026.12.09  Built1  실행 로그(LogDetail → sys_log_detail) 모으기 · 저장
+ * 2026.12.10  Built1  새 알림 확인(nti/NTI10000M/selectNotiNew.do) 기록 제외 (반복 호출)
  * </pre>
  */
 @Slf4j
@@ -48,7 +53,8 @@ public class SysLogAspect {
     /** 기록하지 않는 URL (공통 조회 · 세션 확인 등 반복 호출) */
     private static final String[] EXCLUDE_URL = {
         "/msg/MSG10000M/", "/cbo/CBO10000M/", "/dtl/DTL10000M/",
-        "/sys/SYS10000M/getSessionUser.do", "/sys/SYS10000M/checkTokenUser.do"
+        "/sys/SYS10000M/getSessionUser.do", "/sys/SYS10000M/checkTokenUser.do",
+        "/nti/NTI10000M/selectNotiNew.do"   // 새 알림 확인 (NOTI_POLL_SEC 마다 반복, 2026.12.10)
     };
 
     @Resource(name = "LOG10000MService")
@@ -66,6 +72,7 @@ public class SysLogAspect {
         long   lStart    = System.currentTimeMillis();
         String sUserId   = SessionUserInfo.getUserId();
         String sErrorMsg = null;
+        boolean bBegin   = LogDetail.begin();   // 실행 로그 모으기 (안쪽 컨트롤러 호출이면 바깥이 저장)
 
         try {
             return joinPoint.proceed();
@@ -74,8 +81,9 @@ public class SysLogAspect {
             throw e;
         } finally {
             // 2. 처리 후 : 로그 기록 (오류는 무시)
+            List<Map<String, Object>> lines = bBegin ? LogDetail.end() : null;
             try {
-                writeLog(request, lStart, sUserId, sErrorMsg);
+                if (bBegin) writeLog(request, lStart, sUserId, sErrorMsg, lines);
             } catch (Exception e) {
                 log.warn("## [ SYS_LOG ] 로그 저장 실패 : {}", e.getMessage());
             }
@@ -83,7 +91,7 @@ public class SysLogAspect {
     }
 
     // 로그 값 구성 후 저장
-    private void writeLog(HttpServletRequest request, long lStart, String sUserId, String sErrorMsg) {
+    private void writeLog(HttpServletRequest request, long lStart, String sUserId, String sErrorMsg, List<Map<String, Object>> lines) {
 
         String sUri      = request.getRequestURI();
         String sPath     = sUri.substring(request.getContextPath().length());
@@ -93,8 +101,11 @@ public class SysLogAspect {
         String sProgram  = arrPath.length > 1 ? arrPath[arrPath.length - 2] : "";
         String sAction   = nvl(attr(request, ATTR_ACTION_CD), actionCd(sMethod));
 
-        // 조회는 프로파일 SYS_LOG_SELECT_YN = Y 일 때만
-        if ("SELECT".equals(sAction) && !logService.isSelectLog()) return;
+        // 실행 로그 (저장할 레벨만)
+        List<Map<String, Object>> details = logService.filterDetails(lines);
+
+        // 조회는 프로파일 SYS_LOG_SELECT_YN = Y 일 때만 (실행 로그가 있으면 기록)
+        if ("SELECT".equals(sAction) && !logService.isSelectLog() && details.isEmpty()) return;
 
         String sResultCd = nvl(attr(request, ATTR_RESULT_CD), sErrorMsg == null ? "S" : "F");
         long   lEnd      = System.currentTimeMillis();
@@ -117,7 +128,12 @@ public class SysLogAspect {
         logMap.put("CLIENT_IP",   cut(ClientIp.get(request), 50));          // 2026.11.30 : nginx 를 거친 실제 접속 IP
         logMap.put("CLIENT_INFO", cut(request.getHeader("User-Agent"), 500));
 
-        logService.insertLog(logMap);
+        logService.insertLog(logMap);   // LOG_ID 를 받아 logMap 에 넣음
+
+        if (!details.isEmpty()) {
+            Object oId = logMap.get("LOG_ID");
+            logService.insertDetails(oId == null ? null : Long.valueOf(String.valueOf(oId)), details);
+        }
     }
 
     // 메소드명 → 작업구분

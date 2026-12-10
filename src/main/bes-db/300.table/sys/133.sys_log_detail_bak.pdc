@@ -1,0 +1,68 @@
+﻿-- ------------------------------------------------------------------------------------------------
+-- [시스템관리] 로그 상세 백업 (bsys.sys_log_detail_bak)
+--   백업 : sys_log_pkg.backup_log_p 가 SYS_LOG_BACKUP_DAYS 지난 상세를 이동, SYS_LOG_BAK_DELETE_DAYS 지나면 삭제 (sys_log_bak 과 같은 기준)
+--   조회 : 로그정보조회 SYS12010M [백업 데이터 포함] → 백업 로그의 [실행 로그] 탭
+--   수정 이력
+--     2026.12.09  Built1  최초 작성
+--   ※ 새 테이블 : 처음 한 번만 전체 실행 (다시 실행하면 drop 으로 데이터가 지워짐)
+-- ------------------------------------------------------------------------------------------------
+conn system/manager@bes;
+-- ------------------------------------------------------------------------------------------------
+
+-- ------------------------------------------------------------------------------------------------
+-- 테이블 생성
+-- ------------------------------------------------------------------------------------------------
+-- 테이블 삭제 (처음 실행 시 ORA-00942 는 테이블이 없다는 뜻 → 무시하고 계속)
+drop table bsys.sys_log_detail_bak cascade constraints;
+
+-- 테이블 생성
+create table bsys.sys_log_detail_bak
+(
+     detail_id               number         not null
+    ,log_id                  number         not null
+    ,log_date                timestamp      default systimestamp not null
+    ,level_cd                varchar2(10)   not null
+    ,src_cd                  varchar2(10)   not null
+    ,caller_nm               varchar2(500)
+    ,message                 varchar2(4000)
+    ,param_txt               varchar2(4000)
+    ,backup_date             date           default sysdate
+    ,create_date             date           default sysdate
+    ,create_by               varchar2(50)   default 'SYSTEM'
+) tablespace bes_data;
+
+-- 테이블 설명
+comment on table  bsys.sys_log_detail_bak               is '[시스템관리] 로그 상세 백업 (SYS_LOG_BACKUP_DAYS 지난 상세 이동, SYS_LOG_BAK_DELETE_DAYS 지나면 삭제)';
+comment on column bsys.sys_log_detail_bak.detail_id          is '상세ID (시퀀스 bsys.sys_log_detail_s, 같은 로그 안 순서는 log_date, detail_id)';
+comment on column bsys.sys_log_detail_bak.log_id             is '로그ID (sys_log.log_id · sys_log_bak.log_id, 외래키 없음 : 로그보다 상세가 먼저 기록될 수 있음)';
+comment on column bsys.sys_log_detail_bak.log_date           is '기록일시';
+comment on column bsys.sys_log_detail_bak.level_cd           is '레벨 (DEBUG, INFO, WARN, ERROR, 프로파일 SYS_LOG_DETAIL_LEVEL 이상만 저장)';
+comment on column bsys.sys_log_detail_bak.src_cd             is '기록 위치 (DB : PL/SQL sys_log_pkg, JAVA : LogDetail)';
+comment on column bsys.sys_log_detail_bak.caller_nm          is '호출 위치 (PL/SQL : 패키지.프로시저:줄, 자바 : 클래스.메소드:줄)';
+comment on column bsys.sys_log_detail_bak.message            is '메시지';
+comment on column bsys.sys_log_detail_bak.param_txt          is '매개변수 · 값 (KEY=VALUE, ...)';
+comment on column bsys.sys_log_detail_bak.backup_date    is '백업일시 (sys_log_detail → sys_log_detail_bak 이동일시)';
+comment on column bsys.sys_log_detail_bak.create_date    is '생성일시';
+comment on column bsys.sys_log_detail_bak.create_by      is '생성자';
+
+-- primary 인덱스
+alter table bsys.sys_log_detail_bak add constraint sys_log_detail_bak_pk primary key (detail_id) using index tablespace bes_index;
+
+-- normal 인덱스
+create index bsys.sys_log_detail_bak_ix01 on bsys.sys_log_detail_bak (log_id, detail_id) tablespace bes_index;
+create index bsys.sys_log_detail_bak_ix02 on bsys.sys_log_detail_bak (backup_date) tablespace bes_index;
+
+-- 권한부여
+--grant all on bsys.sys_log_detail_bak to bcom;
+--grant all on bsys.sys_log_detail_bak to bhrm;
+
+
+-- ------------------------------------------------------------------------------------------------
+conn bsys/bsys@bes;
+-- ------------------------------------------------------------------------------------------------
+
+-- 데이터 조회
+select sldb.*
+  from sys_log_detail_bak sldb
+ order by sldb.detail_id desc
+;

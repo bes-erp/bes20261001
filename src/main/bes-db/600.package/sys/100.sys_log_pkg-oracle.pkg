@@ -3,7 +3,7 @@ is
    /*
     * =========================================================================
     * Package Name     : sys_log_pkg
-    * Description      : 로그(sys_log) 기록 · 백업 이동 · 백업 삭제 (배치 로그 공통)
+    * Description      : 로그(sys_log) 기록 · 로그 상세(sys_log_detail, 개발자 실행 로그) · 백업 이동 · 백업 삭제
     * Author           : Built1
     * Created Date     : 2026-11-29
     * -------------------------------------------------------------------------
@@ -13,6 +13,15 @@ is
     *    l_start := systimestamp;
     *    ... 배치 처리 ...
     *    bsys.sys_log_pkg.write_log_p('BATCH', 'BATCH', 'SYS_LOG_BACKUP', 'backup_log_p', 'EXECUTE', l_start, 'S', null, l_cnt);
+    * 1-1) 실행 로그 (로그 상세 sys_log_detail : 로그정보조회 SYS12010M 로그 상세 [실행 로그] 탭)
+    *    배치 엔진이 실행한 프로시저 안에서 그냥 부르면 그 실행 로그에 묶여 저장 (호출 위치는 자동 : 패키지.프로시저:줄)
+    *    bsys.sys_log_pkg.info_p('대상 조회', 'p_corp_cd=' || p_corp_cd || ', p_ym=' || p_ym);
+    *    bsys.sys_log_pkg.debug_p('1건 처리', 'emp_no=' || r.emp_no);          -- 프로파일 SYS_LOG_DETAIL_LEVEL = DEBUG 일 때만 저장
+    *    bsys.sys_log_pkg.warn_p('단가 없음 → 0 처리', 'item_cd=' || r.item_cd);
+    *    exception when others then bsys.sys_log_pkg.error_p('처리 실패'); raise;   -- 오류 메시지 · 줄 위치 자동
+    *    - 저장은 autonomous transaction : 배치가 rollback 되어도 실행 로그는 남음
+    *    - PL/SQL Developer 에서 직접 테스트 : 먼저 start_log_p('프로그램ID', '설명') → 로그정보조회에 로그 1건 + 상세
+    *      start_log_p 없이 직접 실행하면 dbms_output 으로만 보임 (저장 안 함), 끝나면 end_log_p
     * 2) 로그 백업 배치 (프로파일 SYS_LOG_BACKUP_DAYS, SYS_LOG_BAK_DELETE_DAYS)
     *    exec bsys.sys_log_pkg.backup_log_p;
     * 3) 배치설정(SYS13010M) 등록 : 실행유형 PL/SQL, 실행 대상 bsys.sys_log_pkg.backup_log_p (매일 02:10)
@@ -34,6 +43,10 @@ is
     * 2026-12-08       Built1      backup_log_p 표준 형식(p_param, o_cnt, o_msg) 추가 : 배치 엔진 호출용, 로그는 엔진이 기록
     *                              파라미터 없는 backup_log_p 는 그대로 (직접 실행 시 예전처럼 sys_log 기록)
     *                              배치 실행 이력(sys_batch_run) 보관 기간 지난 행 삭제 추가 (프로파일 BATCH_RUN_KEEP_DAYS, 기본 90일)
+    * 2026-12-09       Built1      실행 로그(sys_log_detail) : debug_p · info_p · warn_p · error_p · log_p, 배치 엔진 연결 set_log_p · clear_log_p,
+    *                              직접 테스트 start_log_p · end_log_p, 레벨 프로파일 SYS_LOG_DETAIL_LEVEL (기본 INFO)
+    *                              backup_log_p : 로그 상세도 sys_log_detail_bak 으로 이동 · 삭제
+    * 2026-12-10       Built1      backup_log_p : 알림(sys_noti) 보관 기간(프로파일 NOTI_KEEP_DAYS, 기본 90일) 지난 행 삭제
     * =========================================================================
     */
 
@@ -67,6 +80,7 @@ is
     --   SYS_LOG_BACKUP_DAYS 지난 로그 → sys_log_bak 이동
     --   SYS_LOG_BAK_DELETE_DAYS 지난 백업 삭제
     --   BATCH_RUN_KEEP_DAYS 지난 배치 실행 이력(sys_batch_run) 삭제
+    --   NOTI_KEEP_DAYS 지난 알림(sys_noti) 삭제
     -- ------------------------------------------------------------------------
     procedure backup_log_p
         (p_param                       in  varchar2                            -- 배치설정 파라미터 (사용 안 함)
@@ -74,10 +88,57 @@ is
         ,o_msg                         out varchar2                            -- 결과 메시지
         );
 
+    -- ------------------------------------------------------------------------
+    -- 실행 로그 (로그 상세 sys_log_detail) : 레벨 DEBUG < INFO < WARN < ERROR
+    --   p_msg   : 메시지 (무엇을 하는지 · 결과)
+    --   p_param : 매개변수 · 값 (예 'p_corp_cd=' || p_corp_cd || ', 건수=' || l_cnt)
+    --   호출 위치(패키지.프로시저:줄)는 자동, 프로파일 SYS_LOG_DETAIL_LEVEL 미만 레벨은 저장 안 함
+    -- ------------------------------------------------------------------------
+    procedure debug_p (p_msg in varchar2, p_param in varchar2 default null);
+    procedure info_p  (p_msg in varchar2, p_param in varchar2 default null);
+    procedure warn_p  (p_msg in varchar2, p_param in varchar2 default null);
+    procedure error_p (p_msg in varchar2 default null, p_param in varchar2 default null);   -- 예외 처리부 : sqlerrm · 오류 줄 자동 추가
+
+    procedure log_p
+        (p_level_cd                    in  varchar2                            -- DEBUG, INFO, WARN, ERROR
+        ,p_msg                         in  varchar2
+        ,p_param                       in  varchar2   default null
+        );
+
+    -- ------------------------------------------------------------------------
+    -- 실행 로그 연결 (배치 엔진 : 프로시저 실행 전 set_log_p(로그ID), 끝나면 clear_log_p)
+    -- ------------------------------------------------------------------------
+    procedure set_log_p (p_log_id in number);
+    procedure clear_log_p;
+
+    -- ------------------------------------------------------------------------
+    -- 직접 테스트용 (PL/SQL Developer) : sys_log 1건(로그구분 BATCH, 작업구분 EXECUTE) 만들고 이후 실행 로그를 거기에 묶음
+    --   exec bsys.sys_log_pkg.start_log_p('HRM_PAY_CALC', '급여 계산 테스트');
+    --   ... 테스트할 프로시저 실행 ...
+    --   exec bsys.sys_log_pkg.end_log_p;          -- 종료일시 · 소요시간 · 결과(S) 기록, 실패면 end_log_p('F', '오류 내용')
+    -- ------------------------------------------------------------------------
+    procedure start_log_p
+        (p_program_id                  in  varchar2                            -- 프로그램ID · 배치ID
+        ,p_method_nm                   in  varchar2   default null             -- 설명 · 프로시저명
+        );
+
+    procedure end_log_p
+        (p_result_cd                   in  varchar2   default 'S'
+        ,p_error_msg                   in  varchar2   default null
+        );
+
+    -- 지금 연결된 로그ID (없으면 null)
+    function get_log_id_f return number;
+
 end sys_log_pkg;
 /
 create or replace package body bsys.sys_log_pkg
 is
+
+    -- 실행 로그 연결 상태 (세션 단위 : 배치 엔진이 실행 전 set_log_p, 끝나면 clear_log_p)
+    g_log_id                           number;
+    g_level_no                         number    := 2;                          -- 저장할 최소 레벨 (1 DEBUG, 2 INFO, 3 WARN, 4 ERROR)
+    g_start                            timestamp;                               -- start_log_p 시작일시
 
     -- ------------------------------------------------------------------------
     -- 프로파일 숫자값 조회 (미등록 · 오류 시 기본값)
@@ -139,6 +200,204 @@ is
     end write_log_p;
 
     -- ------------------------------------------------------------------------
+    -- 레벨 → 번호 (모르는 값은 INFO)
+    -- ------------------------------------------------------------------------
+    function level_no_f
+        (p_level_cd                    in  varchar2
+        ) return number
+    is
+    begin
+        return case upper(trim(p_level_cd))
+                    when 'DEBUG' then 1
+                    when 'INFO'  then 2
+                    when 'WARN'  then 3
+                    when 'ERROR' then 4
+                    else 2
+               end;
+    end level_no_f;
+
+    -- ------------------------------------------------------------------------
+    -- 저장할 최소 레벨 : 프로파일 SYS_LOG_DETAIL_LEVEL (미등록 · 오류 시 INFO)
+    -- ------------------------------------------------------------------------
+    procedure load_level_p
+    is
+        l_value                        varchar2(100);
+    begin
+        select trim(sp.profile_value)
+          into l_value
+          from sys_profile sp
+         where sp.profile_cd = 'SYS_LOG_DETAIL_LEVEL';
+
+        g_level_no := level_no_f(l_value);
+    exception
+        when others then
+            g_level_no := 2;
+    end load_level_p;
+
+    -- ------------------------------------------------------------------------
+    -- 호출 위치 : sys_log_pkg 밖에서 처음 만나는 프로시저 (패키지.프로시저:줄)
+    -- ------------------------------------------------------------------------
+    function caller_f return varchar2
+    is
+        l_name                         varchar2(500);
+    begin
+        for i in 2 .. utl_call_stack.dynamic_depth loop
+            l_name := utl_call_stack.concatenate_subprogram(utl_call_stack.subprogram(i));
+            if upper(l_name) not like 'SYS_LOG_PKG.%' then
+                return substr(lower(l_name) || ':' || utl_call_stack.unit_line(i), 1, 500);
+            end if;
+        end loop;
+        return null;
+    exception
+        when others then
+            return null;
+    end caller_f;
+
+    -- ------------------------------------------------------------------------
+    -- 실행 로그 1줄 (autonomous : 배치 rollback 과 무관하게 저장)
+    -- ------------------------------------------------------------------------
+    procedure log_p
+        (p_level_cd                    in  varchar2
+        ,p_msg                         in  varchar2
+        ,p_param                       in  varchar2   default null
+        )
+    is
+        pragma autonomous_transaction;
+        l_level                        varchar2(10) := case level_no_f(p_level_cd) when 1 then 'DEBUG' when 3 then 'WARN' when 4 then 'ERROR' else 'INFO' end;
+        l_caller                       varchar2(500);
+    begin
+        if level_no_f(l_level) < g_level_no then
+            return;
+        end if;
+
+        l_caller := caller_f;
+
+        -- 연결된 로그가 없으면 (직접 실행) 화면 출력만
+        if g_log_id is null then
+            dbms_output.put_line('[' || l_level || '] ' || l_caller || ' : ' || p_msg || case when p_param is not null then ' (' || p_param || ')' end);
+            return;
+        end if;
+
+        insert into sys_log_detail
+              (detail_id, log_id, log_date, level_cd, src_cd, caller_nm, message, param_txt, create_date, create_by)
+        values
+              (sys_log_detail_s.nextval, g_log_id, systimestamp, l_level, 'DB', l_caller
+              ,substrb(p_msg, 1, 4000), substrb(p_param, 1, 4000), sysdate, 'SYSTEM');
+
+        commit;
+    exception
+        when others then
+            rollback;   -- 로그 실패는 업무(배치)에 영향 주지 않음
+    end log_p;
+
+    procedure debug_p (p_msg in varchar2, p_param in varchar2 default null) is
+    begin
+        log_p('DEBUG', p_msg, p_param);
+    end debug_p;
+
+    procedure info_p (p_msg in varchar2, p_param in varchar2 default null) is
+    begin
+        log_p('INFO', p_msg, p_param);
+    end info_p;
+
+    procedure warn_p (p_msg in varchar2, p_param in varchar2 default null) is
+    begin
+        log_p('WARN', p_msg, p_param);
+    end warn_p;
+
+    -- 예외 처리부에서 부르면 오류 메시지 · 오류 줄(backtrace) 을 매개변수 뒤에 붙임
+    procedure error_p (p_msg in varchar2 default null, p_param in varchar2 default null) is
+        l_err                          varchar2(4000);
+    begin
+        if sqlcode != 0 then
+            l_err := substr(sqlerrm || ' ' || replace(dbms_utility.format_error_backtrace, chr(10), ' '), 1, 3000);
+        end if;
+        log_p('ERROR', nvl(p_msg, sqlerrm), substr(p_param || case when p_param is not null and l_err is not null then ' / ' end || l_err, 1, 4000));
+    end error_p;
+
+    -- ------------------------------------------------------------------------
+    -- 실행 로그 연결 · 해제 (배치 엔진)
+    -- ------------------------------------------------------------------------
+    procedure set_log_p (p_log_id in number) is
+    begin
+        g_log_id := p_log_id;
+        g_start  := null;
+        load_level_p;
+    end set_log_p;
+
+    procedure clear_log_p is
+    begin
+        g_log_id := null;
+        g_start  := null;
+    end clear_log_p;
+
+    function get_log_id_f return number is
+    begin
+        return g_log_id;
+    end get_log_id_f;
+
+    -- ------------------------------------------------------------------------
+    -- 직접 테스트용 : 로그 1건 만들고 연결
+    -- ------------------------------------------------------------------------
+    procedure start_log_p
+        (p_program_id                  in  varchar2
+        ,p_method_nm                   in  varchar2   default null
+        )
+    is
+        pragma autonomous_transaction;
+        l_user                         varchar2(50) := substr(nvl(sys_context('userenv', 'client_identifier'), user), 1, 50);
+        l_method                       varchar2(200);
+    begin
+        g_start  := systimestamp;
+        l_method := substr(nvl(p_method_nm, caller_f), 1, 200);   -- 패키지 안 함수는 SQL 문장에서 못 씀 → 변수로
+
+        select sys_log_s.nextval into g_log_id from dual;
+
+        insert into sys_log
+              (log_id, log_type_cd, user_id, program_id, method_nm, action_cd, start_date, remark
+              ,create_date, create_by, update_date, update_by)
+        values
+              (g_log_id, 'BATCH', l_user, substr(p_program_id, 1, 50), l_method, 'EXECUTE', g_start, '[직접 실행] start_log_p'
+              ,sysdate, l_user, sysdate, l_user);
+
+        commit;
+        load_level_p;
+    exception
+        when others then
+            rollback;
+            g_log_id := null;
+            raise;
+    end start_log_p;
+
+    procedure end_log_p
+        (p_result_cd                   in  varchar2   default 'S'
+        ,p_error_msg                   in  varchar2   default null
+        )
+    is
+        pragma autonomous_transaction;
+        l_end                          timestamp := systimestamp;
+        l_int                          interval day(9) to second(6);
+    begin
+        if g_log_id is not null and g_start is not null then
+            l_int := l_end - g_start;
+            update sys_log sl
+               set sl.end_date    = l_end
+                  ,sl.elapsed_ms  = extract(day from l_int) * 86400000 + extract(hour from l_int) * 3600000
+                                  + extract(minute from l_int) * 60000 + round(extract(second from l_int) * 1000)
+                  ,sl.result_cd   = nvl(p_result_cd, 'S')
+                  ,sl.error_msg   = substrb(p_error_msg, 1, 4000)
+                  ,sl.update_date = sysdate
+             where sl.log_id = g_log_id;
+            commit;
+        end if;
+        clear_log_p;
+    exception
+        when others then
+            rollback;
+            clear_log_p;
+    end end_log_p;
+
+    -- ------------------------------------------------------------------------
     -- 로그 백업 이동 · 백업 삭제
     -- ------------------------------------------------------------------------
     procedure backup_log_p
@@ -154,6 +413,9 @@ is
         l_move_cnt                     number    := 0;
         l_del_cnt                      number    := 0;
         l_run_cnt                      number    := 0;
+        l_dtl_cnt                      number    := 0;
+        l_noti_days                    number    := get_profile_num_f('NOTI_KEEP_DAYS', 90);
+        l_noti_cnt                     number    := 0;
     begin
         -- 1. 백업 주기 지난 로그 → sys_log_bak 이동
         insert into sys_log_bak
@@ -173,11 +435,26 @@ is
         delete from sys_log
          where start_date < l_base_date;
 
+        -- 1-1. 로그 상세(실행 로그)도 같은 기준으로 이동 (2026-12-09)
+        insert into sys_log_detail_bak
+              (detail_id, log_id, log_date, level_cd, src_cd, caller_nm, message, param_txt, backup_date, create_date, create_by)
+        select detail_id, log_id, log_date, level_cd, src_cd, caller_nm, message, param_txt, sysdate, create_date, create_by
+          from sys_log_detail
+         where log_date < l_base_date;
+
+        l_dtl_cnt := sql%rowcount;
+
+        delete from sys_log_detail
+         where log_date < l_base_date;
+
         -- 2. 백업 보관 기간 지난 로그 삭제
         delete from sys_log_bak
          where backup_date < trunc(sysdate) - l_delete_days;
 
         l_del_cnt := sql%rowcount;
+
+        delete from sys_log_detail_bak
+         where backup_date < trunc(sysdate) - l_delete_days;
 
         -- 3. 배치 실행 이력 보관 기간 지난 행 삭제 (실행 중 R 은 제외)
         delete from sys_batch_run
@@ -186,11 +463,18 @@ is
 
         l_run_cnt := sql%rowcount;
 
+        -- 4. 알림 보관 기간 지난 행 삭제 (2026-12-10)
+        delete from sys_noti
+         where send_date < trunc(sysdate) - l_noti_days;
+
+        l_noti_cnt := sql%rowcount;
+
         commit;
 
         o_cnt := l_move_cnt;
-        o_msg := '백업 이동 ' || l_move_cnt || '건 (' || l_backup_days || '일 경과), 백업 삭제 ' || l_del_cnt || '건 (' || l_delete_days || '일 경과)'
-              || ', 배치 이력 삭제 ' || l_run_cnt || '건 (' || l_run_days || '일 경과)';
+        o_msg := '백업 이동 ' || l_move_cnt || '건 (상세 ' || l_dtl_cnt || '줄, ' || l_backup_days || '일 경과), 백업 삭제 ' || l_del_cnt || '건 (' || l_delete_days || '일 경과)'
+              || ', 배치 이력 삭제 ' || l_run_cnt || '건 (' || l_run_days || '일 경과)'
+              || ', 알림 삭제 ' || l_noti_cnt || '건 (' || l_noti_days || '일 경과)';
     exception
         when others then
             rollback;

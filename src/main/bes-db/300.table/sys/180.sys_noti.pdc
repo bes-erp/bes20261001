@@ -1,0 +1,93 @@
+﻿-- ------------------------------------------------------------------------------------------------
+-- [시스템관리] 알림 (bsys.sys_noti) : 사용자별 알림 (화면수정요청 새 요청 · 담당 · 완료 · 반려 · 다시 열기)
+--   기록 : erp.core.noti.NotiService (화면수정요청 COM13010M 저장 · 처리 버튼)
+--   표시 : 상단(Form_Top) 종 아이콘 · 안 읽은 건수, 새 알림 팝업 (SYS90040P), 누르면 해당 화면으로 이동
+--   보관 : 로그 백업 배치(SYS_LOG_BACKUP) 가 NOTI_KEEP_DAYS(기본 90일) 지난 알림 삭제
+--   수정 이력
+--     2026.12.10  Built1  최초 작성
+--   실행 계정 : bsys (아래 conn 줄 없이 bsys 로 접속한 상태에서 실행)
+--   ※ drop 줄은 주석 : 파일 전체를 다시 실행해도 데이터가 지워지지 않음 (이미 있으면 ORA-00955 → 무시)
+-- ------------------------------------------------------------------------------------------------
+--conn bsys/bsys@bes;
+-- ------------------------------------------------------------------------------------------------
+
+-- ------------------------------------------------------------------------------------------------
+-- 시퀀스 생성
+-- ------------------------------------------------------------------------------------------------
+--drop   sequence bsys.sys_noti_s;
+
+create sequence bsys.sys_noti_s
+minvalue 1
+maxvalue 999999999999999
+start with 1
+increment by 1
+cache 20;
+
+
+-- ------------------------------------------------------------------------------------------------
+-- 테이블 생성
+-- ------------------------------------------------------------------------------------------------
+--drop table bsys.sys_noti cascade constraints;
+
+create table bsys.sys_noti
+(
+     noti_id                 number         not null
+    ,user_id                 varchar2(50)   not null
+    ,noti_type_cd            varchar2(10)   not null
+    ,event_cd                varchar2(20)   not null
+    ,ref_id                  varchar2(50)
+    ,program_id              varchar2(50)
+    ,noti_title              varchar2(500)
+    ,noti_content            varchar2(2000)
+    ,send_date               date           default sysdate not null
+    ,popup_yn                varchar2(1)    default 'N' not null
+    ,popup_date              date
+    ,read_yn                 varchar2(1)    default 'N' not null
+    ,read_date               date
+    ,remark                  varchar2(1000)
+    ,create_date             date           default sysdate
+    ,create_by               varchar2(50)   default 'SYSTEM'
+    ,update_date             date           default sysdate
+    ,update_by               varchar2(50)   default 'SYSTEM'
+) tablespace bes_data;
+
+-- 테이블 설명
+comment on table  bsys.sys_noti                         is '[시스템관리] 알림 (사용자별, 상단 종 아이콘 · 새 알림 팝업)';
+comment on column bsys.sys_noti.noti_id                 is '알림ID (시퀀스 bsys.sys_noti_s)';
+comment on column bsys.sys_noti.user_id                 is '받는 사용자ID';
+comment on column bsys.sys_noti.noti_type_cd            is '알림종류 (REQ : 화면수정요청)';
+comment on column bsys.sys_noti.event_cd                is '알림구분 (NEW 새 요청, TAKE 담당, COMPLETE 완료, REJECT 반려, REOPEN 다시 열기)';
+comment on column bsys.sys_noti.ref_id                  is '대상ID (REQ : 요청ID com_request.req_id)';
+comment on column bsys.sys_noti.program_id              is '누르면 열 화면 프로그램ID (REQ : COM13010M)';
+comment on column bsys.sys_noti.noti_title              is '알림 제목';
+comment on column bsys.sys_noti.noti_content            is '알림 내용';
+comment on column bsys.sys_noti.send_date               is '보낼 일시 (이 일시부터 팝업 · 종 목록에 보임, 지금은 항상 기록 시각)';
+comment on column bsys.sys_noti.popup_yn                is '팝업 확인 여부 (Y : 팝업을 닫거나 이동함 → 다시 팝업 안 함)';
+comment on column bsys.sys_noti.popup_date              is '팝업 확인 일시';
+comment on column bsys.sys_noti.read_yn                 is '읽음 여부 (Y : 알림을 눌러 화면으로 이동 · 모두 읽음)';
+comment on column bsys.sys_noti.read_date               is '읽은 일시';
+comment on column bsys.sys_noti.remark                  is '비고';
+comment on column bsys.sys_noti.create_date             is '생성일시';
+comment on column bsys.sys_noti.create_by               is '생성자 (알림을 일으킨 사용자)';
+comment on column bsys.sys_noti.update_date             is '수정일시';
+comment on column bsys.sys_noti.update_by               is '수정자';
+
+-- primary 인덱스
+alter table bsys.sys_noti add constraint sys_noti_pk primary key (noti_id) using index tablespace bes_index;
+
+-- normal 인덱스 (내 알림 : 받는 사람 + 보낼 일시 → ix01, 요청별 : ix02)
+create index bsys.sys_noti_ix01 on bsys.sys_noti (user_id, send_date) tablespace bes_index;
+create index bsys.sys_noti_ix02 on bsys.sys_noti (noti_type_cd, ref_id) tablespace bes_index;
+
+-- check 제약
+alter table bsys.sys_noti add constraint sys_noti_ck01 check (popup_yn in ('Y', 'N'));
+alter table bsys.sys_noti add constraint sys_noti_ck02 check (read_yn in ('Y', 'N'));
+
+
+-- ------------------------------------------------------------------------------------------------
+-- 데이터 조회
+-- ------------------------------------------------------------------------------------------------
+select sn.*
+  from bsys.sys_noti sn
+ order by sn.noti_id desc
+;

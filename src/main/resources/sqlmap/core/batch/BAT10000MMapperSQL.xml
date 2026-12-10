@@ -9,6 +9,7 @@
     2026.12.08  Built1  여러 톰캣이 같은 DB 를 쓸 때 : 서버 시작 정리는 제한 시간(+10분)이 지난 실행중 이력만 실패 처리
                         (다른 PC 톰캣이 켜질 때 지금 돌고 있는 배치를 실패로 바꾸던 문제), 오래된 실행중 이력은 실행 중 건수에서 제외
     2026.12.09  Built1  기간 정지 · 재기동 (pause_start_date · pause_end_date, updateResume · selectResumeDueList), 실행 중지 요청 (selectStopReqList)
+    2026.12.09  Built1  실행 로그 : insertBatchLog 가 엔진이 미리 받은 LOG_ID 사용 (로그 상세 sys_log_detail 과 같은 ID)
 -->
 <mapper namespace="BAT10000M">
 
@@ -176,7 +177,7 @@
             ,update_date
             ,update_by
         )
-        select sys_log_s.nextval
+        select <choose><when test='LOG_ID != null'>#{LOG_ID}</when><otherwise>sys_log_s.nextval</otherwise></choose>   <!-- 실행 로그와 같은 로그ID (2026-12-09) -->
               ,'BATCH'
               ,#{USER_ID,     jdbcType=VARCHAR}
               ,#{PROGRAM_ID,  jdbcType=VARCHAR}

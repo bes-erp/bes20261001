@@ -555,3 +555,77 @@ update sys_profile
  where profile_cd    = 'NOTICE_FILE_MAX_MB';
 
 commit;
+
+-- ------------------------------------------------------------------------------------------------
+-- [추가] 2026.12.09 SYS_LOG_DETAIL_LEVEL : 실행로그저장레벨 (이 부분만 실행해도 됨)
+-- ------------------------------------------------------------------------------------------------
+merge into sys_profile sp
+using (select 'SYS_LOG_DETAIL_LEVEL' profile_cd from dual) src
+   on (sp.profile_cd = src.profile_cd)
+when matched then update set
+       sp.profile_name = '실행로그저장레벨'
+      ,sp.init_yn      = 'N'
+      ,sp.remark       = '실행 로그(sys_log_detail) 저장 레벨 : DEBUG · INFO · WARN · ERROR 중 이 레벨 이상만 저장 (기본 INFO, 개발 · 오류 확인 중에만 DEBUG), PL/SQL sys_log_pkg.info_p · 자바 LogDetail.info'
+      ,sp.update_date  = sysdate
+      ,sp.update_by    = 'ADMIN'
+when not matched then insert
+      (profile_cd, profile_name, profile_value, init_yn, remark, create_date, create_by, update_date, update_by)
+values
+      ('SYS_LOG_DETAIL_LEVEL', '실행로그저장레벨', 'INFO', 'N', '실행 로그(sys_log_detail) 저장 레벨 : DEBUG · INFO · WARN · ERROR 중 이 레벨 이상만 저장 (기본 INFO, 개발 · 오류 확인 중에만 DEBUG), PL/SQL sys_log_pkg.info_p · 자바 LogDetail.info', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+commit;
+
+-- ------------------------------------------------------------------------------------------------
+-- [추가] 2026.12.10 알림 : NOTI_POLL_SEC · NOTI_LIST_DAYS · NOTI_KEEP_DAYS (이 부분만 실행해도 됨)
+-- ------------------------------------------------------------------------------------------------
+-- NOTI_POLL_SEC : 알림확인주기
+merge into sys_profile sp
+using (select 'NOTI_POLL_SEC' profile_cd from dual) src
+   on (sp.profile_cd = src.profile_cd)
+when matched then update set
+       sp.profile_name = '알림확인주기'
+      ,sp.profile_value = '15'   -- 60 → 15 (2026-12-10, 이미 실행한 경우 다시 실행하면 15 로)
+      ,sp.init_yn      = 'Y'
+      ,sp.remark       = '새 알림 확인 주기 (초, 10 ~ 3600, 기본 15) : 로그인 중 이 주기마다 새 알림 팝업 · 종 아이콘 건수 갱신 (다음 로그인부터 적용)'
+      ,sp.update_date  = sysdate
+      ,sp.update_by    = 'ADMIN'
+when not matched then insert
+      (profile_cd, profile_name, profile_value, init_yn, remark, create_date, create_by, update_date, update_by)
+values
+      ('NOTI_POLL_SEC', '알림확인주기', '15', 'Y', '새 알림 확인 주기 (초, 10 ~ 3600, 기본 15) : 로그인 중 이 주기마다 새 알림 팝업 · 종 아이콘 건수 갱신 (다음 로그인부터 적용)', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- NOTI_LIST_DAYS : 알림목록일수
+merge into sys_profile sp
+using (select 'NOTI_LIST_DAYS' profile_cd from dual) src
+   on (sp.profile_cd = src.profile_cd)
+when matched then update set
+       sp.profile_name = '알림목록일수'
+      ,sp.init_yn      = 'Y'
+      ,sp.remark       = '상단 종 아이콘 알림 목록 · 안 읽은 건수 기간 (일, 1 ~ 365, 기본 30)'
+      ,sp.update_date  = sysdate
+      ,sp.update_by    = 'ADMIN'
+when not matched then insert
+      (profile_cd, profile_name, profile_value, init_yn, remark, create_date, create_by, update_date, update_by)
+values
+      ('NOTI_LIST_DAYS', '알림목록일수', '30', 'Y', '상단 종 아이콘 알림 목록 · 안 읽은 건수 기간 (일, 1 ~ 365, 기본 30)', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- NOTI_KEEP_DAYS : 알림보관일수
+merge into sys_profile sp
+using (select 'NOTI_KEEP_DAYS' profile_cd from dual) src
+   on (sp.profile_cd = src.profile_cd)
+when matched then update set
+       sp.profile_name = '알림보관일수'
+      ,sp.init_yn      = 'N'
+      ,sp.remark       = '알림(sys_noti) 보관 일수, 지나면 로그 백업 배치(SYS_LOG_BACKUP)가 삭제 (일 단위, 기본 90)'
+      ,sp.update_date  = sysdate
+      ,sp.update_by    = 'ADMIN'
+when not matched then insert
+      (profile_cd, profile_name, profile_value, init_yn, remark, create_date, create_by, update_date, update_by)
+values
+      ('NOTI_KEEP_DAYS', '알림보관일수', '90', 'N', '알림(sys_noti) 보관 일수, 지나면 로그 백업 배치(SYS_LOG_BACKUP)가 삭제 (일 단위, 기본 90)', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+commit;

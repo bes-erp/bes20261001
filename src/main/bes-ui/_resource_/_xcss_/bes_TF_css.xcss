@@ -22,6 +22,7 @@
  * 2026-12-01  Built1  besTopLanguage [status=disabled] : 화면에서 enable=false (반응 없음) 이어도 같은 모양 · 색 유지
  * 2026-12-01  Built1  besTopLanguage : 로그인 후 언어 변경 불가 → 표시 전용 (화살표 · 손가락 커서 · 마우스오버 색 제거, 아이콘은 화면에서 선택 언어 국기로 지정)
  * 2026-12-02  Built1  besLangGrid 선택 셀(langFlagSel · langNameSel · langCheckSel) 중복 선택자 정리 : 선택자별 한 블록으로 합침 (모양 변경 없음)
+ * 2026-12-10  Built1  알림 : 종 아이콘 besTopNoti (img_TF_bell.png), 안 읽은 건수 besTopNotiBadge (빨간 원), 알림 목록 그리드 besNotiGrid
  ***************************************************************************************/
 
 /***************************************************************************************
@@ -419,6 +420,144 @@
     cursor : pointer;
     -nexa-border : 0px none;
     -nexa-edge : none;
+}
+/***************************************************************************************
+ * BES NOTI (2026-12-10)
+ * 화면 : Form_Top (btn_noti · sta_notiCnt · pdv_noti), 새 알림 팝업 SYS90040P
+ ***************************************************************************************/
+
+/* 종 아이콘 : 투명 바탕, 마우스 오버 연한 블루 */
+.Button.besTopNoti,
+.Button.besTopNoti[status=focused],
+.Button.besTopNoti[userstatus=pushed],
+.Button.besTopNoti[userstatus=selected]
+{
+    background : transparent;
+    border-radius : 5px;
+    cursor : pointer;
+    -nexa-icon : url('theme://bes_icon/img_TF_bell.png');
+    -nexa-icon-position : left;
+    -nexa-padding : 0px 0px 0px 6px;
+    -nexa-border : 0px none;
+    -nexa-edge : none;
+}
+
+.Button.besTopNoti[status=mouseover]
+{
+    background : #E6EDF7;
+    border-radius : 5px;
+}
+
+/* 안 읽은 건수 : 빨간 원 + 흰 글자 */
+.Static.besTopNotiBadge
+{
+    background : #E5484D;
+    color : #FFFFFF;
+    font : bold 10px "BESFont", "Malgun Gothic", "Arial";
+    border-radius : 8px;
+    cursor : pointer;
+    -nexa-padding : 0px 3px;
+    -nexa-border : 0px none;
+}
+
+/* 알림 목록 그리드 (pdv_noti) : 줄 구분선만, 안 읽음 굵게 · 읽음 회색 */
+.Grid.besNotiGrid
+{
+    background : #FFFFFF;
+    -nexa-border : 0px none;
+    cursor : pointer;
+}
+
+.Grid.besNotiGrid .body
+{
+    background : #FFFFFF;
+}
+
+.Grid.besNotiGrid .body .row .cell,
+.Grid.besNotiGrid .body .row .cell[userstatus=selected]
+{
+    background : transparent;
+    -nexa-border : 0px none;
+    color : #334155;
+    font : 12px "BESFont", "Malgun Gothic", "Arial";
+    -nexa-padding : 0px 6px;
+    cursor : pointer;
+}
+
+.Grid.besNotiGrid .body .row .cell[status=mouseover],
+.Grid.besNotiGrid .body .row .cell[status=mouseover][userstatus=selected]
+{
+    background : #F1F4F9;
+}
+
+/* 알림구분 (새 요청 · 담당 · 완료 · 다시 열림 : 파랑, 반려 : 주황, 읽음 : 회색) */
+.Grid.besNotiGrid .body .row .cell.notiEvent,
+.Grid.besNotiGrid .body .row .cell.notiEvent[status=mouseover],
+.Grid.besNotiGrid .body .row .cell.notiEvent[userstatus=selected],
+.Grid.besNotiGrid .body .row .cell.notiEvent[status=mouseover][userstatus=selected]
+{
+    color : #1F5FAF;
+    font : bold 11px "BESFont", "Malgun Gothic", "Arial";
+}
+
+.Grid.besNotiGrid .body .row .cell.notiEventStop,
+.Grid.besNotiGrid .body .row .cell.notiEventStop[status=mouseover],
+.Grid.besNotiGrid .body .row .cell.notiEventStop[userstatus=selected],
+.Grid.besNotiGrid .body .row .cell.notiEventStop[status=mouseover][userstatus=selected]
+{
+    color : #B35C00;
+    font : bold 11px "BESFont", "Malgun Gothic", "Arial";
+}
+
+/* 제목 : 안 읽음 굵게 */
+.Grid.besNotiGrid .body .row .cell.notiUnread,
+.Grid.besNotiGrid .body .row .cell.notiUnread[status=mouseover],
+.Grid.besNotiGrid .body .row .cell.notiUnread[userstatus=selected],
+.Grid.besNotiGrid .body .row .cell.notiUnread[status=mouseover][userstatus=selected]
+{
+    color : #1A2333;
+    font : bold 12px "BESFont", "Malgun Gothic", "Arial";
+}
+
+/* 읽은 알림 : 회색 */
+.Grid.besNotiGrid .body .row .cell.notiRead,
+.Grid.besNotiGrid .body .row .cell.notiRead[status=mouseover],
+.Grid.besNotiGrid .body .row .cell.notiRead[userstatus=selected],
+.Grid.besNotiGrid .body .row .cell.notiRead[status=mouseover][userstatus=selected]
+{
+    color : #8A94A6;
+    font : 12px "BESFont", "Malgun Gothic", "Arial";
+}
+
+/* 시각 */
+.Grid.besNotiGrid .body .row .cell.notiTime,
+.Grid.besNotiGrid .body .row .cell.notiTime[status=mouseover],
+.Grid.besNotiGrid .body .row .cell.notiTime[userstatus=selected],
+.Grid.besNotiGrid .body .row .cell.notiTime[status=mouseover][userstatus=selected]
+{
+    color : #8A94A6;
+    font : 11px "BESFont", "Malgun Gothic", "Arial";
+}
+
+/* 내용 (둘째 줄) : 아래 구분선 */
+.Grid.besNotiGrid .body .row .cell.notiSub,
+.Grid.besNotiGrid .body .row .cell.notiSub[status=mouseover],
+.Grid.besNotiGrid .body .row .cell.notiSub[userstatus=selected],
+.Grid.besNotiGrid .body .row .cell.notiSub[status=mouseover][userstatus=selected]
+{
+    color : #4A5568;
+    font : 12px "BESFont", "Malgun Gothic", "Arial";
+    -nexa-border : 0px none, 0px none, 1px solid #EEF1F5, 0px none;
+}
+
+.Grid.besNotiGrid .body .row .cell.notiReadSub,
+.Grid.besNotiGrid .body .row .cell.notiReadSub[status=mouseover],
+.Grid.besNotiGrid .body .row .cell.notiReadSub[userstatus=selected],
+.Grid.besNotiGrid .body .row .cell.notiReadSub[status=mouseover][userstatus=selected]
+{
+    color : #A0A8B6;
+    font : 12px "BESFont", "Malgun Gothic", "Arial";
+    -nexa-border : 0px none, 0px none, 1px solid #EEF1F5, 0px none;
 }
 ]]></CSSData>
 </XCSS>

@@ -1,0 +1,193 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+                     "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!--
+    알림(NTI10000M) SQL : bsys.sys_noti (erp.core.noti.NotiService · NTI10000MController)
+    - 기록 : 화면수정요청(COM13010M) 저장 · 처리 버튼 → NotiService
+    - 조회 : 상단(Form_Top) 종 아이콘 · 새 알림 팝업 (SYS90040P), 받는 사람은 항상 세션 사용자
+    - 보낼 일시(send_date)가 지난 알림만 보임 (업무담당자등록 알림 시점 · 회사 휴무일 제외)
+    2026.12.10  Built1  최초 생성
+    2026.12.10  Built1  담당자 변경(ASSIGN · UNASSIGN) · 요청자 확인 완료(CONFIRM) · 재요청(RETRY) 알림, 확인의견(confirm_content)
+-->
+<mapper namespace="NTI10000M">
+
+    <!-- 알림 만들 요청 정보 : 요청 · 화면명 · 요청자 · 담당자 · 우선순위 -->
+    <select id="selectReqInfo" parameterType="map" resultType="map">
+        select /* NTI10000M.selectReqInfo */
+               cr.req_id
+              ,cr.program_id
+              ,pg.menu_nm                                                as program_nm
+              ,cr.req_title
+              ,cr.priority_cd
+              ,(select cc.code_nm
+                  from com_code cc
+                 where cc.code_type = 'REQ_PRIORITY_CD'
+                   and cc.code      = cr.priority_cd)                    as priority_nm
+              ,to_char(cr.due_date,  'yyyy-mm-dd')                       as due_date
+              ,to_char(cr.plan_date, 'yyyy-mm-dd')                       as plan_date
+              ,cr.status_cd
+              ,cr.req_user_id
+              ,ru.user_name                                              as req_user_nm
+              ,cr.handler_user_id
+              ,hu.user_name                                              as handler_user_nm
+              ,substr(cr.process_content, 1, 500)                        as process_content
+              ,substr(cr.confirm_content, 1, 500)                        as confirm_content
+          from com_request cr
+          left outer join com_user ru
+            on ru.user_id = cr.req_user_id
+          left outer join com_user hu
+            on hu.user_id = cr.handler_user_id
+          left outer join (select regexp_replace(cm.child_page_ulr, '^.*::|\.xfdl$', '') as program_id
+                                 ,max(cm.child_menu_nm)                                   as menu_nm
+                             from com_menu cm
+                            where cm.child_page_ulr like '%::%.xfdl'
+                            group by regexp_replace(cm.child_page_ulr, '^.*::|\.xfdl$', '')) pg
+            on pg.program_id = cr.program_id
+         where cr.req_id = #{REQ_ID}
+    </select>
+
+    <!-- 사용자명 -->
+    <select id="selectUserName" parameterType="map" resultType="string">
+        select /* NTI10000M.selectUserName */
+               cu.user_name
+          from com_user cu
+         where cu.user_id = #{USER_ID}
+    </select>
+
+    <!-- 프로파일 값 (NOTI_LIST_DAYS) -->
+    <select id="selectProfileValue" parameterType="string" resultType="string">
+        select /* NTI10000M.selectProfileValue */
+               sp.profile_value
+          from sys_profile sp
+         where sp.profile_cd = #{PROFILE_CD}
+    </select>
+
+    <!-- 알림 1건 저장 -->
+    <insert id="insertNoti" parameterType="map">
+        insert /* NTI10000M.insertNoti */ into sys_noti (
+             noti_id
+            ,user_id
+            ,noti_type_cd
+            ,event_cd
+            ,ref_id
+            ,program_id
+            ,noti_title
+            ,noti_content
+            ,send_date
+            ,popup_yn
+            ,read_yn
+            ,create_date
+            ,create_by
+            ,update_date
+            ,update_by
+        ) values (
+             sys_noti_s.nextval
+            ,#{USER_ID}
+            ,#{NOTI_TYPE_CD}
+            ,#{EVENT_CD}
+            ,#{REF_ID,       jdbcType=VARCHAR}
+            ,#{PROGRAM_ID,   jdbcType=VARCHAR}
+            ,#{NOTI_TITLE,   jdbcType=VARCHAR}
+            ,#{NOTI_CONTENT, jdbcType=VARCHAR}
+            ,nvl(#{SEND_DATE, jdbcType=TIMESTAMP}, sysdate)
+            ,'N'
+            ,'N'
+            ,sysdate
+            ,nvl(#{CREATE_BY, jdbcType=VARCHAR}, 'SYSTEM')
+            ,sysdate
+            ,nvl(#{CREATE_BY, jdbcType=VARCHAR}, 'SYSTEM')
+        )
+    </insert>
+
+    <!-- 공통 컬럼 (팝업 · 종 목록) -->
+    <sql id="notiColumns">
+               sn.noti_id                                                as "NOTI_ID"
+              ,sn.noti_type_cd                                           as "NOTI_TYPE_CD"
+              ,sn.event_cd                                               as "EVENT_CD"
+              ,decode(sn.event_cd, 'NEW', '새 요청', 'TAKE', '담당', 'COMPLETE', '완료', 'REJECT', '반려', 'REOPEN', '다시 열림'
+                                 , 'ASSIGN', '담당 지정', 'UNASSIGN', '담당 변경', 'CONFIRM', '확인 완료', 'RETRY', '재요청', sn.event_cd) as "EVENT_NM"
+              ,sn.ref_id                                                 as "REF_ID"
+              ,sn.program_id                                             as "PROGRAM_ID"
+              ,sn.noti_title                                             as "NOTI_TITLE"
+              ,sn.noti_content                                           as "NOTI_CONTENT"
+              ,to_char(sn.send_date, 'yyyy-mm-dd hh24:mi')               as "SEND_DATE"
+              ,case when trunc(sn.send_date) = trunc(sysdate) then to_char(sn.send_date, 'hh24:mi')
+                    else to_char(sn.send_date, 'mm-dd hh24:mi')
+               end                                                       as "SEND_TXT"
+              ,sn.read_yn                                                as "READ_YN"
+              ,sn.create_by                                              as "CREATE_BY"
+    </sql>
+
+    <!-- 새 알림 팝업 : 보낼 일시가 지났고 팝업 · 읽음 처리 안 한 알림 (최대 20건, 오래된 순) -->
+    <select id="selectNotiPopup" parameterType="map" resultType="map">
+        select /* NTI10000M.selectNotiPopup */
+        <include refid="notiColumns"/>
+          from sys_noti sn
+         where sn.user_id   = #{USER_ID}
+           and sn.send_date &lt;= sysdate
+           and sn.popup_yn  = 'N'
+           and sn.read_yn   = 'N'
+         order by sn.send_date, sn.noti_id
+         fetch first 20 rows only
+    </select>
+
+    <!-- 안 읽은 알림 건수 (종 아이콘 숫자, 최근 NOTI_LIST_DAYS 일) -->
+    <select id="selectNotiCnt" parameterType="map" resultType="map">
+        select /* NTI10000M.selectNotiCnt */
+               count(*)                                                  as "UNREAD_CNT"
+          from sys_noti sn
+         where sn.user_id   = #{USER_ID}
+           and sn.send_date &lt;= sysdate
+           and sn.send_date &gt;= trunc(sysdate) - #{LIST_DAYS}
+           and sn.read_yn   = 'N'
+    </select>
+
+    <!-- 종 목록 : 최근 NOTI_LIST_DAYS 일, 최대 50건 (최근 순) -->
+    <select id="selectNotiList" parameterType="map" resultType="map">
+        select /* NTI10000M.selectNotiList */
+        <include refid="notiColumns"/>
+          from sys_noti sn
+         where sn.user_id   = #{USER_ID}
+           and sn.send_date &lt;= sysdate
+           and sn.send_date &gt;= trunc(sysdate) - #{LIST_DAYS}
+         order by sn.send_date desc, sn.noti_id desc
+         fetch first 50 rows only
+    </select>
+
+    <!-- 팝업 확인 (닫기 · 이동) : 본인 알림만 -->
+    <update id="updateNotiPopup" parameterType="map">
+        update /* NTI10000M.updateNotiPopup */ sys_noti sn
+           set sn.popup_yn    = 'Y'
+              ,sn.popup_date  = sysdate
+              ,sn.update_date = sysdate
+              ,sn.update_by   = #{USER_ID}
+         where sn.user_id  = #{USER_ID}
+           and sn.popup_yn = 'N'
+           and sn.noti_id in
+        <foreach collection="NOTI_ID_LIST" item="id" open="(" separator="," close=")">
+               #{id}
+        </foreach>
+    </update>
+
+    <!-- 읽음 (알림 눌러 이동 · 모두 읽음) : 본인 알림만, 팝업도 확인 처리 -->
+    <update id="updateNotiRead" parameterType="map">
+        update /* NTI10000M.updateNotiRead */ sys_noti sn
+           set sn.read_yn     = 'Y'
+              ,sn.read_date   = sysdate
+              ,sn.popup_yn    = 'Y'
+              ,sn.popup_date  = nvl(sn.popup_date, sysdate)
+              ,sn.update_date = sysdate
+              ,sn.update_by   = #{USER_ID}
+         where sn.user_id   = #{USER_ID}
+           and sn.read_yn   = 'N'
+           and sn.send_date &lt;= sysdate
+        <if test='ALL_YN != "Y"'>
+           and sn.noti_id in
+            <foreach collection="NOTI_ID_LIST" item="id" open="(" separator="," close=")">
+               #{id}
+            </foreach>
+        </if>
+    </update>
+
+</mapper>
