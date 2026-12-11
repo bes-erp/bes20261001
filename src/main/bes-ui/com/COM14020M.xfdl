@@ -32,7 +32,7 @@
             </Layout>
           </Layouts>
         </Div>
-        <Div id="div_title" taborder="6" text="32" left="10" top="div_search:5" height="32" width="440">
+        <Div id="div_title" taborder="6" text="32" left="10" top="div_search:5" height="32" width="400">
           <Layouts>
             <Layout>
               <Button id="btn_gridTitle" taborder="0" left="0" top="4" width="24" height="24" cssclass="btn_WF_gridTitle"/>
@@ -41,7 +41,7 @@
             </Layout>
           </Layouts>
         </Div>
-        <Grid id="grd_doc" taborder="7" left="10" top="div_title:0" width="440" bottom="10" binddataset="ds_doc" selecttype="row" autoenter="none" autofittype="col" cssclass="font_WF_grid" nodatatext="결재 문서가 없습니다. [신규] 로 만들어 보세요.">
+        <Grid id="grd_doc" taborder="7" left="10" top="div_title:0" width="400" bottom="10" binddataset="ds_doc" selecttype="row" autoenter="none" autofittype="col" cssclass="font_WF_grid" nodatatext="결재 문서가 없습니다. [신규] 로 만들어 보세요.">
           <Formats>
             <Format id="default">
               <Columns>
@@ -88,18 +88,23 @@
           <Layouts>
             <Layout>
               <Static id="sta_form_cd" taborder="0" text="*양식" left="10" top="10" width="70" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF"/>
-              <Combo id="cbo_form_cd" taborder="1" left="85" top="10" right="128" height="24" innerdataset="ds_form" codecolumn="CODE" datacolumn="CODE_NM" cssclass="font_WF" displaynulltext="양식 선택 (결재선 칸이 정해짐)"/>
-              <Button id="btn_formDown" taborder="2" text="양식 받기" top="10" right="12" width="110" height="24" onclick="fn_formDown" tooltiptext="고른 양식 파일 내려받기 (작성해서 첨부)" cssclass="btn_WF_searchClear"/>
+              <Combo id="cbo_form_cd" taborder="1" left="85" top="10" right="196" height="24" innerdataset="ds_form" codecolumn="CODE" datacolumn="CODE_NM" cssclass="font_WF" displaynulltext="양식 선택 (양식이 아래에 그대로 나옴)"/>
+              <Button id="btn_formDown" taborder="2" text="양식 받기" top="10" right="12" width="86" height="24" onclick="fn_formDown" tooltiptext="빈 양식 파일 내려받기" cssclass="btn_WF_searchClear"/>
+              <Button id="btn_excelDown" taborder="20" text="엑셀 받기" top="10" right="btn_formDown:2" width="86" height="24" onclick="fn_excelDown" tooltiptext="입력한 내용 · 결재자가 들어간 엑셀 파일 내려받기 (저장한 문서)" cssclass="btn_WF_searchClear"/>
               <Static id="sta_doc_title" taborder="3" text="*제목" left="10" top="38" width="70" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF"/>
               <Edit id="edt_doc_title" taborder="4" left="85" top="38" right="12" height="24" maxlength="300" lengthunit="utf8" cssclass="font_WF"/>
-              <Static id="sta_doc_content" taborder="5" text="내용" left="10" top="66" width="70" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF"/>
-              <TextArea id="txa_doc_content" taborder="6" left="85" top="66" right="12" height="96" maxlength="4000" lengthunit="utf8" cssclass="font_WF" wordWrap="char" displaynulltext="간단한 설명 (양식은 작성해서 아래에 첨부)"/>
-              <Static id="sta_file" taborder="7" text="첨부파일" left="10" top="170" width="70" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF"/>
-              <Static id="sta_file_hint" taborder="8" text="" left="85" top="170" right="300" height="24" verticalAlign="middle" cssclass="font_WF_titleCnt"/>
-              <Button id="btn_fileDown" taborder="11" text="내려받기" top="170" height="24" right="12" width="90" onclick="fn_fileDown" tooltiptext="체크한 첨부파일 내려받기 (여러 개는 zip, 체크가 없으면 선택한 파일)" cssclass="btn_WF_searchClear"/>
-              <Button id="btn_fileDel" taborder="10" text="파일삭제" top="170" height="24" right="btn_fileDown:2" width="90" onclick="fn_fileDel" tooltiptext="체크한 첨부파일을 목록에서 빼기 (저장해야 반영)" cssclass="btn_WF_delRow"/>
-              <Button id="btn_fileAdd" taborder="9" text="파일추가" top="170" height="24" right="btn_fileDel:2" width="90" onclick="fn_fileAdd" tooltiptext="첨부할 파일 선택 (여러 개 가능, 저장하면 올림)" cssclass="btn_WF_addRow"/>
-              <Grid id="grd_file" taborder="12" left="85" top="198" right="12" height="100" binddataset="ds_file" selecttype="row" autoenter="none" autofittype="col" cssclass="font_WF_grid" oncelldblclick="fn_grd_file_oncelldblclick" onheadclick="fn_grd_file_onheadclick" nodatatext="첨부파일이 없습니다.">
+              <Button id="btn_tabDoc" taborder="21" text="문서" left="10" top="66" width="90" height="24" onclick="fn_tab_onclick" tooltiptext="양식에 바로 입력" cssclass="btn_WF_search"/>
+              <Button id="btn_tabInfo" taborder="22" text="결재선 · 첨부" left="btn_tabDoc:2" top="66" width="110" height="24" onclick="fn_tab_onclick" tooltiptext="결재자 지정 · 첨부파일 · 내용" cssclass="btn_WF_searchClear"/>
+              <Static id="sta_tab_hint" taborder="23" text="" left="btn_tabInfo:10" top="66" right="12" height="24" verticalAlign="middle" cssclass="font_WF_titleCnt"/>
+              <WebBrowser id="web_doc" taborder="24" left="10" top="94" right="12" bottom="10" border="1px solid #B9C3D0"/>
+              <Static id="sta_doc_content" taborder="5" text="내용" left="10" top="94" width="70" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF" visible="false"/>
+              <TextArea id="txa_doc_content" taborder="6" left="85" top="94" right="12" height="70" maxlength="4000" lengthunit="utf8" cssclass="font_WF" wordWrap="char" displaynulltext="간단한 설명 (화면 양식이 없는 양식은 [양식 받기] 로 받아 작성 후 아래에 첨부)" visible="false"/>
+              <Static id="sta_file" taborder="7" text="첨부파일" left="10" top="172" width="70" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF" visible="false"/>
+              <Static id="sta_file_hint" taborder="8" text="" left="85" top="172" right="300" height="24" verticalAlign="middle" cssclass="font_WF_titleCnt" visible="false"/>
+              <Button id="btn_fileDown" taborder="11" text="내려받기" top="172" height="24" right="12" width="90" onclick="fn_fileDown" tooltiptext="체크한 첨부파일 내려받기 (여러 개는 zip, 체크가 없으면 선택한 파일)" cssclass="btn_WF_searchClear" visible="false"/>
+              <Button id="btn_fileDel" taborder="10" text="파일삭제" top="172" height="24" right="btn_fileDown:2" width="90" onclick="fn_fileDel" tooltiptext="체크한 첨부파일을 목록에서 빼기 (저장해야 반영)" cssclass="btn_WF_delRow" visible="false"/>
+              <Button id="btn_fileAdd" taborder="9" text="파일추가" top="172" height="24" right="btn_fileDel:2" width="90" onclick="fn_fileAdd" tooltiptext="첨부할 파일 선택 (여러 개 가능, 저장하면 올림)" cssclass="btn_WF_addRow" visible="false"/>
+              <Grid id="grd_file" taborder="12" visible="false" left="85" top="200" right="12" height="100" binddataset="ds_file" selecttype="row" autoenter="none" autofittype="col" cssclass="font_WF_grid" oncelldblclick="fn_grd_file_oncelldblclick" onheadclick="fn_grd_file_onheadclick" nodatatext="첨부파일이 없습니다.">
                 <Formats>
                   <Format id="default">
                     <Columns>
@@ -130,38 +135,41 @@
                   </Format>
                 </Formats>
               </Grid>
-              <Static id="sta_line" taborder="13" text="*결재선" left="10" top="306" width="70" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF"/>
-              <Static id="sta_line_hint" taborder="14" text="결재자 칸의 돋보기를 눌러 지정 (1번은 본인)" left="85" top="306" right="12" height="24" verticalAlign="middle" cssclass="font_WF_titleCnt"/>
-              <Grid id="grd_line" taborder="15" left="85" top="334" right="12" bottom="10" binddataset="ds_line" selecttype="row" autoenter="none" autofittype="col" cssclass="font_WF_grid" oncellclick="fn_grd_line_oncellclick" onexpandup="fn_grd_line_oncellclick" nodatatext="양식을 고르면 결재선 칸이 나옵니다.">
+              <Static id="sta_line" taborder="13" text="*결재선" left="10" top="308" width="70" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF" visible="false"/>
+              <Static id="sta_line_hint" taborder="14" text="결재할 직급을 체크하고 결재자 칸의 돋보기로 사람 지정 (체크한 순서대로 결재, 작성은 본인)" left="85" top="308" right="12" height="24" verticalAlign="middle" cssclass="font_WF_titleCnt" visible="false"/>
+              <Grid id="grd_line" taborder="15" visible="false" left="85" top="336" right="12" bottom="10" binddataset="ds_line" selecttype="row" autoenter="none" autofittype="col" cssclass="font_WF_grid" oncellclick="fn_grd_line_oncellclick" onexpandup="fn_grd_line_oncellclick" nodatatext="양식을 고르면 결재선 목록이 나옵니다.">
                 <Formats>
                   <Format id="default">
                     <Columns>
                       <Column size="36"/>
-                      <Column size="120"/>
+                      <Column size="40"/>
+                      <Column size="110"/>
                       <Column size="150"/>
                       <Column size="50"/>
                       <Column size="110"/>
-                      <Column size="150"/>
+                      <Column size="140"/>
                     </Columns>
                     <Rows>
                       <Row size="26" band="head"/>
                       <Row size="26"/>
                     </Rows>
                     <Band id="head">
-                      <Cell text="순서"/>
-                      <Cell col="1" text="칸"/>
-                      <Cell col="2" text="결재자"/>
-                      <Cell col="3" text="결과"/>
-                      <Cell col="4" text="일시"/>
-                      <Cell col="5" text="의견"/>
+                      <Cell text="결재"/>
+                      <Cell col="1" text="순서"/>
+                      <Cell col="2" text="결재선"/>
+                      <Cell col="3" text="결재자"/>
+                      <Cell col="4" text="결과"/>
+                      <Cell col="5" text="일시"/>
+                      <Cell col="6" text="의견"/>
                     </Band>
                     <Band id="body">
-                      <Cell text="bind:LINE_SEQ" textAlign="center"/>
-                      <Cell col="1" text="bind:LINE_NM"/>
-                      <Cell col="2" text="expr:APPROVER_USER_ID ? (APPROVER_USER_NM || APPROVER_USER_ID) + ' (' + APPROVER_USER_ID + ')' : (LINE_SEQ == 1 ? '' : '(결재자 지정)')" color="expr:APPROVER_USER_ID ? '' : '#C0392B'" cursor="expr:EDIT_YN == 'Y' &amp;&amp; LINE_SEQ &gt; 1 ? 'pointer' : ''" tooltiptext="expr:EDIT_YN == 'Y' &amp;&amp; LINE_SEQ &gt; 1 ? '돋보기(또는 칸)를 눌러 결재자 선택' : ''" expandshow="expr:EDIT_YN == 'Y' &amp;&amp; LINE_SEQ &gt; 1 ? 'show' : 'hide'" expandsize="22" expandimage="url('theme://bes_comp/img_grd_finder.png')"/>
-                      <Cell col="3" text="bind:RESULT_NM" textAlign="center" color="expr:RESULT_CD == 'REJ' ? '#C0392B' : (RESULT_CD == 'WAIT' ? '#2E5AA8' : '')"/>
-                      <Cell col="4" text="bind:RESULT_DATE" textAlign="center"/>
-                      <Cell col="5" text="bind:OPINION" tooltiptext="bind:OPINION"/>
+                      <Cell text="bind:CHK" displaytype="checkboxcontrol" edittype="expr:EDIT_YN == 'Y' &amp;&amp; FIX_YN != 'Y' ? 'checkbox' : 'none'" checkboxtruevalue="1" checkboxfalsevalue="0" textAlign="center" tooltiptext="expr:FIX_YN == 'Y' ? '작성자 (항상 포함)' : '체크하면 결재선에 들어감'"/>
+                      <Cell col="1" text="expr:CHK == '1' ? LINE_SEQ : ''" textAlign="center"/>
+                      <Cell col="2" text="bind:LINE_NM" color="expr:CHK == '1' ? '' : '#9AA8BC'"/>
+                      <Cell col="3" text="expr:CHK != '1' ? '' : (APPROVER_USER_ID ? (APPROVER_USER_NM || APPROVER_USER_ID) + ' (' + APPROVER_USER_ID + ')' : '(결재자 지정)')" color="expr:APPROVER_USER_ID ? '' : '#C0392B'" cursor="expr:EDIT_YN == 'Y' &amp;&amp; FIX_YN != 'Y' ? 'pointer' : ''" tooltiptext="expr:EDIT_YN == 'Y' &amp;&amp; FIX_YN != 'Y' ? '돋보기(또는 칸)를 눌러 결재자 선택' : ''" expandshow="expr:EDIT_YN == 'Y' &amp;&amp; FIX_YN != 'Y' &amp;&amp; CHK == '1' ? 'show' : 'hide'" expandsize="22" expandimage="url('theme://bes_comp/img_grd_finder.png')"/>
+                      <Cell col="4" text="bind:RESULT_NM" textAlign="center" color="expr:RESULT_CD == 'REJ' ? '#C0392B' : (RESULT_CD == 'WAIT' ? '#2E5AA8' : '')"/>
+                      <Cell col="5" text="bind:RESULT_DATE" textAlign="center"/>
+                      <Cell col="6" text="bind:OPINION" tooltiptext="bind:OPINION"/>
                     </Band>
                   </Format>
                 </Formats>
@@ -180,14 +188,19 @@
  *
  * 화면            : 결재상신 (공통관리 > 전자결재)
  * 설명            : 내 결재 문서 작성 · 임시저장 · 상신 · 회수 · 삭제
- *                   - 양식을 고르면 결재선 칸이 정해짐 (1번 본인, 2번부터 결재자 : 사용자 선택 팝업, 조직도 개발 후 자동 지정 예정)
- *                   - 양식 파일은 [양식 받기] 로 내려받아 작성 후 첨부 (첨부는 DB 저장 → 결재자가 다른 PC 에서도 내려받음)
+ *                   - 결재선 : 직급 목록(공통코드 APPR_LINE_POS)에서 체크한 것만 (1번 작성 = 본인, 체크한 직급이 정렬순서대로 2번부터)
+ *                       결재자는 사용자 선택 팝업 (조직도 개발 후 자동 지정 예정), 처음에는 속성1 Y 인 직급이 체크되어 있음
+ *                   - [2026-12-11] 화면 양식 : 양식을 고르면 엑셀 양식이 [문서] 에 그대로 그려지고 빈 칸에 바로 입력
+ *                       (webapp/appr/besApprForm.html, 수식 칸 자동 계산), 오른쪽 위에 체크한 결재선 결재칸, [엑셀 받기] 로 입력한 엑셀 파일
+ *                     화면 양식이 없는 양식은 [양식 받기] 로 내려받아 작성 후 첨부 (첨부는 DB 저장 → 결재자가 다른 PC 에서도 내려받음)
  *                   - 상태 : 임시저장 → (상신) 진행중 → 완료 / 반려, (회수) 회수 · 반려 · 회수는 고쳐서 다시 상신
  *                   - 서버 : com/COM14020M/*.do, 결재 · 반려는 결재함(COM14030M)
  *---------------------------------------------------------------------------------------
  * 변경일            변경자            변경내역
  *---------------------------------------------------------------------------------------
  * 2026-12-10        Built1            화면 및 스크립트 작성
+ * 2026-12-11        Built1            화면 양식 (엑셀 양식에 바로 입력 · 필수 칸 확인 · 엑셀 받기), [문서] · [결재선 · 첨부] 전환
+ * 2026-12-11        Built1            결재선을 직급 체크로 (양식별 결재선 칸 없앰), 입력칸 = 엑셀의 빈 칸 모두
  ***************************************************************************************/
 
 
@@ -206,6 +219,12 @@ this.fv_keepId    = "";
 this.fv_next      = "";
 this.fv_skipCheck = false;
 this.fv_lineDirty = false;
+
+// 화면 양식 (gfn_apprFormInit) : ID · 입력 변경 · 화면 양식이 있는 양식인지 · 보이는 쪽 (DOC 문서, INFO 결재선 · 첨부)
+this.fv_afId      = "";
+this.fv_formDirty = false;
+this.fv_hasScreen = false;
+this.fv_tab       = "DOC";
 
 // 첨부 : 고른 파일(가상 파일) · 저장 후 올릴 목록 · 실패, 크기 · 형식 (프로파일 REQ_FILE_MAX_MB · REQ_FILE_EXT)
 this.fv_vfiles     = {};
@@ -240,7 +259,11 @@ this.fn_init = function(obj:nexacro.Form, e:nexacro.LoadEventInfo)
     this.div_edit.form.sta_file_hint.set_text("파일 1개 " + this.fv_maxMb + "MB 이하");
     this.div_edit.form.sta_file_hint.set_tooltiptext("가능한 형식 : " + this.fv_extList.join(", "));
 
+    // 화면 양식 (엑셀 양식을 그대로 그려서 입력)
+    this.fv_afId = this.gfn_apprFormInit(this.div_edit.form.web_doc, { mode : "doc", onchange : "fn_apprForm_onchange" });
+
     this.gfn_essential(this);
+    this.fn_showTab("DOC");
     this.fn_setEdit();
     this.fn_searchDoc();
 };
@@ -291,6 +314,8 @@ this.fn_newRow = function()
     this.ds_file.clearData();
     this.fv_vfiles    = {};
     this.fv_lineDirty = false;
+    this.fn_clearForm("양식을 고르면 여기에 결재 문서가 나옵니다.");
+    this.fn_showTab("DOC");
 
     // 양식이 1개면 바로 선택
     if (this.ds_form.rowcount == 1) this.ds_doc.setColumn(nRow, "FORM_CD", this.ds_form.getColumn(0, "CODE"));
@@ -404,7 +429,7 @@ this.fn_searchDoc = function()
     this.ds_search.setColumn(nRow, "STATUS_CD",  this.gfn_isNull(objF.cbo_status_cd.value) ? "" : objF.cbo_status_cd.value);
     this.ds_search.setColumn(nRow, "SEARCH_TXT", this.gfn_isNull(objF.edt_search_txt.value) ? "" : objF.edt_search_txt.value);
 
-    this.gfn_transaction("selectDocList", this.fv_svcUrl + "selectDocList.do", "inSearch=ds_search", "ds_doc=outSelectDocList ds_form=outSelectFormList", "", "fn_callBack");
+    this.gfn_transaction("selectDocList", this.fv_svcUrl + "selectDocList.do", "inSearch=ds_search", "ds_doc=outSelectDocList ds_form=outSelectFormList ds_linePos=outSelectLinePosList", "", "fn_callBack");
 };
 
 
@@ -420,26 +445,235 @@ this.fn_searchDetail = function()
     this.fv_lineDirty = false;
     this.gfn_gridCheckReset(this.div_edit.form.grd_file);
 
-    if (nRow < 0 || this.ds_doc.getRowType(nRow) == Dataset.ROWTYPE_INSERT) { this.fn_setEdit(); return; }
+    if (nRow < 0 || this.ds_doc.getRowType(nRow) == Dataset.ROWTYPE_INSERT)
+    {
+        this.fn_clearForm(nRow < 0 ? "왼쪽 목록에서 문서를 고르거나 [신규] 로 새 문서를 만드세요." : "양식을 고르면 여기에 결재 문서가 나옵니다.");
+        this.fn_setEdit();
+        return;
+    }
 
     this.ds_detail.clearData();
     this.ds_detail.setColumn(this.ds_detail.addRow(), "DOC_ID", this.ds_doc.getColumn(nRow, "DOC_ID"));
-    this.gfn_transaction("selectDocDetail", this.fv_svcUrl + "selectDocDetail.do", "inSearch=ds_detail", "ds_line=outSelectLineList ds_file=outSelectFileList", "", "fn_callBack");
+    this.gfn_transaction("selectDocDetail", this.fv_svcUrl + "selectDocDetail.do", "inSearch=ds_detail", "ds_line=outSelectLineList ds_file=outSelectFileList ds_docForm=outDocForm", "", "fn_callBack");
 };
 
 
 /*
- * 기능 : 양식 결재선 칸 (신규 문서 · 양식을 바꿀 때)
+ * 기능 : 작성자 칸 · 양식 레이아웃 (신규 문서 · 양식을 바꿀 때) → 결재선 목록은 직급으로 만듦
  */
 this.fn_searchFormLine = function(sForm)
 {
     this.ds_line.clearData();
     this.fv_lineDirty = true;
-    if (this.gfn_isNull(sForm)) { this.fn_setEdit(); return; }
+    if (this.gfn_isNull(sForm)) { this.fn_clearForm("양식을 고르면 여기에 결재 문서가 나옵니다."); this.fn_setEdit(); return; }
 
     this.ds_detail.clearData();
     this.ds_detail.setColumn(this.ds_detail.addRow(), "FORM_CD", sForm);
-    this.gfn_transaction("selectFormLine", this.fv_svcUrl + "selectFormLine.do", "inSearch=ds_detail", "ds_line=outSelectFormLine", "", "fn_callBack");
+    this.gfn_transaction("selectFormLine", this.fv_svcUrl + "selectFormLine.do", "inSearch=ds_detail", "ds_line=outSelectFormLine ds_docForm=outFormLayout", "", "fn_callBack");
+};
+
+
+/*
+ * 기능 : 화면 양식 보이기 (문서 상세 · 양식 조회 후)
+ *        레이아웃이 있으면 [문서] 에 양식을 그리고 입력, 없으면 [양식 받기] → 첨부 안내
+ */
+this.fn_showForm = function()
+{
+    var nRow    = this.ds_doc.rowposition;
+    var bRow    = this.ds_docForm.rowcount > 0;
+    var sLayout = bRow ? this.ds_docForm.getColumn(0, "LAYOUT_JSON") : "";
+    var sValue  = bRow ? this.ds_docForm.getColumn(0, "FORM_VALUE")  : "";
+
+    this.fv_hasScreen = !this.gfn_isNull(sLayout);
+    this.fv_formDirty = false;
+
+    if (!this.fv_hasScreen)
+    {
+        this.fn_clearForm("이 양식은 화면에서 바로 작성할 수 없습니다.<br><b>[양식 받기]</b> 로 양식 파일을 받아 작성한 뒤 <b>[결재선 · 첨부]</b> 에서 첨부해 주세요.");
+        this.fn_showTab(nRow >= 0 ? "INFO" : "DOC");
+        return;
+    }
+
+    this.gfn_apprFormSet(this.fv_afId, {
+         layout   : sLayout
+        ,value    : this.gfn_isNull(sValue) ? null : sValue
+        ,lines    : this.fn_formLines()
+        ,user     : { name : this.fv_userNm, dept : String(this.gfn_getUserInfo("DEPT_NM") || "") }
+        ,readonly : !this.fn_canEdit(nRow)
+    });
+    this.fn_showTab("DOC");
+};
+
+
+/*
+ * 기능 : 화면 양식 비우기 (안내 글자)
+ */
+this.fn_clearForm = function(sMsg)
+{
+    this.fv_hasScreen = false;
+    this.fv_formDirty = false;
+    this.ds_docForm.clearData();
+    this.gfn_apprFormSet(this.fv_afId, { layout : null, empty : sMsg || "" });
+};
+
+
+/*
+ * 기능 : 화면 양식 결재칸에 보일 결재선 (체크한 줄만 : 순서 · 칸 이름 · 결재자 이름 · 결과 · 일시)
+ */
+this.fn_formLines = function()
+{
+    var arr = [];
+    for (var i = 0; i < this.ds_line.rowcount; i++)
+    {
+        if (this.ds_line.getColumn(i, "CHK") != "1") continue;
+        arr.push({
+             seq    : this.ds_line.getColumn(i, "LINE_SEQ")
+            ,name   : this.ds_line.getColumn(i, "LINE_NM")
+            ,user   : this.ds_line.getColumn(i, "APPROVER_USER_NM") || this.ds_line.getColumn(i, "APPROVER_USER_ID") || ""
+            ,result : this.ds_line.getColumn(i, "RESULT_CD") || ""
+            ,date   : this.ds_line.getColumn(i, "RESULT_DATE") || ""
+        });
+    }
+    return arr;
+};
+
+
+/*
+ * 기능 : 결재선 목록 만들기 (서버 결재선 → 작성자 + 직급 목록에 체크)
+ *        bNew : 새 문서 (처음부터 체크 : 직급 속성1 Y), 고칠 수 없는 문서는 저장된 결재선만
+ */
+this.fn_buildLines = function(bNew)
+{
+    var arrSaved = [];
+    for (var i = 0; i < this.ds_line.rowcount; i++)
+    {
+        var o = {};
+        for (var c = 0; c < this.ds_line.colcount; c++) o[this.ds_line.getColID(c)] = this.ds_line.getColumn(i, c);
+        arrSaved.push(o);
+    }
+
+    var bEdit = this.fn_canEdit(this.ds_doc.rowposition);
+    var arrRow = [];
+    for (var k = 0; k < arrSaved.length; k++)
+    {
+        if (arrSaved[k].LINE_SEQ == 1) { arrSaved[k].FIX_YN = "Y"; arrSaved[k].CHK = "1"; arrRow.push(arrSaved[k]); arrSaved.splice(k, 1); break; }
+    }
+    if (bEdit)
+    {
+        // 직급 순서대로 : 저장된 결재선은 체크 + 결재자 그대로
+        for (var p = 0; p < this.ds_linePos.rowcount; p++)
+        {
+            var sNm = this.ds_linePos.getColumn(p, "CODE_NM");
+            var objRow = null;
+            for (var m = 0; m < arrSaved.length; m++)
+            {
+                if (arrSaved[m].LINE_NM == sNm) { objRow = arrSaved[m]; arrSaved.splice(m, 1); break; }
+            }
+            if (objRow) objRow.CHK = "1";
+            else objRow = { LINE_NM : sNm, CHK : (bNew && this.ds_linePos.getColumn(p, "DEF_YN") == "Y") ? "1" : "0" };
+            arrRow.push(objRow);
+        }
+    }
+    // 직급 목록에 없는 저장 결재선 (직급 이름이 바뀐 경우 등) · 고칠 수 없는 문서
+    for (var r = 0; r < arrSaved.length; r++) { arrSaved[r].CHK = "1"; arrRow.push(arrSaved[r]); }
+
+    this.ds_line.set_enableevent(false);
+    this.ds_line.clearData();
+    for (var n = 0; n < arrRow.length; n++)
+    {
+        var nRow = this.ds_line.addRow();
+        for (var sCol in arrRow[n]) if (this.ds_line.getColumnInfo(sCol) != null) this.ds_line.setColumn(nRow, sCol, arrRow[n][sCol]);
+    }
+    this.fn_lineSeq();
+    this.ds_line.applyChange();
+    this.ds_line.set_enableevent(true);
+};
+
+
+/*
+ * 기능 : 결재 순서 다시 매기기 (체크한 줄만 1, 2, 3 …)
+ */
+this.fn_lineSeq = function()
+{
+    var nSeq = 0;
+    for (var i = 0; i < this.ds_line.rowcount; i++)
+    {
+        this.ds_line.setColumn(i, "LINE_SEQ", this.ds_line.getColumn(i, "CHK") == "1" ? ++nSeq : null);
+    }
+};
+
+
+/*
+ * 기능 : 결재선 체크를 바꿈 → 순서 · 양식 결재칸 다시
+ */
+this.fn_ds_line_oncolumnchanged = function(obj, e)
+{
+    if (e.columnid != "CHK") return;
+    if (obj.getColumn(e.row, "FIX_YN") == "Y" && e.newvalue != "1")
+    {
+        obj.setColumn(e.row, "CHK", "1");   // 작성자는 항상 포함
+        return;
+    }
+    obj.set_enableevent(false);
+    this.fn_lineSeq();
+    obj.set_enableevent(true);
+    this.fv_lineDirty = true;
+    if (this.fv_hasScreen) this.gfn_apprFormCall(this.fv_afId, "setLines", this.fn_formLines());
+};
+
+
+/*
+ * 기능 : [문서] · [결재선 · 첨부] 전환
+ */
+this.fn_showTab = function(sTab)
+{
+    this.fv_tab = sTab == "INFO" ? "INFO" : "DOC";
+    var bDoc = this.fv_tab == "DOC";
+    var objF = this.div_edit.form;
+
+    objF.web_doc.set_visible(bDoc);
+    var arrInfo = ["sta_doc_content", "txa_doc_content", "sta_file", "sta_file_hint", "btn_fileDown", "btn_fileDel", "btn_fileAdd", "grd_file", "sta_line", "sta_line_hint", "grd_line"];
+    for (var i = 0; i < arrInfo.length; i++) objF[arrInfo[i]].set_visible(!bDoc);
+
+    objF.btn_tabDoc.set_cssclass(bDoc ? "btn_WF_search" : "btn_WF_searchClear");
+    objF.btn_tabInfo.set_cssclass(bDoc ? "btn_WF_searchClear" : "btn_WF_search");
+
+    var nFile = this.ds_file.rowcount;
+    objF.btn_tabInfo.set_text("결재선 · 첨부" + (nFile > 0 ? " (" + nFile + ")" : ""));
+    objF.sta_tab_hint.set_text(bDoc ? (this.fv_hasScreen && this.fn_canEdit(this.ds_doc.rowposition) ? "빈 칸을 눌러 입력, 회색 칸은 자동 계산 · 결재칸은 [결재선 · 첨부] 에서 체크한 결재선" : "")
+                                    : "결재선 체크 · 결재자 지정 · 첨부파일 · 간단한 설명");
+};
+
+this.fn_tab_onclick = function(obj, e)
+{
+    this.fn_showTab(obj.name == "btn_tabInfo" ? "INFO" : "DOC");
+};
+
+
+/*
+ * 기능 : 엑셀 받기 (저장한 문서 : 입력값 · 결재자를 양식 파일에 넣어 내려받기)
+ */
+this.fn_excelDown = function(obj, e)
+{
+    var nRow = this.ds_doc.rowposition;
+    if (nRow < 0) return;
+    if (this.ds_doc.getRowType(nRow) == Dataset.ROWTYPE_INSERT || this.gfn_isNull(this.ds_doc.getColumn(nRow, "DOC_ID")) || this.fn_isChanged())
+    {
+        this.gfn_msgBox("NM-ALT-10990");   // 저장한 문서만 엑셀로 내려받을 수 있습니다. 먼저 저장해 주세요.
+        return;
+    }
+    this.fdt_file.clearPostDataList();
+    this.fdt_file.setPostData("DOC_ID", String(this.ds_doc.getColumn(nRow, "DOC_ID")));
+    this.fdt_file.download(this.fv_svcUrl + "downloadExcel.do");
+};
+
+
+/*
+ * 기능 : 화면 양식에 입력함 → 변경 있음
+ */
+this.fn_apprForm_onchange = function(sId)
+{
+    if (this.fn_canEdit(this.ds_doc.rowposition)) this.fv_formDirty = true;
 };
 
 
@@ -455,6 +689,9 @@ this.fn_saveDoc = function(sAction)
     var n = this.ds_inDoc.addRow();
     var arrCol = ["DOC_ID", "FORM_CD", "DOC_TITLE", "DOC_CONTENT"];
     for (var i = 0; i < arrCol.length; i++) this.ds_inDoc.setColumn(n, arrCol[i], this.ds_doc.getColumn(nRow, arrCol[i]));
+
+    // 화면 양식 입력값 (JSON)
+    this.ds_inDoc.setColumn(n, "FORM_VALUE", this.fv_hasScreen ? (this.gfn_apprFormCall(this.fv_afId, "getValue") || "") : "");
 
     this.ds_arg.clearData();
     this.ds_arg.setColumn(this.ds_arg.addRow(), "ACTION", sAction);
@@ -551,35 +788,46 @@ this.fn_validate = function(bSubmit)
         this.gfn_msgBox("NM-ALT-10010", ["제목"], function() { objF.edt_doc_title.setFocus(); });   // {1} 항목은 필수입니다.
         return false;
     }
-    if (this.ds_line.rowcount < 2)
+    if (!bSubmit) return true;
+
+    // 결재선 : 1개 이상 체크
+    var nChk = 0;
+    for (var k = 0; k < this.ds_line.rowcount; k++)
     {
-        this.gfn_msgBox("NM-ALT-10010", ["결재선"]);   // {1} 항목은 필수입니다.
+        if (this.ds_line.getColumn(k, "CHK") == "1" && this.ds_line.getColumn(k, "FIX_YN") != "Y") nChk++;
+    }
+    if (nChk == 0)
+    {
+        this.fn_showTab("INFO");
+        this.gfn_msgBox("NM-ALT-11020");   // 결재선을 1개 이상 체크해 주세요.
         return false;
     }
-    if (!bSubmit) return true;
 
     var objSeen = {};
     for (var i = 0; i < this.ds_line.rowcount; i++)
     {
-        if (this.ds_line.getColumn(i, "LINE_SEQ") == 1) continue;
+        if (this.ds_line.getColumn(i, "FIX_YN") == "Y" || this.ds_line.getColumn(i, "CHK") != "1") continue;
 
         var sId = String(this.ds_line.getColumn(i, "APPROVER_USER_ID") || "").toUpperCase();
         var sNm = this.ds_line.getColumn(i, "LINE_NM");
         if (sId == "")
         {
             this.ds_line.set_rowposition(i);
+            this.fn_showTab("INFO");
             this.gfn_msgBox("NM-ALT-10910", [sNm]);   // 결재자를 모두 지정하세요. ({1})
             return false;
         }
         if (sId == this.fv_userId.toUpperCase())
         {
             this.ds_line.set_rowposition(i);
+            this.fn_showTab("INFO");
             this.gfn_msgBox("NM-ALT-10930", [sNm]);   // 본인은 결재자로 지정할 수 없습니다. ({1})
             return false;
         }
         if (objSeen[sId])
         {
             this.ds_line.set_rowposition(i);
+            this.fn_showTab("INFO");
             this.gfn_msgBox("NM-ALT-10920", [sNm]);   // 같은 사람을 결재선에 두 번 넣을 수 없습니다. ({1})
             return false;
         }
@@ -619,6 +867,7 @@ this.fn_setEdit = function()
     objF.btn_fileAdd.set_enable(bEdit);
     objF.btn_fileDel.set_enable(bEdit);
     objF.btn_formDown.set_enable(bRow && !this.gfn_isNull(this.ds_doc.getColumn(nRow, "FORM_CD")));
+    objF.btn_excelDown.set_enable(bRow && !bNew && this.fv_hasScreen);
 
     objC.btn_save.set_enable(bEdit);
     objC.btn_submit.set_enable(bEdit);
@@ -633,7 +882,7 @@ this.fn_setEdit = function()
 
     var sTxt = "";
     if (!bRow)                         sTxt = "";
-    else if (bNew)                     sTxt = "새 문서 : 양식 · 제목 · 결재자를 정하고 [임시저장] 또는 [상신]";
+    else if (bNew)                     sTxt = "새 문서 : 양식을 고르고 [문서] 에 입력, [결재선 · 첨부] 에서 결재선 체크 · 결재자 지정 → [임시저장] 또는 [상신]";
     else if (sSt == "TMP")             sTxt = "임시저장 : 나만 보입니다. 고친 뒤 [상신]";
     else if (sSt == "ING")             sTxt = "진행중 : " + (this.ds_doc.getColumn(nRow, "CUR_USER_NM") || "") + " 결재 차례 (아무도 승인하기 전에는 [회수] 가능)";
     else if (sSt == "DONE")            sTxt = "완료 : " + (this.ds_doc.getColumn(nRow, "DONE_DATE") || "");
@@ -648,7 +897,7 @@ this.fn_setEdit = function()
  */
 this.fn_isChanged = function()
 {
-    return this.gfn_dataSetChange(this.ds_doc) || this.fv_lineDirty || this.fn_isFileChanged();
+    return this.gfn_dataSetChange(this.ds_doc) || this.fv_lineDirty || this.fv_formDirty || this.fn_isFileChanged();
 };
 
 this.fn_isFileChanged = function()
@@ -797,11 +1046,15 @@ this.fn_callBack = function(sSvcID, nErrCd, sErrMsg)
         case "selectDocDetail":
             this.fn_fileSizeText();
             this.gfn_gridCheckReset(this.div_edit.form.grd_file);
+            this.fn_buildLines(false);
             this.fv_lineDirty = false;
+            this.fn_showForm();
             this.fn_setEdit();
             break;
 
         case "selectFormLine":
+            this.fn_buildLines(true);
+            this.fn_showForm();
             this.fn_setEdit();
             break;
 
@@ -839,6 +1092,9 @@ this.fn_popupCallback = function(sPopupId, sReturn)
     this.ds_line.setColumn(nRow, "APPROVER_USER_NM", obj.USER_NM || "");
     this.ds_line.setColumn(nRow, "APPROVER_USER_ID", obj.USER_ID);
     this.fv_lineDirty = true;
+
+    // 화면 양식 결재칸에 결재자 이름
+    if (this.fv_hasScreen) this.gfn_apprFormCall(this.fv_afId, "setLines", this.fn_formLines());
 };
 
 
@@ -935,7 +1191,7 @@ this.fn_ds_doc_onrowposchanged = function(obj, e)
 
 
 /*
- * 기능 : 양식 바꿈 (신규 문서) → 결재선 칸 다시
+ * 기능 : 양식 바꿈 (신규 문서) → 양식 · 결재선 목록 다시
  */
 this.fn_ds_doc_oncolumnchanged = function(obj, e)
 {
@@ -957,8 +1213,9 @@ this.fn_ds_doc_oncolumnchanged = function(obj, e)
  */
 this.fn_grd_line_oncellclick = function(obj, e)
 {
-    if (e.row < 0 || e.cell != 2) return;
-    if (this.ds_line.getColumn(e.row, "LINE_SEQ") == 1 || !this.fn_canEdit(this.ds_doc.rowposition)) return;
+    if (e.row < 0 || e.cell != 3) return;
+    if (this.ds_line.getColumn(e.row, "FIX_YN") == "Y" || !this.fn_canEdit(this.ds_doc.rowposition)) return;
+    if (this.ds_line.getColumn(e.row, "CHK") != "1") this.ds_line.setColumn(e.row, "CHK", "1");   // 결재자를 고르면 체크
 
     var arrEx = [this.fv_userId];
     for (var i = 0; i < this.ds_line.rowcount; i++)
@@ -1081,8 +1338,10 @@ this.fn_grd_file_onheadclick = function(obj, e)
           <Column id="UPDATE_DATE" type="STRING" size="20"/>
         </ColumnInfo>
       </Dataset>
-      <Dataset id="ds_line" useclientlayout="true">
+      <Dataset id="ds_line" useclientlayout="true" oncolumnchanged="fn_ds_line_oncolumnchanged">
         <ColumnInfo>
+          <Column id="CHK" type="STRING" size="1"/>
+          <Column id="FIX_YN" type="STRING" size="1"/>
           <Column id="DOC_ID" type="STRING" size="20"/>
           <Column id="LINE_SEQ" type="INT" size="10"/>
           <Column id="LINE_NM" type="STRING" size="100"/>
@@ -1093,6 +1352,13 @@ this.fn_grd_file_onheadclick = function(obj, e)
           <Column id="RESULT_DATE" type="STRING" size="20"/>
           <Column id="OPINION" type="STRING" size="1000"/>
           <Column id="EDIT_YN" type="STRING" size="1"/>
+        </ColumnInfo>
+      </Dataset>
+      <Dataset id="ds_linePos">
+        <ColumnInfo>
+          <Column id="CODE" type="STRING" size="30"/>
+          <Column id="CODE_NM" type="STRING" size="100"/>
+          <Column id="DEF_YN" type="STRING" size="1"/>
         </ColumnInfo>
       </Dataset>
       <Dataset id="ds_file" useclientlayout="true">
@@ -1118,6 +1384,14 @@ this.fn_grd_file_onheadclick = function(obj, e)
           <Column id="FORM_CD" type="STRING" size="30"/>
           <Column id="DOC_TITLE" type="STRING" size="300"/>
           <Column id="DOC_CONTENT" type="STRING" size="4000"/>
+          <Column id="FORM_VALUE" type="STRING" size="4000"/>
+        </ColumnInfo>
+      </Dataset>
+      <Dataset id="ds_docForm">
+        <ColumnInfo>
+          <Column id="FORM_VALUE" type="STRING" size="4000"/>
+          <Column id="LAYOUT_JSON" type="STRING" size="4000"/>
+          <Column id="LAYOUT_ERR" type="STRING" size="1000"/>
         </ColumnInfo>
       </Dataset>
       <Dataset id="ds_arg">

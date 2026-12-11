@@ -27,7 +27,7 @@
             </Layout>
           </Layouts>
         </Div>
-        <Div id="div_title" taborder="6" text="32" left="10" top="div_search:5" height="32" width="470">
+        <Div id="div_title" taborder="6" text="32" left="10" top="div_search:5" height="32" width="420">
           <Layouts>
             <Layout>
               <Button id="btn_gridTitle" taborder="0" left="0" top="4" width="24" height="24" cssclass="btn_WF_gridTitle"/>
@@ -36,7 +36,7 @@
             </Layout>
           </Layouts>
         </Div>
-        <Grid id="grd_box" taborder="7" left="10" top="div_title:0" width="470" bottom="10" binddataset="ds_box" selecttype="row" autoenter="none" autofittype="col" cssclass="font_WF_grid" nodatatext="결재할 문서가 없습니다.">
+        <Grid id="grd_box" taborder="7" left="10" top="div_title:0" width="420" bottom="10" binddataset="ds_box" selecttype="row" autoenter="none" autofittype="col" cssclass="font_WF_grid" nodatatext="결재할 문서가 없습니다.">
           <Formats>
             <Format id="default">
               <Columns>
@@ -86,18 +86,23 @@
           <Layouts>
             <Layout>
               <Static id="sta_form" taborder="0" text="양식" left="10" top="10" width="60" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF"/>
-              <Edit id="edt_form_nm" taborder="1" left="75" top="10" right="128" height="24" readonly="true" cssclass="font_WF"/>
-              <Button id="btn_formDown" taborder="2" text="양식 받기" top="10" right="12" width="110" height="24" onclick="fn_formDown" tooltiptext="빈 양식 파일 내려받기" cssclass="btn_WF_searchClear"/>
+              <Edit id="edt_form_nm" taborder="1" left="75" top="10" right="196" height="24" readonly="true" cssclass="font_WF"/>
+              <Button id="btn_formDown" taborder="2" text="양식 받기" top="10" right="12" width="86" height="24" onclick="fn_formDown" tooltiptext="빈 양식 파일 내려받기" cssclass="btn_WF_searchClear"/>
+              <Button id="btn_excelDown" taborder="20" text="엑셀 받기" top="10" right="btn_formDown:2" width="86" height="24" onclick="fn_excelDown" tooltiptext="입력한 내용 · 결재자가 들어간 엑셀 파일 내려받기" cssclass="btn_WF_searchClear"/>
               <Static id="sta_title_lbl" taborder="3" text="제목" left="10" top="38" width="60" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF"/>
               <Edit id="edt_doc_title" taborder="4" left="75" top="38" right="12" height="24" readonly="true" cssclass="font_WF"/>
-              <Static id="sta_writer" taborder="5" text="작성자" left="10" top="66" width="60" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF"/>
-              <Static id="sta_writer_val" taborder="6" text="" left="75" top="66" right="12" height="24" verticalAlign="middle" cssclass="font_WF"/>
-              <Static id="sta_content" taborder="7" text="내용" left="10" top="94" width="60" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF"/>
-              <TextArea id="txa_doc_content" taborder="8" left="75" top="94" right="12" height="70" readonly="true" cssclass="font_WF" wordWrap="char"/>
-              <Static id="sta_file" taborder="9" text="첨부" left="10" top="170" width="60" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF"/>
-              <Static id="sta_file_hint" taborder="10" text="더블클릭 : 내려받기" left="75" top="170" right="110" height="24" verticalAlign="middle" cssclass="font_WF_titleCnt"/>
-              <Button id="btn_fileDown" taborder="11" text="내려받기" top="170" height="24" right="12" width="90" onclick="fn_fileDown" tooltiptext="체크한 첨부파일 내려받기 (여러 개는 zip, 체크가 없으면 선택한 파일)" cssclass="btn_WF_searchClear"/>
-              <Grid id="grd_file" taborder="12" left="75" top="198" right="12" height="82" binddataset="ds_file" selecttype="row" autoenter="none" autofittype="col" cssclass="font_WF_grid" oncelldblclick="fn_grd_file_oncelldblclick" onheadclick="fn_grd_file_onheadclick" nodatatext="첨부파일이 없습니다.">
+              <Button id="btn_tabDoc" taborder="21" text="문서" left="10" top="66" width="90" height="24" onclick="fn_tab_onclick" tooltiptext="작성자가 입력한 결재 문서" cssclass="btn_WF_search"/>
+              <Button id="btn_tabInfo" taborder="22" text="결재 정보" left="btn_tabDoc:2" top="66" width="110" height="24" onclick="fn_tab_onclick" tooltiptext="작성자 · 내용 · 첨부 · 결재선" cssclass="btn_WF_searchClear"/>
+              <Static id="sta_tab_hint" taborder="23" text="" left="btn_tabInfo:10" top="66" right="12" height="24" verticalAlign="middle" cssclass="font_WF_titleCnt"/>
+              <WebBrowser id="web_doc" taborder="24" left="10" top="94" right="12" bottom="112" border="1px solid #B9C3D0"/>
+              <Static id="sta_writer" taborder="5" text="작성자" left="10" top="94" width="60" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF" visible="false"/>
+              <Static id="sta_writer_val" taborder="6" text="" left="75" top="94" right="12" height="24" verticalAlign="middle" cssclass="font_WF" visible="false"/>
+              <Static id="sta_content" taborder="7" text="내용" left="10" top="122" width="60" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF" visible="false"/>
+              <TextArea id="txa_doc_content" taborder="8" left="75" top="122" right="12" height="70" readonly="true" cssclass="font_WF" wordWrap="char" visible="false"/>
+              <Static id="sta_file" taborder="9" text="첨부" left="10" top="198" width="60" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF" visible="false"/>
+              <Static id="sta_file_hint" taborder="10" text="더블클릭 : 내려받기" left="75" top="198" right="110" height="24" verticalAlign="middle" cssclass="font_WF_titleCnt" visible="false"/>
+              <Button id="btn_fileDown" taborder="11" text="내려받기" top="198" height="24" right="12" width="90" onclick="fn_fileDown" tooltiptext="체크한 첨부파일 내려받기 (여러 개는 zip, 체크가 없으면 선택한 파일)" cssclass="btn_WF_searchClear" visible="false"/>
+              <Grid id="grd_file" visible="false" taborder="12" left="75" top="226" right="12" height="82" binddataset="ds_file" selecttype="row" autoenter="none" autofittype="col" cssclass="font_WF_grid" oncelldblclick="fn_grd_file_oncelldblclick" onheadclick="fn_grd_file_onheadclick" nodatatext="첨부파일이 없습니다.">
                 <Formats>
                   <Format id="default">
                     <Columns>
@@ -125,8 +130,8 @@
                   </Format>
                 </Formats>
               </Grid>
-              <Static id="sta_line" taborder="13" text="결재선" left="10" top="288" width="60" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF"/>
-              <Grid id="grd_line" taborder="14" left="75" top="288" right="12" bottom="118" binddataset="ds_line" selecttype="row" autoenter="none" autofittype="col" cssclass="font_WF_grid" nodatatext="">
+              <Static id="sta_line" taborder="13" text="결재선" left="10" top="316" width="60" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF" visible="false"/>
+              <Grid id="grd_line" visible="false" taborder="14" left="75" top="316" right="12" bottom="118" binddataset="ds_line" selecttype="row" autoenter="none" autofittype="col" cssclass="font_WF_grid" nodatatext="">
                 <Formats>
                   <Format id="default">
                     <Columns>
@@ -186,6 +191,7 @@
  * 변경일            변경자            변경내역
  *---------------------------------------------------------------------------------------
  * 2026-12-10        Built1            화면 및 스크립트 작성
+ * 2026-12-11        Built1            화면 양식 보기 ([문서] : 작성자가 입력한 엑셀 양식 · 결재칸), [엑셀 받기], [문서] · [결재 정보] 전환
  ***************************************************************************************/
 
 
@@ -195,6 +201,11 @@
 this.fv_svcUrl  = "svcUrl::com/COM14030M/";
 this.fv_docUrl  = "svcUrl::com/COM14020M/";
 this.fv_keepId  = "";
+
+// 화면 양식 (gfn_apprFormInit) : ID · 화면 양식이 있는 문서 · 보이는 쪽 (DOC 문서, INFO 결재 정보)
+this.fv_afId      = "";
+this.fv_hasScreen = false;
+this.fv_tab       = "DOC";
 
 
 /***************************************************************************************
@@ -213,6 +224,10 @@ this.fn_init = function(obj:nexacro.Form, e:nexacro.LoadEventInfo)
         this.ds_cbo_box.setColumn(n, "CODE_NM", arrBox[i][1]);
     }
     this.div_search.form.cbo_box_cd.set_value("WAIT");
+
+    // 화면 양식 (작성자가 입력한 엑셀 양식, 보기)
+    this.fv_afId = this.gfn_apprFormInit(this.div_edit.form.web_doc, { mode : "doc" });
+    this.fn_showTab("DOC");
 
     this.fn_setDetail();
     this.fn_searchBox();
@@ -262,12 +277,88 @@ this.fn_searchDetail = function()
     this.ds_line.clearData();
     this.ds_file.clearData();
     this.div_edit.form.txa_opinion.set_value("");
+    this.fv_hasScreen = false;
+    this.ds_docForm.clearData();
+    this.gfn_apprFormSet(this.fv_afId, { layout : null, empty : nRow < 0 ? "왼쪽 목록에서 문서를 고르세요." : "" });
     this.fn_setDetail();
     if (nRow < 0) return;
 
     this.ds_detail.clearData();
     this.ds_detail.setColumn(this.ds_detail.addRow(), "DOC_ID", this.ds_box.getColumn(nRow, "DOC_ID"));
-    this.gfn_transaction("selectDocDetail", this.fv_docUrl + "selectDocDetail.do", "inSearch=ds_detail", "ds_line=outSelectLineList ds_file=outSelectFileList", "", "fn_callBack");
+    this.gfn_transaction("selectDocDetail", this.fv_docUrl + "selectDocDetail.do", "inSearch=ds_detail", "ds_line=outSelectLineList ds_file=outSelectFileList ds_docForm=outDocForm", "", "fn_callBack");
+};
+
+
+/*
+ * 기능 : 화면 양식 보이기 (작성자가 입력한 값 · 결재칸에 결재자 · 결과), 없으면 [결재 정보] (첨부 확인)
+ */
+this.fn_showForm = function()
+{
+    var bRow    = this.ds_docForm.rowcount > 0;
+    var sLayout = bRow ? this.ds_docForm.getColumn(0, "LAYOUT_JSON") : "";
+    var sValue  = bRow ? this.ds_docForm.getColumn(0, "FORM_VALUE")  : "";
+    this.fv_hasScreen = !this.gfn_isNull(sLayout) && !this.gfn_isNull(sValue);
+
+    if (!this.fv_hasScreen)
+    {
+        this.gfn_apprFormSet(this.fv_afId, { layout : null, empty : "화면 양식으로 작성한 문서가 아닙니다. <b>[결재 정보]</b> 에서 첨부파일을 확인하세요." });
+        this.fn_showTab("INFO");
+        return;
+    }
+
+    var arrLine = [];
+    for (var i = 0; i < this.ds_line.rowcount; i++)
+    {
+        arrLine.push({
+             seq    : this.ds_line.getColumn(i, "LINE_SEQ")
+            ,name   : this.ds_line.getColumn(i, "LINE_NM")
+            ,user   : this.ds_line.getColumn(i, "APPROVER_USER_NM") || this.ds_line.getColumn(i, "APPROVER_USER_ID") || ""
+            ,result : this.ds_line.getColumn(i, "RESULT_CD") || ""
+            ,date   : this.ds_line.getColumn(i, "RESULT_DATE") || ""
+        });
+    }
+    this.gfn_apprFormSet(this.fv_afId, { layout : sLayout, value : sValue, lines : arrLine, readonly : true });
+    this.fn_showTab("DOC");
+};
+
+
+/*
+ * 기능 : [문서] · [결재 정보] 전환
+ */
+this.fn_showTab = function(sTab)
+{
+    this.fv_tab = sTab == "INFO" ? "INFO" : "DOC";
+    var bDoc = this.fv_tab == "DOC";
+    var objF = this.div_edit.form;
+
+    objF.web_doc.set_visible(bDoc);
+    var arrInfo = ["sta_writer", "sta_writer_val", "sta_content", "txa_doc_content", "sta_file", "sta_file_hint", "btn_fileDown", "grd_file", "sta_line", "grd_line"];
+    for (var i = 0; i < arrInfo.length; i++) objF[arrInfo[i]].set_visible(!bDoc);
+
+    objF.btn_tabDoc.set_cssclass(bDoc ? "btn_WF_search" : "btn_WF_searchClear");
+    objF.btn_tabInfo.set_cssclass(bDoc ? "btn_WF_searchClear" : "btn_WF_search");
+
+    var nFile = this.ds_file.rowcount;
+    objF.btn_tabInfo.set_text("결재 정보" + (nFile > 0 ? " (" + nFile + ")" : ""));
+    objF.sta_tab_hint.set_text(bDoc ? (this.fv_hasScreen ? "작성자가 입력한 문서 (결재칸 : 결재자 · 결과)" : "") : "작성자 · 내용 · 첨부 · 결재선");
+};
+
+this.fn_tab_onclick = function(obj, e)
+{
+    this.fn_showTab(obj.name == "btn_tabInfo" ? "INFO" : "DOC");
+};
+
+
+/*
+ * 기능 : 엑셀 받기 (입력값 · 결재자를 양식 파일에 넣어 내려받기)
+ */
+this.fn_excelDown = function(obj, e)
+{
+    var nRow = this.ds_box.rowposition;
+    if (nRow < 0 || !this.fv_hasScreen) return;
+    this.fdt_file.clearPostDataList();
+    this.fdt_file.setPostData("DOC_ID", String(this.ds_box.getColumn(nRow, "DOC_ID")));
+    this.fdt_file.download(this.fv_docUrl + "downloadExcel.do");
 };
 
 
@@ -287,13 +378,14 @@ this.fn_setDetail = function()
     objF.sta_writer_val.set_text(bRow ? (this.ds_box.getColumn(nRow, "WRITER_USER_NM") || "") + " (" + this.ds_box.getColumn(nRow, "WRITER_USER_ID") + ")   상신 " + (this.ds_box.getColumn(nRow, "SUBMIT_DATE") || "") : "");
     objF.btn_formDown.set_enable(bRow);
     objF.btn_fileDown.set_enable(bRow);
+    objF.btn_excelDown.set_enable(bRow && this.fv_hasScreen);
 
     objF.txa_opinion.set_readonly(!bTurn);
     objF.btn_approve.set_enable(bTurn);
     objF.btn_reject.set_enable(bTurn);
 
     var sTurn = "";
-    if (bTurn) sTurn = "내 차례 : " + (this.ds_box.getColumn(nRow, "MY_LINE_NM") || "") + " (첨부를 확인하고 승인 또는 반려)";
+    if (bTurn) sTurn = "내 차례 : " + (this.ds_box.getColumn(nRow, "MY_LINE_NM") || "") + " (문서 · 첨부를 확인하고 승인 또는 반려)";
     else if (bRow) sTurn = this.ds_box.getColumn(nRow, "STATUS_CD") == "ING" ? "지금 결재할 사람 : " + (this.ds_box.getColumn(nRow, "CUR_USER_NM") || "") : "결재가 끝난 문서";
     objF.sta_turn.set_text(sTurn);
     this.div_titleEdit.form.sta_state.set_text(bRow ? this.ds_box.getColumn(nRow, "STATUS_NM") + (this.ds_box.getColumn(nRow, "DONE_DATE") ? " " + this.ds_box.getColumn(nRow, "DONE_DATE") : "") : "");
@@ -406,6 +498,8 @@ this.fn_callBack = function(sSvcID, nErrCd, sErrMsg)
             for (var i = 0; i < this.ds_file.rowcount; i++) this.ds_file.setColumn(i, "FILE_SIZE_TXT", this.fn_sizeText(this.ds_file.getColumn(i, "FILE_SIZE")));
             this.ds_file.applyChange();
             this.gfn_gridCheckReset(this.div_edit.form.grd_file);
+            this.fn_showForm();
+            this.fn_setDetail();
             break;
 
         case "processDoc":
@@ -458,6 +552,13 @@ this.fn_fdt_file_onerror = function(obj, e)
 };
 ]]></Script>
     <Objects>
+      <Dataset id="ds_docForm">
+        <ColumnInfo>
+          <Column id="FORM_VALUE" type="STRING" size="4000"/>
+          <Column id="LAYOUT_JSON" type="STRING" size="4000"/>
+          <Column id="LAYOUT_ERR" type="STRING" size="1000"/>
+        </ColumnInfo>
+      </Dataset>
       <Dataset id="ds_search">
         <ColumnInfo>
           <Column id="BOX_CD" type="STRING" size="10"/>

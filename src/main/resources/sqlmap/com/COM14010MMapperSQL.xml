@@ -3,14 +3,17 @@
                      "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 
 <!-- ************************************************************
-     결재양식 (COM14010M) : 결재 양식 파일 목록 · 내려받기
+     결재양식 (COM14010M) : 결재 양식 파일 목록 · 내려받기 · 엑셀 양식 올리기
      2026.12.10  Built1  최초 생성
-     - 테이블 : bcom.com_appr_form (파일 내용 file_data blob), 등록 · 교체는 결재양식 등록.sql
-     - 목록에는 파일 내용 제외 (파일크기만), 내려받기는 selectFormFile (blob → byte[])
+     2026.12.11  Built1  양식 저장 (insertForm · updateForm), 레이아웃 (layout_json clob)
+     2026.12.11  Built1  입력칸(field_json) · 결재선 칸(com_appr_form_line) 쓰지 않음, 새 양식코드 자동 (selectNewFormCd)
+     - 테이블 : bcom.com_appr_form (파일 내용 file_data blob, 레이아웃 layout_json clob)
+     - 목록에는 파일 내용 · clob 제외 (파일크기만), 내려받기는 selectFormFile (blob → byte[])
+     - ALL_YN Y : 미사용 양식도 (양식 관리자, 컨트롤러가 확인 후 넣음)
 ************************************************************* -->
 <mapper namespace="COM14010M">
 
-    <!-- 양식 목록 : BIZ_CD (빈 값 전체), SEARCH_TXT (양식명 · 설명 · 파일명, 대소문자 무관), 사용(Y)만 -->
+    <!-- 양식 목록 : BIZ_CD (빈 값 전체), SEARCH_TXT (양식명 · 설명 · 파일명, 대소문자 무관), 사용(Y)만 (ALL_YN Y 면 전체) -->
     <select id="selectFormList" parameterType="map" resultType="map">
         select /* COM14010M.selectFormList */
                'N'                                                       as chk
@@ -22,12 +25,18 @@
               ,caf.appr_line_desc
               ,caf.file_nm
               ,nvl(dbms_lob.getlength(caf.file_data), 0)                 as file_size
+              ,caf.sort_seq
+              ,caf.use_yn
+              ,case when caf.file_data is not null then 'Y' else 'N' end as screen_yn
               ,to_char(caf.update_date, 'YYYY-MM-DD')                    as update_date
           from com_appr_form caf
           left outer join com_code cc
             on cc.code_type = 'BIZ_CD'
            and cc.code      = caf.biz_cd
-         where caf.use_yn = 'Y'
+         where 1 = 1
+        <if test='ALL_YN != "Y"'>
+           and caf.use_yn = 'Y'
+        </if>
         <if test='BIZ_CD != null and BIZ_CD != ""'>
            and caf.biz_cd = #{BIZ_CD}
         </if>
@@ -55,5 +64,119 @@
          where caf.form_cd = #{FORM_CD}
            and caf.use_yn  = 'Y'
     </select>
+
+    <!-- 파일 1건 (사용 여부 관계없이 : 양식 관리자 내려받기 · 레이아웃 만들기 · 결재문서 엑셀) -->
+    <select id="selectFormFileAll" parameterType="map" resultMap="formFileMap">
+        select /* COM14010M.selectFormFileAll */
+               caf.form_cd                                               as form_cd
+              ,caf.file_nm                                               as file_nm
+              ,caf.file_data                                             as file_data
+          from com_appr_form caf
+         where caf.form_cd = #{FORM_CD}
+    </select>
+
+    <!-- 양식 화면 정보 : 레이아웃 (clob → 글자) -->
+    <resultMap id="formScreenMap" type="map">
+        <result property="FORM_CD"     column="FORM_CD"/>
+        <result property="FORM_NM"     column="FORM_NM"/>
+        <result property="LAYOUT_JSON" column="LAYOUT_JSON" javaType="string" jdbcType="CLOB" typeHandler="org.apache.ibatis.type.ClobTypeHandler"/>
+    </resultMap>
+
+    <select id="selectFormScreen" parameterType="map" resultMap="formScreenMap">
+        select /* COM14010M.selectFormScreen */
+               caf.form_cd                                               as form_cd
+              ,caf.form_nm                                               as form_nm
+              ,caf.layout_json                                           as layout_json
+          from com_appr_form caf
+         where caf.form_cd = #{FORM_CD}
+        <if test='ALL_YN != "Y"'>
+           and caf.use_yn  = 'Y'
+        </if>
+    </select>
+
+    <!-- 양식 1건 있는지 (저장 확인) -->
+    <select id="selectFormOne" parameterType="map" resultType="map">
+        select /* COM14010M.selectFormOne */
+               caf.form_cd
+              ,caf.form_nm
+          from com_appr_form caf
+         where caf.form_cd = #{FORM_CD}
+    </select>
+
+    <!-- 새 양식코드 : F + 4자리 순번 (F0001, F0002 …) -->
+    <select id="selectNewFormCd" parameterType="map" resultType="string">
+        select /* COM14010M.selectNewFormCd */
+               'F' || lpad(nvl(max(to_number(substr(caf.form_cd, 2))), 0) + 1, 4, '0')
+          from com_appr_form caf
+         where regexp_like(caf.form_cd, '^F[0-9]{4}$')
+    </select>
+
+    <!-- 프로파일 값 (양식 관리자 APPR_FORM_ADMIN_USER_LIST · 파일 크기 APPR_FORM_MAX_MB) -->
+    <select id="selectProfileValue" parameterType="map" resultType="string">
+        select /* COM14010M.selectProfileValue */
+               sp.profile_value
+          from sys_profile sp
+         where sp.profile_cd = #{PROFILE_CD}
+    </select>
+
+
+    <!-- ************************************************************
+         저장 (saveForm.do : Form)
+    ************************************************************* -->
+    <!-- 새 양식 (파일 · 레이아웃 필수) -->
+    <insert id="insertForm" parameterType="map">
+        insert /* COM14010M.insertForm */ into com_appr_form (
+             form_cd
+            ,biz_cd
+            ,form_nm
+            ,form_desc
+            ,appr_line_desc
+            ,file_nm
+            ,file_size
+            ,file_data
+            ,layout_json
+            ,sort_seq
+            ,use_yn
+            ,create_date
+            ,create_by
+            ,update_date
+            ,update_by
+        ) values (
+             #{FORM_CD}
+            ,#{BIZ_CD}
+            ,#{FORM_NM}
+            ,#{FORM_DESC,jdbcType=VARCHAR}
+            ,null
+            ,#{FILE_NM}
+            ,#{FILE_SIZE}
+            ,#{FILE_DATA,jdbcType=BLOB,typeHandler=org.apache.ibatis.type.BlobTypeHandler}
+            ,#{LAYOUT_JSON,jdbcType=CLOB,typeHandler=org.apache.ibatis.type.ClobTypeHandler}
+            ,#{SORT_SEQ}
+            ,#{USE_YN}
+            ,sysdate
+            ,#{USER_ID}
+            ,sysdate
+            ,#{USER_ID}
+        )
+    </insert>
+
+    <!-- 양식 수정 : 새 파일이면 파일 · 레이아웃도 -->
+    <update id="updateForm" parameterType="map">
+        update /* COM14010M.updateForm */ com_appr_form caf
+           set caf.biz_cd         = #{BIZ_CD}
+              ,caf.form_nm        = #{FORM_NM}
+              ,caf.form_desc      = #{FORM_DESC,jdbcType=VARCHAR}
+              ,caf.sort_seq       = #{SORT_SEQ}
+              ,caf.use_yn         = #{USE_YN}
+        <if test='FILE_YN == "Y"'>
+              ,caf.file_nm        = #{FILE_NM}
+              ,caf.file_size      = #{FILE_SIZE}
+              ,caf.file_data      = #{FILE_DATA,jdbcType=BLOB,typeHandler=org.apache.ibatis.type.BlobTypeHandler}
+              ,caf.layout_json    = #{LAYOUT_JSON,jdbcType=CLOB,typeHandler=org.apache.ibatis.type.ClobTypeHandler}
+        </if>
+              ,caf.update_date    = sysdate
+              ,caf.update_by      = #{USER_ID}
+         where caf.form_cd = #{FORM_CD}
+    </update>
 
 </mapper>

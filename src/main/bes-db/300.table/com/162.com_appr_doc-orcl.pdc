@@ -88,3 +88,24 @@ create or replace synonym bsys.com_appr_doc_s for bcom.com_appr_doc_s;
 -- ----------------------------------------------------------------------------
 -- 데이터 조회
 select * from com_appr_doc order by doc_id desc;
+
+
+-- ------------------------------------------------------------------------------------------------
+-- [변경] 2026.12.11 화면 양식 입력값 · 양식 저장본 컬럼 추가 (bsys 로 실행, 이 부분만 실행)
+--   form_value    : 결재상신 화면에서 양식 칸에 입력한 값 (JSON : v 항목별 값, cells 엑셀 주소별 값 → 엑셀 내려받기)
+--   form_snapshot : 저장할 때의 양식 레이아웃 · 입력칸 (나중에 양식을 바꿔도 이미 쓴 문서는 그때 모양 그대로)
+--   이미 추가되어 있으면 ORA-01430 (이미 있는 컬럼) → 무시
+-- ------------------------------------------------------------------------------------------------
+alter table bcom.com_appr_doc add (
+     form_value              clob
+    ,form_snapshot           clob
+) lob (form_value)    store as (tablespace bes_data)
+  lob (form_snapshot) store as (tablespace bes_data);
+
+comment on column bcom.com_appr_doc.form_value    is '화면 양식 입력값 (JSON)';
+comment on column bcom.com_appr_doc.form_snapshot is '양식 저장본 (JSON : 저장할 때의 양식 레이아웃 · 입력칸)';
+
+-- 확인
+select cad.doc_id, cad.doc_title, dbms_lob.getlength(cad.form_value) as value_len, dbms_lob.getlength(cad.form_snapshot) as snap_len
+  from com_appr_doc cad
+ order by cad.doc_id desc;

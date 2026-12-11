@@ -83,3 +83,27 @@ select caf.form_cd, caf.biz_cd, caf.form_nm, caf.file_nm, caf.file_size
  where 1=1
  order by caf.biz_cd, caf.sort_seq, caf.form_cd
 ;
+
+
+-- ------------------------------------------------------------------------------------------------
+-- [변경] 2026.12.11 화면 양식 : 레이아웃 · 입력칸 컬럼 추가 (bsys 로 실행, 이 부분만 실행)
+--   결재양식(COM14010M) 에서 엑셀 양식을 올리면 서버가 레이아웃(layout_json)을 만들고, 양식 관리자가 입력칸(field_json)을 지정
+--   결재상신(COM14020M) 은 이 정보로 엑셀 양식을 화면에 그리고 칸에 바로 입력받음
+--   기존 양식(경조금신청서 등)은 비어 있음 → 결재양식 화면에서 양식을 고르고 입력칸 확인 후 [저장] 하면 채워짐
+--   이미 추가되어 있으면 ORA-01430 (이미 있는 컬럼) → 무시
+-- ------------------------------------------------------------------------------------------------
+alter table bcom.com_appr_form add (
+     layout_json             clob
+    ,field_json              clob
+) lob (layout_json) store as (tablespace bes_data)
+  lob (field_json)  store as (tablespace bes_data);
+
+comment on column bcom.com_appr_form.layout_json is '화면 레이아웃 (JSON : 엑셀 양식 첫 시트의 열 너비 · 행 높이 · 병합 · 글꼴 · 테두리 · 수식, 파일을 올릴 때 서버가 만듦)';
+comment on column bcom.com_appr_form.field_json  is '입력칸 (JSON : 칸 주소별 형식 텍스트 · 여러 줄 · 숫자 · 날짜 · 문장 · 결재칸, 결재칸으로 결재선 칸을 만듦)';
+
+-- 확인
+select caf.form_cd, caf.form_nm
+      ,dbms_lob.getlength(caf.layout_json) as layout_len
+      ,dbms_lob.getlength(caf.field_json)  as field_len
+  from com_appr_form caf
+ order by caf.form_cd;

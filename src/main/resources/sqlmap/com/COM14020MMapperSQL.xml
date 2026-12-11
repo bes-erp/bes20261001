@@ -5,8 +5,9 @@
 <!-- ************************************************************
      결재상신 (COM14020M) : 내 결재 문서 작성 · 임시저장 · 상신 · 회수 · 삭제, 첨부(DB blob)
      2026.12.10  Built1  최초 생성
-     - 테이블 : com_appr_doc (문서) · com_appr_line (결재선) · com_appr_file (첨부, file_data blob)
-                com_appr_form · com_appr_form_line (양식 · 양식별 결재선 칸)
+     2026.12.11  Built1  화면 양식 입력값 form_value · 양식 저장본 form_snapshot (clob), selectDocForm
+     2026.12.11  Built1  결재선 직급 selectLinePosList (공통코드 APPR_LINE_POS), 양식별 결재선 칸(com_appr_form_line) 쓰지 않음
+     - 테이블 : com_appr_doc (문서) · com_appr_line (결재선) · com_appr_file (첨부, file_data blob), com_appr_form (양식)
      - USER_ID : 로그인 사용자 (공통 서비스 · 컨트롤러가 채움), 저장 SQL 은 모두 "작성자 본인 · 고칠 수 있는 상태" 조건
        고칠 수 있는 상태 : TMP 임시저장 · REJ 반려 · RET 회수
      - 코드명 : 공통코드 APPR_STATUS_CD (상태) · APPR_RESULT_CD (결재 결과)
@@ -52,29 +53,41 @@
          order by decode(cad.status_cd, 'TMP', 1, 'RET', 2, 'REJ', 3, 'ING', 4, 5), nvl(cad.submit_date, cad.update_date) desc, cad.doc_id desc
     </select>
 
-    <!-- 양식 목록 (콤보, 결재선 칸이 있는 사용 중 양식) -->
+    <!-- 양식 목록 (콤보, 사용 중 양식) -->
     <select id="selectFormList" parameterType="map" resultType="map">
         select /* COM14020M.selectFormList */
                caf.form_cd                                               as code
               ,caf.form_nm                                               as code_nm
               ,caf.appr_line_desc
               ,caf.file_nm
+              ,case when caf.file_data is not null then 'Y' else 'N' end as screen_yn
           from com_appr_form caf
          where caf.use_yn = 'Y'
-           and exists (select 1 from com_appr_form_line cafl where cafl.form_cd = caf.form_cd)
          order by caf.biz_cd, caf.sort_seq, caf.form_nm
     </select>
 
-    <!-- 양식 결재선 칸 : 1번은 작성자 본인 (USER_ID) -->
+    <!-- 결재선 직급 (체크 목록) : 공통코드 APPR_LINE_POS 정렬순서대로, 사용 기간 안, 속성1 Y = 처음부터 체크 -->
+    <select id="selectLinePosList" parameterType="map" resultType="map">
+        select /* COM14020M.selectLinePosList */
+               cc.code
+              ,cc.code_nm
+              ,case when cc.attr_chr1 = 'Y' then 'Y' else 'N' end       as def_yn
+          from com_code cc
+         where cc.code_type = 'APPR_LINE_POS'
+           and cc.start_date &lt;= sysdate
+           and (cc.end_date is null or cc.end_date >= trunc(sysdate))
+         order by cc.sort_order, cc.code
+    </select>
+
+    <!-- 새 문서 작성자 칸 : 1번 작성 (USER_ID) -->
     <select id="selectFormLine" parameterType="map" resultType="map">
         select /* COM14020M.selectFormLine */
-               cafl.line_seq
-              ,cafl.line_nm
-              ,case when cafl.line_seq = 1 then #{USER_ID} end            as approver_user_id
-              ,case when cafl.line_seq = 1 then (select cu.user_name from com_user cu where cu.user_id = #{USER_ID}) end as approver_user_nm
-          from com_appr_form_line cafl
-         where cafl.form_cd = upper(#{FORM_CD})
-         order by cafl.line_seq
+               1                                                         as line_seq
+              ,'작성'                                                     as line_nm
+              ,cu.user_id                                                as approver_user_id
+              ,cu.user_name                                              as approver_user_nm
+          from com_user cu
+         where cu.user_id = #{USER_ID}
     </select>
 
     <!-- 문서 1건 (권한 · 상태 확인용) : 결재자 목록(쉼표, 2번부터) · 승인 수 -->
@@ -142,6 +155,22 @@
           from com_appr_file caf
          where caf.doc_id   = #{DOC_ID}
            and caf.file_seq = #{FILE_SEQ}
+    </select>
+
+    <!-- 문서 화면 양식 : 입력값 · 양식 저장본 (clob → 글자) -->
+    <resultMap id="docFormMap" type="map">
+        <result property="DOC_ID"        column="DOC_ID"/>
+        <result property="FORM_VALUE"    column="FORM_VALUE"    javaType="string" jdbcType="CLOB" typeHandler="org.apache.ibatis.type.ClobTypeHandler"/>
+        <result property="FORM_SNAPSHOT" column="FORM_SNAPSHOT" javaType="string" jdbcType="CLOB" typeHandler="org.apache.ibatis.type.ClobTypeHandler"/>
+    </resultMap>
+
+    <select id="selectDocForm" parameterType="map" resultMap="docFormMap">
+        select /* COM14020M.selectDocForm */
+               cad.doc_id                                                as doc_id
+              ,cad.form_value                                            as form_value
+              ,cad.form_snapshot                                         as form_snapshot
+          from com_appr_doc cad
+         where cad.doc_id = #{DOC_ID}
     </select>
 
     <!-- 사용 중인 사용자 수 (결재자 확인) -->
@@ -280,11 +309,13 @@
                           and cad.status_cd in ('TMP', 'REJ', 'RET'))
     </delete>
 
-    <!-- 문서 내용 · 상태 : 임시저장 → TMP, 상신 → ING (2번 차례, 상신일시) -->
+    <!-- 문서 내용 · 상태 : 임시저장 → TMP, 상신 → ING (2번 차례, 상신일시), 화면 양식 입력값 · 양식 저장본 -->
     <update id="updateDocState" parameterType="map">
         update /* COM14020M.updateDocState */ com_appr_doc cad
-           set cad.doc_title   = #{DOC_TITLE}
-              ,cad.doc_content = #{DOC_CONTENT,jdbcType=VARCHAR}
+           set cad.doc_title     = #{DOC_TITLE}
+              ,cad.doc_content   = #{DOC_CONTENT,jdbcType=VARCHAR}
+              ,cad.form_value    = #{FORM_VALUE,jdbcType=CLOB,typeHandler=org.apache.ibatis.type.ClobTypeHandler}
+              ,cad.form_snapshot = #{FORM_SNAPSHOT,jdbcType=CLOB,typeHandler=org.apache.ibatis.type.ClobTypeHandler}
               ,cad.status_cd   = case when #{SUBMIT_YN} = 'Y' then 'ING' else 'TMP' end
               ,cad.cur_seq     = case when #{SUBMIT_YN} = 'Y' then 2 end
               ,cad.submit_date = case when #{SUBMIT_YN} = 'Y' then sysdate else cad.submit_date end

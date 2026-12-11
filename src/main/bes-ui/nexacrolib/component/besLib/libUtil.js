@@ -27,6 +27,9 @@
  ● this.gfn_editorGetHtml           : 편집기 내용 꺼내기 (바뀌지 않았으면 null)
  ● this.gfn_editorUploading         : 편집기 이미지 올리는 중 여부
  ● this.gfn_editorFocus             : 편집기로 입력 위치 이동
+ ● this.gfn_apprFormInit            : 전자결재 화면 양식(webapp/appr/besApprForm.html)을 WebBrowser 에 띄우고 연결 (엑셀 양식 그리기 · 입력) - 2026-12-11
+ ● this.gfn_apprFormSet             : 화면 양식 내용 넣기 (레이아웃 · 입력칸 · 입력값 · 결재선 · 읽기 전용)
+ ● this.gfn_apprFormCall            : 화면 양식 함수 부르기 (getValue · getField · check · signNames · isDirty 등)
  ● this.gfn_openPopup               : 공통 팝업 열기 (모달, 가운데, 제목줄 없음) · 돌려받은 JSON 값 풀기 gfn_popupValue - 2026-12-09
  ● _gfn_setBrowserIcon (자동 실행)  : 브라우저 탭 · 작업표시줄 아이콘(favicon, manifest) 및 제목 설정
  ● _gfn_setLeaveGuard  (자동 실행)  : 새로고침(F5 · Ctrl+R) · 창 닫기 시 변경사항 확인
@@ -1235,6 +1238,129 @@ pForm._gfn_editorHub = function()
     };
 
     root.besEditorHub = hub;
+    return hub;
+};
+
+
+/**
+ * @description     전자결재 화면 양식 (webapp/appr/besApprForm.html) 을 WebBrowser 에 띄우고 화면과 연결
+ *                  - 엑셀 양식 레이아웃(서버가 만든 JSON)으로 엑셀과 같은 모양의 표를 그리고, 입력칸에 바로 입력
+ *                  - mode : "design" 결재양식(COM14010M) 입력칸 지정 · 엑셀 양식 올리기, "doc" 결재상신 · 결재함 (입력 · 보기)
+ *                  - 연결 : 브라우저 창 window.besApprFormHub (편집기 gfn_editorInit 과 같은 방식)
+ *                    양식 화면이 열리기 전에 넘긴 내용은 기다렸다가 열리면 넣음
+ *                  - 바뀌면 objOpt.onchange(sId) (0.3초 모아서), 엑셀을 올리면 objOpt.onupload(sId, { token, fileNm, fileSize })
+ * @param           {objWeb : nexacro.WebBrowser}  양식을 띄울 WebBrowser
+ * @param           {objOpt : Object}             { mode : "design" · "doc", onchange : "fn_xxx", onupload : "fn_xxx" }
+ * @return          {String} 양식 화면 ID (gfn_apprFormSet · gfn_apprFormCall 에 사용)
+ * @example         this.fv_afId = this.gfn_apprFormInit(this.div_edit.form.web_doc, { mode : "doc", onchange : "fn_apprForm_onchange" });
+ * @since           2026-12-11
+ */
+pForm.gfn_apprFormInit = function(objWeb, objOpt)
+{
+    var opt = objOpt || {};
+    var hub = this._gfn_apprFormHub();
+    var sId = "af" + (new Date()).getTime() + Math.floor(Math.random() * 10000);
+
+    hub.items[sId] = {
+         form     : this
+        ,web      : objWeb
+        ,win      : null
+        ,data     : null
+        ,onchange : opt.onchange || ""
+        ,onupload : opt.onupload || ""
+    };
+
+    var objSvc  = nexacro.getEnvironment().services ? nexacro.getEnvironment().services["svcUrl"] : null;
+    var sSvcUrl = (objSvc && objSvc.url) ? objSvc.url : "../bes/";
+    var sUrl    = sSvcUrl + "appr/besApprForm.html?id=" + sId + "&mode=" + (opt.mode == "design" ? "design" : "doc");
+
+    if (typeof window != "undefined") sUrl = new URL(sUrl, window.location.href).href;
+
+    objWeb.set_url(sUrl);
+    return sId;
+};
+
+
+/**
+ * @description     화면 양식 내용 넣기 (양식 · 문서를 고를 때)
+ * @param           {sId : String} gfn_apprFormInit 결과
+ * @param           {objData : Object} { layout : 레이아웃 JSON, field : 입력칸 JSON, value : 입력값 JSON,
+ *                                       lines : [{ seq, name, user, result, date }], user : { name, dept },
+ *                                       readonly : 읽기 전용, empty : 레이아웃이 없을 때 보일 안내 }
+ */
+pForm.gfn_apprFormSet = function(sId, objData)
+{
+    var item = this._gfn_apprFormHub().items[sId];
+    if (!item) return;
+
+    item.data = objData || {};
+    if (item.win && item.win.besApprForm)
+    {
+        try { item.win.besApprForm.setData(item.data); } catch (ex) { trace("gfn_apprFormSet : " + ex); }
+    }
+};
+
+
+/**
+ * @description     화면 양식 함수 부르기 (양식 화면이 아직 열리지 않았으면 null)
+ *                  - getValue  : 입력값 JSON (저장)          - getField : 입력칸 JSON (결재양식 저장)
+ *                  - check     : 필수 칸 확인 { ok, label }   - signNames : 결재칸 이름 목록
+ *                  - isDirty · hasLayout · hasFields · setLines(결재선) · focus
+ * @param           {sId : String} gfn_apprFormInit 결과  {sMethod : String} 함수 이름  {vArg : any} 넘길 값
+ * @return          함수 결과
+ */
+pForm.gfn_apprFormCall = function(sId, sMethod, vArg)
+{
+    var item = this._gfn_apprFormHub().items[sId];
+    if (!item || !item.win || !item.win.besApprForm || typeof item.win.besApprForm[sMethod] != "function") return null;
+
+    try
+    {
+        return item.win.besApprForm[sMethod](vArg);
+    }
+    catch (ex)
+    {
+        trace("gfn_apprFormCall " + sMethod + " : " + ex);
+        return null;
+    }
+};
+
+
+/**
+ * @description     (내부) 화면 양식 연결 객체 : 브라우저 창 하나에 1개 (window.besApprFormHub)
+ *                  - register : 양식 화면이 열림 → 기다리던 내용 넣기
+ *                  - notify   : change (화면 onchange) · upload (화면 onupload) · error (안내는 양식 화면에서)
+ */
+pForm._gfn_apprFormHub = function()
+{
+    var root = (typeof window != "undefined") ? window : nexacro;
+    if (root.besApprFormHub) return root.besApprFormHub;
+
+    var hub = { items : {} };
+
+    hub.register = function(sId, win)
+    {
+        var item = hub.items[sId];
+        if (!item) return;
+
+        item.win = win;
+        if (item.data)
+        {
+            try { win.besApprForm.setData(item.data); } catch (ex) {}
+        }
+    };
+
+    hub.notify = function(sId, msg)
+    {
+        var item = hub.items[sId];
+        if (!item || !msg) return;
+
+        var objForm = item.form;
+        if (msg.type == "change" && item.onchange && typeof objForm[item.onchange] == "function") objForm[item.onchange].call(objForm, sId);
+        if (msg.type == "upload" && item.onupload && typeof objForm[item.onupload] == "function") objForm[item.onupload].call(objForm, sId, msg);
+    };
+
+    root.besApprFormHub = hub;
     return hub;
 };
 

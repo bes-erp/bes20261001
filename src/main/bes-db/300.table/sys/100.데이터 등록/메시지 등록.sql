@@ -4435,3 +4435,375 @@ commit;
 
 -- 확인 (1건)
 select sm.message_num, sm.message_text_ko from sys_message sm where sm.message_num = 'JM-ALT-10370';
+
+
+-- ------------------------------------------------------------------------------------------------
+-- [추가] 2026.12.11 전자결재 화면 양식 : 결재양식(COM14010M) 엑셀 양식 올리기 · 입력칸, 결재상신(COM14020M) 양식에 바로 입력 · 엑셀 받기 (이 부분만 실행해도 됨)
+--   번호 : NM-ALT-10970 ~ 11030, NM-CNF-10340, JM-ALT-10770 ~ 10860 (pull 후 팀원 번호와 겹치면 바꿔서 화면 · 자바도 같이 고침)
+--   2026.12.11 오후 : 결재선 직급 체크 · 양식코드 자동으로 바꾸며 NM-ALT-11010 · NM-CNF-10340 문구 고침, NM-ALT-11020 · 11030 추가
+--                     (안 쓰게 된 번호 : NM-ALT-10980 · 11000, JM-ALT-10790 · 10800 · 10830 · 10850 - 지우지 않고 둠)
+-- ------------------------------------------------------------------------------------------------
+-- NM-ALT-10970 : 엑셀 양식 파일을 먼저 올려 주세요.
+merge into sys_message sm
+using (select 'NM-ALT-10970' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'A'
+      ,sm.message_text_ko = '엑셀 양식 파일을 먼저 올려 주세요.'
+      ,sm.message_text_en = 'Please upload the Excel form file first.'
+      ,sm.message_text_zh = '请先上传Excel表单文件。'
+      ,sm.message_text_ja = '先にExcel様式ファイルをアップロードしてください。'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: COM14010M [저장] 새 양식에 파일 없음'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('NM-ALT-10970', 'A', '엑셀 양식 파일을 먼저 올려 주세요.', 'Please upload the Excel form file first.', '请先上传Excel表单文件。', '先にExcel様式ファイルをアップロードしてください。', '기', '시스템 등록 데이터 / 사용: COM14010M [저장] 새 양식에 파일 없음', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- NM-ALT-10980 : 입력하지 않은 필수 칸이 있습니다. ({1})
+merge into sys_message sm
+using (select 'NM-ALT-10980' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'A'
+      ,sm.message_text_ko = '입력하지 않은 필수 칸이 있습니다. ({1})'
+      ,sm.message_text_en = 'A required field is empty. ({1})'
+      ,sm.message_text_zh = '有未填写的必填项。({1})'
+      ,sm.message_text_ja = '未入力の必須項目があります。({1})'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: COM14020M [상신] 화면 양식 필수 칸'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('NM-ALT-10980', 'A', '입력하지 않은 필수 칸이 있습니다. ({1})', 'A required field is empty. ({1})', '有未填写的必填项。({1})', '未入力の必須項目があります。({1})', '기', '시스템 등록 데이터 / 사용: COM14020M [상신] 화면 양식 필수 칸', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- NM-ALT-10990 : 저장한 문서만 엑셀로 내려받을 수 있습니다. 먼저 저장해 주세요.
+merge into sys_message sm
+using (select 'NM-ALT-10990' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'A'
+      ,sm.message_text_ko = '저장한 문서만 엑셀로 내려받을 수 있습니다. 먼저 저장해 주세요.'
+      ,sm.message_text_en = 'Only saved documents can be downloaded as Excel. Please save first.'
+      ,sm.message_text_zh = '只有已保存的文档才能下载为Excel。请先保存。'
+      ,sm.message_text_ja = '保存した文書のみExcelでダウンロードできます。先に保存してください。'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: COM14020M [엑셀 받기] 저장 전'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('NM-ALT-10990', 'A', '저장한 문서만 엑셀로 내려받을 수 있습니다. 먼저 저장해 주세요.', 'Only saved documents can be downloaded as Excel. Please save first.', '只有已保存的文档才能下载为Excel。请先保存。', '保存した文書のみExcelでダウンロードできます。先に保存してください。', '기', '시스템 등록 데이터 / 사용: COM14020M [엑셀 받기] 저장 전', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- NM-ALT-11000 : 결재칸을 2개 이상 지정하세요. 양식에서 결재 칸을 누르고 형식을 결재칸으로 바꾸면 됩니다.
+merge into sys_message sm
+using (select 'NM-ALT-11000' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'A'
+      ,sm.message_text_ko = '결재칸을 2개 이상 지정하세요. 양식에서 결재 칸을 누르고 형식을 결재칸으로 바꾸면 됩니다.'
+      ,sm.message_text_en = 'Set at least two approval boxes. Click a box on the form and change its type to approval box.'
+      ,sm.message_text_zh = '请至少指定两个审批栏。在表单中点击单元格并将类型改为审批栏。'
+      ,sm.message_text_ja = '決裁欄を2つ以上指定してください。様式のセルを押して形式を決裁欄に変更します。'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: COM14010M [저장] 결재칸 부족'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('NM-ALT-11000', 'A', '결재칸을 2개 이상 지정하세요. 양식에서 결재 칸을 누르고 형식을 결재칸으로 바꾸면 됩니다.', 'Set at least two approval boxes. Click a box on the form and change its type to approval box.', '请至少指定两个审批栏。在表单中点击单元格并将类型改为审批栏。', '決裁欄を2つ以上指定してください。様式のセルを押して形式を決裁欄に変更します。', '기', '시스템 등록 데이터 / 사용: COM14010M [저장] 결재칸 부족', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- NM-ALT-11010 : 업무 · 양식명을 입력해 주세요.
+merge into sys_message sm
+using (select 'NM-ALT-11010' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'A'
+      ,sm.message_text_ko = '업무 · 양식명을 입력해 주세요.'
+      ,sm.message_text_en = 'Please enter the business and form name.'
+      ,sm.message_text_zh = '请输入业务和表单名称。'
+      ,sm.message_text_ja = '業務・様式名を入力してください。'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: COM14010M [저장] 필수 항목 (2026.12.11 양식코드 자동으로 문구 변경)'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('NM-ALT-11010', 'A', '업무 · 양식명을 입력해 주세요.', 'Please enter the business and form name.', '请输入业务和表单名称。', '業務・様式名を入力してください。', '기', '시스템 등록 데이터 / 사용: COM14010M [저장] 필수 항목 (2026.12.11 양식코드 자동으로 문구 변경)', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- NM-ALT-11020 : 결재선을 1개 이상 체크해 주세요.
+merge into sys_message sm
+using (select 'NM-ALT-11020' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'A'
+      ,sm.message_text_ko = '결재선을 1개 이상 체크해 주세요.'
+      ,sm.message_text_en = 'Please check at least one approval line.'
+      ,sm.message_text_zh = '请至少勾选一个审批线。'
+      ,sm.message_text_ja = '決裁線を1つ以上チェックしてください。'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: COM14020M [상신] 결재선 체크 없음, 서버 JM-ALT-10730 괄호 안'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('NM-ALT-11020', 'A', '결재선을 1개 이상 체크해 주세요.', 'Please check at least one approval line.', '请至少勾选一个审批线。', '決裁線を1つ以上チェックしてください。', '기', '시스템 등록 데이터 / 사용: COM14020M [상신] 결재선 체크 없음, 서버 JM-ALT-10730 괄호 안', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- NM-ALT-11030 : 작성
+merge into sys_message sm
+using (select 'NM-ALT-11030' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'A'
+      ,sm.message_text_ko = '작성'
+      ,sm.message_text_en = 'Writer'
+      ,sm.message_text_zh = '起草'
+      ,sm.message_text_ja = '作成'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: COM14020M 결재선 1번 칸 이름 (서버 saveDoc)'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('NM-ALT-11030', 'A', '작성', 'Writer', '起草', '作成', '기', '시스템 등록 데이터 / 사용: COM14020M 결재선 1번 칸 이름 (서버 saveDoc)', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- NM-CNF-10340 : 양식을 저장하시겠습니까?
+merge into sys_message sm
+using (select 'NM-CNF-10340' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'C'
+      ,sm.message_text_ko = '양식을 저장하시겠습니까?'
+      ,sm.message_text_en = 'Save the form?'
+      ,sm.message_text_zh = '要保存表单吗？'
+      ,sm.message_text_ja = '様式を保存しますか？'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: COM14010M [저장] (2026.12.11 결재칸 문구 뺌)'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('NM-CNF-10340', 'C', '양식을 저장하시겠습니까?', 'Save the form?', '要保存表单吗？', '様式を保存しますか？', '기', '시스템 등록 데이터 / 사용: COM14010M [저장] (2026.12.11 결재칸 문구 뺌)', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- JM-ALT-10770 : 엑셀 파일(xls · xlsx)만 올릴 수 있습니다. ({1})
+merge into sys_message sm
+using (select 'JM-ALT-10770' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'A'
+      ,sm.message_text_ko = '엑셀 파일(xls · xlsx)만 올릴 수 있습니다. ({1})'
+      ,sm.message_text_en = 'Only Excel files (xls, xlsx) can be uploaded. ({1})'
+      ,sm.message_text_zh = '只能上传Excel文件(xls、xlsx)。({1})'
+      ,sm.message_text_ja = 'Excelファイル(xls・xlsx)のみアップロードできます。({1})'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: COM14010MController.parseForm 형식'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('JM-ALT-10770', 'A', '엑셀 파일(xls · xlsx)만 올릴 수 있습니다. ({1})', 'Only Excel files (xls, xlsx) can be uploaded. ({1})', '只能上传Excel文件(xls、xlsx)。({1})', 'Excelファイル(xls・xlsx)のみアップロードできます。({1})', '기', '시스템 등록 데이터 / 사용: COM14010MController.parseForm 형식', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- JM-ALT-10780 : 엑셀 양식을 읽을 수 없습니다. ({1})
+merge into sys_message sm
+using (select 'JM-ALT-10780' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'A'
+      ,sm.message_text_ko = '엑셀 양식을 읽을 수 없습니다. ({1})'
+      ,sm.message_text_en = 'Cannot read the Excel form. ({1})'
+      ,sm.message_text_zh = '无法读取Excel表单。({1})'
+      ,sm.message_text_ja = 'Excel様式を読み込めません。({1})'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: COM14010MController.parseForm 읽기 실패'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('JM-ALT-10780', 'A', '엑셀 양식을 읽을 수 없습니다. ({1})', 'Cannot read the Excel form. ({1})', '无法读取Excel表单。({1})', 'Excel様式を読み込めません。({1})', '기', '시스템 등록 데이터 / 사용: COM14010MController.parseForm 읽기 실패', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- JM-ALT-10790 : 양식코드는 영문 대문자로 시작하는 영문 대문자 · 숫자 · _ 2 ~ 30자입니다. ({1})
+merge into sys_message sm
+using (select 'JM-ALT-10790' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'A'
+      ,sm.message_text_ko = '양식코드는 영문 대문자로 시작하는 영문 대문자 · 숫자 · _ 2 ~ 30자입니다. ({1})'
+      ,sm.message_text_en = 'Form code must be 2-30 uppercase letters, digits or _ starting with a letter. ({1})'
+      ,sm.message_text_zh = '表单代码须以大写字母开头，由大写字母、数字、_ 组成，2~30个字符。({1})'
+      ,sm.message_text_ja = '様式コードは英大文字で始まる英大文字・数字・_ の2～30文字です。({1})'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: COM14010MController.saveForm 양식코드'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('JM-ALT-10790', 'A', '양식코드는 영문 대문자로 시작하는 영문 대문자 · 숫자 · _ 2 ~ 30자입니다. ({1})', 'Form code must be 2-30 uppercase letters, digits or _ starting with a letter. ({1})', '表单代码须以大写字母开头，由大写字母、数字、_ 组成，2~30个字符。({1})', '様式コードは英大文字で始まる英大文字・数字・_ の2～30文字です。({1})', '기', '시스템 등록 데이터 / 사용: COM14010MController.saveForm 양식코드', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- JM-ALT-10800 : 이미 있는 양식코드입니다. ({1})
+merge into sys_message sm
+using (select 'JM-ALT-10800' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'A'
+      ,sm.message_text_ko = '이미 있는 양식코드입니다. ({1})'
+      ,sm.message_text_en = 'The form code already exists. ({1})'
+      ,sm.message_text_zh = '表单代码已存在。({1})'
+      ,sm.message_text_ja = '既に存在する様式コードです。({1})'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: COM14010MController.saveForm 중복'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('JM-ALT-10800', 'A', '이미 있는 양식코드입니다. ({1})', 'The form code already exists. ({1})', '表单代码已存在。({1})', '既に存在する様式コードです。({1})', '기', '시스템 등록 데이터 / 사용: COM14010MController.saveForm 중복', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- JM-ALT-10810 : 올린 엑셀 파일을 찾을 수 없습니다. 파일을 다시 올려 주세요.
+merge into sys_message sm
+using (select 'JM-ALT-10810' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'A'
+      ,sm.message_text_ko = '올린 엑셀 파일을 찾을 수 없습니다. 파일을 다시 올려 주세요.'
+      ,sm.message_text_en = 'Cannot find the uploaded Excel file. Please upload it again.'
+      ,sm.message_text_zh = '找不到已上传的Excel文件。请重新上传。'
+      ,sm.message_text_ja = 'アップロードしたExcelファイルが見つかりません。もう一度アップロードしてください。'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: COM14010MController.saveForm 세션 파일 없음 (로그아웃 · 서버 재시작)'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('JM-ALT-10810', 'A', '올린 엑셀 파일을 찾을 수 없습니다. 파일을 다시 올려 주세요.', 'Cannot find the uploaded Excel file. Please upload it again.', '找不到已上传的Excel文件。请重新上传。', 'アップロードしたExcelファイルが見つかりません。もう一度アップロードしてください。', '기', '시스템 등록 데이터 / 사용: COM14010MController.saveForm 세션 파일 없음 (로그아웃 · 서버 재시작)', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- JM-ALT-10820 : 입력칸 정보가 올바르지 않습니다. ({1})
+merge into sys_message sm
+using (select 'JM-ALT-10820' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'A'
+      ,sm.message_text_ko = '입력칸 정보가 올바르지 않습니다. ({1})'
+      ,sm.message_text_en = 'The form field information is invalid. ({1})'
+      ,sm.message_text_zh = '输入栏信息不正确。({1})'
+      ,sm.message_text_ja = '入力欄の情報が正しくありません。({1})'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: COM14010M · COM14020M 입력칸 · 입력값 JSON'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('JM-ALT-10820', 'A', '입력칸 정보가 올바르지 않습니다. ({1})', 'The form field information is invalid. ({1})', '输入栏信息不正确。({1})', '入力欄の情報が正しくありません。({1})', '기', '시스템 등록 데이터 / 사용: COM14010M · COM14020M 입력칸 · 입력값 JSON', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- JM-ALT-10830 : 결재칸(작성 · 검토 · 승인 등)을 2개 이상 지정해 주세요.
+merge into sys_message sm
+using (select 'JM-ALT-10830' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'A'
+      ,sm.message_text_ko = '결재칸(작성 · 검토 · 승인 등)을 2개 이상 지정해 주세요.'
+      ,sm.message_text_en = 'Please set at least two approval boxes (draft, review, approve, etc.).'
+      ,sm.message_text_zh = '请至少指定两个审批栏(起草、审核、批准等)。'
+      ,sm.message_text_ja = '決裁欄(作成・検討・承認など)を2つ以上指定してください。'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: COM14010MController.saveForm 결재칸'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('JM-ALT-10830', 'A', '결재칸(작성 · 검토 · 승인 등)을 2개 이상 지정해 주세요.', 'Please set at least two approval boxes (draft, review, approve, etc.).', '请至少指定两个审批栏(起草、审核、批准等)。', '決裁欄(作成・検討・承認など)を2つ以上指定してください。', '기', '시스템 등록 데이터 / 사용: COM14010MController.saveForm 결재칸', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- JM-ALT-10840 : 결재양식을 관리할 권한이 없습니다.
+merge into sys_message sm
+using (select 'JM-ALT-10840' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'A'
+      ,sm.message_text_ko = '결재양식을 관리할 권한이 없습니다.'
+      ,sm.message_text_en = 'You do not have permission to manage approval forms.'
+      ,sm.message_text_zh = '无权管理审批表单。'
+      ,sm.message_text_ja = '決裁様式を管理する権限がありません。'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: COM14010MController 양식 관리자 (프로파일 APPR_FORM_ADMIN_USER_LIST)'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('JM-ALT-10840', 'A', '결재양식을 관리할 권한이 없습니다.', 'You do not have permission to manage approval forms.', '无权管理审批表单。', '決裁様式を管理する権限がありません。', '기', '시스템 등록 데이터 / 사용: COM14010MController 양식 관리자 (프로파일 APPR_FORM_ADMIN_USER_LIST)', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- JM-ALT-10850 : 필수 입력칸을 채워 주세요. ({1})
+merge into sys_message sm
+using (select 'JM-ALT-10850' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'A'
+      ,sm.message_text_ko = '필수 입력칸을 채워 주세요. ({1})'
+      ,sm.message_text_en = 'Please fill in the required field. ({1})'
+      ,sm.message_text_zh = '请填写必填栏。({1})'
+      ,sm.message_text_ja = '必須入力欄を入力してください。({1})'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: COM14020MController.saveDoc 상신 필수 칸'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('JM-ALT-10850', 'A', '필수 입력칸을 채워 주세요. ({1})', 'Please fill in the required field. ({1})', '请填写必填栏。({1})', '必須入力欄を入力してください。({1})', '기', '시스템 등록 데이터 / 사용: COM14020MController.saveDoc 상신 필수 칸', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- JM-ALT-10860 : 엑셀로 내려받을 수 있는 문서가 아닙니다. ({1}) 화면 양식으로 작성한 문서만 내려받을 수 있습니다.
+merge into sys_message sm
+using (select 'JM-ALT-10860' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'A'
+      ,sm.message_text_ko = '엑셀로 내려받을 수 있는 문서가 아닙니다. ({1}) 화면 양식으로 작성한 문서만 내려받을 수 있습니다.'
+      ,sm.message_text_en = 'This document cannot be downloaded as Excel. ({1}) Only documents written on the screen form can be downloaded.'
+      ,sm.message_text_zh = '该文档无法下载为Excel。({1}) 只有用画面表单填写的文档才能下载。'
+      ,sm.message_text_ja = 'Excelでダウンロードできる文書ではありません。({1}) 画面様式で作成した文書のみダウンロードできます。'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: COM14020MController.downloadExcel'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('JM-ALT-10860', 'A', '엑셀로 내려받을 수 있는 문서가 아닙니다. ({1}) 화면 양식으로 작성한 문서만 내려받을 수 있습니다.', 'This document cannot be downloaded as Excel. ({1}) Only documents written on the screen form can be downloaded.', '该文档无法下载为Excel。({1}) 只有用画面表单填写的文档才能下载。', 'Excelでダウンロードできる文書ではありません。({1}) 画面様式で作成した文書のみダウンロードできます。', '기', '시스템 등록 데이터 / 사용: COM14020MController.downloadExcel', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+commit;
+
+-- 확인 (16건)
+select sm.message_num, sm.message_text_ko from sys_message sm
+ where sm.message_num in ('NM-ALT-10970', 'NM-ALT-10980', 'NM-ALT-10990', 'NM-ALT-11000', 'NM-ALT-11010', 'NM-CNF-10340', 'JM-ALT-10770', 'JM-ALT-10780', 'JM-ALT-10790', 'JM-ALT-10800', 'JM-ALT-10810', 'JM-ALT-10820', 'JM-ALT-10830', 'JM-ALT-10840', 'JM-ALT-10850', 'JM-ALT-10860')
+ order by sm.message_num;

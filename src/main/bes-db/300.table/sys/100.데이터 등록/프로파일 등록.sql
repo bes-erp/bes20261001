@@ -629,3 +629,44 @@ values
 ;
 
 commit;
+
+
+-- ------------------------------------------------------------------------------------------------
+-- [추가] 2026.12.11 전자결재 결재양식(COM14010M) 양식 관리자 · 양식 파일 크기 (이 부분만 실행해도 됨)
+--   APPR_FORM_ADMIN_USER_LIST : 엑셀 양식 올리기 · 입력칸 지정 · 저장 · 미사용 양식 보기 (쉼표 구분, * 전체), 로그인 시 화면으로 전달 (init_yn Y)
+--   APPR_FORM_MAX_MB          : 올릴 수 있는 양식 파일 크기 MB (1 ~ 20, 기본 5)
+--   이미 등록된 경우 값(profile_value)은 바꾸지 않음 → 값 변경은 프로파일등록 화면에서 → 다시 로그인
+-- ------------------------------------------------------------------------------------------------
+-- APPR_FORM_ADMIN_USER_LIST : 결재양식관리자사용자
+merge into sys_profile sp
+using (select 'APPR_FORM_ADMIN_USER_LIST' profile_cd from dual) src
+   on (sp.profile_cd = src.profile_cd)
+when matched then update set
+       sp.profile_name = '결재양식관리자사용자'
+      ,sp.init_yn      = 'Y'
+      ,sp.remark       = '결재양식(COM14010M) 양식 관리자 사용자ID, 쉼표(,) 구분, * : 전체 사용자 / 엑셀 양식 올리기 · 입력칸 지정 · 저장 · 미사용 양식 보기 (등록 안 되어 있으면 ADMIN)'
+      ,sp.update_date  = sysdate
+      ,sp.update_by    = 'ADMIN'
+when not matched then insert
+      (profile_cd, profile_name, profile_value, init_yn, remark, create_date, create_by, update_date, update_by)
+values
+      ('APPR_FORM_ADMIN_USER_LIST', '결재양식관리자사용자', 'ADMIN', 'Y', '결재양식(COM14010M) 양식 관리자 사용자ID, 쉼표(,) 구분, * : 전체 사용자 / 엑셀 양식 올리기 · 입력칸 지정 · 저장 · 미사용 양식 보기 (등록 안 되어 있으면 ADMIN)', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- APPR_FORM_MAX_MB : 결재양식파일최대크기
+merge into sys_profile sp
+using (select 'APPR_FORM_MAX_MB' profile_cd from dual) src
+   on (sp.profile_cd = src.profile_cd)
+when matched then update set
+       sp.profile_name = '결재양식파일최대크기'
+      ,sp.init_yn      = 'Y'
+      ,sp.remark       = '결재양식(COM14010M) 엑셀 양식 파일 최대 크기 MB (1 ~ 20, 그 외 5)'
+      ,sp.update_date  = sysdate
+      ,sp.update_by    = 'ADMIN'
+when not matched then insert
+      (profile_cd, profile_name, profile_value, init_yn, remark, create_date, create_by, update_date, update_by)
+values
+      ('APPR_FORM_MAX_MB', '결재양식파일최대크기', '5', 'Y', '결재양식(COM14010M) 엑셀 양식 파일 최대 크기 MB (1 ~ 20, 그 외 5)', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+commit;

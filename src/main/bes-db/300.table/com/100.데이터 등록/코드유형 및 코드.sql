@@ -18,6 +18,7 @@ select t.*
 --   정렬순서 : 코드유형별 1000 부터 10 씩 증가
 --   2026.12.02 :: 최초 작성 (관할세무서 TAX_OFFICE_CD 133건 포함, 세무서코드 : 국세청 세무관서 기준)
 --   2026.12.02 :: 지역 REGION_CD 코드유형 · 코드 16건 추가 (광역 시 · 도, 01 서울 ~ 16 제주)
+--   2026.12.11 :: 결재선 직급 APPR_LINE_POS 코드유형 · 코드 5건 추가 (팀장 · 부서장 · 본부장 · 임원 · 대표이사, 맨 아래 블록)
 -- ------------------------------------------------------------------------------------------------
 
 -- [코드유형]
@@ -4226,6 +4227,112 @@ values
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,'반려함', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+commit;
+
+
+-- ------------------------------------------------------------------------------------------------
+-- [추가] 2026.12.11 전자결재 : 결재선 직급 APPR_LINE_POS (이 부분만 실행해도 됨)
+--   결재상신(COM14020M) [결재선 · 첨부] 에 이 순서(정렬순서)대로 나오고, 체크한 직급만 결재선이 됨 (1번 작성 = 본인은 항상)
+--   속성1(attr_chr1) Y : 새 문서에서 처음부터 체크, 직급을 더 넣거나 순서 · 이름을 바꾸려면 공통코드 화면에서
+--   이름(code_nm)이 결재선 칸 이름으로 저장됨 (이미 상신한 문서는 그대로)
+-- ------------------------------------------------------------------------------------------------
+-- [코드유형] APPR_LINE_POS
+merge into com_code_type cct
+using (select 'APPR_LINE_POS' code_type from dual) src
+   on (cct.code_type = src.code_type)
+when not matched then insert
+      (code_type, code_type_nm, code_type_nm_s, start_date, end_date, create_type_cd, remark, create_date, create_by, update_date, update_by)
+values
+      ('APPR_LINE_POS', '결재선직급코드', '결재선직급', to_date('19000101', 'yyyymmdd'), null, 'S', '전자결재 결재상신에서 체크하는 결재선 (정렬순서 = 결재 순서, 속성1 Y = 처음부터 체크)', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- [코드] APPR_LINE_POS
+-- APPR_LINE_POS TEAM : 팀장
+merge into com_code cc
+using (select 'APPR_LINE_POS' code_type, 'TEAM' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('APPR_LINE_POS', 'TEAM', '팀장', '팀장', to_date('19000101', 'yyyymmdd'), null, 1000
+      ,'Y', null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,'처음부터 체크', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- APPR_LINE_POS DEPT : 부서장
+merge into com_code cc
+using (select 'APPR_LINE_POS' code_type, 'DEPT' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('APPR_LINE_POS', 'DEPT', '부서장', '부서장', to_date('19000101', 'yyyymmdd'), null, 1010
+      ,'N', null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- APPR_LINE_POS DIV : 본부장
+merge into com_code cc
+using (select 'APPR_LINE_POS' code_type, 'DIV' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('APPR_LINE_POS', 'DIV', '본부장', '본부장', to_date('19000101', 'yyyymmdd'), null, 1020
+      ,'N', null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- APPR_LINE_POS EXEC : 임원
+merge into com_code cc
+using (select 'APPR_LINE_POS' code_type, 'EXEC' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('APPR_LINE_POS', 'EXEC', '임원', '임원', to_date('19000101', 'yyyymmdd'), null, 1030
+      ,'N', null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,'이사 · 상무 · 전무', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- APPR_LINE_POS CEO : 대표이사
+merge into com_code cc
+using (select 'APPR_LINE_POS' code_type, 'CEO' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('APPR_LINE_POS', 'CEO', '대표이사', '대표이사', to_date('19000101', 'yyyymmdd'), null, 1040
+      ,'N', null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
 
 commit;

@@ -18,6 +18,9 @@ import jakarta.annotation.Resource;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
+import org.json.simple.JSONObject;
+import org.json.simple.JSONValue;
+import org.json.simple.parser.JSONParser;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.multipart.MultipartFile;
@@ -27,6 +30,7 @@ import com.nexacro.java.xapi.data.DataSet;
 import com.nexacro.uiadapter.jakarta.core.annotation.ParamDataSet;
 import com.nexacro.uiadapter.jakarta.core.data.NexacroResult;
 
+import erp.core.excel.ApprFormExcel;
 import erp.core.service.CommonService;
 import erp.core.util.MessageFinder;
 import erp.core.util.SessionUserInfo;
@@ -37,17 +41,24 @@ import lombok.extern.slf4j.Slf4j;
  * 결재상신 : 내 결재 문서 작성 · 임시저장 · 상신 · 회수 · 삭제, 첨부(DB blob)
  * <pre>
  * - 문서 bcom.com_appr_doc, 결재선 com_appr_line, 첨부 com_appr_file (파일 내용 blob : 다른 PC 서버로 접속해도 내려받기 가능)
- * - 결재선 칸 : 양식별 com_appr_form_line (1번 = 작성자 본인, 2번부터 결재자), 서버가 양식 칸으로 만들고 화면에서는 결재자만 받음
- *   결재자는 지금은 사용자 선택 팝업으로 고름 (조직도 개발 후 칸 이름으로 자동 지정 예정)
+ * - 결재선 : 1번 = 작성자 본인, 2번부터 화면에서 체크한 결재선 직급 (공통코드 APPR_LINE_POS, 정렬순서대로)
+ *   결재자는 지금은 사용자 선택 팝업으로 고름 (조직도 개발 후 직급으로 자동 지정 예정)
  * - 상태 (APPR_STATUS_CD) : TMP 임시저장 → (상신) ING 진행중 → DONE 완료 / REJ 반려, (회수) RET
  *   고치기 · 첨부 · 삭제 · 상신 : 작성자 본인, TMP · REJ · RET 상태만
  *   회수 : 작성자 본인, ING 이고 아직 아무도 승인하지 않았을 때
  * - 결재선 결과 (APPR_RESULT_CD) : 1번 SUBMIT 상신, 차례 WAIT → APPR 승인 · REJ 반려 (결재함 COM14030M)
  * - 상세 · 첨부 내려받기는 결재함(COM14030M)에서도 사용 : 작성자 또는 (상신한 문서의) 결재자만
+ * - [2026.12.11] 화면 양식 : 양식을 고르면 엑셀 양식이 화면에 그려지고(webapp/appr/besApprForm.html) 칸에 바로 입력
+ *   · 입력칸 = 엑셀의 빈 칸 모두, 결재칸 = 체크한 결재선으로 양식 오른쪽 위에 그림
+ *   · 입력값 form_value (JSON : v 항목별 값, cells 엑셀 주소별 값), 저장할 때 양식 레이아웃을 문서에 같이 저장 (form_snapshot)
+ *     → 나중에 양식을 바꿔도 이미 쓴 문서는 쓸 때 모양 그대로
+ *   · downloadExcel.do : 입력값을 양식 파일에 넣고 오른쪽 위에 결재칸을 붙여 엑셀로 내려받기 (작성자 · 결재자)
  *
  * 수정일자      수정자    수정내용
  * ----------  --------  ---------------------------------------------
  * 2026.12.10  Built1    최초 생성
+ * 2026.12.11  Built1    화면 양식 (엑셀 양식에 바로 입력 · form_value · form_snapshot), 엑셀 내려받기
+ * 2026.12.11  Built1    결재선 = 체크한 결재선 직급 (공통코드 APPR_LINE_POS), 양식별 결재선 칸 · 필수 입력칸 없앰
  * </pre>
  */
 @Slf4j
@@ -78,13 +89,16 @@ public class COM14020MController {
     private static final int    MAX_DOWN_CNT     = 50;
     private static final String DEFAULT_FILE_EXT = "pdf,hwp,hwpx,doc,docx,xls,xlsx,ppt,pptx,txt,csv,zip,jpg,jpeg,png,gif";
 
+    // 입력값 JSON 최대 크기 (글자 수)
+    private static final int MAX_VALUE_JSON = 1_000_000;
+
     @Resource(name = "commonService")
     private CommonService commonService;
 
     /**
-     * 내 결재 문서 목록 · 양식 목록(콤보)
+     * 내 결재 문서 목록 · 양식 목록(콤보) · 결재선 직급 목록(체크)
      * @param inSearch STATUS_CD (빈 값 전체), SEARCH_TXT (제목 · 양식명)
-     * @return outSelectDocList, outSelectFormList
+     * @return outSelectDocList, outSelectFormList, outSelectLinePosList (CODE, CODE_NM, DEF_YN 처음부터 체크)
      */
     @RequestMapping(value = "selectDocList.do")
     public NexacroResult selectDocList(@ParamDataSet(name = "inSearch", required = false) Map<String, Object> inSearch) throws Exception {
@@ -94,7 +108,7 @@ public class COM14020MController {
         Map<String, Object> param = inSearch == null ? new HashMap<>() : new HashMap<>(inSearch);
         param.put("USER_ID", SessionUserInfo.getLoginUserRequired().getUserId());
 
-        commonService.select(result, PROGRAM_ID, param, "selectDocList", "selectFormList");
+        commonService.select(result, PROGRAM_ID, param, "selectDocList", "selectFormList", "selectLinePosList");
 
         return result;
     }
@@ -102,7 +116,7 @@ public class COM14020MController {
     /**
      * 문서 상세 : 결재선 · 첨부 목록 (작성자 또는 상신한 문서의 결재자, 결재함 COM14030M 에서도 사용)
      * @param inSearch DOC_ID
-     * @return outSelectLineList, outSelectFileList
+     * @return outSelectLineList, outSelectFileList, outDocForm (FORM_VALUE, LAYOUT_JSON, LAYOUT_ERR)
      */
     @RequestMapping(value = "selectDocDetail.do")
     public NexacroResult selectDocDetail(@ParamDataSet(name = "inSearch", required = false) Map<String, Object> inSearch) throws Exception {
@@ -114,14 +128,15 @@ public class COM14020MController {
         checkView(db, sUserId);
 
         commonService.select(result, PROGRAM_ID, Collections.singletonMap("DOC_ID", db.get("DOC_ID")), "selectLineList", "selectFileList");
+        result.addDataSet("outDocForm", Collections.singletonList(docForm(db)));
 
         return result;
     }
 
     /**
-     * 양식 결재선 칸 (새 문서 · 양식을 바꿀 때)
+     * 새 문서 · 양식을 바꿀 때 : 작성자 칸 + 양식 레이아웃
      * @param inSearch FORM_CD
-     * @return outSelectFormLine (LINE_SEQ, LINE_NM, 1번은 작성자 본인)
+     * @return outSelectFormLine (1행 : LINE_SEQ 1, LINE_NM 작성, 작성자 본인), outFormLayout (LAYOUT_JSON, LAYOUT_ERR)
      */
     @RequestMapping(value = "selectFormLine.do")
     public NexacroResult selectFormLine(@ParamDataSet(name = "inSearch", required = false) Map<String, Object> inSearch) throws Exception {
@@ -134,21 +149,31 @@ public class COM14020MController {
 
         commonService.select(result, PROGRAM_ID, param, "selectFormLine");
 
+        // 화면 양식 (레이아웃)
+        Map<String, Object> form = new HashMap<>();
+        try {
+            form = COM14010MController.loadForm(str(param.get("FORM_CD")).toUpperCase(), false, commonService);
+        } catch (IllegalArgumentException e) {
+            form.put("LAYOUT_ERR", e.getMessage());
+        }
+        result.addDataSet("outFormLayout", Collections.singletonList(form));
+
         return result;
     }
 
     /**
      * 저장 : 임시저장(SAVE) · 상신(SUBMIT)
      * <pre>
-     * - inDoc  : 문서 1행 (DOC_ID 없으면 신규, FORM_CD · DOC_TITLE · DOC_CONTENT)
-     * - inLine : 결재선 (LINE_SEQ, APPROVER_USER_ID) → 칸 이름 · 개수는 서버가 양식 결재선으로 정함
+     * - inDoc  : 문서 1행 (DOC_ID 없으면 신규, FORM_CD · DOC_TITLE · DOC_CONTENT · FORM_VALUE 화면 양식 입력값 JSON)
+     * - inLine : 결재선 (CHK, LINE_NM, APPROVER_USER_ID) → 1번 작성자 + 체크(CHK 1 · Y)한 직급 (공통코드 APPR_LINE_POS 이름, 정렬순서대로 2번부터)
      * - inFile : 첨부 삭제 행 (신규 첨부는 저장 후 saveFile.do 로 올림)
-     * - 상신 : 결재자 모두 지정 · 사용 중인 사용자 · 본인 아님 · 중복 아님 (JM-ALT-10730), 1번 SUBMIT · 2번 WAIT
+     * - 상신 : 결재선 1개 이상, 결재자 모두 지정 · 사용 중인 사용자 · 본인 아님 · 중복 아님 (JM-ALT-10730), 1번 SUBMIT · 2번 WAIT
      * - 고칠 수 있는 문서 : 작성자 본인, TMP · REJ · RET (JM-ALT-10720), 양식은 처음 저장 후 바꿀 수 없음
      * </pre>
      * @return outSaveDoc (DOC_ID)
      */
     @RequestMapping(value = "saveDoc.do")
+    @SuppressWarnings("unchecked")
     public NexacroResult saveDoc(@ParamDataSet(name = "inDoc",  required = false) List<Map<String, Object>> inDoc
                                , @ParamDataSet(name = "inLine", required = false) List<Map<String, Object>> inLine
                                , @ParamDataSet(name = "inFile", required = false) List<Map<String, Object>> inFile
@@ -178,29 +203,40 @@ public class COM14020MController {
             sForm = str(db.get("FORM_CD"));   // 양식은 처음 저장 후 바꾸지 않음
         }
 
-        // 2. 결재선 : 양식 칸 + 화면 결재자 (LINE_SEQ 기준)
-        List<Map<String, Object>> tpl = commonService.selectList(PROGRAM_ID + ".selectFormLine", formParam(sForm, sUserId));
-        if (tpl == null || tpl.size() < 2) {
-            throw new IllegalArgumentException(MessageFinder.getMessage("JM-ALT-10730", sForm));   // 결재선이 올바르지 않습니다. ({1})
-        }
-        Map<String, String> approvers = new HashMap<>();
+        // 2. 결재선 : 1번 작성자 + 체크한 직급 (공통코드 이름 · 정렬순서 기준, 화면 순서 · 번호는 쓰지 않음)
+        List<Map<String, Object>> pos = commonService.selectList(PROGRAM_ID + ".selectLinePosList", Collections.emptyMap());
+        Map<String, Integer> posOrder = new HashMap<>();
+        for (int i = 0; i < pos.size(); i++) posOrder.putIfAbsent(str(pos.get(i).get("CODE_NM")), i);
+
+        Map<String, String> approvers = new HashMap<>();   // 직급 이름 → 결재자
         for (Map<String, Object> row : nvl(inLine)) {
-            if (rowType(row) == DataSet.ROW_TYPE_DELETED) continue;
-            approvers.put(String.valueOf(toInt(row.get("LINE_SEQ"))), str(row.get("APPROVER_USER_ID")).toUpperCase());
+            if (rowType(row) == DataSet.ROW_TYPE_DELETED || toInt(row.get("LINE_SEQ")) == 1) continue;
+            String sChk = str(row.get("CHK")).toUpperCase();
+            if (!("1".equals(sChk) || "Y".equals(sChk) || "TRUE".equals(sChk))) continue;
+            String sNm = str(row.get("LINE_NM"));
+            if (!posOrder.containsKey(sNm)) {
+                throw new IllegalArgumentException(MessageFinder.getMessage("JM-ALT-10730", sNm));   // 결재선이 올바르지 않습니다. ({1})
+            }
+            approvers.put(sNm, str(row.get("APPROVER_USER_ID")).toUpperCase());
+        }
+        List<String> names = new ArrayList<>(approvers.keySet());
+        names.sort((a, c) -> Integer.compare(posOrder.get(a), posOrder.get(c)));
+
+        boolean bSubmit = ACT_SUBMIT.equals(sAction);
+        if (bSubmit && names.isEmpty()) {
+            throw new IllegalArgumentException(MessageFinder.getMessage("JM-ALT-10730", MessageFinder.getMessage("NM-ALT-11020")));   // 결재선이 올바르지 않습니다. (결재선을 1개 이상 체크해 주세요)
         }
 
         // 신규 문서ID (시퀀스, 결재선 · 첨부와 같은 트랜잭션으로 저장하려고 먼저 받음)
         Object oDocId = bNew ? commonService.selectOne(PROGRAM_ID + ".selectNewDocId", Collections.emptyMap()) : db.get("DOC_ID");
 
-        boolean bSubmit = ACT_SUBMIT.equals(sAction);
         Set<String> used = new HashSet<>();
-        int nMaxSeq = 0;
         List<Map<String, Object>> lineRows = new ArrayList<>();
-        for (Map<String, Object> t : tpl) {
-            int    nSeq  = toInt(t.get("LINE_SEQ"));
-            String sAppr = nSeq == 1 ? sUserId : approvers.getOrDefault(String.valueOf(nSeq), "");
-            String sNm   = str(t.get("LINE_NM"));
-            nMaxSeq = Math.max(nMaxSeq, nSeq);
+        names.add(0, "");   // 1번 작성자
+        for (int i = 0; i < names.size(); i++) {
+            int    nSeq  = i + 1;
+            String sNm   = nSeq == 1 ? MessageFinder.getMessage("NM-ALT-11030") : names.get(i);   // 작성
+            String sAppr = nSeq == 1 ? sUserId : approvers.getOrDefault(sNm, "");
 
             if (bSubmit && nSeq > 1) checkApprover(sAppr, sNm, sUserId, used);
 
@@ -213,8 +249,9 @@ public class COM14020MController {
             r.put("SUBMIT_YN",        bSubmit ? "Y" : "N");
             lineRows.add(r);
         }
+        int nMaxSeq = lineRows.size();
 
-        // 양식 칸보다 많은 결재선 지우기 (양식 칸이 줄었을 때)
+        // 체크를 뺀 결재선 지우기 (결재선이 줄었을 때)
         Map<String, Object> trim = new HashMap<>();
         trim.put(ROW_TYPE_KEY, DataSet.ROW_TYPE_UPDATED);
         trim.put("DOC_ID",     oDocId);
@@ -228,6 +265,21 @@ public class COM14020MController {
         doc.put("DOC_TITLE",      str(in.get("DOC_TITLE")));
         doc.put("DOC_CONTENT",    in.get("DOC_CONTENT") == null ? null : String.valueOf(in.get("DOC_CONTENT")));
         doc.put("SUBMIT_YN",      bSubmit ? "Y" : "N");
+
+        // 화면 양식 : 입력값 + 지금 양식 레이아웃
+        String sValue = in.get("FORM_VALUE") == null ? "" : String.valueOf(in.get("FORM_VALUE")).trim();
+        String sSnap  = null;
+        if (!sValue.isEmpty()) {
+            parseJson(sValue);   // 형식 확인
+            Map<String, Object> form = COM14010MController.loadForm(sForm, true, commonService);
+            if (!isEmpty(form.get("LAYOUT_JSON"))) {
+                JSONObject snap = new JSONObject();
+                snap.put("layout", new JSONParser().parse(String.valueOf(form.get("LAYOUT_JSON"))));
+                sSnap = snap.toJSONString();
+            }
+        }
+        doc.put("FORM_VALUE",    sValue.isEmpty() ? null : sValue);
+        doc.put("FORM_SNAPSHOT", sSnap);
 
         // 4. 첨부 삭제 행
         List<Map<String, Object>> fileRows = new ArrayList<>();
@@ -455,6 +507,79 @@ public class COM14020MController {
         }
     }
 
+    /**
+     * 문서 엑셀 내려받기 (FileDownTransfer) : 작성자 또는 상신한 문서의 결재자
+     * <pre>
+     * - 양식 파일에 입력값(form_value.cells)을 넣고, 오른쪽 위에 결재칸 (결재선 이름, 결재자 이름 · 날짜 · 반려)
+     * - 파일 형식은 양식 파일과 같음 (xls · xlsx), 이름 : 제목.확장자
+     * </pre>
+     * @param request DOC_ID
+     */
+    @RequestMapping(value = "downloadExcel.do")
+    public void downloadExcel(HttpServletRequest request, HttpServletResponse response) throws Exception {
+        try {
+            writeExcel(request, response);
+        } catch (IllegalArgumentException e) {
+            log.warn("## [ COM14020M.downloadExcel ] {}", e.getMessage());
+            if (!response.isCommitted()) {
+                response.reset();
+                response.setStatus(HttpServletResponse.SC_NOT_FOUND);
+                response.setContentType("text/plain; charset=UTF-8");
+                response.getWriter().write(e.getMessage() == null ? "" : e.getMessage());
+            }
+        }
+    }
+
+    @SuppressWarnings("unchecked")
+    private void writeExcel(HttpServletRequest request, HttpServletResponse response) throws Exception {
+
+        String sUserId = SessionUserInfo.getLoginUserRequired().getUserId();
+        Map<String, Object> db = selectDoc(request.getParameter("DOC_ID"));
+        checkView(db, sUserId);
+
+        Map<String, Object> form = docForm(db);
+        Map<String, Object> file = COM14010MController.selectFormFileAll(str(db.get("FORM_CD")), commonService);
+        Object oData = file == null ? null : file.get("FILE_DATA");
+        if (!(oData instanceof byte[]) || isEmpty(form.get("FORM_VALUE"))) {
+            throw new IllegalArgumentException(MessageFinder.getMessage("JM-ALT-10860", str(db.get("DOC_TITLE"))));   // 엑셀로 내려받을 수 있는 문서가 아닙니다. ({1}) 화면 양식으로 작성한 문서만 내려받을 수 있습니다.
+        }
+
+        // 1. 입력값
+        Map<String, Map<String, Object>> cells = new HashMap<>();
+        Object oCells = parseJson(String.valueOf(form.get("FORM_VALUE"))).get("cells");
+        if (oCells instanceof JSONObject) {
+            for (Object k : ((JSONObject) oCells).keySet()) {
+                Object v = ((JSONObject) oCells).get(k);
+                if (v instanceof JSONObject) cells.put(String.valueOf(k), (Map<String, Object>) v);
+            }
+        }
+
+        // 2. 결재칸 : 결재선 순서대로 [이름, 칸 글자] (상신 · 승인 = 결재자 + 날짜, 반려 = 결재자 + 반려, 아직 = 결재자)
+        List<String[]> signs = new ArrayList<>();
+        for (Map<String, Object> ln : commonService.selectList(PROGRAM_ID + ".selectLineList", Collections.singletonMap("DOC_ID", db.get("DOC_ID")))) {
+            String sRes = str(ln.get("RESULT_CD"));
+            String sTxt = str(ln.get("APPROVER_USER_NM"));
+            if ("SUBMIT".equals(sRes) || "APPR".equals(sRes)) {
+                sTxt += "\n" + str(ln.get("RESULT_DATE")).replaceAll("^\\d{4}-", "").replaceAll(" .*$", "");
+            } else if ("REJ".equals(sRes)) {
+                sTxt += "\n반려";
+            }
+            signs.add(new String[] { str(ln.get("LINE_NM")), sTxt });
+        }
+
+        byte[] out = ApprFormExcel.fill((byte[]) oData, cells, signs);
+
+        String sExt = UploadFileStore.extension(str(file.get("FILE_NM")));
+        writeHeader(response, safeName(str(db.get("DOC_TITLE"))) + "." + (sExt.isEmpty() ? "xlsx" : sExt), "application/octet-stream");
+        response.setContentLengthLong(out.length);
+        try (OutputStream os = response.getOutputStream()) {
+            os.write(out);
+            os.flush();
+        }
+
+        log.debug("## [ COM14020M.downloadExcel ] DOC_ID {}, 칸 {}개, 사용자 : {}", db.get("DOC_ID"), cells.size(), sUserId);
+    }
+
     /* =====================================================================
      * 결재함(COM14030M) 등에서 같이 쓰는 함수
      * ===================================================================== */
@@ -520,11 +645,38 @@ public class COM14020MController {
         }
     }
 
-    private Map<String, Object> formParam(String sForm, String sUserId) {
-        Map<String, Object> p = new HashMap<>();
-        p.put("FORM_CD", sForm);
-        p.put("USER_ID", sUserId);
-        return p;
+    // 문서 화면 양식 : 입력값 + (저장한 양식 → 없으면 지금 양식) 레이아웃
+    private Map<String, Object> docForm(Map<String, Object> db) throws Exception {
+        Map<String, Object> row = commonService.selectOne(PROGRAM_ID + ".selectDocForm", Collections.singletonMap("DOC_ID", db.get("DOC_ID")));
+        Map<String, Object> out = new HashMap<>();
+        out.put("FORM_VALUE", row == null ? null : row.get("FORM_VALUE"));
+
+        String sSnap = row == null ? null : (String) row.get("FORM_SNAPSHOT");
+        if (!isEmpty(sSnap)) {
+            JSONObject snap = parseJson(sSnap);
+            out.put("LAYOUT_JSON", JSONValue.toJSONString(snap.get("layout")));
+            return out;
+        }
+        try {
+            Map<String, Object> form = COM14010MController.loadForm(str(db.get("FORM_CD")), true, commonService);
+            out.put("LAYOUT_JSON", form.get("LAYOUT_JSON"));
+            out.put("LAYOUT_ERR",  form.get("LAYOUT_ERR"));
+        } catch (IllegalArgumentException e) {
+            out.put("LAYOUT_ERR", e.getMessage());
+        }
+        return out;
+    }
+
+    // JSON 객체 (아니면 JM-ALT-10820)
+    private static JSONObject parseJson(String s) {
+        if (s == null || s.length() > MAX_VALUE_JSON) throw new IllegalArgumentException(MessageFinder.getMessage("JM-ALT-10820", "size"));   // 입력칸 정보가 올바르지 않습니다. ({1})
+        try {
+            Object o = new JSONParser().parse(s);
+            if (o instanceof JSONObject) return (JSONObject) o;
+        } catch (Exception e) {
+            throw new IllegalArgumentException(MessageFinder.getMessage("JM-ALT-10820", e.getMessage()));
+        }
+        throw new IllegalArgumentException(MessageFinder.getMessage("JM-ALT-10820", "object"));
     }
 
     // 첨부 최대 크기(MB) : 프로파일 REQ_FILE_MAX_MB (1 ~ 20, 그 외 10)
