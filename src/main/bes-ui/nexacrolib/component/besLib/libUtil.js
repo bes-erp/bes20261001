@@ -838,6 +838,7 @@ function _gfn_isDsChanged(objDs)
  * @param           {arrItems : Array      } 항목 목록 (배치 순서) : [라벨ID, 입력ID] 또는 기간 [라벨ID, 시작ID, 물결ID, 종료ID]
  * @param           {objOpt   : Object     } (생략 가능) { extra : [컴포넌트ID, ...], inputW : 숫자 또는 [항목별 넓이, ...] }
  *                                          inputW : 입력칸 넓이 고정 (2026-12-04) → 칸이 왼쪽부터 붙어서 배치, 같은 열은 가장 넓은 칸 기준 정렬
+ *                                                   기간 칸은 지정한 넓이 그대로 (2026-12-11, 균등 칸보다 넓어도 됨)
  *                                                   생략 시 기존과 같음 (한 줄 3칸 균등, 입력칸이 화면 넓이에 맞춰 늘어남)
  * @return          없음
  * @example         this.gfn_searchLayout(this.div_search, [["sta_code_type_txt", "edt_code_type_txt"], ["sta_use_yn", "cbo_use_yn"]]);
@@ -902,7 +903,9 @@ pForm.gfn_searchLayout = function(objDiv, arrItems, objOpt)
         for (var k = 0; k < arrItems.length; k++)
         {
             var nW = Array.isArray(vInputW) ? vInputW[k] : vInputW;
-            nW = Math.min(nInputW, Math.max(nMinInput, parseInt(nW, 10) || nInputW));
+            // 2026-12-11 : 기간(From ~ To) 칸은 균등 칸 넓이로 줄이지 않음 (달력 두 개 + ~ 가 잘리지 않게, 예 236 = 110 + 16 + 110)
+            if (arrItems[k] && arrItems[k].length >= 4) nW = Math.max(nMinInput, parseInt(nW, 10) || nInputW);
+            else nW = Math.min(nInputW, Math.max(nMinInput, parseInt(nW, 10) || nInputW));
             arrColW[k % nCols] = Math.max(arrColW[k % nCols], nW);
         }
 

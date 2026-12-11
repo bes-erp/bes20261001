@@ -106,7 +106,7 @@
               <Edit id="edt_exec_param" taborder="13" left="105" top="112" right="12" height="24" maxlength="1000" lengthunit="utf8" cssclass="font_WF" displaynulltext="예) KEY=VALUE;KEY2=VALUE2 (없으면 비움)"/>
               <Static id="sta_sec2_bar" taborder="49" text="" left="12" top="144" width="4" height="13" background="#2F5A9E"/>
               <Static id="sta_sec2" taborder="14" text="스케줄" left="22" top="140" width="400" height="20" verticalAlign="middle" cssclass="font_WF_listTitle"/>
-              <Tab id="tab_schedule" taborder="15" left="10" top="162" right="12" height="176" tabindex="0" onchanged="fn_tab_schedule_onchanged" cssclass="font_WF">
+              <Tab id="tab_schedule" taborder="15" left="10" top="162" right="12" height="176" tabindex="0" onchanged="fn_tab_schedule_onchanged" cssclass="tab_WF_box">
                 <Tabpages>
                 <Tabpage id="tpg_once" text="한 번만" border="1px solid #C9D4E3">
                   <Layouts>
@@ -306,7 +306,7 @@
  * 화면            : 배치설정
  * 설명            : 배치(bsys.sys_batch) 등록 · 수정 · 삭제 · 즉시 실행, 최근 실행 이력(bsys.sys_batch_run) 조회
  *                   - 왼쪽 배치 목록 선택 → 오른쪽 상세 (기본 정보 · 스케줄) + 최근 실행 이력 5건 (시안 B)
- *                   - 실행유형 : PL/SQL 프로시저 (스키마.패키지.프로시저) / 자바 (BatchJob 스프링 빈 이름)
+ *                   - 실행유형 : PL/SQL (스키마.패키지.이름) / 자바 (BatchJob 스프링 빈 이름)
  *                   - 주기 : 한 번만 · N분마다 · N시간마다 · 매일 · 매주 · 매월 탭 → 탭마다 필요한 칸만 (탭을 고르면 주기 변경)
  *                   - 실행 중지 · 기간 정지 · 재기동 : 이력에 정지(주황) · 재기동(파랑)으로 남음
  *                   - 저장하면 배치 엔진(erp.core.batch.BatchScheduler)에 바로 다시 등록 (톰캣 재시작 불필요)
@@ -331,6 +331,8 @@
  * 2026-12-09        Built1            주기 탭마다 필요한 칸 모두 탭 안에 정렬 (시작일시 · 종료일시 · 놓친 실행 · 제한 시간 · 다음 실행, 같은 줄 간격 · 2열), 탭 높이 176
  *                                     [실행 중지] : 실행 중인 배치 멈춤 (결과 정지, 주황), 정지 기간 [기간 정지] · [재기동] (재기동 이력)
  *                                     놓친 실행 : 마지막 1회 · 모두 소급 (최대 100회) · 건너뛰기 (서버 꺼짐 · 기간 정지 동안 지난 회차)
+ * 2026-12-11        Built1            스케줄 탭 디자인 : 상자형 탭 tab_WF_box (bes_WF_css.xcss)
+ * 2026-12-11        Built1            실행유형 이름 PL/SQL 프로시저 → PL/SQL (공통코드 BATCH_TYPE_CD PROC), 실행 대상 안내 "스키마.패키지.이름 (PL/SQL)"
  ***************************************************************************************/
 
 
@@ -1020,7 +1022,7 @@ this.fn_setTypeHint = function()
     else
     {
         objF.edt_exec_target.set_displaynulltext("예) bsys.sys_log_pkg.backup_log_p");
-        objF.sta_exec_target_hint.set_text("스키마.패키지.프로시저");
+        objF.sta_exec_target_hint.set_text("스키마.패키지.이름 (PL/SQL)");
     }
 };
 

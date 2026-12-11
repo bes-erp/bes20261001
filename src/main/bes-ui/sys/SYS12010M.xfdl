@@ -27,13 +27,13 @@
               <Calendar id="cal_to" taborder="3" left="sta_tilde:0" top="8" width="120" height="24" dateformat="yyyy-MM-dd" editformat="yyyy-MM-dd" cssclass="font_WF"/>
               <Static id="sta_log_type_cd" taborder="4" text="로그구분" left="cal_to:10" top="8" width="80" height="24" verticalAlign="middle" textAlign="right" cssclass="font_WF"/>
               <Combo id="cbo_log_type_cd" taborder="5" left="sta_log_type_cd:5" top="8" width="110" height="24" innerdataset="ds_cbo_log_type_cd" codecolumn="CODE" datacolumn="CODE_NM" cssclass="font_WF" index="0" text=""/>
-              <Static id="sta_action_cd" taborder="6" text="작업구분" left="cbo_log_type_cd:10" top="8" width="80" height="24" verticalAlign="middle" textAlign="right" cssclass="font_WF"/>
-              <Combo id="cbo_action_cd" taborder="7" left="sta_action_cd:5" top="8" width="110" height="24" innerdataset="ds_cbo_action_cd" codecolumn="CODE" datacolumn="CODE_NM" cssclass="font_WF" index="0" text=""/>
               <Static id="sta_result_cd" taborder="8" text="결과" left="sta_margin_left:0" top="36" width="80" height="24" verticalAlign="middle" textAlign="right" cssclass="font_WF"/>
               <Combo id="cbo_result_cd" taborder="9" left="sta_result_cd:5" top="36" width="120" height="24" innerdataset="ds_cbo_result_cd" codecolumn="CODE" datacolumn="CODE_NM" cssclass="font_WF" index="0" text=""/>
+              <Static id="sta_exec_cd" taborder="23" text="실행구분" left="cbo_result_cd:10" top="36" width="80" height="24" verticalAlign="middle" textAlign="right" cssclass="font_WF"/>
+              <Combo id="cbo_exec_cd" taborder="24" left="sta_exec_cd:5" top="36" width="110" height="24" innerdataset="ds_cbo_exec_cd" codecolumn="CODE" datacolumn="CODE_NM" cssclass="font_WF" index="0" text="" tooltiptext="PL/SQL : 실행 로그에 PL/SQL 줄이 있는 로그, 자바 : PL/SQL 없이 자바로만 처리된 로그"/>
               <Static id="sta_user_txt" taborder="10" text="사용자ID" left="cal_to:10" top="36" width="80" height="24" verticalAlign="middle" textAlign="right" cssclass="font_WF"/>
               <Edit id="edt_user_txt" taborder="11" left="sta_user_txt:5" top="36" width="110" height="24" maxlength="50" inputmode="upper" cssclass="font_WF" onkeyup="fn_search_onkeyup"/>
-              <Static id="sta_program_txt" taborder="12" text="프로그램" left="cbo_log_type_cd:10" top="36" width="80" height="24" verticalAlign="middle" textAlign="right" cssclass="font_WF"/>
+              <Static id="sta_program_txt" taborder="12" text="프로그램 · 배치" left="cbo_log_type_cd:10" top="36" width="80" height="24" verticalAlign="middle" textAlign="right" cssclass="font_WF"/>
               <Edit id="edt_program_txt" taborder="13" left="sta_program_txt:5" top="36" width="110" height="24" maxlength="200" cssclass="font_WF" onkeyup="fn_search_onkeyup"/>
               <CheckBox id="chk_backup_yn" taborder="14" text="백업 데이터 포함" left="edt_program_txt:15" top="36" width="130" height="24" truevalue="Y" falsevalue="N" value="N" cssclass="font_WF" tooltiptext="보관 기간(프로파일 SYS_LOG_BACKUP_DAYS, 기본 30일)이 지나 백업으로 옮겨진 로그도 함께 조회"/>
               <Button id="btn_searchClear" taborder="16" text="초기화" top="8" height="24" width="68" right="4" tooltiptext="초기화" onclick="fn_searchClear" cssclass="btn_WF_searchClear"/>
@@ -59,6 +59,7 @@
                 <Column size="140"/>
                 <Column size="50"/>
                 <Column size="60"/>
+                <Column size="60"/>
                 <Column size="90"/>
                 <Column size="90"/>
                 <Column size="100"/>
@@ -74,6 +75,7 @@
                 <Column size="50"/>
                 <Column size="110"/>
                 <Column size="80"/>
+                <Column size="300"/>
               </Columns>
               <Rows>
                 <Row size="28" band="head"/>
@@ -84,42 +86,46 @@
                 <Cell col="1" text="시작일시"/>
                 <Cell col="2" text="보관"/>
                 <Cell col="3" text="로그구분"/>
-                <Cell col="4" text="사용자ID"/>
-                <Cell col="5" text="사용자명"/>
-                <Cell col="6" text="프로그램ID"/>
-                <Cell col="7" text="프로그램명"/>
-                <Cell col="8" text="메소드"/>
-                <Cell col="9" text="작업구분"/>
-                <Cell col="10" text="결과"/>
-                <Cell col="11" text="실행 로그"/>
-                <Cell col="12" text="소요(ms)"/>
-                <Cell col="13" text="신규"/>
-                <Cell col="14" text="수정"/>
-                <Cell col="15" text="삭제"/>
-                <Cell col="16" text="처리"/>
-                <Cell col="17" text="접속IP"/>
-                <Cell col="18" text="로그ID"/>
+                <Cell col="4" text="실행"/>
+                <Cell col="5" text="사용자ID"/>
+                <Cell col="6" text="사용자명"/>
+                <Cell col="7" text="프로그램 · 배치ID"/>
+                <Cell col="8" text="프로그램 · 배치명"/>
+                <Cell col="9" text="메소드 · 실행 대상"/>
+                <Cell col="10" text="작업구분"/>
+                <Cell col="11" text="결과"/>
+                <Cell col="12" text="실행 로그"/>
+                <Cell col="13" text="소요(ms)"/>
+                <Cell col="14" text="신규"/>
+                <Cell col="15" text="수정"/>
+                <Cell col="16" text="삭제"/>
+                <Cell col="17" text="처리"/>
+                <Cell col="18" text="접속IP"/>
+                <Cell col="19" text="로그ID"/>
+                <Cell col="20" text="오류 메시지"/>
               </Band>
               <Band id="body">
                 <Cell text="expr:currow+1" textAlign="center"/>
                 <Cell col="1" text="bind:START_DATE" textAlign="center"/>
                 <Cell col="2" text="bind:LOG_DIV_NM" textAlign="center"/>
                 <Cell col="3" text="bind:LOG_TYPE_NM" textAlign="center"/>
-                <Cell col="4" text="bind:USER_ID" textAlign="center"/>
-                <Cell col="5" text="bind:USER_NAME" textAlign="left"/>
-                <Cell col="6" text="bind:PROGRAM_ID" textAlign="center"/>
-                <Cell col="7" text="bind:PROGRAM_NM" textAlign="left"/>
-                <Cell col="8" text="bind:METHOD_NM" textAlign="left"/>
-                <Cell col="9" text="bind:ACTION_CD" textAlign="center"/>
-                <Cell col="10" displaytype="imagecontrol" text="expr:RESULT_CD == 'F' ? 'theme://bes_image/gridData/grd_fail.png' : (RESULT_CD == 'S' ? 'theme://bes_image/gridData/grd_success.png' : '')" textAlign="center" tooltiptext="bind:RESULT_NM"/>
-                <Cell col="11" text="expr:DETAIL_CNT &gt; 0 ? DETAIL_CNT : ''" textAlign="center" tooltiptext="expr:DETAIL_CNT &gt; 0 ? '실행 로그 ' + DETAIL_CNT + '줄 (아래 [실행 로그] 탭)' : ''"/>
-                <Cell col="12" text="bind:ELAPSED_MS" displaytype="number" textAlign="right"/>
-                <Cell col="13" text="bind:INSERT_CNT" displaytype="number" textAlign="right"/>
-                <Cell col="14" text="bind:UPDATE_CNT" displaytype="number" textAlign="right"/>
-                <Cell col="15" text="bind:DELETE_CNT" displaytype="number" textAlign="right"/>
-                <Cell col="16" text="bind:PROCESS_CNT" displaytype="number" textAlign="right"/>
-                <Cell col="17" text="bind:CLIENT_IP" textAlign="center"/>
-                <Cell col="18" text="bind:LOG_ID" textAlign="center"/>
+                <Cell col="4" text="bind:EXEC_NM" textAlign="center" cssclass="expr:EXEC_CD == 'PLSQL' ? 'cellResume' : ''"/>
+                <Cell col="5" text="bind:USER_ID" textAlign="center"/>
+                <Cell col="6" text="bind:USER_NAME" textAlign="left"/>
+                <Cell col="7" text="bind:PROGRAM_ID" textAlign="center"/>
+                <Cell col="8" text="bind:PROGRAM_NM" textAlign="left"/>
+                <Cell col="9" text="bind:METHOD_NM" textAlign="left"/>
+                <Cell col="10" text="bind:ACTION_CD" textAlign="center"/>
+                <Cell col="11" displaytype="imagecontrol" text="expr:RESULT_CD == 'F' ? 'theme://bes_image/gridData/grd_fail.png' : (RESULT_CD == 'S' ? 'theme://bes_image/gridData/grd_success.png' : '')" textAlign="center" tooltiptext="bind:RESULT_NM"/>
+                <Cell col="12" text="expr:DETAIL_CNT &gt; 0 ? DETAIL_CNT : ''" textAlign="center" tooltiptext="expr:DETAIL_CNT &gt; 0 ? '실행 로그 ' + DETAIL_CNT + '줄 (아래 [실행 로그] 탭)' : ''"/>
+                <Cell col="13" text="bind:ELAPSED_MS" displaytype="number" textAlign="right"/>
+                <Cell col="14" text="bind:INSERT_CNT" displaytype="number" textAlign="right"/>
+                <Cell col="15" text="bind:UPDATE_CNT" displaytype="number" textAlign="right"/>
+                <Cell col="16" text="bind:DELETE_CNT" displaytype="number" textAlign="right"/>
+                <Cell col="17" text="bind:PROCESS_CNT" displaytype="number" textAlign="right"/>
+                <Cell col="18" text="bind:CLIENT_IP" textAlign="center"/>
+                <Cell col="19" text="bind:LOG_ID" textAlign="center"/>
+                <Cell col="20" text="bind:ERROR_MSG" textAlign="left" tooltiptext="bind:ERROR_MSG"/>
               </Band>
             </Format>
           </Formats>
@@ -128,70 +134,57 @@
           <Layouts>
             <Layout>
               <Button id="btn_gridTitle" taborder="0" left="0" top="4" width="24" height="24" cssclass="btn_WF_gridTitle"/>
-              <Static id="sta_gridTitle" taborder="1" text="로그 상세" left="btn_gridTitle:5" top="4" width="68" height="24" cssclass="font_WF_listTitle" fittocontents="width" verticalAlign="middle"/>
+              <Static id="sta_gridTitle" taborder="1" text="실행 로그" left="btn_gridTitle:5" top="4" width="68" height="24" cssclass="font_WF_listTitle" fittocontents="width" verticalAlign="middle"/>
               <Static id="sta_selLog" taborder="2" text="" left="sta_gridTitle:8" top="4" width="300" height="24" cssclass="font_WF_titleCnt" fittocontents="width" verticalAlign="middle"/>
             </Layout>
           </Layouts>
         </Div>
-        <Tab id="tab_detail" taborder="9" left="10" top="div_titleDetail:0" right="10" bottom="10" tabindex="0" onchanged="fn_tab_detail_onchanged" cssclass="font_WF">
-          <Tabpages>
-            <Tabpage id="tpg_info" text="기본 정보" border="1px solid #C9D4E3">
-              <Layouts>
-                <Layout>
-                    <Static id="sta_error_msg" taborder="0" text="오류 메시지" left="10" top="8" width="200" height="22" verticalAlign="middle" cssclass="font_WF_listTitle"/>
-                    <TextArea id="txa_error_msg" taborder="1" left="10" top="sta_error_msg:2" width="55%" bottom="10" readonly="true" wordWrap="char" cssclass="font_WF"/>
-                    <Static id="sta_svc_url" taborder="2" text="서비스 URL" left="txa_error_msg:10" top="8" width="200" height="22" verticalAlign="middle" cssclass="font_WF_listTitle"/>
-                    <Edit id="edt_svc_url" taborder="3" left="txa_error_msg:10" top="sta_svc_url:2" right="10" height="24" readonly="true" cssclass="font_WF"/>
-                    <Static id="sta_client_info" taborder="4" text="브라우저 정보" left="txa_error_msg:10" top="edt_svc_url:6" width="200" height="22" verticalAlign="middle" cssclass="font_WF_listTitle"/>
-                    <TextArea id="txa_client_info" taborder="5" left="txa_error_msg:10" top="sta_client_info:2" right="10" bottom="10" readonly="true" wordWrap="char" cssclass="font_WF"/>
-                </Layout>
-              </Layouts>
-            </Tabpage>
-            <Tabpage id="tpg_run" text="실행 로그" border="1px solid #C9D4E3">
-              <Layouts>
-                <Layout>
-                  <Grid id="grd_detail" taborder="0" left="0" top="0" right="0" bottom="0" binddataset="ds_detail" selecttype="row" autofittype="none" oncelldblclick="fn_grd_oncelldblclick" cssclass="font_WF_grid" nodatatext="실행 로그가 없습니다. (개발자가 PL/SQL sys_log_pkg.info_p · 자바 LogDetail.info 로 남긴 로그)">
-                    <Formats>
-                      <Format id="default">
-                        <Columns>
-                          <Column size="44"/>
-                          <Column size="96"/>
-                          <Column size="56"/>
-                          <Column size="44"/>
-                          <Column size="220"/>
-                          <Column size="300"/>
-                          <Column size="300"/>
-                        </Columns>
-                        <Rows>
-                          <Row size="28" band="head"/>
-                          <Row size="26"/>
-                        </Rows>
-                        <Band id="head">
-                          <Cell text="No"/>
-                          <Cell col="1" text="시각"/>
-                          <Cell col="2" text="레벨"/>
-                          <Cell col="3" text="위치"/>
-                          <Cell col="4" text="호출 위치"/>
-                          <Cell col="5" text="메시지"/>
-                          <Cell col="6" text="매개변수"/>
-                        </Band>
-                        <Band id="body">
-                          <Cell text="expr:currow+1" textAlign="center"/>
-                          <Cell col="1" text="bind:LOG_TIME" textAlign="center" tooltiptext="bind:LOG_DATE"/>
-                          <Cell col="2" text="bind:LEVEL_CD" textAlign="center" cssclass="expr:LEVEL_CD == 'ERROR' || LEVEL_CD == 'WARN' ? 'cellStop' : ''"/>
-                          <Cell col="3" text="bind:SRC_NM" textAlign="center"/>
-                          <Cell col="4" text="bind:CALLER_NM" textAlign="left" tooltiptext="bind:CALLER_NM"/>
-                          <Cell col="5" text="bind:MESSAGE" textAlign="left" tooltiptext="bind:MESSAGE"/>
-                          <Cell col="6" text="bind:PARAM_TXT" textAlign="left" tooltiptext="bind:PARAM_TXT"/>
-                        </Band>
-                      </Format>
-                    </Formats>
-                  </Grid>
-                </Layout>
-              </Layouts>
-            </Tabpage>
-          </Tabpages>
-        </Tab>
+        <Grid id="grd_detail" taborder="9" left="10" top="div_titleDetail:0" right="10" bottom="10" binddataset="ds_detail" selecttype="row" autofittype="none" oncelldblclick="fn_grd_detail_oncelldblclick" cssclass="font_WF_grid" nodatatext="실행 로그가 없습니다. (개발자가 PL/SQL sys_log_pkg.info_p · 자바 LogDetail.info 로 남긴 로그)">
+          <Formats>
+            <Format id="default">
+              <Columns>
+                <Column size="44"/>
+                <Column size="96"/>
+                <Column size="56"/>
+                <Column size="60"/>
+                <Column size="240"/>
+                <Column size="420"/>
+                <Column size="600"/>
+              </Columns>
+              <Rows>
+                <Row size="28" band="head"/>
+                <Row size="26"/>
+              </Rows>
+              <Band id="head">
+                <Cell text="No"/>
+                <Cell col="1" text="시각"/>
+                <Cell col="2" text="레벨"/>
+                <Cell col="3" text="위치"/>
+                <Cell col="4" text="호출 위치"/>
+                <Cell col="5" text="메시지"/>
+                <Cell col="6" text="매개변수"/>
+              </Band>
+              <Band id="body">
+                <Cell text="expr:currow+1" textAlign="center"/>
+                <Cell col="1" text="bind:LOG_TIME" textAlign="center" tooltiptext="bind:LOG_DATE"/>
+                <Cell col="2" text="bind:LEVEL_CD" textAlign="center" cssclass="expr:LEVEL_CD == 'ERROR' || LEVEL_CD == 'WARN' ? 'cellStop' : ''"/>
+                <Cell col="3" text="bind:SRC_NM" textAlign="center"/>
+                <Cell col="4" text="bind:CALLER_NM" textAlign="left" tooltiptext="bind:CALLER_NM"/>
+                <Cell col="5" text="bind:MESSAGE" textAlign="left" tooltiptext="bind:MESSAGE"/>
+                <Cell col="6" text="bind:PARAM_TXT" textAlign="left" tooltiptext="더블클릭 : 전체 내용 보기"/>
+              </Band>
+            </Format>
+          </Formats>
+        </Grid>
+        <PopupDiv id="pdv_text" taborder="10" visible="false" left="0" top="0" width="620" height="360" background="#FFFFFF" border="1px solid #8E9AAD">
+          <Layouts>
+            <Layout>
+              <Static id="sta_textTitle" taborder="0" text="매개변수" left="12" top="8" right="44" height="24" verticalAlign="middle" cssclass="font_WF_listTitle"/>
+              <Button id="btn_textClose" taborder="1" text="✕" top="8" right="10" width="28" height="24" onclick="fn_textClose" tooltiptext="닫기 (Esc)" cssclass="font_WF"/>
+              <TextArea id="txa_text" taborder="2" left="12" top="38" right="12" bottom="12" readonly="true" wordWrap="char" scrollbartype="auto" cssclass="font_WF" onkeydown="fn_txa_text_onkeydown"/>
+            </Layout>
+          </Layouts>
+        </PopupDiv>
       </Layout>
     </Layouts>
     <Script type="xscript5.1"><![CDATA[/***************************************************************************************
@@ -222,6 +215,12 @@
  * 2026-12-08        Built1            로그 목록 가로 스크롤바가 아래 제목과 겹침 : 높이 자동 조정(fn_fitGridHeight) 제거, 사용자등록처럼 고정 높이 243 (머리글 + 7행 + 테두리 + 가로 스크롤바 17, 기본 두께)
  * 2026-12-09        Built1            실행 로그 (로그 상세 sys_log_detail) : 목록 [실행 로그] 줄 수, 로그 상세를 탭으로 [기본 정보] · [실행 로그 (n)]
  *                                     (실행 로그 : 시각 · 레벨 · DB/자바 · 호출 위치 · 메시지 · 매개변수, 행을 고르면 조회)
+ * 2026-12-11        Built1            접속 이력(OPEN · LOGIN · LOGOUT, 접속이력조회 화면)은 목록에서 제외, 로그 상세 기본 정보 탭 삭제 → 실행 로그 그리드만 (오류 메시지는 목록 끝 칸)
+ *                                     실행 로그 가로 스크롤 (칸 폭 고정), 메시지 · 매개변수 더블클릭 → 전체 내용 작은 창(pdv_text)
+ *                                     실행구분 조회조건 (자바 · PL/SQL) · 목록 실행 칸, 실행 로그 위치 DB → PL/SQL
+ * 2026-12-11        Built1            조회조건 3줄 → 2줄 (작업구분 조건 제거, 조건이 목록 제목과 겹치던 문제), 로그구분 기본값 배치 (배치 실행 로그만, 화면 로그는 로그구분 변경)
+ *                                     배치 로그 프로그램명 = 배치명 (sys_batch)
+ * 2026-12-11        Built1            조회조건 입력칸 넓이 고정 (기간 236 · 로그구분 100 · 결과 100 · 프로그램 236 · 사용자ID 120 · 실행구분 100), 기간 날짜 잘림 해결
  ***************************************************************************************/
 
 
@@ -260,9 +259,10 @@ this.fn_init = function(obj:Form, e:nexacro.LoadEventInfo)
     this.gfn_showProgramId(this);
 
     // 조회조건 표준 배치 (한 줄 3칸 균등 2줄, 조회기간 From ~ To, 백업 데이터 포함은 조회 버튼 아래, 공통 gfn_searchLayout)
-    this.gfn_searchLayout(this.div_search, [["sta_period", "cal_from", "sta_tilde", "cal_to"], ["sta_log_type_cd", "cbo_log_type_cd"], ["sta_action_cd", "cbo_action_cd"],
-                                             ["sta_result_cd", "cbo_result_cd"], ["sta_user_txt", "edt_user_txt"], ["sta_program_txt", "edt_program_txt"]],
-                                            { extra : ["chk_backup_yn"] });
+    // 2026-12-11 : 입력칸 넓이 고정 (사용자등록 · 배치설정처럼 왼쪽부터 붙여서) - 기간 236 (달력 110 x 2), 프로그램 · 배치는 기간 아래
+    this.gfn_searchLayout(this.div_search, [["sta_period", "cal_from", "sta_tilde", "cal_to"], ["sta_log_type_cd", "cbo_log_type_cd"], ["sta_result_cd", "cbo_result_cd"],
+                                             ["sta_program_txt", "edt_program_txt"], ["sta_user_txt", "edt_user_txt"], ["sta_exec_cd", "cbo_exec_cd"]],
+                                            { extra : ["chk_backup_yn"], inputW : [236, 100, 100, 236, 120, 100] });
 
     // 조회조건 기본값 : 콤보 전체, 조회기간 오늘 - fv_defaultDays ~ 오늘 (서버 일자)
     this.fn_setDefaultSearch();
@@ -273,13 +273,7 @@ this.fn_init = function(obj:Form, e:nexacro.LoadEventInfo)
     // 그리드 컬럼을 화면 폭에 맞춤 (No 고정, 화면이 좁으면 가로 스크롤)
     this.gfn_gridFitCol(this.grd_log, [0]);
 
-    // 로그 상세 탭 : 스크롤바 없음, 실행 로그 그리드는 메시지 · 매개변수가 남는 폭 사용
-    for (var i = 0; i < this.tab_detail.getTabpageCount(); i++)
-    {
-        var objPg = this.tab_detail.tabpages[i];
-        if (objPg && objPg.form && typeof objPg.form.set_scrollbartype == "function") objPg.form.set_scrollbartype("none");
-    }
-    this.gfn_gridFitCol(this.tab_detail.tpg_run.form.grd_detail, [0, 1, 2, 3, 4]);
+    // 실행 로그 그리드 : 칸 폭 고정 (화면보다 넓으면 가로 스크롤), 매개변수 · 메시지 더블클릭 → 전체 내용 창
 
 
     // 필수항목 * 붉은색 표기
@@ -319,8 +313,8 @@ this.fn_search = function(obj:nexacro.Button, e:nexacro.ClickEventInfo)
     this.ds_search.setColumn(nRow, "FROM_DATE"  , objSearch.cal_from.value);
     this.ds_search.setColumn(nRow, "TO_DATE"    , objSearch.cal_to.value);
     this.ds_search.setColumn(nRow, "LOG_TYPE_CD", objSearch.cbo_log_type_cd.value);
-    this.ds_search.setColumn(nRow, "ACTION_CD"  , objSearch.cbo_action_cd.value);
     this.ds_search.setColumn(nRow, "RESULT_CD"  , objSearch.cbo_result_cd.value);
+    this.ds_search.setColumn(nRow, "EXEC_CD"    , objSearch.cbo_exec_cd.value);
     this.ds_search.setColumn(nRow, "USER_TXT"   , objSearch.edt_user_txt.value);
     this.ds_search.setColumn(nRow, "PROGRAM_TXT", objSearch.edt_program_txt.value);
     this.ds_search.setColumn(nRow, "BACKUP_YN"  , objSearch.chk_backup_yn.value == "Y" ? "Y" : "N");
@@ -407,7 +401,7 @@ this.fn_callBack = function(sSvcID, nErrCd, sErrMsg)
 
         // 실행 로그
         case "selectLogDetailList":
-            this.fn_setRunTabText();
+            this.fn_setDetailTitle();
             break;
     }
 };
@@ -479,6 +473,7 @@ this.fn_setDefaultSearch = function()
     if (!this.gfn_isNull(sToday)) objSearch.cal_from.set_value(this.fn_addDays(String(sToday).substr(0, 8), -this.fv_defaultDays));
 
     objSearch.chk_backup_yn.set_value("N");
+    objSearch.cbo_log_type_cd.set_value("BATCH");   // 기본 : 배치 실행 로그 (화면 로그는 로그구분 전체 · 화면으로)
 };
 
 
@@ -523,7 +518,12 @@ this.fn_setDetailTitle = function()
 
     if (nRow >= 0)
     {
-        sText = "| " + this.ds_log.getColumn(nRow, "START_DATE")
+        var nCnt = this.ds_detail.rowcount;
+        var nErr = 0;
+        for (var i = 0; i < nCnt; i++) if (this.ds_detail.getColumn(i, "LEVEL_CD") == "ERROR") nErr++;
+
+        sText = "| " + nCnt + "건" + (nErr > 0 ? " · 오류 " + nErr : "")
+              + "  ·  " + this.ds_log.getColumn(nRow, "START_DATE")
               + "  " + (this.ds_log.getColumn(nRow, "PROGRAM_ID") || "")
               + "."  + (this.ds_log.getColumn(nRow, "METHOD_NM")  || "");
     }
@@ -541,7 +541,7 @@ this.fn_searchDetail = function()
     var nCnt = (nRow < 0) ? 0 : nexacro.toNumber(this.ds_log.getColumn(nRow, "DETAIL_CNT"), 0);
 
     this.ds_detail.clearData();
-    this.fn_setRunTabText();
+    this.fn_setDetailTitle();
     if (nCnt <= 0) return;
 
     this.ds_detailSearch.clearData();
@@ -549,21 +549,6 @@ this.fn_searchDetail = function()
     this.ds_detailSearch.setColumn(nNew, "LOG_ID", this.ds_log.getColumn(nRow, "LOG_ID"));
 
     this.gfn_transaction("selectLogDetailList", this.fv_svcUrl + "selectLogDetailList.do", "inSearch=ds_detailSearch", "ds_detail=outSelectLogDetailList", "", "fn_callBack");
-};
-
-
-/**
- * @description  실행 로그 탭 제목 : 실행 로그 (n) , 오류가 있으면 실행 로그 (n · 오류 m)
- */
-this.fn_setRunTabText = function()
-{
-    var nCnt = this.ds_detail.rowcount;
-    var nErr = 0;
-    for (var i = 0; i < nCnt; i++)
-    {
-        if (this.ds_detail.getColumn(i, "LEVEL_CD") == "ERROR") nErr++;
-    }
-    this.tab_detail.tpg_run.set_text(nCnt == 0 ? "실행 로그" : "실행 로그 (" + nCnt + (nErr > 0 ? " · 오류 " + nErr : "") + ")");
 };
 
 
@@ -597,16 +582,6 @@ this.ds_log_onrowposchanged = function(obj, e)
 
 
 /**
- * @description  로그 상세 탭 변경 (탭 제목만 다시 표시)
- * @event        tab_detail : onchanged
- */
-this.fn_tab_detail_onchanged = function(obj, e)
-{
-    this.fn_setRunTabText();
-};
-
-
-/**
  * @description  그리드 셀 더블클릭 : 셀 값 복사 (셀 아래 풍선 도움말 5초)
  * @event        grd_log : oncelldblclick
  * @param        {obj     : nexacro.Grid} 이벤트가 발생한 그리드
@@ -618,6 +593,71 @@ this.fn_grd_oncelldblclick = function(obj, e)
     this.gfn_gridCopyCell(obj, e);
 };
 
+
+/**
+ * @description  실행 로그 셀 더블클릭
+ *               - 메시지 · 매개변수 : 작은 창(pdv_text)에 전체 내용 (줄바꿈 · 스크롤, 글자 선택 · 복사 가능)
+ *               - 그 밖의 칸 : 셀 값 복사
+ * @event        grd_detail : oncelldblclick
+ */
+this.fn_grd_detail_oncelldblclick = function(obj, e)
+{
+    var sCol = obj.getCellProperty("body", e.cell, "text");
+    if (e.row < 0 || (sCol != "bind:MESSAGE" && sCol != "bind:PARAM_TXT"))
+    {
+        this.gfn_gridCopyCell(obj, e);
+        return;
+    }
+
+    var bParam = (sCol == "bind:PARAM_TXT");
+    var sText  = String(this.ds_detail.getColumn(e.row, bParam ? "PARAM_TXT" : "MESSAGE") || "");
+    var objF   = this.pdv_text.form;
+
+    objF.sta_textTitle.set_text((bParam ? "매개변수" : "메시지") + "  |  " + (e.row + 1) + "번째 줄 · " + (this.ds_detail.getColumn(e.row, "CALLER_NM") || ""));
+    objF.txa_text.set_value(this.fn_prettyText(sText));
+
+    var nW = this.pdv_text.getOffsetWidth();
+    var nH = this.pdv_text.getOffsetHeight();
+    var nX = Math.max(0, Math.round((this.getOffsetWidth()  - nW) / 2));
+    var nY = Math.max(0, Math.round((this.getOffsetHeight() - nH) / 2));
+    this.pdv_text.trackPopup(nX, nY);
+    objF.txa_text.setFocus();
+};
+
+
+/**
+ * @description  보기 좋게 : JSON 이면 들여쓰기, 「키=값, 키=값」 이면 한 줄에 하나씩 (그 밖은 그대로)
+ * @param        {sText : String}
+ * @return       {String}
+ */
+this.fn_prettyText = function(sText)
+{
+    var s = String(sText || "").trim();
+    if (s == "") return "";
+
+    if (s.charAt(0) == "{" || s.charAt(0) == "[")
+    {
+        try { return JSON.stringify(JSON.parse(s), null, 2); } catch (ex) {}
+    }
+    if (s.indexOf("\n") < 0 && s.indexOf(", ") > 0 && s.indexOf("=") > 0) return s.split(", ").join("\n");
+    return s;
+};
+
+
+/**
+ * @description  전체 내용 창 닫기 (✕ · Esc)
+ * @event        pdv_text.btn_textClose : onclick, pdv_text.txa_text : onkeydown
+ */
+this.fn_textClose = function(obj, e)
+{
+    this.pdv_text.closePopup();
+};
+
+this.fn_txa_text_onkeydown = function(obj, e)
+{
+    if (e.keycode == 27) this.pdv_text.closePopup();
+};
+
 ]]></Script>
     <Objects>
       <Dataset id="ds_search">
@@ -627,6 +667,7 @@ this.fn_grd_oncelldblclick = function(obj, e)
           <Column id="LOG_TYPE_CD" type="STRING" size="10"/>
           <Column id="ACTION_CD" type="STRING" size="20"/>
           <Column id="RESULT_CD" type="STRING" size="1"/>
+          <Column id="EXEC_CD" type="STRING" size="10"/>
           <Column id="USER_TXT" type="STRING" size="50"/>
           <Column id="PROGRAM_TXT" type="STRING" size="200"/>
           <Column id="BACKUP_YN" type="STRING" size="1"/>
@@ -635,7 +676,7 @@ this.fn_grd_oncelldblclick = function(obj, e)
           <Row/>
         </Rows>
       </Dataset>
-      <Dataset id="ds_log" onrowposchanged="ds_log_onrowposchanged">
+      <Dataset id="ds_log" useclientlayout="true" onrowposchanged="ds_log_onrowposchanged">
         <ColumnInfo>
           <Column id="LOG_ID" type="BIGDECIMAL" size="15"/>
           <Column id="LOG_DIV" type="STRING" size="3"/>
@@ -663,6 +704,8 @@ this.fn_grd_oncelldblclick = function(obj, e)
           <Column id="CLIENT_INFO" type="STRING" size="500"/>
           <Column id="REMARK" type="STRING" size="4000"/>
           <Column id="DETAIL_CNT" type="BIGDECIMAL" size="15"/>
+          <Column id="EXEC_CD" type="STRING" size="10"/>
+          <Column id="EXEC_NM" type="STRING" size="20"/>
         </ColumnInfo>
       </Dataset>
       <Dataset id="ds_detailSearch">
@@ -704,9 +747,9 @@ this.fn_grd_oncelldblclick = function(obj, e)
           </Row>
         </Rows>
       </Dataset>
-      <Dataset id="ds_cbo_action_cd">
+      <Dataset id="ds_cbo_exec_cd">
         <ColumnInfo>
-          <Column id="CODE" type="STRING" size="20"/>
+          <Column id="CODE" type="STRING" size="10"/>
           <Column id="CODE_NM" type="STRING" size="50"/>
         </ColumnInfo>
         <Rows>
@@ -715,44 +758,12 @@ this.fn_grd_oncelldblclick = function(obj, e)
             <Col id="CODE_NM">전체</Col>
           </Row>
           <Row>
-            <Col id="CODE">SELECT</Col>
-            <Col id="CODE_NM">SELECT</Col>
+            <Col id="CODE">JAVA</Col>
+            <Col id="CODE_NM">자바</Col>
           </Row>
           <Row>
-            <Col id="CODE">SAVE</Col>
-            <Col id="CODE_NM">SAVE</Col>
-          </Row>
-          <Row>
-            <Col id="CODE">DELETE</Col>
-            <Col id="CODE_NM">DELETE</Col>
-          </Row>
-          <Row>
-            <Col id="CODE">EXCEL</Col>
-            <Col id="CODE_NM">EXCEL</Col>
-          </Row>
-          <Row>
-            <Col id="CODE">PRINT</Col>
-            <Col id="CODE_NM">PRINT</Col>
-          </Row>
-          <Row>
-            <Col id="CODE">OPEN</Col>
-            <Col id="CODE_NM">OPEN</Col>
-          </Row>
-          <Row>
-            <Col id="CODE">LOGIN</Col>
-            <Col id="CODE_NM">LOGIN</Col>
-          </Row>
-          <Row>
-            <Col id="CODE">LOGOUT</Col>
-            <Col id="CODE_NM">LOGOUT</Col>
-          </Row>
-          <Row>
-            <Col id="CODE">EXECUTE</Col>
-            <Col id="CODE_NM">EXECUTE</Col>
-          </Row>
-          <Row>
-            <Col id="CODE">ETC</Col>
-            <Col id="CODE_NM">ETC</Col>
+            <Col id="CODE">PLSQL</Col>
+            <Col id="CODE_NM">PL/SQL</Col>
           </Row>
         </Rows>
       </Dataset>
@@ -777,10 +788,5 @@ this.fn_grd_oncelldblclick = function(obj, e)
         </Rows>
       </Dataset>
     </Objects>
-    <Bind>
-      <BindItem id="item0" compid="tab_detail.tpg_info.form.txa_error_msg" propid="value" datasetid="ds_log" columnid="ERROR_MSG"/>
-      <BindItem id="item1" compid="tab_detail.tpg_info.form.edt_svc_url" propid="value" datasetid="ds_log" columnid="SVC_URL"/>
-      <BindItem id="item2" compid="tab_detail.tpg_info.form.txa_client_info" propid="value" datasetid="ds_log" columnid="CLIENT_INFO"/>
-    </Bind>
   </Form>
 </FDL>

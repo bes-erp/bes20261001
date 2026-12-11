@@ -10,6 +10,8 @@
      2026.12.09  Built1  요청내용 clob (편집기 HTML, jdbcType=CLOB), 첨부파일 com_request_file (목록 · 등록 · 삭제 · 경로),
                          목록 첨부 건수(FILE_CNT)
      2026.12.10  Built1  확인완료(5) · 확인의견(confirm_content) · 확인일시(confirm_date) : 요청자 확인 완료 · 재요청, 관리자 담당자 변경
+     2026.12.11  Built1  목록 정렬 변경 (미처리 오래된 순 → 완료 아래), 기본 담당자 TARGET_USER_ID · TARGET_USER_NM (업무담당자등록)
+     2026.12.11  Built1  목록 정렬 : 상태(접수 > 처리중 > 완료 > 확인완료 > 반려) → 접수 우선순위 → 요청일 (확인완료 · 반려 최근 순)
      - 날짜 : 목록 · 상세는 yyyy-mm-dd (hh24:mi) 문자로 표시 (화면에서 수정하지 않음)
      - 신규 요청 ID : 시퀀스 com_request_s (selectKey → 행의 REQ_ID, 컨트롤러가 화면에 돌려줌)
      - 요청자 · 담당자 · 완료일시 · 상태 기본값은 컨트롤러가 정함 (화면 값 그대로 저장하지 않음)
@@ -24,7 +26,7 @@
          - STATUS_CD   : 상태 (빈 값 전체, OPEN : 미처리 = 접수 · 처리중)
          - MY_YN       : Y 내 요청 · H 내 담당 · 그 외 전체 (USER_ID = 세션 사용자, 컨트롤러가 채움)
          - FROM_DATE · TO_DATE : 요청일 (yyyymmdd, 빈 값이면 제한 없음)
-         - 정렬 : 요청일 최근 순
+         - 정렬 : 상태(접수 > 처리중 > 완료 > 확인완료 > 반려) → 접수는 우선순위(높음 > 보통 > 낮음) → 요청일 (확인완료 · 반려는 최근 순)
     ************************************************************* -->
     <select id="selectRequestList" parameterType="map" resultType="map">
         select /* COM13010M.selectRequestList */
@@ -46,6 +48,8 @@
               ,(select cc.code_nm from com_code cc where cc.code_type = 'REQ_STATUS_CD' and cc.code = cr.status_cd)   as status_nm
               ,cr.handler_user_id
               ,(select cu.user_name from com_user cu where cu.user_id = cr.handler_user_id)                         as handler_user_nm
+              ,nvl(crph.handler_user_id, crbh.handler_user_id)                                                       as target_user_id
+              ,(select cu.user_name from com_user cu where cu.user_id = nvl(crph.handler_user_id, crbh.handler_user_id)) as target_user_nm
               ,cr.process_content
               ,to_char(cr.complete_date, 'yyyy-mm-dd')                                                                as complete_date
               ,cr.confirm_content
@@ -61,6 +65,11 @@
               ,cr.update_by
               ,to_char(cr.update_date, 'yyyy-mm-dd hh24:mi')                                                          as update_date
           from com_request cr
+          <!-- 기본 담당자 (업무담당자등록 COM13020M : 화면별 → 업무별, 접수 알림 받는 사람) -->
+          left outer join com_req_pgm_handler crph
+            on crph.program_id = upper(cr.program_id)
+          left outer join com_req_biz_handler crbh
+            on crbh.biz_cd     = upper(substr(cr.program_id, 1, 3))
          where cr.req_type_cd = nvl(#{REQ_TYPE_CD,jdbcType=VARCHAR}, 'SCR')
 
         <!-- 제목 · 내용 · 프로그램ID · 화면명 -->
@@ -98,8 +107,15 @@
             and cr.req_date &lt;  to_date(#{TO_DATE}, 'yyyymmdd') + 1
         </if>
 
-         order by cr.req_date desc
-                 ,cr.req_id desc
+         <!-- 정렬 (2026.12.11)
+              1) 상태 : 접수(1) > 처리중(2) > 완료(3) > 확인완료(5) > 반려(4)
+              2) 접수 : 우선순위 높음(H) > 보통(M) > 낮음(L)
+              3) 접수 · 처리중 · 완료 : 요청일 빠른 순 / 확인완료 · 반려 : 요청일 최근 순 -->
+         order by decode(cr.status_cd, '1', 1, '2', 2, '3', 3, '5', 4, '4', 5, 9)
+                 ,case when cr.status_cd = '1' then decode(cr.priority_cd, 'H', 1, 'M', 2, 'L', 3, 9) end
+                 ,case when cr.status_cd in ('1', '2', '3') then cr.req_date end asc
+                 ,case when cr.status_cd in ('4', '5') then cr.req_date end desc
+                 ,cr.req_id
     </select>
 
     <!-- 화면 목록 (요청 대상 화면 콤보) : 메뉴에 등록된 화면 (메뉴 순서) -->

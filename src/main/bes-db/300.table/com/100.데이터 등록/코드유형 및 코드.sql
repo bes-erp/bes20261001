@@ -1,4 +1,4 @@
-ï»¿-- ì½”ë“œìœ í˜• ë° ì½”ë“œ
+-- ÄÚµåÀ¯Çü ¹× ÄÚµå
 select t.*
       ,t.rowid
   from bcom.com_code_type t
@@ -12,90 +12,90 @@ select t.*
 ;
 
 -- ------------------------------------------------------------------------------------------------
--- ë°ì´í„° ë“±ë¡ (ì½”ë“œìœ í˜• & ì½”ë“œ.xlsx ê¸°ì¤€, ë°˜ë³µ ì‹¤í–‰ ê°€ëŠ¥)
---   í‚¤ : ì½”ë“œìœ í˜• (com_code_type_pk) / ì½”ë“œìœ í˜• + ì½”ë“œ (com_code_pk)
---   ë¯¸ë“±ë¡ ì½”ë“œìœ í˜• Â· ì½”ë“œë§Œ ë“±ë¡ (ì´ë¯¸ ë“±ë¡ëœ í–‰ì€ ìˆ˜ì •í•˜ì§€ ì•ŠìŒ : ê¸°ì¡´ ë°ì´í„° ìœ ì§€)
---   ì •ë ¬ìˆœì„œ : ì½”ë“œìœ í˜•ë³„ 1000 ë¶€í„° 10 ì”© ì¦ê°€
---   2026.12.02 :: ìµœì´ˆ ì‘ì„± (ê´€í• ì„¸ë¬´ì„œ TAX_OFFICE_CD 133ê±´ í¬í•¨, ì„¸ë¬´ì„œì½”ë“œ : êµ­ì„¸ì²­ ì„¸ë¬´ê´€ì„œ ê¸°ì¤€)
---   2026.12.02 :: ì§€ì—­ REGION_CD ì½”ë“œìœ í˜• Â· ì½”ë“œ 16ê±´ ì¶”ê°€ (ê´‘ì—­ ì‹œ Â· ë„, 01 ì„œìš¸ ~ 16 ì œì£¼)
+-- µ¥ÀÌÅÍ µî·Ï (ÄÚµåÀ¯Çü & ÄÚµå.xlsx ±âÁØ, ¹İº¹ ½ÇÇà °¡´É)
+--   Å° : ÄÚµåÀ¯Çü (com_code_type_pk) / ÄÚµåÀ¯Çü + ÄÚµå (com_code_pk)
+--   ¹Ìµî·Ï ÄÚµåÀ¯Çü ¡¤ ÄÚµå¸¸ µî·Ï (ÀÌ¹Ì µî·ÏµÈ ÇàÀº ¼öÁ¤ÇÏÁö ¾ÊÀ½ : ±âÁ¸ µ¥ÀÌÅÍ À¯Áö)
+--   Á¤·Ä¼ø¼­ : ÄÚµåÀ¯Çüº° 1000 ºÎÅÍ 10 ¾¿ Áõ°¡
+--   2026.12.02 :: ÃÖÃÊ ÀÛ¼º (°üÇÒ¼¼¹«¼­ TAX_OFFICE_CD 133°Ç Æ÷ÇÔ, ¼¼¹«¼­ÄÚµå : ±¹¼¼Ã» ¼¼¹«°ü¼­ ±âÁØ)
+--   2026.12.02 :: Áö¿ª REGION_CD ÄÚµåÀ¯Çü ¡¤ ÄÚµå 16°Ç Ãß°¡ (±¤¿ª ½Ã ¡¤ µµ, 01 ¼­¿ï ~ 16 Á¦ÁÖ)
 -- ------------------------------------------------------------------------------------------------
 
--- [ì½”ë“œìœ í˜•]
--- GENDER_CD : ì„±ë³„ì½”ë“œ
+-- [ÄÚµåÀ¯Çü]
+-- GENDER_CD : ¼ºº°ÄÚµå
 merge into com_code_type cct
 using (select 'GENDER_CD' code_type from dual) src
    on (cct.code_type = src.code_type)
 when not matched then insert
       (code_type, code_type_nm, code_type_nm_s, start_date, end_date, create_type_cd, remark, create_date, create_by, update_date, update_by)
 values
-      ('GENDER_CD', 'ì„±ë³„ì½”ë“œ', 'ì„±ë³„', to_date('19000101', 'yyyymmdd'), null, 'S', null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+      ('GENDER_CD', '¼ºº°ÄÚµå', '¼ºº°', to_date('19000101', 'yyyymmdd'), null, 'S', null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
--- CREATE_TYPE_CD : ìƒì„±ìœ í˜•ì½”ë“œ
+-- CREATE_TYPE_CD : »ı¼ºÀ¯ÇüÄÚµå
 merge into com_code_type cct
 using (select 'CREATE_TYPE_CD' code_type from dual) src
    on (cct.code_type = src.code_type)
 when not matched then insert
       (code_type, code_type_nm, code_type_nm_s, start_date, end_date, create_type_cd, remark, create_date, create_by, update_date, update_by)
 values
-      ('CREATE_TYPE_CD', 'ìƒì„±ìœ í˜•ì½”ë“œ', 'ìƒì„±ìœ í˜•', to_date('19000101', 'yyyymmdd'), null, 'S', null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+      ('CREATE_TYPE_CD', '»ı¼ºÀ¯ÇüÄÚµå', '»ı¼ºÀ¯Çü', to_date('19000101', 'yyyymmdd'), null, 'S', null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
--- MESSAGE_TYPE_CD : ë©”ì‹œì§€ìœ í˜•ì½”ë“œ
+-- MESSAGE_TYPE_CD : ¸Ş½ÃÁöÀ¯ÇüÄÚµå
 merge into com_code_type cct
 using (select 'MESSAGE_TYPE_CD' code_type from dual) src
    on (cct.code_type = src.code_type)
 when not matched then insert
       (code_type, code_type_nm, code_type_nm_s, start_date, end_date, create_type_cd, remark, create_date, create_by, update_date, update_by)
 values
-      ('MESSAGE_TYPE_CD', 'ë©”ì‹œì§€ìœ í˜•ì½”ë“œ', 'ë©”ì‹œì§€ìœ í˜•', to_date('19000101', 'yyyymmdd'), null, 'S', null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+      ('MESSAGE_TYPE_CD', '¸Ş½ÃÁöÀ¯ÇüÄÚµå', '¸Ş½ÃÁöÀ¯Çü', to_date('19000101', 'yyyymmdd'), null, 'S', null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
--- MESSAGE_CLASS_CD : ë©”ì‹œì§€ë¶„ë¥˜íë“œ
+-- MESSAGE_CLASS_CD : ¸Ş½ÃÁöºĞ·ùÅ¥µå
 merge into com_code_type cct
 using (select 'MESSAGE_CLASS_CD' code_type from dual) src
    on (cct.code_type = src.code_type)
 when not matched then insert
       (code_type, code_type_nm, code_type_nm_s, start_date, end_date, create_type_cd, remark, create_date, create_by, update_date, update_by)
 values
-      ('MESSAGE_CLASS_CD', 'ë©”ì‹œì§€ë¶„ë¥˜íë“œ', 'ë©”ì‹œì§€ë¶„ë¥˜', to_date('19000101', 'yyyymmdd'), null, 'S', null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+      ('MESSAGE_CLASS_CD', '¸Ş½ÃÁöºĞ·ùÅ¥µå', '¸Ş½ÃÁöºĞ·ù', to_date('19000101', 'yyyymmdd'), null, 'S', null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
--- YN_CD : ì‚¬ìš©ì—¬ë¶€
+-- YN_CD : »ç¿ë¿©ºÎ
 merge into com_code_type cct
 using (select 'YN_CD' code_type from dual) src
    on (cct.code_type = src.code_type)
 when not matched then insert
       (code_type, code_type_nm, code_type_nm_s, start_date, end_date, create_type_cd, remark, create_date, create_by, update_date, update_by)
 values
-      ('YN_CD', 'ì‚¬ìš©ì—¬ë¶€', 'ì‚¬ìš©ì—¬ë¶€', to_date('19000101', 'yyyymmdd'), null, 'S', null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+      ('YN_CD', '»ç¿ë¿©ºÎ', '»ç¿ë¿©ºÎ', to_date('19000101', 'yyyymmdd'), null, 'S', null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
--- REPEAT_TYPE_CD : ë°˜ë³µì£¼ê¸°ì½”ë“œ
+-- REPEAT_TYPE_CD : ¹İº¹ÁÖ±âÄÚµå
 merge into com_code_type cct
 using (select 'REPEAT_TYPE_CD' code_type from dual) src
    on (cct.code_type = src.code_type)
 when not matched then insert
       (code_type, code_type_nm, code_type_nm_s, start_date, end_date, create_type_cd, remark, create_date, create_by, update_date, update_by)
 values
-      ('REPEAT_TYPE_CD', 'ë°˜ë³µì£¼ê¸°ì½”ë“œ', 'ë°˜ë³µì£¼ê¸°', to_date('19000101', 'yyyymmdd'), null, 'S', null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+      ('REPEAT_TYPE_CD', '¹İº¹ÁÖ±âÄÚµå', '¹İº¹ÁÖ±â', to_date('19000101', 'yyyymmdd'), null, 'S', null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
--- TAX_OFFICE_CD : ê´€í• ì„¸ë¬´ì„œì½”ë“œ
+-- TAX_OFFICE_CD : °üÇÒ¼¼¹«¼­ÄÚµå
 merge into com_code_type cct
 using (select 'TAX_OFFICE_CD' code_type from dual) src
    on (cct.code_type = src.code_type)
 when not matched then insert
       (code_type, code_type_nm, code_type_nm_s, start_date, end_date, create_type_cd, remark, create_date, create_by, update_date, update_by)
 values
-      ('TAX_OFFICE_CD', 'ê´€í• ì„¸ë¬´ì„œì½”ë“œ', 'ê´€í• ì„¸ë¬´ì„œì½”ë“œ', to_date('19000101', 'yyyymmdd'), null, 'S', null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+      ('TAX_OFFICE_CD', '°üÇÒ¼¼¹«¼­ÄÚµå', '°üÇÒ¼¼¹«¼­ÄÚµå', to_date('19000101', 'yyyymmdd'), null, 'S', null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
--- REGION_CD : ì§€ì—­ì½”ë“œ
+-- REGION_CD : Áö¿ªÄÚµå
 merge into com_code_type cct
 using (select 'REGION_CD' code_type from dual) src
    on (cct.code_type = src.code_type)
 when not matched then insert
       (code_type, code_type_nm, code_type_nm_s, start_date, end_date, create_type_cd, remark, create_date, create_by, update_date, update_by)
 values
-      ('REGION_CD', 'ì§€ì—­ì½”ë“œ', 'ì§€ì—­', to_date('19000101', 'yyyymmdd'), null, 'S', null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+      ('REGION_CD', 'Áö¿ªÄÚµå', 'Áö¿ª', to_date('19000101', 'yyyymmdd'), null, 'S', null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
 
--- [ì½”ë“œ] GENDER_CD
--- GENDER_CD M : ë‚¨ì„±
+-- [ÄÚµå] GENDER_CD
+-- GENDER_CD M : ³²¼º
 merge into com_code cc
 using (select 'GENDER_CD' code_type, 'M' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
@@ -106,13 +106,13 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('GENDER_CD', 'M', 'ë‚¨ì„±', 'ë‚¨', to_date('19000101', 'yyyymmdd'), null, 1000
+      ('GENDER_CD', 'M', '³²¼º', '³²', to_date('19000101', 'yyyymmdd'), null, 1000
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
--- GENDER_CD F : ì—¬ì„±
+-- GENDER_CD F : ¿©¼º
 merge into com_code cc
 using (select 'GENDER_CD' code_type, 'F' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
@@ -123,15 +123,15 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('GENDER_CD', 'F', 'ì—¬ì„±', 'ì—¬', to_date('19000101', 'yyyymmdd'), null, 1010
+      ('GENDER_CD', 'F', '¿©¼º', '¿©', to_date('19000101', 'yyyymmdd'), null, 1010
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
 
--- [ì½”ë“œ] CREATE_TYPE_CD
--- CREATE_TYPE_CD S : ì‹œìŠ¤í…œ
+-- [ÄÚµå] CREATE_TYPE_CD
+-- CREATE_TYPE_CD S : ½Ã½ºÅÛ
 merge into com_code cc
 using (select 'CREATE_TYPE_CD' code_type, 'S' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
@@ -142,13 +142,13 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('CREATE_TYPE_CD', 'S', 'ì‹œìŠ¤í…œ', 'ì‹œìŠ¤í…œ', to_date('19000101', 'yyyymmdd'), null, 1000
+      ('CREATE_TYPE_CD', 'S', '½Ã½ºÅÛ', '½Ã½ºÅÛ', to_date('19000101', 'yyyymmdd'), null, 1000
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
--- CREATE_TYPE_CD U : ì‚¬ìš©ì
+-- CREATE_TYPE_CD U : »ç¿ëÀÚ
 merge into com_code cc
 using (select 'CREATE_TYPE_CD' code_type, 'U' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
@@ -159,15 +159,15 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('CREATE_TYPE_CD', 'U', 'ì‚¬ìš©ì', 'ì‚¬ìš©ì', to_date('19000101', 'yyyymmdd'), null, 1010
+      ('CREATE_TYPE_CD', 'U', '»ç¿ëÀÚ', '»ç¿ëÀÚ', to_date('19000101', 'yyyymmdd'), null, 1010
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
 
--- [ì½”ë“œ] MESSAGE_TYPE_CD
--- MESSAGE_TYPE_CD A : ì•Œë¦¼
+-- [ÄÚµå] MESSAGE_TYPE_CD
+-- MESSAGE_TYPE_CD A : ¾Ë¸²
 merge into com_code cc
 using (select 'MESSAGE_TYPE_CD' code_type, 'A' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
@@ -178,13 +178,13 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('MESSAGE_TYPE_CD', 'A', 'ì•Œë¦¼', 'ì•Œë¦¼', to_date('19000101', 'yyyymmdd'), null, 1000
+      ('MESSAGE_TYPE_CD', 'A', '¾Ë¸²', '¾Ë¸²', to_date('19000101', 'yyyymmdd'), null, 1000
       ,'Alert', null, null, null, null
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
--- MESSAGE_TYPE_CD C : í™•ì¸
+-- MESSAGE_TYPE_CD C : È®ÀÎ
 merge into com_code cc
 using (select 'MESSAGE_TYPE_CD' code_type, 'C' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
@@ -195,13 +195,13 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('MESSAGE_TYPE_CD', 'C', 'í™•ì¸', 'í™•ì¸', to_date('19000101', 'yyyymmdd'), null, 1010
+      ('MESSAGE_TYPE_CD', 'C', 'È®ÀÎ', 'È®ÀÎ', to_date('19000101', 'yyyymmdd'), null, 1010
       ,'Confirm', null, null, null, null
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
--- MESSAGE_TYPE_CD I : ì •ë³´
+-- MESSAGE_TYPE_CD I : Á¤º¸
 merge into com_code cc
 using (select 'MESSAGE_TYPE_CD' code_type, 'I' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
@@ -212,13 +212,13 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('MESSAGE_TYPE_CD', 'I', 'ì •ë³´', 'ì •ë³´', to_date('19000101', 'yyyymmdd'), null, 1020
+      ('MESSAGE_TYPE_CD', 'I', 'Á¤º¸', 'Á¤º¸', to_date('19000101', 'yyyymmdd'), null, 1020
       ,'Information', null, null, null, null
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
--- MESSAGE_TYPE_CD E : ì˜¤ë¥˜
+-- MESSAGE_TYPE_CD E : ¿À·ù
 merge into com_code cc
 using (select 'MESSAGE_TYPE_CD' code_type, 'E' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
@@ -229,13 +229,13 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('MESSAGE_TYPE_CD', 'E', 'ì˜¤ë¥˜', 'ì˜¤ë¥˜', to_date('19000101', 'yyyymmdd'), null, 1030
+      ('MESSAGE_TYPE_CD', 'E', '¿À·ù', '¿À·ù', to_date('19000101', 'yyyymmdd'), null, 1030
       ,'Error', null, null, null, null
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
--- MESSAGE_TYPE_CD W : ê²½ê³ 
+-- MESSAGE_TYPE_CD W : °æ°í
 merge into com_code cc
 using (select 'MESSAGE_TYPE_CD' code_type, 'W' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
@@ -246,15 +246,15 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('MESSAGE_TYPE_CD', 'W', 'ê²½ê³ ', 'ê²½ê³ ', to_date('19000101', 'yyyymmdd'), null, 1040
+      ('MESSAGE_TYPE_CD', 'W', '°æ°í', '°æ°í', to_date('19000101', 'yyyymmdd'), null, 1040
       ,'Warning', null, null, null, null
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
 
--- [ì½”ë“œ] MESSAGE_CLASS_CD
--- MESSAGE_CLASS_CD NM : í™”ë©´
+-- [ÄÚµå] MESSAGE_CLASS_CD
+-- MESSAGE_CLASS_CD NM : È­¸é
 merge into com_code cc
 using (select 'MESSAGE_CLASS_CD' code_type, 'NM' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
@@ -265,13 +265,13 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('MESSAGE_CLASS_CD', 'NM', 'í™”ë©´', 'í™”ë©´', to_date('19000101', 'yyyymmdd'), null, 1000
+      ('MESSAGE_CLASS_CD', 'NM', 'È­¸é', 'È­¸é', to_date('19000101', 'yyyymmdd'), null, 1000
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
--- MESSAGE_CLASS_CD JM : ì„œë²„
+-- MESSAGE_CLASS_CD JM : ¼­¹ö
 merge into com_code cc
 using (select 'MESSAGE_CLASS_CD' code_type, 'JM' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
@@ -282,15 +282,15 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('MESSAGE_CLASS_CD', 'JM', 'ì„œë²„', 'ì„œë²„', to_date('19000101', 'yyyymmdd'), null, 1010
+      ('MESSAGE_CLASS_CD', 'JM', '¼­¹ö', '¼­¹ö', to_date('19000101', 'yyyymmdd'), null, 1010
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
 
--- [ì½”ë“œ] YN_CD
--- YN_CD Y : ì˜ˆ
+-- [ÄÚµå] YN_CD
+-- YN_CD Y : ¿¹
 merge into com_code cc
 using (select 'YN_CD' code_type, 'Y' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
@@ -301,13 +301,13 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('YN_CD', 'Y', 'ì˜ˆ', 'ì˜ˆ', to_date('19000101', 'yyyymmdd'), null, 1000
+      ('YN_CD', 'Y', '¿¹', '¿¹', to_date('19000101', 'yyyymmdd'), null, 1000
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
--- YN_CD N : ì•„ë‹ˆì˜¤
+-- YN_CD N : ¾Æ´Ï¿À
 merge into com_code cc
 using (select 'YN_CD' code_type, 'N' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
@@ -318,15 +318,15 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('YN_CD', 'N', 'ì•„ë‹ˆì˜¤', 'ì•„ë‹ˆì˜¤', to_date('19000101', 'yyyymmdd'), null, 1010
+      ('YN_CD', 'N', '¾Æ´Ï¿À', '¾Æ´Ï¿À', to_date('19000101', 'yyyymmdd'), null, 1010
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
 
--- [ì½”ë“œ] REPEAT_TYPE_CD
--- REPEAT_TYPE_CD MI : ë¶„ë‹¨ìœ„
+-- [ÄÚµå] REPEAT_TYPE_CD
+-- REPEAT_TYPE_CD MI : ºĞ´ÜÀ§
 merge into com_code cc
 using (select 'REPEAT_TYPE_CD' code_type, 'MI' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
@@ -337,13 +337,13 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('REPEAT_TYPE_CD', 'MI', 'ë¶„ë‹¨ìœ„', 'ë¶„', to_date('19000101', 'yyyymmdd'), null, 1000
+      ('REPEAT_TYPE_CD', 'MI', 'ºĞ´ÜÀ§', 'ºĞ', to_date('19000101', 'yyyymmdd'), null, 1000
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
--- REPEAT_TYPE_CD HR : ì‹œê°„ë‹¨ìœ„
+-- REPEAT_TYPE_CD HR : ½Ã°£´ÜÀ§
 merge into com_code cc
 using (select 'REPEAT_TYPE_CD' code_type, 'HR' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
@@ -354,13 +354,13 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('REPEAT_TYPE_CD', 'HR', 'ì‹œê°„ë‹¨ìœ„', 'ì‹œê°„', to_date('19000101', 'yyyymmdd'), null, 1010
+      ('REPEAT_TYPE_CD', 'HR', '½Ã°£´ÜÀ§', '½Ã°£', to_date('19000101', 'yyyymmdd'), null, 1010
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
--- REPEAT_TYPE_CD DY : ì¼ë‹¨ìœ„
+-- REPEAT_TYPE_CD DY : ÀÏ´ÜÀ§
 merge into com_code cc
 using (select 'REPEAT_TYPE_CD' code_type, 'DY' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
@@ -371,13 +371,13 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('REPEAT_TYPE_CD', 'DY', 'ì¼ë‹¨ìœ„', 'ì¼', to_date('19000101', 'yyyymmdd'), null, 1020
+      ('REPEAT_TYPE_CD', 'DY', 'ÀÏ´ÜÀ§', 'ÀÏ', to_date('19000101', 'yyyymmdd'), null, 1020
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
--- REPEAT_TYPE_CD WK : ì£¼ë‹¨ìœ„
+-- REPEAT_TYPE_CD WK : ÁÖ´ÜÀ§
 merge into com_code cc
 using (select 'REPEAT_TYPE_CD' code_type, 'WK' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
@@ -388,13 +388,13 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('REPEAT_TYPE_CD', 'WK', 'ì£¼ë‹¨ìœ„', 'ì£¼', to_date('19000101', 'yyyymmdd'), null, 1030
+      ('REPEAT_TYPE_CD', 'WK', 'ÁÖ´ÜÀ§', 'ÁÖ', to_date('19000101', 'yyyymmdd'), null, 1030
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
--- REPEAT_TYPE_CD MO : ì›”ë‹¨ìœ„
+-- REPEAT_TYPE_CD MO : ¿ù´ÜÀ§
 merge into com_code cc
 using (select 'REPEAT_TYPE_CD' code_type, 'MO' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
@@ -405,13 +405,13 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('REPEAT_TYPE_CD', 'MO', 'ì›”ë‹¨ìœ„', 'ì›”', to_date('19000101', 'yyyymmdd'), null, 1040
+      ('REPEAT_TYPE_CD', 'MO', '¿ù´ÜÀ§', '¿ù', to_date('19000101', 'yyyymmdd'), null, 1040
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
--- REPEAT_TYPE_CD YR : ë…„ë‹¨ìœ„
+-- REPEAT_TYPE_CD YR : ³â´ÜÀ§
 merge into com_code cc
 using (select 'REPEAT_TYPE_CD' code_type, 'YR' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
@@ -422,13 +422,13 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('REPEAT_TYPE_CD', 'YR', 'ë…„ë‹¨ìœ„', 'ë…„', to_date('19000101', 'yyyymmdd'), null, 1050
+      ('REPEAT_TYPE_CD', 'YR', '³â´ÜÀ§', '³â', to_date('19000101', 'yyyymmdd'), null, 1050
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
--- REPEAT_TYPE_CD OT : ê¸°íƒ€
+-- REPEAT_TYPE_CD OT : ±âÅ¸
 merge into com_code cc
 using (select 'REPEAT_TYPE_CD' code_type, 'OT' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
@@ -439,15 +439,15 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('REPEAT_TYPE_CD', 'OT', 'ê¸°íƒ€', 'ê¸°íƒ€', to_date('19000101', 'yyyymmdd'), to_date('20251231', 'yyyymmdd'), 1060
+      ('REPEAT_TYPE_CD', 'OT', '±âÅ¸', '±âÅ¸', to_date('19000101', 'yyyymmdd'), to_date('20251231', 'yyyymmdd'), 1060
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
 
--- [ì½”ë“œ] TAX_OFFICE_CD
--- TAX_OFFICE_CD 101 : ì¢…ë¡œì„¸ë¬´ì„œ
+-- [ÄÚµå] TAX_OFFICE_CD
+-- TAX_OFFICE_CD 101 : Á¾·Î¼¼¹«¼­
 merge into com_code cc
 using (select 'TAX_OFFICE_CD' code_type, '101' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
@@ -458,13 +458,13 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('TAX_OFFICE_CD', '101', 'ì¢…ë¡œì„¸ë¬´ì„œ', 'ì¢…ë¡œ', to_date('19000101', 'yyyymmdd'), null, 1000
+      ('TAX_OFFICE_CD', '101', 'Á¾·Î¼¼¹«¼­', 'Á¾·Î', to_date('19000101', 'yyyymmdd'), null, 1000
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
--- TAX_OFFICE_CD 104 : ë‚¨ëŒ€ë¬¸ì„¸ë¬´ì„œ
+-- TAX_OFFICE_CD 104 : ³²´ë¹®¼¼¹«¼­
 merge into com_code cc
 using (select 'TAX_OFFICE_CD' code_type, '104' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
@@ -475,13 +475,13 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('TAX_OFFICE_CD', '104', 'ë‚¨ëŒ€ë¬¸ì„¸ë¬´ì„œ', 'ë‚¨ëŒ€ë¬¸', to_date('19000101', 'yyyymmdd'), null, 1010
+      ('TAX_OFFICE_CD', '104', '³²´ë¹®¼¼¹«¼­', '³²´ë¹®', to_date('19000101', 'yyyymmdd'), null, 1010
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
--- TAX_OFFICE_CD 105 : ë§ˆí¬ì„¸ë¬´ì„œ
+-- TAX_OFFICE_CD 105 : ¸¶Æ÷¼¼¹«¼­
 merge into com_code cc
 using (select 'TAX_OFFICE_CD' code_type, '105' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
@@ -492,13 +492,13 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('TAX_OFFICE_CD', '105', 'ë§ˆí¬ì„¸ë¬´ì„œ', 'ë§ˆí¬', to_date('19000101', 'yyyymmdd'), null, 1020
+      ('TAX_OFFICE_CD', '105', '¸¶Æ÷¼¼¹«¼­', '¸¶Æ÷', to_date('19000101', 'yyyymmdd'), null, 1020
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
--- TAX_OFFICE_CD 106 : ìš©ì‚°ì„¸ë¬´ì„œ
+-- TAX_OFFICE_CD 106 : ¿ë»ê¼¼¹«¼­
 merge into com_code cc
 using (select 'TAX_OFFICE_CD' code_type, '106' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
@@ -509,13 +509,13 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('TAX_OFFICE_CD', '106', 'ìš©ì‚°ì„¸ë¬´ì„œ', 'ìš©ì‚°', to_date('19000101', 'yyyymmdd'), null, 1030
+      ('TAX_OFFICE_CD', '106', '¿ë»ê¼¼¹«¼­', '¿ë»ê', to_date('19000101', 'yyyymmdd'), null, 1030
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
--- TAX_OFFICE_CD 107 : ì˜ë“±í¬ì„¸ë¬´ì„œ
+-- TAX_OFFICE_CD 107 : ¿µµîÆ÷¼¼¹«¼­
 merge into com_code cc
 using (select 'TAX_OFFICE_CD' code_type, '107' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
@@ -526,13 +526,13 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('TAX_OFFICE_CD', '107', 'ì˜ë“±í¬ì„¸ë¬´ì„œ', 'ì˜ë“±í¬', to_date('19000101', 'yyyymmdd'), null, 1040
+      ('TAX_OFFICE_CD', '107', '¿µµîÆ÷¼¼¹«¼­', '¿µµîÆ÷', to_date('19000101', 'yyyymmdd'), null, 1040
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
--- TAX_OFFICE_CD 108 : ë™ì‘ì„¸ë¬´ì„œ
+-- TAX_OFFICE_CD 108 : µ¿ÀÛ¼¼¹«¼­
 merge into com_code cc
 using (select 'TAX_OFFICE_CD' code_type, '108' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
@@ -543,13 +543,13 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('TAX_OFFICE_CD', '108', 'ë™ì‘ì„¸ë¬´ì„œ', 'ë™ì‘', to_date('19000101', 'yyyymmdd'), null, 1050
+      ('TAX_OFFICE_CD', '108', 'µ¿ÀÛ¼¼¹«¼­', 'µ¿ÀÛ', to_date('19000101', 'yyyymmdd'), null, 1050
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
--- TAX_OFFICE_CD 109 : ê°•ì„œì„¸ë¬´ì„œ
+-- TAX_OFFICE_CD 109 : °­¼­¼¼¹«¼­
 merge into com_code cc
 using (select 'TAX_OFFICE_CD' code_type, '109' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
@@ -560,13 +560,13 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('TAX_OFFICE_CD', '109', 'ê°•ì„œì„¸ë¬´ì„œ', 'ê°•ì„œ', to_date('19000101', 'yyyymmdd'), null, 1060
+      ('TAX_OFFICE_CD', '109', '°­¼­¼¼¹«¼­', '°­¼­', to_date('19000101', 'yyyymmdd'), null, 1060
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
--- TAX_OFFICE_CD 110 : ì„œëŒ€ë¬¸ì„¸ë¬´ì„œ
+-- TAX_OFFICE_CD 110 : ¼­´ë¹®¼¼¹«¼­
 merge into com_code cc
 using (select 'TAX_OFFICE_CD' code_type, '110' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
@@ -577,13 +577,13 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('TAX_OFFICE_CD', '110', 'ì„œëŒ€ë¬¸ì„¸ë¬´ì„œ', 'ì„œëŒ€ë¬¸', to_date('19000101', 'yyyymmdd'), null, 1070
+      ('TAX_OFFICE_CD', '110', '¼­´ë¹®¼¼¹«¼­', '¼­´ë¹®', to_date('19000101', 'yyyymmdd'), null, 1070
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
--- TAX_OFFICE_CD 113 : êµ¬ë¡œì„¸ë¬´ì„œ
+-- TAX_OFFICE_CD 113 : ±¸·Î¼¼¹«¼­
 merge into com_code cc
 using (select 'TAX_OFFICE_CD' code_type, '113' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
@@ -594,13 +594,13 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('TAX_OFFICE_CD', '113', 'êµ¬ë¡œì„¸ë¬´ì„œ', 'êµ¬ë¡œ', to_date('19000101', 'yyyymmdd'), null, 1080
+      ('TAX_OFFICE_CD', '113', '±¸·Î¼¼¹«¼­', '±¸·Î', to_date('19000101', 'yyyymmdd'), null, 1080
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
--- TAX_OFFICE_CD 114 : ë°˜í¬ì„¸ë¬´ì„œ
+-- TAX_OFFICE_CD 114 : ¹İÆ÷¼¼¹«¼­
 merge into com_code cc
 using (select 'TAX_OFFICE_CD' code_type, '114' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
@@ -611,13 +611,13 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('TAX_OFFICE_CD', '114', 'ë°˜í¬ì„¸ë¬´ì„œ', 'ë°˜í¬', to_date('19000101', 'yyyymmdd'), null, 1090
+      ('TAX_OFFICE_CD', '114', '¹İÆ÷¼¼¹«¼­', '¹İÆ÷', to_date('19000101', 'yyyymmdd'), null, 1090
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
--- TAX_OFFICE_CD 117 : ì–‘ì²œì„¸ë¬´ì„œ
+-- TAX_OFFICE_CD 117 : ¾çÃµ¼¼¹«¼­
 merge into com_code cc
 using (select 'TAX_OFFICE_CD' code_type, '117' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
@@ -628,13 +628,13 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('TAX_OFFICE_CD', '117', 'ì–‘ì²œì„¸ë¬´ì„œ', 'ì–‘ì²œ', to_date('19000101', 'yyyymmdd'), null, 1100
+      ('TAX_OFFICE_CD', '117', '¾çÃµ¼¼¹«¼­', '¾çÃµ', to_date('19000101', 'yyyymmdd'), null, 1100
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
--- TAX_OFFICE_CD 119 : ê¸ˆì²œì„¸ë¬´ì„œ
+-- TAX_OFFICE_CD 119 : ±İÃµ¼¼¹«¼­
 merge into com_code cc
 using (select 'TAX_OFFICE_CD' code_type, '119' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
@@ -645,13 +645,13 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('TAX_OFFICE_CD', '119', 'ê¸ˆì²œì„¸ë¬´ì„œ', 'ê¸ˆì²œ', to_date('19000101', 'yyyymmdd'), null, 1110
+      ('TAX_OFFICE_CD', '119', '±İÃµ¼¼¹«¼­', '±İÃµ', to_date('19000101', 'yyyymmdd'), null, 1110
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
--- TAX_OFFICE_CD 120 : ì‚¼ì„±ì„¸ë¬´ì„œ
+-- TAX_OFFICE_CD 120 : »ï¼º¼¼¹«¼­
 merge into com_code cc
 using (select 'TAX_OFFICE_CD' code_type, '120' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
@@ -662,13 +662,13 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('TAX_OFFICE_CD', '120', 'ì‚¼ì„±ì„¸ë¬´ì„œ', 'ì‚¼ì„±', to_date('19000101', 'yyyymmdd'), null, 1120
+      ('TAX_OFFICE_CD', '120', '»ï¼º¼¼¹«¼­', '»ï¼º', to_date('19000101', 'yyyymmdd'), null, 1120
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
--- TAX_OFFICE_CD 121 : ì¸ì²œì„¸ë¬´ì„œ
+-- TAX_OFFICE_CD 121 : ÀÎÃµ¼¼¹«¼­
 merge into com_code cc
 using (select 'TAX_OFFICE_CD' code_type, '121' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
@@ -679,13 +679,13 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('TAX_OFFICE_CD', '121', 'ì¸ì²œì„¸ë¬´ì„œ', 'ì¸ì²œ', to_date('19000101', 'yyyymmdd'), null, 1130
+      ('TAX_OFFICE_CD', '121', 'ÀÎÃµ¼¼¹«¼­', 'ÀÎÃµ', to_date('19000101', 'yyyymmdd'), null, 1130
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
--- TAX_OFFICE_CD 122 : ë¶€í‰ì„¸ë¬´ì„œ
+-- TAX_OFFICE_CD 122 : ºÎÆò¼¼¹«¼­
 merge into com_code cc
 using (select 'TAX_OFFICE_CD' code_type, '122' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
@@ -696,13 +696,13 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('TAX_OFFICE_CD', '122', 'ë¶€í‰ì„¸ë¬´ì„œ', 'ë¶€í‰', to_date('19000101', 'yyyymmdd'), null, 1140
+      ('TAX_OFFICE_CD', '122', 'ºÎÆò¼¼¹«¼­', 'ºÎÆò', to_date('19000101', 'yyyymmdd'), null, 1140
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
--- TAX_OFFICE_CD 123 : ì•ˆì–‘ì„¸ë¬´ì„œ
+-- TAX_OFFICE_CD 123 : ¾È¾ç¼¼¹«¼­
 merge into com_code cc
 using (select 'TAX_OFFICE_CD' code_type, '123' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
@@ -713,13 +713,13 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('TAX_OFFICE_CD', '123', 'ì•ˆì–‘ì„¸ë¬´ì„œ', 'ì•ˆì–‘', to_date('19000101', 'yyyymmdd'), null, 1150
+      ('TAX_OFFICE_CD', '123', '¾È¾ç¼¼¹«¼­', '¾È¾ç', to_date('19000101', 'yyyymmdd'), null, 1150
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
--- TAX_OFFICE_CD 124 : ìˆ˜ì›ì„¸ë¬´ì„œ
+-- TAX_OFFICE_CD 124 : ¼ö¿ø¼¼¹«¼­
 merge into com_code cc
 using (select 'TAX_OFFICE_CD' code_type, '124' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
@@ -730,13 +730,13 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('TAX_OFFICE_CD', '124', 'ìˆ˜ì›ì„¸ë¬´ì„œ', 'ìˆ˜ì›', to_date('19000101', 'yyyymmdd'), null, 1160
+      ('TAX_OFFICE_CD', '124', '¼ö¿ø¼¼¹«¼­', '¼ö¿ø', to_date('19000101', 'yyyymmdd'), null, 1160
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
--- TAX_OFFICE_CD 125 : í‰íƒì„¸ë¬´ì„œ
+-- TAX_OFFICE_CD 125 : ÆòÅÃ¼¼¹«¼­
 merge into com_code cc
 using (select 'TAX_OFFICE_CD' code_type, '125' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
@@ -747,13 +747,13 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('TAX_OFFICE_CD', '125', 'í‰íƒì„¸ë¬´ì„œ', 'í‰íƒ', to_date('19000101', 'yyyymmdd'), null, 1170
+      ('TAX_OFFICE_CD', '125', 'ÆòÅÃ¼¼¹«¼­', 'ÆòÅÃ', to_date('19000101', 'yyyymmdd'), null, 1170
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
--- TAX_OFFICE_CD 126 : ì´ì²œì„¸ë¬´ì„œ
+-- TAX_OFFICE_CD 126 : ÀÌÃµ¼¼¹«¼­
 merge into com_code cc
 using (select 'TAX_OFFICE_CD' code_type, '126' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
@@ -764,13 +764,13 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('TAX_OFFICE_CD', '126', 'ì´ì²œì„¸ë¬´ì„œ', 'ì´ì²œ', to_date('19000101', 'yyyymmdd'), null, 1180
+      ('TAX_OFFICE_CD', '126', 'ÀÌÃµ¼¼¹«¼­', 'ÀÌÃµ', to_date('19000101', 'yyyymmdd'), null, 1180
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
--- TAX_OFFICE_CD 127 : ì˜ì •ë¶€ì„¸ë¬´ì„œ
+-- TAX_OFFICE_CD 127 : ÀÇÁ¤ºÎ¼¼¹«¼­
 merge into com_code cc
 using (select 'TAX_OFFICE_CD' code_type, '127' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
@@ -781,13 +781,13 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('TAX_OFFICE_CD', '127', 'ì˜ì •ë¶€ì„¸ë¬´ì„œ', 'ì˜ì •ë¶€', to_date('19000101', 'yyyymmdd'), null, 1190
+      ('TAX_OFFICE_CD', '127', 'ÀÇÁ¤ºÎ¼¼¹«¼­', 'ÀÇÁ¤ºÎ', to_date('19000101', 'yyyymmdd'), null, 1190
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
--- TAX_OFFICE_CD 128 : ê³ ì–‘ì„¸ë¬´ì„œ
+-- TAX_OFFICE_CD 128 : °í¾ç¼¼¹«¼­
 merge into com_code cc
 using (select 'TAX_OFFICE_CD' code_type, '128' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
@@ -798,13 +798,13 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('TAX_OFFICE_CD', '128', 'ê³ ì–‘ì„¸ë¬´ì„œ', 'ê³ ì–‘', to_date('19000101', 'yyyymmdd'), null, 1200
+      ('TAX_OFFICE_CD', '128', '°í¾ç¼¼¹«¼­', '°í¾ç', to_date('19000101', 'yyyymmdd'), null, 1200
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
--- TAX_OFFICE_CD 129 : ì„±ë‚¨ì„¸ë¬´ì„œ
+-- TAX_OFFICE_CD 129 : ¼º³²¼¼¹«¼­
 merge into com_code cc
 using (select 'TAX_OFFICE_CD' code_type, '129' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
@@ -815,13 +815,13 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('TAX_OFFICE_CD', '129', 'ì„±ë‚¨ì„¸ë¬´ì„œ', 'ì„±ë‚¨', to_date('19000101', 'yyyymmdd'), null, 1210
+      ('TAX_OFFICE_CD', '129', '¼º³²¼¼¹«¼­', '¼º³²', to_date('19000101', 'yyyymmdd'), null, 1210
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
--- TAX_OFFICE_CD 130 : ë¶€ì²œì„¸ë¬´ì„œ
+-- TAX_OFFICE_CD 130 : ºÎÃµ¼¼¹«¼­
 merge into com_code cc
 using (select 'TAX_OFFICE_CD' code_type, '130' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
@@ -832,13 +832,13 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('TAX_OFFICE_CD', '130', 'ë¶€ì²œì„¸ë¬´ì„œ', 'ë¶€ì²œ', to_date('19000101', 'yyyymmdd'), null, 1220
+      ('TAX_OFFICE_CD', '130', 'ºÎÃµ¼¼¹«¼­', 'ºÎÃµ', to_date('19000101', 'yyyymmdd'), null, 1220
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
--- TAX_OFFICE_CD 131 : ë‚¨ë™ì„¸ë¬´ì„œ
+-- TAX_OFFICE_CD 131 : ³²µ¿¼¼¹«¼­
 merge into com_code cc
 using (select 'TAX_OFFICE_CD' code_type, '131' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
@@ -849,13 +849,13 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('TAX_OFFICE_CD', '131', 'ë‚¨ë™ì„¸ë¬´ì„œ', 'ë‚¨ë™', to_date('19000101', 'yyyymmdd'), null, 1230
+      ('TAX_OFFICE_CD', '131', '³²µ¿¼¼¹«¼­', '³²µ¿', to_date('19000101', 'yyyymmdd'), null, 1230
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
--- TAX_OFFICE_CD 132 : ë‚¨ì–‘ì£¼ì„¸ë¬´ì„œ
+-- TAX_OFFICE_CD 132 : ³²¾çÁÖ¼¼¹«¼­
 merge into com_code cc
 using (select 'TAX_OFFICE_CD' code_type, '132' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
@@ -866,13 +866,13 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('TAX_OFFICE_CD', '132', 'ë‚¨ì–‘ì£¼ì„¸ë¬´ì„œ', 'ë‚¨ì–‘ì£¼', to_date('19000101', 'yyyymmdd'), null, 1240
+      ('TAX_OFFICE_CD', '132', '³²¾çÁÖ¼¼¹«¼­', '³²¾çÁÖ', to_date('19000101', 'yyyymmdd'), null, 1240
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
--- TAX_OFFICE_CD 134 : ì•ˆì‚°ì„¸ë¬´ì„œ
+-- TAX_OFFICE_CD 134 : ¾È»ê¼¼¹«¼­
 merge into com_code cc
 using (select 'TAX_OFFICE_CD' code_type, '134' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
@@ -883,13 +883,13 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('TAX_OFFICE_CD', '134', 'ì•ˆì‚°ì„¸ë¬´ì„œ', 'ì•ˆì‚°', to_date('19000101', 'yyyymmdd'), null, 1250
+      ('TAX_OFFICE_CD', '134', '¾È»ê¼¼¹«¼­', '¾È»ê', to_date('19000101', 'yyyymmdd'), null, 1250
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
--- TAX_OFFICE_CD 135 : ë™ìˆ˜ì›ì„¸ë¬´ì„œ
+-- TAX_OFFICE_CD 135 : µ¿¼ö¿ø¼¼¹«¼­
 merge into com_code cc
 using (select 'TAX_OFFICE_CD' code_type, '135' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
@@ -900,13 +900,13 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('TAX_OFFICE_CD', '135', 'ë™ìˆ˜ì›ì„¸ë¬´ì„œ', 'ë™ìˆ˜ì›', to_date('19000101', 'yyyymmdd'), null, 1260
+      ('TAX_OFFICE_CD', '135', 'µ¿¼ö¿ø¼¼¹«¼­', 'µ¿¼ö¿ø', to_date('19000101', 'yyyymmdd'), null, 1260
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
--- TAX_OFFICE_CD 137 : ì„œì¸ì²œì„¸ë¬´ì„œ
+-- TAX_OFFICE_CD 137 : ¼­ÀÎÃµ¼¼¹«¼­
 merge into com_code cc
 using (select 'TAX_OFFICE_CD' code_type, '137' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
@@ -917,13 +917,13 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('TAX_OFFICE_CD', '137', 'ì„œì¸ì²œì„¸ë¬´ì„œ', 'ì„œì¸ì²œ', to_date('19000101', 'yyyymmdd'), null, 1270
+      ('TAX_OFFICE_CD', '137', '¼­ÀÎÃµ¼¼¹«¼­', '¼­ÀÎÃµ', to_date('19000101', 'yyyymmdd'), null, 1270
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
--- TAX_OFFICE_CD 138 : ë™ì•ˆì–‘ì„¸ë¬´ì„œ
+-- TAX_OFFICE_CD 138 : µ¿¾È¾ç¼¼¹«¼­
 merge into com_code cc
 using (select 'TAX_OFFICE_CD' code_type, '138' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
@@ -934,13 +934,13 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('TAX_OFFICE_CD', '138', 'ë™ì•ˆì–‘ì„¸ë¬´ì„œ', 'ë™ì•ˆì–‘', to_date('19000101', 'yyyymmdd'), null, 1280
+      ('TAX_OFFICE_CD', '138', 'µ¿¾È¾ç¼¼¹«¼­', 'µ¿¾È¾ç', to_date('19000101', 'yyyymmdd'), null, 1280
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
--- TAX_OFFICE_CD 140 : ì‹œí¥ì„¸ë¬´ì„œ
+-- TAX_OFFICE_CD 140 : ½ÃÈï¼¼¹«¼­
 merge into com_code cc
 using (select 'TAX_OFFICE_CD' code_type, '140' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
@@ -951,13 +951,13 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('TAX_OFFICE_CD', '140', 'ì‹œí¥ì„¸ë¬´ì„œ', 'ì‹œí¥', to_date('19000101', 'yyyymmdd'), null, 1290
+      ('TAX_OFFICE_CD', '140', '½ÃÈï¼¼¹«¼­', '½ÃÈï', to_date('19000101', 'yyyymmdd'), null, 1290
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
--- TAX_OFFICE_CD 141 : íŒŒì£¼ì„¸ë¬´ì„œ
+-- TAX_OFFICE_CD 141 : ÆÄÁÖ¼¼¹«¼­
 merge into com_code cc
 using (select 'TAX_OFFICE_CD' code_type, '141' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
@@ -968,13 +968,13 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('TAX_OFFICE_CD', '141', 'íŒŒì£¼ì„¸ë¬´ì„œ', 'íŒŒì£¼', to_date('19000101', 'yyyymmdd'), null, 1300
+      ('TAX_OFFICE_CD', '141', 'ÆÄÁÖ¼¼¹«¼­', 'ÆÄÁÖ', to_date('19000101', 'yyyymmdd'), null, 1300
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
--- TAX_OFFICE_CD 142 : ìš©ì¸ì„¸ë¬´ì„œ
+-- TAX_OFFICE_CD 142 : ¿ëÀÎ¼¼¹«¼­
 merge into com_code cc
 using (select 'TAX_OFFICE_CD' code_type, '142' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
@@ -985,13 +985,13 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('TAX_OFFICE_CD', '142', 'ìš©ì¸ì„¸ë¬´ì„œ', 'ìš©ì¸', to_date('19000101', 'yyyymmdd'), null, 1310
+      ('TAX_OFFICE_CD', '142', '¿ëÀÎ¼¼¹«¼­', '¿ëÀÎ', to_date('19000101', 'yyyymmdd'), null, 1310
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
--- TAX_OFFICE_CD 143 : í™”ì„±ì„¸ë¬´ì„œ
+-- TAX_OFFICE_CD 143 : È­¼º¼¼¹«¼­
 merge into com_code cc
 using (select 'TAX_OFFICE_CD' code_type, '143' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
@@ -1002,13 +1002,13 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('TAX_OFFICE_CD', '143', 'í™”ì„±ì„¸ë¬´ì„œ', 'í™”ì„±', to_date('19000101', 'yyyymmdd'), null, 1320
+      ('TAX_OFFICE_CD', '143', 'È­¼º¼¼¹«¼­', 'È­¼º', to_date('19000101', 'yyyymmdd'), null, 1320
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
--- TAX_OFFICE_CD 144 : ë¶„ë‹¹ì„¸ë¬´ì„œ
+-- TAX_OFFICE_CD 144 : ºĞ´ç¼¼¹«¼­
 merge into com_code cc
 using (select 'TAX_OFFICE_CD' code_type, '144' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
@@ -1019,13 +1019,13 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('TAX_OFFICE_CD', '144', 'ë¶„ë‹¹ì„¸ë¬´ì„œ', 'ë¶„ë‹¹', to_date('19000101', 'yyyymmdd'), null, 1330
+      ('TAX_OFFICE_CD', '144', 'ºĞ´ç¼¼¹«¼­', 'ºĞ´ç', to_date('19000101', 'yyyymmdd'), null, 1330
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
--- TAX_OFFICE_CD 145 : ê´€ì•…ì„¸ë¬´ì„œ
+-- TAX_OFFICE_CD 145 : °ü¾Ç¼¼¹«¼­
 merge into com_code cc
 using (select 'TAX_OFFICE_CD' code_type, '145' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
@@ -1036,13 +1036,13 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('TAX_OFFICE_CD', '145', 'ê´€ì•…ì„¸ë¬´ì„œ', 'ê´€ì•…', to_date('19000101', 'yyyymmdd'), null, 1340
+      ('TAX_OFFICE_CD', '145', '°ü¾Ç¼¼¹«¼­', '°ü¾Ç', to_date('19000101', 'yyyymmdd'), null, 1340
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
--- TAX_OFFICE_CD 146 : ì¤‘ë‘ì„¸ë¬´ì„œ
+-- TAX_OFFICE_CD 146 : Áß¶û¼¼¹«¼­
 merge into com_code cc
 using (select 'TAX_OFFICE_CD' code_type, '146' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
@@ -1053,13 +1053,13 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('TAX_OFFICE_CD', '146', 'ì¤‘ë‘ì„¸ë¬´ì„œ', 'ì¤‘ë‘', to_date('19000101', 'yyyymmdd'), null, 1350
+      ('TAX_OFFICE_CD', '146', 'Áß¶û¼¼¹«¼­', 'Áß¶û', to_date('19000101', 'yyyymmdd'), null, 1350
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
--- TAX_OFFICE_CD 147 : ì€í‰ì„¸ë¬´ì„œ
+-- TAX_OFFICE_CD 147 : ÀºÆò¼¼¹«¼­
 merge into com_code cc
 using (select 'TAX_OFFICE_CD' code_type, '147' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
@@ -1070,13 +1070,13 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('TAX_OFFICE_CD', '147', 'ì€í‰ì„¸ë¬´ì„œ', 'ì€í‰', to_date('19000101', 'yyyymmdd'), null, 1360
+      ('TAX_OFFICE_CD', '147', 'ÀºÆò¼¼¹«¼­', 'ÀºÆò', to_date('19000101', 'yyyymmdd'), null, 1360
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
--- TAX_OFFICE_CD 149 : êµ¬ë¦¬ì„¸ë¬´ì„œ
+-- TAX_OFFICE_CD 149 : ±¸¸®¼¼¹«¼­
 merge into com_code cc
 using (select 'TAX_OFFICE_CD' code_type, '149' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
@@ -1087,13 +1087,13 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('TAX_OFFICE_CD', '149', 'êµ¬ë¦¬ì„¸ë¬´ì„œ', 'êµ¬ë¦¬', to_date('19000101', 'yyyymmdd'), null, 1370
+      ('TAX_OFFICE_CD', '149', '±¸¸®¼¼¹«¼­', '±¸¸®', to_date('19000101', 'yyyymmdd'), null, 1370
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
--- TAX_OFFICE_CD 150 : ì—°ìˆ˜ì„¸ë¬´ì„œ
+-- TAX_OFFICE_CD 150 : ¿¬¼ö¼¼¹«¼­
 merge into com_code cc
 using (select 'TAX_OFFICE_CD' code_type, '150' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
@@ -1104,13 +1104,13 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('TAX_OFFICE_CD', '150', 'ì—°ìˆ˜ì„¸ë¬´ì„œ', 'ì—°ìˆ˜', to_date('19000101', 'yyyymmdd'), null, 1380
+      ('TAX_OFFICE_CD', '150', '¿¬¼ö¼¼¹«¼­', '¿¬¼ö', to_date('19000101', 'yyyymmdd'), null, 1380
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
--- TAX_OFFICE_CD 151 : ë™í™”ì„±ì„¸ë¬´ì„œ
+-- TAX_OFFICE_CD 151 : µ¿È­¼º¼¼¹«¼­
 merge into com_code cc
 using (select 'TAX_OFFICE_CD' code_type, '151' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
@@ -1121,13 +1121,13 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('TAX_OFFICE_CD', '151', 'ë™í™”ì„±ì„¸ë¬´ì„œ', 'ë™í™”ì„±', to_date('19000101', 'yyyymmdd'), null, 1390
+      ('TAX_OFFICE_CD', '151', 'µ¿È­¼º¼¼¹«¼­', 'µ¿È­¼º', to_date('19000101', 'yyyymmdd'), null, 1390
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
--- TAX_OFFICE_CD 152 : ë‚¨ë¶€ì²œì„¸ë¬´ì„œ
+-- TAX_OFFICE_CD 152 : ³²ºÎÃµ¼¼¹«¼­
 merge into com_code cc
 using (select 'TAX_OFFICE_CD' code_type, '152' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
@@ -1138,13 +1138,13 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('TAX_OFFICE_CD', '152', 'ë‚¨ë¶€ì²œì„¸ë¬´ì„œ', 'ë‚¨ë¶€ì²œ', to_date('19000101', 'yyyymmdd'), null, 1400
+      ('TAX_OFFICE_CD', '152', '³²ºÎÃµ¼¼¹«¼­', '³²ºÎÃµ', to_date('19000101', 'yyyymmdd'), null, 1400
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
--- TAX_OFFICE_CD 153 : ë™ì•ˆì‚°ì„¸ë¬´ì„œ
+-- TAX_OFFICE_CD 153 : µ¿¾È»ê¼¼¹«¼­
 merge into com_code cc
 using (select 'TAX_OFFICE_CD' code_type, '153' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
@@ -1155,13 +1155,13 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('TAX_OFFICE_CD', '153', 'ë™ì•ˆì‚°ì„¸ë¬´ì„œ', 'ë™ì•ˆì‚°', to_date('19000101', 'yyyymmdd'), null, 1410
+      ('TAX_OFFICE_CD', '153', 'µ¿¾È»ê¼¼¹«¼­', 'µ¿¾È»ê', to_date('19000101', 'yyyymmdd'), null, 1410
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
--- TAX_OFFICE_CD 154 : ê³„ì–‘ì„¸ë¬´ì„œ
+-- TAX_OFFICE_CD 154 : °è¾ç¼¼¹«¼­
 merge into com_code cc
 using (select 'TAX_OFFICE_CD' code_type, '154' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
@@ -1172,13 +1172,13 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('TAX_OFFICE_CD', '154', 'ê³„ì–‘ì„¸ë¬´ì„œ', 'ê³„ì–‘', to_date('19000101', 'yyyymmdd'), null, 1420
+      ('TAX_OFFICE_CD', '154', '°è¾ç¼¼¹«¼­', '°è¾ç', to_date('19000101', 'yyyymmdd'), null, 1420
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
--- TAX_OFFICE_CD 201 : ì¤‘ë¶€ì„¸ë¬´ì„œ
+-- TAX_OFFICE_CD 201 : ÁßºÎ¼¼¹«¼­
 merge into com_code cc
 using (select 'TAX_OFFICE_CD' code_type, '201' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
@@ -1189,13 +1189,13 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('TAX_OFFICE_CD', '201', 'ì¤‘ë¶€ì„¸ë¬´ì„œ', 'ì¤‘ë¶€', to_date('19000101', 'yyyymmdd'), null, 1430
+      ('TAX_OFFICE_CD', '201', 'ÁßºÎ¼¼¹«¼­', 'ÁßºÎ', to_date('19000101', 'yyyymmdd'), null, 1430
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
--- TAX_OFFICE_CD 204 : ë™ëŒ€ë¬¸ì„¸ë¬´ì„œ
+-- TAX_OFFICE_CD 204 : µ¿´ë¹®¼¼¹«¼­
 merge into com_code cc
 using (select 'TAX_OFFICE_CD' code_type, '204' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
@@ -1206,13 +1206,13 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('TAX_OFFICE_CD', '204', 'ë™ëŒ€ë¬¸ì„¸ë¬´ì„œ', 'ë™ëŒ€ë¬¸', to_date('19000101', 'yyyymmdd'), null, 1440
+      ('TAX_OFFICE_CD', '204', 'µ¿´ë¹®¼¼¹«¼­', 'µ¿´ë¹®', to_date('19000101', 'yyyymmdd'), null, 1440
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
--- TAX_OFFICE_CD 206 : ì„±ë™ì„¸ë¬´ì„œ
+-- TAX_OFFICE_CD 206 : ¼ºµ¿¼¼¹«¼­
 merge into com_code cc
 using (select 'TAX_OFFICE_CD' code_type, '206' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
@@ -1223,13 +1223,13 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('TAX_OFFICE_CD', '206', 'ì„±ë™ì„¸ë¬´ì„œ', 'ì„±ë™', to_date('19000101', 'yyyymmdd'), null, 1450
+      ('TAX_OFFICE_CD', '206', '¼ºµ¿¼¼¹«¼­', '¼ºµ¿', to_date('19000101', 'yyyymmdd'), null, 1450
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
--- TAX_OFFICE_CD 209 : ì„±ë¶ì„¸ë¬´ì„œ
+-- TAX_OFFICE_CD 209 : ¼ººÏ¼¼¹«¼­
 merge into com_code cc
 using (select 'TAX_OFFICE_CD' code_type, '209' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
@@ -1240,13 +1240,13 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('TAX_OFFICE_CD', '209', 'ì„±ë¶ì„¸ë¬´ì„œ', 'ì„±ë¶', to_date('19000101', 'yyyymmdd'), null, 1460
+      ('TAX_OFFICE_CD', '209', '¼ººÏ¼¼¹«¼­', '¼ººÏ', to_date('19000101', 'yyyymmdd'), null, 1460
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
--- TAX_OFFICE_CD 210 : ë„ë´‰ì„¸ë¬´ì„œ
+-- TAX_OFFICE_CD 210 : µµºÀ¼¼¹«¼­
 merge into com_code cc
 using (select 'TAX_OFFICE_CD' code_type, '210' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
@@ -1257,13 +1257,13 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('TAX_OFFICE_CD', '210', 'ë„ë´‰ì„¸ë¬´ì„œ', 'ë„ë´‰', to_date('19000101', 'yyyymmdd'), null, 1470
+      ('TAX_OFFICE_CD', '210', 'µµºÀ¼¼¹«¼­', 'µµºÀ', to_date('19000101', 'yyyymmdd'), null, 1470
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
--- TAX_OFFICE_CD 211 : ê°•ë‚¨ì„¸ë¬´ì„œ
+-- TAX_OFFICE_CD 211 : °­³²¼¼¹«¼­
 merge into com_code cc
 using (select 'TAX_OFFICE_CD' code_type, '211' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
@@ -1274,13 +1274,13 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('TAX_OFFICE_CD', '211', 'ê°•ë‚¨ì„¸ë¬´ì„œ', 'ê°•ë‚¨', to_date('19000101', 'yyyymmdd'), null, 1480
+      ('TAX_OFFICE_CD', '211', '°­³²¼¼¹«¼­', '°­³²', to_date('19000101', 'yyyymmdd'), null, 1480
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
--- TAX_OFFICE_CD 212 : ê°•ë™ì„¸ë¬´ì„œ
+-- TAX_OFFICE_CD 212 : °­µ¿¼¼¹«¼­
 merge into com_code cc
 using (select 'TAX_OFFICE_CD' code_type, '212' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
@@ -1291,13 +1291,13 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('TAX_OFFICE_CD', '212', 'ê°•ë™ì„¸ë¬´ì„œ', 'ê°•ë™', to_date('19000101', 'yyyymmdd'), null, 1490
+      ('TAX_OFFICE_CD', '212', '°­µ¿¼¼¹«¼­', '°­µ¿', to_date('19000101', 'yyyymmdd'), null, 1490
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
--- TAX_OFFICE_CD 214 : ì„œì´ˆì„¸ë¬´ì„œ
+-- TAX_OFFICE_CD 214 : ¼­ÃÊ¼¼¹«¼­
 merge into com_code cc
 using (select 'TAX_OFFICE_CD' code_type, '214' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
@@ -1308,13 +1308,13 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('TAX_OFFICE_CD', '214', 'ì„œì´ˆì„¸ë¬´ì„œ', 'ì„œì´ˆ', to_date('19000101', 'yyyymmdd'), null, 1500
+      ('TAX_OFFICE_CD', '214', '¼­ÃÊ¼¼¹«¼­', '¼­ÃÊ', to_date('19000101', 'yyyymmdd'), null, 1500
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
--- TAX_OFFICE_CD 215 : ì†¡íŒŒì„¸ë¬´ì„œ
+-- TAX_OFFICE_CD 215 : ¼ÛÆÄ¼¼¹«¼­
 merge into com_code cc
 using (select 'TAX_OFFICE_CD' code_type, '215' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
@@ -1325,13 +1325,13 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('TAX_OFFICE_CD', '215', 'ì†¡íŒŒì„¸ë¬´ì„œ', 'ì†¡íŒŒ', to_date('19000101', 'yyyymmdd'), null, 1510
+      ('TAX_OFFICE_CD', '215', '¼ÛÆÄ¼¼¹«¼­', '¼ÛÆÄ', to_date('19000101', 'yyyymmdd'), null, 1510
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
--- TAX_OFFICE_CD 217 : ë…¸ì›ì„¸ë¬´ì„œ
+-- TAX_OFFICE_CD 217 : ³ë¿ø¼¼¹«¼­
 merge into com_code cc
 using (select 'TAX_OFFICE_CD' code_type, '217' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
@@ -1342,13 +1342,13 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('TAX_OFFICE_CD', '217', 'ë…¸ì›ì„¸ë¬´ì„œ', 'ë…¸ì›', to_date('19000101', 'yyyymmdd'), null, 1520
+      ('TAX_OFFICE_CD', '217', '³ë¿ø¼¼¹«¼­', '³ë¿ø', to_date('19000101', 'yyyymmdd'), null, 1520
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
--- TAX_OFFICE_CD 220 : ì—­ì‚¼ì„¸ë¬´ì„œ
+-- TAX_OFFICE_CD 220 : ¿ª»ï¼¼¹«¼­
 merge into com_code cc
 using (select 'TAX_OFFICE_CD' code_type, '220' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
@@ -1359,13 +1359,13 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('TAX_OFFICE_CD', '220', 'ì—­ì‚¼ì„¸ë¬´ì„œ', 'ì—­ì‚¼', to_date('19000101', 'yyyymmdd'), null, 1530
+      ('TAX_OFFICE_CD', '220', '¿ª»ï¼¼¹«¼­', '¿ª»ï', to_date('19000101', 'yyyymmdd'), null, 1530
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
--- TAX_OFFICE_CD 221 : ì¶˜ì²œì„¸ë¬´ì„œ
+-- TAX_OFFICE_CD 221 : ÃáÃµ¼¼¹«¼­
 merge into com_code cc
 using (select 'TAX_OFFICE_CD' code_type, '221' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
@@ -1376,13 +1376,13 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('TAX_OFFICE_CD', '221', 'ì¶˜ì²œì„¸ë¬´ì„œ', 'ì¶˜ì²œ', to_date('19000101', 'yyyymmdd'), null, 1540
+      ('TAX_OFFICE_CD', '221', 'ÃáÃµ¼¼¹«¼­', 'ÃáÃµ', to_date('19000101', 'yyyymmdd'), null, 1540
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
--- TAX_OFFICE_CD 222 : ì‚¼ì²™ì„¸ë¬´ì„œ
+-- TAX_OFFICE_CD 222 : »ïÃ´¼¼¹«¼­
 merge into com_code cc
 using (select 'TAX_OFFICE_CD' code_type, '222' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
@@ -1393,13 +1393,13 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('TAX_OFFICE_CD', '222', 'ì‚¼ì²™ì„¸ë¬´ì„œ', 'ì‚¼ì²™', to_date('19000101', 'yyyymmdd'), null, 1550
+      ('TAX_OFFICE_CD', '222', '»ïÃ´¼¼¹«¼­', '»ïÃ´', to_date('19000101', 'yyyymmdd'), null, 1550
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
--- TAX_OFFICE_CD 223 : í™ì²œì„¸ë¬´ì„œ
+-- TAX_OFFICE_CD 223 : È«Ãµ¼¼¹«¼­
 merge into com_code cc
 using (select 'TAX_OFFICE_CD' code_type, '223' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
@@ -1410,13 +1410,13 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('TAX_OFFICE_CD', '223', 'í™ì²œì„¸ë¬´ì„œ', 'í™ì²œ', to_date('19000101', 'yyyymmdd'), null, 1560
+      ('TAX_OFFICE_CD', '223', 'È«Ãµ¼¼¹«¼­', 'È«Ãµ', to_date('19000101', 'yyyymmdd'), null, 1560
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
--- TAX_OFFICE_CD 224 : ì›ì£¼ì„¸ë¬´ì„œ
+-- TAX_OFFICE_CD 224 : ¿øÁÖ¼¼¹«¼­
 merge into com_code cc
 using (select 'TAX_OFFICE_CD' code_type, '224' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
@@ -1427,13 +1427,13 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('TAX_OFFICE_CD', '224', 'ì›ì£¼ì„¸ë¬´ì„œ', 'ì›ì£¼', to_date('19000101', 'yyyymmdd'), null, 1570
+      ('TAX_OFFICE_CD', '224', '¿øÁÖ¼¼¹«¼­', '¿øÁÖ', to_date('19000101', 'yyyymmdd'), null, 1570
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
--- TAX_OFFICE_CD 225 : ì˜ì›”ì„¸ë¬´ì„œ
+-- TAX_OFFICE_CD 225 : ¿µ¿ù¼¼¹«¼­
 merge into com_code cc
 using (select 'TAX_OFFICE_CD' code_type, '225' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
@@ -1444,13 +1444,13 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('TAX_OFFICE_CD', '225', 'ì˜ì›”ì„¸ë¬´ì„œ', 'ì˜ì›”', to_date('19000101', 'yyyymmdd'), null, 1580
+      ('TAX_OFFICE_CD', '225', '¿µ¿ù¼¼¹«¼­', '¿µ¿ù', to_date('19000101', 'yyyymmdd'), null, 1580
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
--- TAX_OFFICE_CD 226 : ê°•ë¦‰ì„¸ë¬´ì„œ
+-- TAX_OFFICE_CD 226 : °­¸ª¼¼¹«¼­
 merge into com_code cc
 using (select 'TAX_OFFICE_CD' code_type, '226' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
@@ -1461,13 +1461,13 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('TAX_OFFICE_CD', '226', 'ê°•ë¦‰ì„¸ë¬´ì„œ', 'ê°•ë¦‰', to_date('19000101', 'yyyymmdd'), null, 1590
+      ('TAX_OFFICE_CD', '226', '°­¸ª¼¼¹«¼­', '°­¸ª', to_date('19000101', 'yyyymmdd'), null, 1590
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
--- TAX_OFFICE_CD 227 : ì†ì´ˆì„¸ë¬´ì„œ
+-- TAX_OFFICE_CD 227 : ¼ÓÃÊ¼¼¹«¼­
 merge into com_code cc
 using (select 'TAX_OFFICE_CD' code_type, '227' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
@@ -1478,13 +1478,13 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('TAX_OFFICE_CD', '227', 'ì†ì´ˆì„¸ë¬´ì„œ', 'ì†ì´ˆ', to_date('19000101', 'yyyymmdd'), null, 1600
+      ('TAX_OFFICE_CD', '227', '¼ÓÃÊ¼¼¹«¼­', '¼ÓÃÊ', to_date('19000101', 'yyyymmdd'), null, 1600
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
--- TAX_OFFICE_CD 230 : ì ì‹¤ì„¸ë¬´ì„œ
+-- TAX_OFFICE_CD 230 : Àá½Ç¼¼¹«¼­
 merge into com_code cc
 using (select 'TAX_OFFICE_CD' code_type, '230' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
@@ -1495,13 +1495,13 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('TAX_OFFICE_CD', '230', 'ì ì‹¤ì„¸ë¬´ì„œ', 'ì ì‹¤', to_date('19000101', 'yyyymmdd'), null, 1610
+      ('TAX_OFFICE_CD', '230', 'Àá½Ç¼¼¹«¼­', 'Àá½Ç', to_date('19000101', 'yyyymmdd'), null, 1610
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
--- TAX_OFFICE_CD 231 : í¬ì²œì„¸ë¬´ì„œ
+-- TAX_OFFICE_CD 231 : Æ÷Ãµ¼¼¹«¼­
 merge into com_code cc
 using (select 'TAX_OFFICE_CD' code_type, '231' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
@@ -1512,13 +1512,13 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('TAX_OFFICE_CD', '231', 'í¬ì²œì„¸ë¬´ì„œ', 'í¬ì²œ', to_date('19000101', 'yyyymmdd'), null, 1620
+      ('TAX_OFFICE_CD', '231', 'Æ÷Ãµ¼¼¹«¼­', 'Æ÷Ãµ', to_date('19000101', 'yyyymmdd'), null, 1620
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
--- TAX_OFFICE_CD 232 : ë™ê³ ì–‘ì„¸ë¬´ì„œ
+-- TAX_OFFICE_CD 232 : µ¿°í¾ç¼¼¹«¼­
 merge into com_code cc
 using (select 'TAX_OFFICE_CD' code_type, '232' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
@@ -1529,13 +1529,13 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('TAX_OFFICE_CD', '232', 'ë™ê³ ì–‘ì„¸ë¬´ì„œ', 'ë™ê³ ì–‘', to_date('19000101', 'yyyymmdd'), null, 1630
+      ('TAX_OFFICE_CD', '232', 'µ¿°í¾ç¼¼¹«¼­', 'µ¿°í¾ç', to_date('19000101', 'yyyymmdd'), null, 1630
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
--- TAX_OFFICE_CD 233 : ê²½ê¸°ê´‘ì£¼ì„¸ë¬´ì„œ
+-- TAX_OFFICE_CD 233 : °æ±â±¤ÁÖ¼¼¹«¼­
 merge into com_code cc
 using (select 'TAX_OFFICE_CD' code_type, '233' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
@@ -1546,13 +1546,13 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('TAX_OFFICE_CD', '233', 'ê²½ê¸°ê´‘ì£¼ì„¸ë¬´ì„œ', 'ê²½ê¸°ê´‘ì£¼', to_date('19000101', 'yyyymmdd'), null, 1640
+      ('TAX_OFFICE_CD', '233', '°æ±â±¤ÁÖ¼¼¹«¼­', '°æ±â±¤ÁÖ', to_date('19000101', 'yyyymmdd'), null, 1640
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
--- TAX_OFFICE_CD 234 : ê¹€í¬ì„¸ë¬´ì„œ
+-- TAX_OFFICE_CD 234 : ±èÆ÷¼¼¹«¼­
 merge into com_code cc
 using (select 'TAX_OFFICE_CD' code_type, '234' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
@@ -1563,13 +1563,13 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('TAX_OFFICE_CD', '234', 'ê¹€í¬ì„¸ë¬´ì„œ', 'ê¹€í¬', to_date('19000101', 'yyyymmdd'), null, 1650
+      ('TAX_OFFICE_CD', '234', '±èÆ÷¼¼¹«¼­', '±èÆ÷', to_date('19000101', 'yyyymmdd'), null, 1650
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
--- TAX_OFFICE_CD 235 : ê´‘ëª…ì„¸ë¬´ì„œ
+-- TAX_OFFICE_CD 235 : ±¤¸í¼¼¹«¼­
 merge into com_code cc
 using (select 'TAX_OFFICE_CD' code_type, '235' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
@@ -1580,13 +1580,13 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('TAX_OFFICE_CD', '235', 'ê´‘ëª…ì„¸ë¬´ì„œ', 'ê´‘ëª…', to_date('19000101', 'yyyymmdd'), null, 1660
+      ('TAX_OFFICE_CD', '235', '±¤¸í¼¼¹«¼­', '±¤¸í', to_date('19000101', 'yyyymmdd'), null, 1660
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
--- TAX_OFFICE_CD 236 : ê¸°í¥ì„¸ë¬´ì„œ
+-- TAX_OFFICE_CD 236 : ±âÈï¼¼¹«¼­
 merge into com_code cc
 using (select 'TAX_OFFICE_CD' code_type, '236' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
@@ -1597,13 +1597,13 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('TAX_OFFICE_CD', '236', 'ê¸°í¥ì„¸ë¬´ì„œ', 'ê¸°í¥', to_date('19000101', 'yyyymmdd'), null, 1670
+      ('TAX_OFFICE_CD', '236', '±âÈï¼¼¹«¼­', '±âÈï', to_date('19000101', 'yyyymmdd'), null, 1670
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
--- TAX_OFFICE_CD 301 : ì²­ì£¼ì„¸ë¬´ì„œ
+-- TAX_OFFICE_CD 301 : Ã»ÁÖ¼¼¹«¼­
 merge into com_code cc
 using (select 'TAX_OFFICE_CD' code_type, '301' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
@@ -1614,13 +1614,13 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('TAX_OFFICE_CD', '301', 'ì²­ì£¼ì„¸ë¬´ì„œ', 'ì²­ì£¼', to_date('19000101', 'yyyymmdd'), null, 1680
+      ('TAX_OFFICE_CD', '301', 'Ã»ÁÖ¼¼¹«¼­', 'Ã»ÁÖ', to_date('19000101', 'yyyymmdd'), null, 1680
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
--- TAX_OFFICE_CD 302 : ì˜ë™ì„¸ë¬´ì„œ
+-- TAX_OFFICE_CD 302 : ¿µµ¿¼¼¹«¼­
 merge into com_code cc
 using (select 'TAX_OFFICE_CD' code_type, '302' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
@@ -1631,13 +1631,13 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('TAX_OFFICE_CD', '302', 'ì˜ë™ì„¸ë¬´ì„œ', 'ì˜ë™', to_date('19000101', 'yyyymmdd'), null, 1690
+      ('TAX_OFFICE_CD', '302', '¿µµ¿¼¼¹«¼­', '¿µµ¿', to_date('19000101', 'yyyymmdd'), null, 1690
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
--- TAX_OFFICE_CD 303 : ì¶©ì£¼ì„¸ë¬´ì„œ
+-- TAX_OFFICE_CD 303 : ÃæÁÖ¼¼¹«¼­
 merge into com_code cc
 using (select 'TAX_OFFICE_CD' code_type, '303' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
@@ -1648,13 +1648,13 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('TAX_OFFICE_CD', '303', 'ì¶©ì£¼ì„¸ë¬´ì„œ', 'ì¶©ì£¼', to_date('19000101', 'yyyymmdd'), null, 1700
+      ('TAX_OFFICE_CD', '303', 'ÃæÁÖ¼¼¹«¼­', 'ÃæÁÖ', to_date('19000101', 'yyyymmdd'), null, 1700
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
--- TAX_OFFICE_CD 304 : ì œì²œì„¸ë¬´ì„œ
+-- TAX_OFFICE_CD 304 : Á¦Ãµ¼¼¹«¼­
 merge into com_code cc
 using (select 'TAX_OFFICE_CD' code_type, '304' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
@@ -1665,13 +1665,13 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('TAX_OFFICE_CD', '304', 'ì œì²œì„¸ë¬´ì„œ', 'ì œì²œ', to_date('19000101', 'yyyymmdd'), null, 1710
+      ('TAX_OFFICE_CD', '304', 'Á¦Ãµ¼¼¹«¼­', 'Á¦Ãµ', to_date('19000101', 'yyyymmdd'), null, 1710
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
--- TAX_OFFICE_CD 305 : ëŒ€ì „ì„¸ë¬´ì„œ
+-- TAX_OFFICE_CD 305 : ´ëÀü¼¼¹«¼­
 merge into com_code cc
 using (select 'TAX_OFFICE_CD' code_type, '305' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
@@ -1682,13 +1682,13 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('TAX_OFFICE_CD', '305', 'ëŒ€ì „ì„¸ë¬´ì„œ', 'ëŒ€ì „', to_date('19000101', 'yyyymmdd'), null, 1720
+      ('TAX_OFFICE_CD', '305', '´ëÀü¼¼¹«¼­', '´ëÀü', to_date('19000101', 'yyyymmdd'), null, 1720
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
--- TAX_OFFICE_CD 307 : ê³µì£¼ì„¸ë¬´ì„œ
+-- TAX_OFFICE_CD 307 : °øÁÖ¼¼¹«¼­
 merge into com_code cc
 using (select 'TAX_OFFICE_CD' code_type, '307' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
@@ -1699,13 +1699,13 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('TAX_OFFICE_CD', '307', 'ê³µì£¼ì„¸ë¬´ì„œ', 'ê³µì£¼', to_date('19000101', 'yyyymmdd'), null, 1730
+      ('TAX_OFFICE_CD', '307', '°øÁÖ¼¼¹«¼­', '°øÁÖ', to_date('19000101', 'yyyymmdd'), null, 1730
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
--- TAX_OFFICE_CD 308 : ë…¼ì‚°ì„¸ë¬´ì„œ
+-- TAX_OFFICE_CD 308 : ³í»ê¼¼¹«¼­
 merge into com_code cc
 using (select 'TAX_OFFICE_CD' code_type, '308' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
@@ -1716,13 +1716,13 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('TAX_OFFICE_CD', '308', 'ë…¼ì‚°ì„¸ë¬´ì„œ', 'ë…¼ì‚°', to_date('19000101', 'yyyymmdd'), null, 1740
+      ('TAX_OFFICE_CD', '308', '³í»ê¼¼¹«¼­', '³í»ê', to_date('19000101', 'yyyymmdd'), null, 1740
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
--- TAX_OFFICE_CD 310 : í™ì„±ì„¸ë¬´ì„œ
+-- TAX_OFFICE_CD 310 : È«¼º¼¼¹«¼­
 merge into com_code cc
 using (select 'TAX_OFFICE_CD' code_type, '310' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
@@ -1733,13 +1733,13 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('TAX_OFFICE_CD', '310', 'í™ì„±ì„¸ë¬´ì„œ', 'í™ì„±', to_date('19000101', 'yyyymmdd'), null, 1750
+      ('TAX_OFFICE_CD', '310', 'È«¼º¼¼¹«¼­', 'È«¼º', to_date('19000101', 'yyyymmdd'), null, 1750
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
--- TAX_OFFICE_CD 311 : ì˜ˆì‚°ì„¸ë¬´ì„œ
+-- TAX_OFFICE_CD 311 : ¿¹»ê¼¼¹«¼­
 merge into com_code cc
 using (select 'TAX_OFFICE_CD' code_type, '311' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
@@ -1750,13 +1750,13 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('TAX_OFFICE_CD', '311', 'ì˜ˆì‚°ì„¸ë¬´ì„œ', 'ì˜ˆì‚°', to_date('19000101', 'yyyymmdd'), null, 1760
+      ('TAX_OFFICE_CD', '311', '¿¹»ê¼¼¹«¼­', '¿¹»ê', to_date('19000101', 'yyyymmdd'), null, 1760
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
--- TAX_OFFICE_CD 312 : ì²œì•ˆì„¸ë¬´ì„œ
+-- TAX_OFFICE_CD 312 : Ãµ¾È¼¼¹«¼­
 merge into com_code cc
 using (select 'TAX_OFFICE_CD' code_type, '312' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
@@ -1767,13 +1767,13 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('TAX_OFFICE_CD', '312', 'ì²œì•ˆì„¸ë¬´ì„œ', 'ì²œì•ˆ', to_date('19000101', 'yyyymmdd'), null, 1770
+      ('TAX_OFFICE_CD', '312', 'Ãµ¾È¼¼¹«¼­', 'Ãµ¾È', to_date('19000101', 'yyyymmdd'), null, 1770
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
--- TAX_OFFICE_CD 313 : ë³´ë ¹ì„¸ë¬´ì„œ
+-- TAX_OFFICE_CD 313 : º¸·É¼¼¹«¼­
 merge into com_code cc
 using (select 'TAX_OFFICE_CD' code_type, '313' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
@@ -1784,13 +1784,13 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('TAX_OFFICE_CD', '313', 'ë³´ë ¹ì„¸ë¬´ì„œ', 'ë³´ë ¹', to_date('19000101', 'yyyymmdd'), null, 1780
+      ('TAX_OFFICE_CD', '313', 'º¸·É¼¼¹«¼­', 'º¸·É', to_date('19000101', 'yyyymmdd'), null, 1780
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
--- TAX_OFFICE_CD 314 : ì„œëŒ€ì „ì„¸ë¬´ì„œ
+-- TAX_OFFICE_CD 314 : ¼­´ëÀü¼¼¹«¼­
 merge into com_code cc
 using (select 'TAX_OFFICE_CD' code_type, '314' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
@@ -1801,13 +1801,13 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('TAX_OFFICE_CD', '314', 'ì„œëŒ€ì „ì„¸ë¬´ì„œ', 'ì„œëŒ€ì „', to_date('19000101', 'yyyymmdd'), null, 1790
+      ('TAX_OFFICE_CD', '314', '¼­´ëÀü¼¼¹«¼­', '¼­´ëÀü', to_date('19000101', 'yyyymmdd'), null, 1790
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
--- TAX_OFFICE_CD 316 : ì„œì‚°ì„¸ë¬´ì„œ
+-- TAX_OFFICE_CD 316 : ¼­»ê¼¼¹«¼­
 merge into com_code cc
 using (select 'TAX_OFFICE_CD' code_type, '316' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
@@ -1818,13 +1818,13 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('TAX_OFFICE_CD', '316', 'ì„œì‚°ì„¸ë¬´ì„œ', 'ì„œì‚°', to_date('19000101', 'yyyymmdd'), null, 1800
+      ('TAX_OFFICE_CD', '316', '¼­»ê¼¼¹«¼­', '¼­»ê', to_date('19000101', 'yyyymmdd'), null, 1800
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
--- TAX_OFFICE_CD 317 : ë™ì²­ì£¼ì„¸ë¬´ì„œ
+-- TAX_OFFICE_CD 317 : µ¿Ã»ÁÖ¼¼¹«¼­
 merge into com_code cc
 using (select 'TAX_OFFICE_CD' code_type, '317' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
@@ -1835,13 +1835,13 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('TAX_OFFICE_CD', '317', 'ë™ì²­ì£¼ì„¸ë¬´ì„œ', 'ë™ì²­ì£¼', to_date('19000101', 'yyyymmdd'), null, 1810
+      ('TAX_OFFICE_CD', '317', 'µ¿Ã»ÁÖ¼¼¹«¼­', 'µ¿Ã»ÁÖ', to_date('19000101', 'yyyymmdd'), null, 1810
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
--- TAX_OFFICE_CD 318 : ë¶ëŒ€ì „ì„¸ë¬´ì„œ
+-- TAX_OFFICE_CD 318 : ºÏ´ëÀü¼¼¹«¼­
 merge into com_code cc
 using (select 'TAX_OFFICE_CD' code_type, '318' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
@@ -1852,13 +1852,13 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('TAX_OFFICE_CD', '318', 'ë¶ëŒ€ì „ì„¸ë¬´ì„œ', 'ë¶ëŒ€ì „', to_date('19000101', 'yyyymmdd'), null, 1820
+      ('TAX_OFFICE_CD', '318', 'ºÏ´ëÀü¼¼¹«¼­', 'ºÏ´ëÀü', to_date('19000101', 'yyyymmdd'), null, 1820
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
--- TAX_OFFICE_CD 319 : ì•„ì‚°ì„¸ë¬´ì„œ
+-- TAX_OFFICE_CD 319 : ¾Æ»ê¼¼¹«¼­
 merge into com_code cc
 using (select 'TAX_OFFICE_CD' code_type, '319' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
@@ -1869,13 +1869,13 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('TAX_OFFICE_CD', '319', 'ì•„ì‚°ì„¸ë¬´ì„œ', 'ì•„ì‚°', to_date('19000101', 'yyyymmdd'), null, 1830
+      ('TAX_OFFICE_CD', '319', '¾Æ»ê¼¼¹«¼­', '¾Æ»ê', to_date('19000101', 'yyyymmdd'), null, 1830
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
--- TAX_OFFICE_CD 320 : ì„¸ì¢…ì„¸ë¬´ì„œ
+-- TAX_OFFICE_CD 320 : ¼¼Á¾¼¼¹«¼­
 merge into com_code cc
 using (select 'TAX_OFFICE_CD' code_type, '320' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
@@ -1886,13 +1886,13 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('TAX_OFFICE_CD', '320', 'ì„¸ì¢…ì„¸ë¬´ì„œ', 'ì„¸ì¢…', to_date('19000101', 'yyyymmdd'), null, 1840
+      ('TAX_OFFICE_CD', '320', '¼¼Á¾¼¼¹«¼­', '¼¼Á¾', to_date('19000101', 'yyyymmdd'), null, 1840
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
--- TAX_OFFICE_CD 401 : êµ°ì‚°ì„¸ë¬´ì„œ
+-- TAX_OFFICE_CD 401 : ±º»ê¼¼¹«¼­
 merge into com_code cc
 using (select 'TAX_OFFICE_CD' code_type, '401' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
@@ -1903,13 +1903,13 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('TAX_OFFICE_CD', '401', 'êµ°ì‚°ì„¸ë¬´ì„œ', 'êµ°ì‚°', to_date('19000101', 'yyyymmdd'), null, 1850
+      ('TAX_OFFICE_CD', '401', '±º»ê¼¼¹«¼­', '±º»ê', to_date('19000101', 'yyyymmdd'), null, 1850
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
--- TAX_OFFICE_CD 402 : ì „ì£¼ì„¸ë¬´ì„œ
+-- TAX_OFFICE_CD 402 : ÀüÁÖ¼¼¹«¼­
 merge into com_code cc
 using (select 'TAX_OFFICE_CD' code_type, '402' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
@@ -1920,13 +1920,13 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('TAX_OFFICE_CD', '402', 'ì „ì£¼ì„¸ë¬´ì„œ', 'ì „ì£¼', to_date('19000101', 'yyyymmdd'), null, 1860
+      ('TAX_OFFICE_CD', '402', 'ÀüÁÖ¼¼¹«¼­', 'ÀüÁÖ', to_date('19000101', 'yyyymmdd'), null, 1860
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
--- TAX_OFFICE_CD 403 : ìµì‚°ì„¸ë¬´ì„œ
+-- TAX_OFFICE_CD 403 : ÀÍ»ê¼¼¹«¼­
 merge into com_code cc
 using (select 'TAX_OFFICE_CD' code_type, '403' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
@@ -1937,13 +1937,13 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('TAX_OFFICE_CD', '403', 'ìµì‚°ì„¸ë¬´ì„œ', 'ìµì‚°', to_date('19000101', 'yyyymmdd'), null, 1870
+      ('TAX_OFFICE_CD', '403', 'ÀÍ»ê¼¼¹«¼­', 'ÀÍ»ê', to_date('19000101', 'yyyymmdd'), null, 1870
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
--- TAX_OFFICE_CD 404 : ì •ìì„¸ë¬´ì„œ
+-- TAX_OFFICE_CD 404 : Á¤À¾¼¼¹«¼­
 merge into com_code cc
 using (select 'TAX_OFFICE_CD' code_type, '404' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
@@ -1954,13 +1954,13 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('TAX_OFFICE_CD', '404', 'ì •ìì„¸ë¬´ì„œ', 'ì •ì', to_date('19000101', 'yyyymmdd'), null, 1880
+      ('TAX_OFFICE_CD', '404', 'Á¤À¾¼¼¹«¼­', 'Á¤À¾', to_date('19000101', 'yyyymmdd'), null, 1880
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
--- TAX_OFFICE_CD 407 : ë‚¨ì›ì„¸ë¬´ì„œ
+-- TAX_OFFICE_CD 407 : ³²¿ø¼¼¹«¼­
 merge into com_code cc
 using (select 'TAX_OFFICE_CD' code_type, '407' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
@@ -1971,13 +1971,13 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('TAX_OFFICE_CD', '407', 'ë‚¨ì›ì„¸ë¬´ì„œ', 'ë‚¨ì›', to_date('19000101', 'yyyymmdd'), null, 1890
+      ('TAX_OFFICE_CD', '407', '³²¿ø¼¼¹«¼­', '³²¿ø', to_date('19000101', 'yyyymmdd'), null, 1890
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
--- TAX_OFFICE_CD 408 : ê´‘ì£¼ì„¸ë¬´ì„œ
+-- TAX_OFFICE_CD 408 : ±¤ÁÖ¼¼¹«¼­
 merge into com_code cc
 using (select 'TAX_OFFICE_CD' code_type, '408' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
@@ -1988,13 +1988,13 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('TAX_OFFICE_CD', '408', 'ê´‘ì£¼ì„¸ë¬´ì„œ', 'ê´‘ì£¼', to_date('19000101', 'yyyymmdd'), null, 1900
+      ('TAX_OFFICE_CD', '408', '±¤ÁÖ¼¼¹«¼­', '±¤ÁÖ', to_date('19000101', 'yyyymmdd'), null, 1900
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
--- TAX_OFFICE_CD 409 : ë¶ê´‘ì£¼ì„¸ë¬´ì„œ
+-- TAX_OFFICE_CD 409 : ºÏ±¤ÁÖ¼¼¹«¼­
 merge into com_code cc
 using (select 'TAX_OFFICE_CD' code_type, '409' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
@@ -2005,13 +2005,13 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('TAX_OFFICE_CD', '409', 'ë¶ê´‘ì£¼ì„¸ë¬´ì„œ', 'ë¶ê´‘ì£¼', to_date('19000101', 'yyyymmdd'), null, 1910
+      ('TAX_OFFICE_CD', '409', 'ºÏ±¤ÁÖ¼¼¹«¼­', 'ºÏ±¤ÁÖ', to_date('19000101', 'yyyymmdd'), null, 1910
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
--- TAX_OFFICE_CD 410 : ì„œê´‘ì£¼ì„¸ë¬´ì„œ
+-- TAX_OFFICE_CD 410 : ¼­±¤ÁÖ¼¼¹«¼­
 merge into com_code cc
 using (select 'TAX_OFFICE_CD' code_type, '410' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
@@ -2022,13 +2022,13 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('TAX_OFFICE_CD', '410', 'ì„œê´‘ì£¼ì„¸ë¬´ì„œ', 'ì„œê´‘ì£¼', to_date('19000101', 'yyyymmdd'), null, 1920
+      ('TAX_OFFICE_CD', '410', '¼­±¤ÁÖ¼¼¹«¼­', '¼­±¤ÁÖ', to_date('19000101', 'yyyymmdd'), null, 1920
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
--- TAX_OFFICE_CD 411 : ëª©í¬ì„¸ë¬´ì„œ
+-- TAX_OFFICE_CD 411 : ¸ñÆ÷¼¼¹«¼­
 merge into com_code cc
 using (select 'TAX_OFFICE_CD' code_type, '411' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
@@ -2039,13 +2039,13 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('TAX_OFFICE_CD', '411', 'ëª©í¬ì„¸ë¬´ì„œ', 'ëª©í¬', to_date('19000101', 'yyyymmdd'), null, 1930
+      ('TAX_OFFICE_CD', '411', '¸ñÆ÷¼¼¹«¼­', '¸ñÆ÷', to_date('19000101', 'yyyymmdd'), null, 1930
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
--- TAX_OFFICE_CD 412 : ë‚˜ì£¼ì„¸ë¬´ì„œ
+-- TAX_OFFICE_CD 412 : ³ªÁÖ¼¼¹«¼­
 merge into com_code cc
 using (select 'TAX_OFFICE_CD' code_type, '412' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
@@ -2056,13 +2056,13 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('TAX_OFFICE_CD', '412', 'ë‚˜ì£¼ì„¸ë¬´ì„œ', 'ë‚˜ì£¼', to_date('19000101', 'yyyymmdd'), null, 1940
+      ('TAX_OFFICE_CD', '412', '³ªÁÖ¼¼¹«¼­', '³ªÁÖ', to_date('19000101', 'yyyymmdd'), null, 1940
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
--- TAX_OFFICE_CD 415 : í•´ë‚¨ì„¸ë¬´ì„œ
+-- TAX_OFFICE_CD 415 : ÇØ³²¼¼¹«¼­
 merge into com_code cc
 using (select 'TAX_OFFICE_CD' code_type, '415' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
@@ -2073,13 +2073,13 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('TAX_OFFICE_CD', '415', 'í•´ë‚¨ì„¸ë¬´ì„œ', 'í•´ë‚¨', to_date('19000101', 'yyyymmdd'), null, 1950
+      ('TAX_OFFICE_CD', '415', 'ÇØ³²¼¼¹«¼­', 'ÇØ³²', to_date('19000101', 'yyyymmdd'), null, 1950
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
--- TAX_OFFICE_CD 416 : ìˆœì²œì„¸ë¬´ì„œ
+-- TAX_OFFICE_CD 416 : ¼øÃµ¼¼¹«¼­
 merge into com_code cc
 using (select 'TAX_OFFICE_CD' code_type, '416' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
@@ -2090,13 +2090,13 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('TAX_OFFICE_CD', '416', 'ìˆœì²œì„¸ë¬´ì„œ', 'ìˆœì²œ', to_date('19000101', 'yyyymmdd'), null, 1960
+      ('TAX_OFFICE_CD', '416', '¼øÃµ¼¼¹«¼­', '¼øÃµ', to_date('19000101', 'yyyymmdd'), null, 1960
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
--- TAX_OFFICE_CD 417 : ì—¬ìˆ˜ì„¸ë¬´ì„œ
+-- TAX_OFFICE_CD 417 : ¿©¼ö¼¼¹«¼­
 merge into com_code cc
 using (select 'TAX_OFFICE_CD' code_type, '417' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
@@ -2107,13 +2107,13 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('TAX_OFFICE_CD', '417', 'ì—¬ìˆ˜ì„¸ë¬´ì„œ', 'ì—¬ìˆ˜', to_date('19000101', 'yyyymmdd'), null, 1970
+      ('TAX_OFFICE_CD', '417', '¿©¼ö¼¼¹«¼­', '¿©¼ö', to_date('19000101', 'yyyymmdd'), null, 1970
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
--- TAX_OFFICE_CD 418 : ë¶ì „ì£¼ì„¸ë¬´ì„œ
+-- TAX_OFFICE_CD 418 : ºÏÀüÁÖ¼¼¹«¼­
 merge into com_code cc
 using (select 'TAX_OFFICE_CD' code_type, '418' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
@@ -2124,13 +2124,13 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('TAX_OFFICE_CD', '418', 'ë¶ì „ì£¼ì„¸ë¬´ì„œ', 'ë¶ì „ì£¼', to_date('19000101', 'yyyymmdd'), null, 1980
+      ('TAX_OFFICE_CD', '418', 'ºÏÀüÁÖ¼¼¹«¼­', 'ºÏÀüÁÖ', to_date('19000101', 'yyyymmdd'), null, 1980
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
--- TAX_OFFICE_CD 419 : ê´‘ì‚°ì„¸ë¬´ì„œ
+-- TAX_OFFICE_CD 419 : ±¤»ê¼¼¹«¼­
 merge into com_code cc
 using (select 'TAX_OFFICE_CD' code_type, '419' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
@@ -2141,13 +2141,13 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('TAX_OFFICE_CD', '419', 'ê´‘ì‚°ì„¸ë¬´ì„œ', 'ê´‘ì‚°', to_date('19000101', 'yyyymmdd'), null, 1990
+      ('TAX_OFFICE_CD', '419', '±¤»ê¼¼¹«¼­', '±¤»ê', to_date('19000101', 'yyyymmdd'), null, 1990
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
--- TAX_OFFICE_CD 502 : ë™ëŒ€êµ¬ì„¸ë¬´ì„œ
+-- TAX_OFFICE_CD 502 : µ¿´ë±¸¼¼¹«¼­
 merge into com_code cc
 using (select 'TAX_OFFICE_CD' code_type, '502' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
@@ -2158,13 +2158,13 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('TAX_OFFICE_CD', '502', 'ë™ëŒ€êµ¬ì„¸ë¬´ì„œ', 'ë™ëŒ€êµ¬', to_date('19000101', 'yyyymmdd'), null, 2000
+      ('TAX_OFFICE_CD', '502', 'µ¿´ë±¸¼¼¹«¼­', 'µ¿´ë±¸', to_date('19000101', 'yyyymmdd'), null, 2000
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
--- TAX_OFFICE_CD 503 : ì„œëŒ€êµ¬ì„¸ë¬´ì„œ
+-- TAX_OFFICE_CD 503 : ¼­´ë±¸¼¼¹«¼­
 merge into com_code cc
 using (select 'TAX_OFFICE_CD' code_type, '503' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
@@ -2175,13 +2175,13 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('TAX_OFFICE_CD', '503', 'ì„œëŒ€êµ¬ì„¸ë¬´ì„œ', 'ì„œëŒ€êµ¬', to_date('19000101', 'yyyymmdd'), null, 2010
+      ('TAX_OFFICE_CD', '503', '¼­´ë±¸¼¼¹«¼­', '¼­´ë±¸', to_date('19000101', 'yyyymmdd'), null, 2010
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
--- TAX_OFFICE_CD 504 : ë¶ëŒ€êµ¬ì„¸ë¬´ì„œ
+-- TAX_OFFICE_CD 504 : ºÏ´ë±¸¼¼¹«¼­
 merge into com_code cc
 using (select 'TAX_OFFICE_CD' code_type, '504' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
@@ -2192,13 +2192,13 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('TAX_OFFICE_CD', '504', 'ë¶ëŒ€êµ¬ì„¸ë¬´ì„œ', 'ë¶ëŒ€êµ¬', to_date('19000101', 'yyyymmdd'), null, 2020
+      ('TAX_OFFICE_CD', '504', 'ºÏ´ë±¸¼¼¹«¼­', 'ºÏ´ë±¸', to_date('19000101', 'yyyymmdd'), null, 2020
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
--- TAX_OFFICE_CD 505 : ê²½ì£¼ì„¸ë¬´ì„œ
+-- TAX_OFFICE_CD 505 : °æÁÖ¼¼¹«¼­
 merge into com_code cc
 using (select 'TAX_OFFICE_CD' code_type, '505' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
@@ -2209,13 +2209,13 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('TAX_OFFICE_CD', '505', 'ê²½ì£¼ì„¸ë¬´ì„œ', 'ê²½ì£¼', to_date('19000101', 'yyyymmdd'), null, 2030
+      ('TAX_OFFICE_CD', '505', '°æÁÖ¼¼¹«¼­', '°æÁÖ', to_date('19000101', 'yyyymmdd'), null, 2030
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
--- TAX_OFFICE_CD 506 : í¬í•­ì„¸ë¬´ì„œ
+-- TAX_OFFICE_CD 506 : Æ÷Ç×¼¼¹«¼­
 merge into com_code cc
 using (select 'TAX_OFFICE_CD' code_type, '506' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
@@ -2226,13 +2226,13 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('TAX_OFFICE_CD', '506', 'í¬í•­ì„¸ë¬´ì„œ', 'í¬í•­', to_date('19000101', 'yyyymmdd'), null, 2040
+      ('TAX_OFFICE_CD', '506', 'Æ÷Ç×¼¼¹«¼­', 'Æ÷Ç×', to_date('19000101', 'yyyymmdd'), null, 2040
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
--- TAX_OFFICE_CD 507 : ì˜ë•ì„¸ë¬´ì„œ
+-- TAX_OFFICE_CD 507 : ¿µ´ö¼¼¹«¼­
 merge into com_code cc
 using (select 'TAX_OFFICE_CD' code_type, '507' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
@@ -2243,13 +2243,13 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('TAX_OFFICE_CD', '507', 'ì˜ë•ì„¸ë¬´ì„œ', 'ì˜ë•', to_date('19000101', 'yyyymmdd'), null, 2050
+      ('TAX_OFFICE_CD', '507', '¿µ´ö¼¼¹«¼­', '¿µ´ö', to_date('19000101', 'yyyymmdd'), null, 2050
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
--- TAX_OFFICE_CD 508 : ì•ˆë™ì„¸ë¬´ì„œ
+-- TAX_OFFICE_CD 508 : ¾Èµ¿¼¼¹«¼­
 merge into com_code cc
 using (select 'TAX_OFFICE_CD' code_type, '508' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
@@ -2260,13 +2260,13 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('TAX_OFFICE_CD', '508', 'ì•ˆë™ì„¸ë¬´ì„œ', 'ì•ˆë™', to_date('19000101', 'yyyymmdd'), null, 2060
+      ('TAX_OFFICE_CD', '508', '¾Èµ¿¼¼¹«¼­', '¾Èµ¿', to_date('19000101', 'yyyymmdd'), null, 2060
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
--- TAX_OFFICE_CD 510 : ê¹€ì²œì„¸ë¬´ì„œ
+-- TAX_OFFICE_CD 510 : ±èÃµ¼¼¹«¼­
 merge into com_code cc
 using (select 'TAX_OFFICE_CD' code_type, '510' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
@@ -2277,13 +2277,13 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('TAX_OFFICE_CD', '510', 'ê¹€ì²œì„¸ë¬´ì„œ', 'ê¹€ì²œ', to_date('19000101', 'yyyymmdd'), null, 2070
+      ('TAX_OFFICE_CD', '510', '±èÃµ¼¼¹«¼­', '±èÃµ', to_date('19000101', 'yyyymmdd'), null, 2070
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
--- TAX_OFFICE_CD 511 : ìƒì£¼ì„¸ë¬´ì„œ
+-- TAX_OFFICE_CD 511 : »óÁÖ¼¼¹«¼­
 merge into com_code cc
 using (select 'TAX_OFFICE_CD' code_type, '511' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
@@ -2294,13 +2294,13 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('TAX_OFFICE_CD', '511', 'ìƒì£¼ì„¸ë¬´ì„œ', 'ìƒì£¼', to_date('19000101', 'yyyymmdd'), null, 2080
+      ('TAX_OFFICE_CD', '511', '»óÁÖ¼¼¹«¼­', '»óÁÖ', to_date('19000101', 'yyyymmdd'), null, 2080
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
--- TAX_OFFICE_CD 512 : ì˜ì£¼ì„¸ë¬´ì„œ
+-- TAX_OFFICE_CD 512 : ¿µÁÖ¼¼¹«¼­
 merge into com_code cc
 using (select 'TAX_OFFICE_CD' code_type, '512' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
@@ -2311,13 +2311,13 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('TAX_OFFICE_CD', '512', 'ì˜ì£¼ì„¸ë¬´ì„œ', 'ì˜ì£¼', to_date('19000101', 'yyyymmdd'), null, 2090
+      ('TAX_OFFICE_CD', '512', '¿µÁÖ¼¼¹«¼­', '¿µÁÖ', to_date('19000101', 'yyyymmdd'), null, 2090
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
--- TAX_OFFICE_CD 513 : êµ¬ë¯¸ì„¸ë¬´ì„œ
+-- TAX_OFFICE_CD 513 : ±¸¹Ì¼¼¹«¼­
 merge into com_code cc
 using (select 'TAX_OFFICE_CD' code_type, '513' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
@@ -2328,13 +2328,13 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('TAX_OFFICE_CD', '513', 'êµ¬ë¯¸ì„¸ë¬´ì„œ', 'êµ¬ë¯¸', to_date('19000101', 'yyyymmdd'), null, 2100
+      ('TAX_OFFICE_CD', '513', '±¸¹Ì¼¼¹«¼­', '±¸¹Ì', to_date('19000101', 'yyyymmdd'), null, 2100
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
--- TAX_OFFICE_CD 514 : ë‚¨ëŒ€êµ¬ì„¸ë¬´ì„œ
+-- TAX_OFFICE_CD 514 : ³²´ë±¸¼¼¹«¼­
 merge into com_code cc
 using (select 'TAX_OFFICE_CD' code_type, '514' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
@@ -2345,13 +2345,13 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('TAX_OFFICE_CD', '514', 'ë‚¨ëŒ€êµ¬ì„¸ë¬´ì„œ', 'ë‚¨ëŒ€êµ¬', to_date('19000101', 'yyyymmdd'), null, 2110
+      ('TAX_OFFICE_CD', '514', '³²´ë±¸¼¼¹«¼­', '³²´ë±¸', to_date('19000101', 'yyyymmdd'), null, 2110
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
--- TAX_OFFICE_CD 515 : ê²½ì‚°ì„¸ë¬´ì„œ
+-- TAX_OFFICE_CD 515 : °æ»ê¼¼¹«¼­
 merge into com_code cc
 using (select 'TAX_OFFICE_CD' code_type, '515' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
@@ -2362,13 +2362,13 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('TAX_OFFICE_CD', '515', 'ê²½ì‚°ì„¸ë¬´ì„œ', 'ê²½ì‚°', to_date('19000101', 'yyyymmdd'), null, 2120
+      ('TAX_OFFICE_CD', '515', '°æ»ê¼¼¹«¼­', '°æ»ê', to_date('19000101', 'yyyymmdd'), null, 2120
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
--- TAX_OFFICE_CD 516 : ìˆ˜ì„±ì„¸ë¬´ì„œ
+-- TAX_OFFICE_CD 516 : ¼ö¼º¼¼¹«¼­
 merge into com_code cc
 using (select 'TAX_OFFICE_CD' code_type, '516' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
@@ -2379,13 +2379,13 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('TAX_OFFICE_CD', '516', 'ìˆ˜ì„±ì„¸ë¬´ì„œ', 'ìˆ˜ì„±', to_date('19000101', 'yyyymmdd'), null, 2130
+      ('TAX_OFFICE_CD', '516', '¼ö¼º¼¼¹«¼­', '¼ö¼º', to_date('19000101', 'yyyymmdd'), null, 2130
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
--- TAX_OFFICE_CD 602 : ì¤‘ë¶€ì‚°ì„¸ë¬´ì„œ
+-- TAX_OFFICE_CD 602 : ÁßºÎ»ê¼¼¹«¼­
 merge into com_code cc
 using (select 'TAX_OFFICE_CD' code_type, '602' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
@@ -2396,13 +2396,13 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('TAX_OFFICE_CD', '602', 'ì¤‘ë¶€ì‚°ì„¸ë¬´ì„œ', 'ì¤‘ë¶€ì‚°', to_date('19000101', 'yyyymmdd'), null, 2140
+      ('TAX_OFFICE_CD', '602', 'ÁßºÎ»ê¼¼¹«¼­', 'ÁßºÎ»ê', to_date('19000101', 'yyyymmdd'), null, 2140
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
--- TAX_OFFICE_CD 603 : ì„œë¶€ì‚°ì„¸ë¬´ì„œ
+-- TAX_OFFICE_CD 603 : ¼­ºÎ»ê¼¼¹«¼­
 merge into com_code cc
 using (select 'TAX_OFFICE_CD' code_type, '603' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
@@ -2413,13 +2413,13 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('TAX_OFFICE_CD', '603', 'ì„œë¶€ì‚°ì„¸ë¬´ì„œ', 'ì„œë¶€ì‚°', to_date('19000101', 'yyyymmdd'), null, 2150
+      ('TAX_OFFICE_CD', '603', '¼­ºÎ»ê¼¼¹«¼­', '¼­ºÎ»ê', to_date('19000101', 'yyyymmdd'), null, 2150
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
--- TAX_OFFICE_CD 605 : ë¶€ì‚°ì§„ì„¸ë¬´ì„œ
+-- TAX_OFFICE_CD 605 : ºÎ»êÁø¼¼¹«¼­
 merge into com_code cc
 using (select 'TAX_OFFICE_CD' code_type, '605' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
@@ -2430,13 +2430,13 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('TAX_OFFICE_CD', '605', 'ë¶€ì‚°ì§„ì„¸ë¬´ì„œ', 'ë¶€ì‚°ì§„', to_date('19000101', 'yyyymmdd'), null, 2160
+      ('TAX_OFFICE_CD', '605', 'ºÎ»êÁø¼¼¹«¼­', 'ºÎ»êÁø', to_date('19000101', 'yyyymmdd'), null, 2160
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
--- TAX_OFFICE_CD 606 : ë¶ë¶€ì‚°ì„¸ë¬´ì„œ
+-- TAX_OFFICE_CD 606 : ºÏºÎ»ê¼¼¹«¼­
 merge into com_code cc
 using (select 'TAX_OFFICE_CD' code_type, '606' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
@@ -2447,13 +2447,13 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('TAX_OFFICE_CD', '606', 'ë¶ë¶€ì‚°ì„¸ë¬´ì„œ', 'ë¶ë¶€ì‚°', to_date('19000101', 'yyyymmdd'), null, 2170
+      ('TAX_OFFICE_CD', '606', 'ºÏºÎ»ê¼¼¹«¼­', 'ºÏºÎ»ê', to_date('19000101', 'yyyymmdd'), null, 2170
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
--- TAX_OFFICE_CD 607 : ë™ë˜ì„¸ë¬´ì„œ
+-- TAX_OFFICE_CD 607 : µ¿·¡¼¼¹«¼­
 merge into com_code cc
 using (select 'TAX_OFFICE_CD' code_type, '607' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
@@ -2464,13 +2464,13 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('TAX_OFFICE_CD', '607', 'ë™ë˜ì„¸ë¬´ì„œ', 'ë™ë˜', to_date('19000101', 'yyyymmdd'), null, 2180
+      ('TAX_OFFICE_CD', '607', 'µ¿·¡¼¼¹«¼­', 'µ¿·¡', to_date('19000101', 'yyyymmdd'), null, 2180
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
--- TAX_OFFICE_CD 608 : ë§ˆì‚°ì„¸ë¬´ì„œ
+-- TAX_OFFICE_CD 608 : ¸¶»ê¼¼¹«¼­
 merge into com_code cc
 using (select 'TAX_OFFICE_CD' code_type, '608' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
@@ -2481,13 +2481,13 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('TAX_OFFICE_CD', '608', 'ë§ˆì‚°ì„¸ë¬´ì„œ', 'ë§ˆì‚°', to_date('19000101', 'yyyymmdd'), null, 2190
+      ('TAX_OFFICE_CD', '608', '¸¶»ê¼¼¹«¼­', '¸¶»ê', to_date('19000101', 'yyyymmdd'), null, 2190
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
--- TAX_OFFICE_CD 609 : ì°½ì›ì„¸ë¬´ì„œ
+-- TAX_OFFICE_CD 609 : Ã¢¿ø¼¼¹«¼­
 merge into com_code cc
 using (select 'TAX_OFFICE_CD' code_type, '609' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
@@ -2498,13 +2498,13 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('TAX_OFFICE_CD', '609', 'ì°½ì›ì„¸ë¬´ì„œ', 'ì°½ì›', to_date('19000101', 'yyyymmdd'), null, 2200
+      ('TAX_OFFICE_CD', '609', 'Ã¢¿ø¼¼¹«¼­', 'Ã¢¿ø', to_date('19000101', 'yyyymmdd'), null, 2200
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
--- TAX_OFFICE_CD 610 : ìš¸ì‚°ì„¸ë¬´ì„œ
+-- TAX_OFFICE_CD 610 : ¿ï»ê¼¼¹«¼­
 merge into com_code cc
 using (select 'TAX_OFFICE_CD' code_type, '610' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
@@ -2515,13 +2515,13 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('TAX_OFFICE_CD', '610', 'ìš¸ì‚°ì„¸ë¬´ì„œ', 'ìš¸ì‚°', to_date('19000101', 'yyyymmdd'), null, 2210
+      ('TAX_OFFICE_CD', '610', '¿ï»ê¼¼¹«¼­', '¿ï»ê', to_date('19000101', 'yyyymmdd'), null, 2210
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
--- TAX_OFFICE_CD 611 : ê±°ì°½ì„¸ë¬´ì„œ
+-- TAX_OFFICE_CD 611 : °ÅÃ¢¼¼¹«¼­
 merge into com_code cc
 using (select 'TAX_OFFICE_CD' code_type, '611' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
@@ -2532,13 +2532,13 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('TAX_OFFICE_CD', '611', 'ê±°ì°½ì„¸ë¬´ì„œ', 'ê±°ì°½', to_date('19000101', 'yyyymmdd'), null, 2220
+      ('TAX_OFFICE_CD', '611', '°ÅÃ¢¼¼¹«¼­', '°ÅÃ¢', to_date('19000101', 'yyyymmdd'), null, 2220
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
--- TAX_OFFICE_CD 612 : í†µì˜ì„¸ë¬´ì„œ
+-- TAX_OFFICE_CD 612 : Åë¿µ¼¼¹«¼­
 merge into com_code cc
 using (select 'TAX_OFFICE_CD' code_type, '612' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
@@ -2549,13 +2549,13 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('TAX_OFFICE_CD', '612', 'í†µì˜ì„¸ë¬´ì„œ', 'í†µì˜', to_date('19000101', 'yyyymmdd'), null, 2230
+      ('TAX_OFFICE_CD', '612', 'Åë¿µ¼¼¹«¼­', 'Åë¿µ', to_date('19000101', 'yyyymmdd'), null, 2230
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
--- TAX_OFFICE_CD 613 : ì§„ì£¼ì„¸ë¬´ì„œ
+-- TAX_OFFICE_CD 613 : ÁøÁÖ¼¼¹«¼­
 merge into com_code cc
 using (select 'TAX_OFFICE_CD' code_type, '613' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
@@ -2566,13 +2566,13 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('TAX_OFFICE_CD', '613', 'ì§„ì£¼ì„¸ë¬´ì„œ', 'ì§„ì£¼', to_date('19000101', 'yyyymmdd'), null, 2240
+      ('TAX_OFFICE_CD', '613', 'ÁøÁÖ¼¼¹«¼­', 'ÁøÁÖ', to_date('19000101', 'yyyymmdd'), null, 2240
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
--- TAX_OFFICE_CD 615 : ê¹€í•´ì„¸ë¬´ì„œ
+-- TAX_OFFICE_CD 615 : ±èÇØ¼¼¹«¼­
 merge into com_code cc
 using (select 'TAX_OFFICE_CD' code_type, '615' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
@@ -2583,13 +2583,13 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('TAX_OFFICE_CD', '615', 'ê¹€í•´ì„¸ë¬´ì„œ', 'ê¹€í•´', to_date('19000101', 'yyyymmdd'), null, 2250
+      ('TAX_OFFICE_CD', '615', '±èÇØ¼¼¹«¼­', '±èÇØ', to_date('19000101', 'yyyymmdd'), null, 2250
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
--- TAX_OFFICE_CD 616 : ì œì£¼ì„¸ë¬´ì„œ
+-- TAX_OFFICE_CD 616 : Á¦ÁÖ¼¼¹«¼­
 merge into com_code cc
 using (select 'TAX_OFFICE_CD' code_type, '616' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
@@ -2600,13 +2600,13 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('TAX_OFFICE_CD', '616', 'ì œì£¼ì„¸ë¬´ì„œ', 'ì œì£¼', to_date('19000101', 'yyyymmdd'), null, 2260
+      ('TAX_OFFICE_CD', '616', 'Á¦ÁÖ¼¼¹«¼­', 'Á¦ÁÖ', to_date('19000101', 'yyyymmdd'), null, 2260
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
--- TAX_OFFICE_CD 617 : ìˆ˜ì˜ì„¸ë¬´ì„œ
+-- TAX_OFFICE_CD 617 : ¼ö¿µ¼¼¹«¼­
 merge into com_code cc
 using (select 'TAX_OFFICE_CD' code_type, '617' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
@@ -2617,13 +2617,13 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('TAX_OFFICE_CD', '617', 'ìˆ˜ì˜ì„¸ë¬´ì„œ', 'ìˆ˜ì˜', to_date('19000101', 'yyyymmdd'), null, 2270
+      ('TAX_OFFICE_CD', '617', '¼ö¿µ¼¼¹«¼­', '¼ö¿µ', to_date('19000101', 'yyyymmdd'), null, 2270
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
--- TAX_OFFICE_CD 620 : ë™ìš¸ì‚°ì„¸ë¬´ì„œ
+-- TAX_OFFICE_CD 620 : µ¿¿ï»ê¼¼¹«¼­
 merge into com_code cc
 using (select 'TAX_OFFICE_CD' code_type, '620' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
@@ -2634,13 +2634,13 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('TAX_OFFICE_CD', '620', 'ë™ìš¸ì‚°ì„¸ë¬´ì„œ', 'ë™ìš¸ì‚°', to_date('19000101', 'yyyymmdd'), null, 2280
+      ('TAX_OFFICE_CD', '620', 'µ¿¿ï»ê¼¼¹«¼­', 'µ¿¿ï»ê', to_date('19000101', 'yyyymmdd'), null, 2280
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
--- TAX_OFFICE_CD 621 : ê¸ˆì •ì„¸ë¬´ì„œ
+-- TAX_OFFICE_CD 621 : ±İÁ¤¼¼¹«¼­
 merge into com_code cc
 using (select 'TAX_OFFICE_CD' code_type, '621' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
@@ -2651,13 +2651,13 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('TAX_OFFICE_CD', '621', 'ê¸ˆì •ì„¸ë¬´ì„œ', 'ê¸ˆì •', to_date('19000101', 'yyyymmdd'), null, 2290
+      ('TAX_OFFICE_CD', '621', '±İÁ¤¼¼¹«¼­', '±İÁ¤', to_date('19000101', 'yyyymmdd'), null, 2290
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
--- TAX_OFFICE_CD 623 : í•´ìš´ëŒ€ì„¸ë¬´ì„œ
+-- TAX_OFFICE_CD 623 : ÇØ¿î´ë¼¼¹«¼­
 merge into com_code cc
 using (select 'TAX_OFFICE_CD' code_type, '623' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
@@ -2668,13 +2668,13 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('TAX_OFFICE_CD', '623', 'í•´ìš´ëŒ€ì„¸ë¬´ì„œ', 'í•´ìš´ëŒ€', to_date('19000101', 'yyyymmdd'), null, 2300
+      ('TAX_OFFICE_CD', '623', 'ÇØ¿î´ë¼¼¹«¼­', 'ÇØ¿î´ë', to_date('19000101', 'yyyymmdd'), null, 2300
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
--- TAX_OFFICE_CD 624 : ì–‘ì‚°ì„¸ë¬´ì„œ
+-- TAX_OFFICE_CD 624 : ¾ç»ê¼¼¹«¼­
 merge into com_code cc
 using (select 'TAX_OFFICE_CD' code_type, '624' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
@@ -2685,13 +2685,13 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('TAX_OFFICE_CD', '624', 'ì–‘ì‚°ì„¸ë¬´ì„œ', 'ì–‘ì‚°', to_date('19000101', 'yyyymmdd'), null, 2310
+      ('TAX_OFFICE_CD', '624', '¾ç»ê¼¼¹«¼­', '¾ç»ê', to_date('19000101', 'yyyymmdd'), null, 2310
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
--- TAX_OFFICE_CD 625 : ë¶€ì‚°ê°•ì„œì„¸ë¬´ì„œ
+-- TAX_OFFICE_CD 625 : ºÎ»ê°­¼­¼¼¹«¼­
 merge into com_code cc
 using (select 'TAX_OFFICE_CD' code_type, '625' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
@@ -2702,15 +2702,15 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('TAX_OFFICE_CD', '625', 'ë¶€ì‚°ê°•ì„œì„¸ë¬´ì„œ', 'ë¶€ì‚°ê°•ì„œ', to_date('19000101', 'yyyymmdd'), null, 2320
+      ('TAX_OFFICE_CD', '625', 'ºÎ»ê°­¼­¼¼¹«¼­', 'ºÎ»ê°­¼­', to_date('19000101', 'yyyymmdd'), null, 2320
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
 
--- [ì½”ë“œ] REGION_CD
--- REGION_CD 01 : ì„œìš¸íŠ¹ë³„ì‹œ
+-- [ÄÚµå] REGION_CD
+-- REGION_CD 01 : ¼­¿ïÆ¯º°½Ã
 merge into com_code cc
 using (select 'REGION_CD' code_type, '01' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
@@ -2721,13 +2721,13 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('REGION_CD', '01', 'ì„œìš¸íŠ¹ë³„ì‹œ', 'ì„œìš¸', to_date('19000101', 'yyyymmdd'), null, 1000
+      ('REGION_CD', '01', '¼­¿ïÆ¯º°½Ã', '¼­¿ï', to_date('19000101', 'yyyymmdd'), null, 1000
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
--- REGION_CD 02 : ë¶€ì‚°ê´‘ì—­ì‹œ
+-- REGION_CD 02 : ºÎ»ê±¤¿ª½Ã
 merge into com_code cc
 using (select 'REGION_CD' code_type, '02' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
@@ -2738,13 +2738,13 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('REGION_CD', '02', 'ë¶€ì‚°ê´‘ì—­ì‹œ', 'ë¶€ì‚°', to_date('19000101', 'yyyymmdd'), null, 1010
+      ('REGION_CD', '02', 'ºÎ»ê±¤¿ª½Ã', 'ºÎ»ê', to_date('19000101', 'yyyymmdd'), null, 1010
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
--- REGION_CD 03 : ëŒ€êµ¬ê´‘ì—­ì‹œ
+-- REGION_CD 03 : ´ë±¸±¤¿ª½Ã
 merge into com_code cc
 using (select 'REGION_CD' code_type, '03' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
@@ -2755,13 +2755,13 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('REGION_CD', '03', 'ëŒ€êµ¬ê´‘ì—­ì‹œ', 'ëŒ€êµ¬', to_date('19000101', 'yyyymmdd'), null, 1020
+      ('REGION_CD', '03', '´ë±¸±¤¿ª½Ã', '´ë±¸', to_date('19000101', 'yyyymmdd'), null, 1020
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
--- REGION_CD 04 : ì¸ì²œê´‘ì—­ì‹œ
+-- REGION_CD 04 : ÀÎÃµ±¤¿ª½Ã
 merge into com_code cc
 using (select 'REGION_CD' code_type, '04' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
@@ -2772,13 +2772,13 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('REGION_CD', '04', 'ì¸ì²œê´‘ì—­ì‹œ', 'ì¸ì²œ', to_date('19000101', 'yyyymmdd'), null, 1030
+      ('REGION_CD', '04', 'ÀÎÃµ±¤¿ª½Ã', 'ÀÎÃµ', to_date('19000101', 'yyyymmdd'), null, 1030
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
--- REGION_CD 05 : ì „ë‚¨ê´‘ì£¼í†µí•©íŠ¹ë³„ì‹œ
+-- REGION_CD 05 : Àü³²±¤ÁÖÅëÇÕÆ¯º°½Ã
 merge into com_code cc
 using (select 'REGION_CD' code_type, '05' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
@@ -2789,13 +2789,13 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('REGION_CD', '05', 'ì „ë‚¨ê´‘ì£¼í†µí•©íŠ¹ë³„ì‹œ', 'ì „ë‚¨ê´‘ì£¼', to_date('19000101', 'yyyymmdd'), null, 1040
+      ('REGION_CD', '05', 'Àü³²±¤ÁÖÅëÇÕÆ¯º°½Ã', 'Àü³²±¤ÁÖ', to_date('19000101', 'yyyymmdd'), null, 1040
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
--- REGION_CD 06 : ëŒ€ì „ê´‘ì—­ì‹œ
+-- REGION_CD 06 : ´ëÀü±¤¿ª½Ã
 merge into com_code cc
 using (select 'REGION_CD' code_type, '06' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
@@ -2806,13 +2806,13 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('REGION_CD', '06', 'ëŒ€ì „ê´‘ì—­ì‹œ', 'ëŒ€ì „', to_date('19000101', 'yyyymmdd'), null, 1050
+      ('REGION_CD', '06', '´ëÀü±¤¿ª½Ã', '´ëÀü', to_date('19000101', 'yyyymmdd'), null, 1050
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
--- REGION_CD 07 : ìš¸ì‚°ê´‘ì—­ì‹œ
+-- REGION_CD 07 : ¿ï»ê±¤¿ª½Ã
 merge into com_code cc
 using (select 'REGION_CD' code_type, '07' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
@@ -2823,13 +2823,13 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('REGION_CD', '07', 'ìš¸ì‚°ê´‘ì—­ì‹œ', 'ìš¸ì‚°', to_date('19000101', 'yyyymmdd'), null, 1060
+      ('REGION_CD', '07', '¿ï»ê±¤¿ª½Ã', '¿ï»ê', to_date('19000101', 'yyyymmdd'), null, 1060
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
--- REGION_CD 08 : ì„¸ì¢…íŠ¹ë³„ìì¹˜ì‹œ
+-- REGION_CD 08 : ¼¼Á¾Æ¯º°ÀÚÄ¡½Ã
 merge into com_code cc
 using (select 'REGION_CD' code_type, '08' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
@@ -2840,13 +2840,13 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('REGION_CD', '08', 'ì„¸ì¢…íŠ¹ë³„ìì¹˜ì‹œ', 'ì„¸ì¢…', to_date('19000101', 'yyyymmdd'), null, 1070
+      ('REGION_CD', '08', '¼¼Á¾Æ¯º°ÀÚÄ¡½Ã', '¼¼Á¾', to_date('19000101', 'yyyymmdd'), null, 1070
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
--- REGION_CD 09 : ê²½ê¸°ë„
+-- REGION_CD 09 : °æ±âµµ
 merge into com_code cc
 using (select 'REGION_CD' code_type, '09' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
@@ -2857,13 +2857,13 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('REGION_CD', '09', 'ê²½ê¸°ë„', 'ê²½ê¸°', to_date('19000101', 'yyyymmdd'), null, 1080
+      ('REGION_CD', '09', '°æ±âµµ', '°æ±â', to_date('19000101', 'yyyymmdd'), null, 1080
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
--- REGION_CD 10 : ê°•ì›íŠ¹ë³„ìì¹˜ë„
+-- REGION_CD 10 : °­¿øÆ¯º°ÀÚÄ¡µµ
 merge into com_code cc
 using (select 'REGION_CD' code_type, '10' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
@@ -2874,13 +2874,13 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('REGION_CD', '10', 'ê°•ì›íŠ¹ë³„ìì¹˜ë„', 'ê°•ì›', to_date('19000101', 'yyyymmdd'), null, 1090
+      ('REGION_CD', '10', '°­¿øÆ¯º°ÀÚÄ¡µµ', '°­¿ø', to_date('19000101', 'yyyymmdd'), null, 1090
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
--- REGION_CD 11 : ì¶©ì²­ë¶ë„
+-- REGION_CD 11 : ÃæÃ»ºÏµµ
 merge into com_code cc
 using (select 'REGION_CD' code_type, '11' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
@@ -2891,13 +2891,13 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('REGION_CD', '11', 'ì¶©ì²­ë¶ë„', 'ì¶©ë¶', to_date('19000101', 'yyyymmdd'), null, 1100
+      ('REGION_CD', '11', 'ÃæÃ»ºÏµµ', 'ÃæºÏ', to_date('19000101', 'yyyymmdd'), null, 1100
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
--- REGION_CD 12 : ì¶©ì²­ë‚¨ë„
+-- REGION_CD 12 : ÃæÃ»³²µµ
 merge into com_code cc
 using (select 'REGION_CD' code_type, '12' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
@@ -2908,13 +2908,13 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('REGION_CD', '12', 'ì¶©ì²­ë‚¨ë„', 'ì¶©ë‚¨', to_date('19000101', 'yyyymmdd'), null, 1110
+      ('REGION_CD', '12', 'ÃæÃ»³²µµ', 'Ãæ³²', to_date('19000101', 'yyyymmdd'), null, 1110
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
--- REGION_CD 13 : ì „ë¶íŠ¹ë³„ìì¹˜ë„
+-- REGION_CD 13 : ÀüºÏÆ¯º°ÀÚÄ¡µµ
 merge into com_code cc
 using (select 'REGION_CD' code_type, '13' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
@@ -2925,13 +2925,13 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('REGION_CD', '13', 'ì „ë¶íŠ¹ë³„ìì¹˜ë„', 'ì „ë¶', to_date('19000101', 'yyyymmdd'), null, 1120
+      ('REGION_CD', '13', 'ÀüºÏÆ¯º°ÀÚÄ¡µµ', 'ÀüºÏ', to_date('19000101', 'yyyymmdd'), null, 1120
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
--- REGION_CD 14 : ê²½ìƒë¶ë„
+-- REGION_CD 14 : °æ»óºÏµµ
 merge into com_code cc
 using (select 'REGION_CD' code_type, '14' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
@@ -2942,13 +2942,13 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('REGION_CD', '14', 'ê²½ìƒë¶ë„', 'ê²½ë¶', to_date('19000101', 'yyyymmdd'), null, 1130
+      ('REGION_CD', '14', '°æ»óºÏµµ', '°æºÏ', to_date('19000101', 'yyyymmdd'), null, 1130
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
--- REGION_CD 15 : ê²½ìƒë‚¨ë„
+-- REGION_CD 15 : °æ»ó³²µµ
 merge into com_code cc
 using (select 'REGION_CD' code_type, '15' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
@@ -2959,13 +2959,13 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('REGION_CD', '15', 'ê²½ìƒë‚¨ë„', 'ê²½ë‚¨', to_date('19000101', 'yyyymmdd'), null, 1140
+      ('REGION_CD', '15', '°æ»ó³²µµ', '°æ³²', to_date('19000101', 'yyyymmdd'), null, 1140
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
--- REGION_CD 16 : ì œì£¼íŠ¹ë³„ìì¹˜ë„
+-- REGION_CD 16 : Á¦ÁÖÆ¯º°ÀÚÄ¡µµ
 merge into com_code cc
 using (select 'REGION_CD' code_type, '16' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
@@ -2976,7 +2976,7 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('REGION_CD', '16', 'ì œì£¼íŠ¹ë³„ìì¹˜ë„', 'ì œì£¼', to_date('19000101', 'yyyymmdd'), null, 1150
+      ('REGION_CD', '16', 'Á¦ÁÖÆ¯º°ÀÚÄ¡µµ', 'Á¦ÁÖ', to_date('19000101', 'yyyymmdd'), null, 1150
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, null, null, null, null
@@ -2987,43 +2987,43 @@ commit;
 
 
 -- ------------------------------------------------------------------------------------------------
--- [ì¶”ê°€] 2026.12.08 ìš”ì²­ê´€ë¦¬ ì½”ë“œ (í™”ë©´ìˆ˜ì •ìš”ì²­ COM13010M Â· í™ˆ í™”ë©´ìˆ˜ì •ì‚¬í•­ìš”ì²­ ì¹´ë“œ, ì´ ë¶€ë¶„ë§Œ ì‹¤í–‰í•´ë„ ë¨)
---   REQ_TYPE_CD     : ìš”ì²­ìœ í˜• (SCR í™”ë©´ìˆ˜ì •, ì´í›„ ë‹¤ë¥¸ ìš”ì²­ ìœ í˜• ì¶”ê°€)
---   REQ_STATUS_CD   : ìš”ì²­ìƒíƒœ (1 ì ‘ìˆ˜ Â· 2 ì²˜ë¦¬ì¤‘ Â· 3 ì™„ë£Œ Â· 4 ë°˜ë ¤, í™ˆ ì¹´ë“œ ìƒ‰ besHomeSt1 ~ 4 ì™€ ê°™ì€ ë²ˆí˜¸)
---   REQ_PRIORITY_CD : ìš°ì„ ìˆœìœ„ (H ë†’ìŒ Â· M ë³´í†µ Â· L ë‚®ìŒ)
+-- [Ãß°¡] 2026.12.08 ¿äÃ»°ü¸® ÄÚµå (È­¸é¼öÁ¤¿äÃ» COM13010M ¡¤ È¨ È­¸é¼öÁ¤»çÇ×¿äÃ» Ä«µå, ÀÌ ºÎºĞ¸¸ ½ÇÇàÇØµµ µÊ)
+--   REQ_TYPE_CD     : ¿äÃ»À¯Çü (SCR È­¸é¼öÁ¤, ÀÌÈÄ ´Ù¸¥ ¿äÃ» À¯Çü Ãß°¡)
+--   REQ_STATUS_CD   : ¿äÃ»»óÅÂ (1 Á¢¼ö ¡¤ 2 Ã³¸®Áß ¡¤ 3 ¿Ï·á ¡¤ 4 ¹İ·Á, È¨ Ä«µå »ö besHomeSt1 ~ 4 ¿Í °°Àº ¹øÈ£)
+--   REQ_PRIORITY_CD : ¿ì¼±¼øÀ§ (H ³ôÀ½ ¡¤ M º¸Åë ¡¤ L ³·À½)
 -- ------------------------------------------------------------------------------------------------
 
--- [ì½”ë“œìœ í˜•]
--- REQ_TYPE_CD : ìš”ì²­ìœ í˜•ì½”ë“œ
+-- [ÄÚµåÀ¯Çü]
+-- REQ_TYPE_CD : ¿äÃ»À¯ÇüÄÚµå
 merge into com_code_type cct
 using (select 'REQ_TYPE_CD' code_type from dual) src
    on (cct.code_type = src.code_type)
 when not matched then insert
       (code_type, code_type_nm, code_type_nm_s, start_date, end_date, create_type_cd, remark, create_date, create_by, update_date, update_by)
 values
-      ('REQ_TYPE_CD', 'ìš”ì²­ìœ í˜•ì½”ë“œ', 'ìš”ì²­ìœ í˜•', to_date('19000101', 'yyyymmdd'), null, 'S', null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+      ('REQ_TYPE_CD', '¿äÃ»À¯ÇüÄÚµå', '¿äÃ»À¯Çü', to_date('19000101', 'yyyymmdd'), null, 'S', null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
--- REQ_STATUS_CD : ìš”ì²­ìƒíƒœì½”ë“œ
+-- REQ_STATUS_CD : ¿äÃ»»óÅÂÄÚµå
 merge into com_code_type cct
 using (select 'REQ_STATUS_CD' code_type from dual) src
    on (cct.code_type = src.code_type)
 when not matched then insert
       (code_type, code_type_nm, code_type_nm_s, start_date, end_date, create_type_cd, remark, create_date, create_by, update_date, update_by)
 values
-      ('REQ_STATUS_CD', 'ìš”ì²­ìƒíƒœì½”ë“œ', 'ìš”ì²­ìƒíƒœ', to_date('19000101', 'yyyymmdd'), null, 'S', null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+      ('REQ_STATUS_CD', '¿äÃ»»óÅÂÄÚµå', '¿äÃ»»óÅÂ', to_date('19000101', 'yyyymmdd'), null, 'S', null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
--- REQ_PRIORITY_CD : ìš”ì²­ìš°ì„ ìˆœìœ„ì½”ë“œ
+-- REQ_PRIORITY_CD : ¿äÃ»¿ì¼±¼øÀ§ÄÚµå
 merge into com_code_type cct
 using (select 'REQ_PRIORITY_CD' code_type from dual) src
    on (cct.code_type = src.code_type)
 when not matched then insert
       (code_type, code_type_nm, code_type_nm_s, start_date, end_date, create_type_cd, remark, create_date, create_by, update_date, update_by)
 values
-      ('REQ_PRIORITY_CD', 'ìš”ì²­ìš°ì„ ìˆœìœ„ì½”ë“œ', 'ìš°ì„ ìˆœìœ„', to_date('19000101', 'yyyymmdd'), null, 'S', null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+      ('REQ_PRIORITY_CD', '¿äÃ»¿ì¼±¼øÀ§ÄÚµå', '¿ì¼±¼øÀ§', to_date('19000101', 'yyyymmdd'), null, 'S', null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
 
--- [ì½”ë“œ] REQ_TYPE_CD
--- REQ_TYPE_CD SCR : í™”ë©´ìˆ˜ì •
+-- [ÄÚµå] REQ_TYPE_CD
+-- REQ_TYPE_CD SCR : È­¸é¼öÁ¤
 merge into com_code cc
 using (select 'REQ_TYPE_CD' code_type, 'SCR' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
@@ -3034,15 +3034,15 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('REQ_TYPE_CD', 'SCR', 'í™”ë©´ìˆ˜ì •', 'í™”ë©´ìˆ˜ì •', to_date('19000101', 'yyyymmdd'), null, 1000
+      ('REQ_TYPE_CD', 'SCR', 'È­¸é¼öÁ¤', 'È­¸é¼öÁ¤', to_date('19000101', 'yyyymmdd'), null, 1000
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
 
--- [ì½”ë“œ] REQ_STATUS_CD
--- REQ_STATUS_CD 1 : ì ‘ìˆ˜
+-- [ÄÚµå] REQ_STATUS_CD
+-- REQ_STATUS_CD 1 : Á¢¼ö
 merge into com_code cc
 using (select 'REQ_STATUS_CD' code_type, '1' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
@@ -3053,13 +3053,13 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('REQ_STATUS_CD', '1', 'ì ‘ìˆ˜', 'ì ‘ìˆ˜', to_date('19000101', 'yyyymmdd'), null, 1000
+      ('REQ_STATUS_CD', '1', 'Á¢¼ö', 'Á¢¼ö', to_date('19000101', 'yyyymmdd'), null, 1000
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
--- REQ_STATUS_CD 2 : ì²˜ë¦¬ì¤‘
+-- REQ_STATUS_CD 2 : Ã³¸®Áß
 merge into com_code cc
 using (select 'REQ_STATUS_CD' code_type, '2' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
@@ -3070,13 +3070,13 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('REQ_STATUS_CD', '2', 'ì²˜ë¦¬ì¤‘', 'ì²˜ë¦¬ì¤‘', to_date('19000101', 'yyyymmdd'), null, 1010
+      ('REQ_STATUS_CD', '2', 'Ã³¸®Áß', 'Ã³¸®Áß', to_date('19000101', 'yyyymmdd'), null, 1010
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
--- REQ_STATUS_CD 3 : ì™„ë£Œ
+-- REQ_STATUS_CD 3 : ¿Ï·á
 merge into com_code cc
 using (select 'REQ_STATUS_CD' code_type, '3' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
@@ -3087,13 +3087,13 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('REQ_STATUS_CD', '3', 'ì™„ë£Œ', 'ì™„ë£Œ', to_date('19000101', 'yyyymmdd'), null, 1020
+      ('REQ_STATUS_CD', '3', '¿Ï·á', '¿Ï·á', to_date('19000101', 'yyyymmdd'), null, 1020
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
--- REQ_STATUS_CD 4 : ë°˜ë ¤
+-- REQ_STATUS_CD 4 : ¹İ·Á
 merge into com_code cc
 using (select 'REQ_STATUS_CD' code_type, '4' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
@@ -3104,15 +3104,15 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('REQ_STATUS_CD', '4', 'ë°˜ë ¤', 'ë°˜ë ¤', to_date('19000101', 'yyyymmdd'), null, 1030
+      ('REQ_STATUS_CD', '4', '¹İ·Á', '¹İ·Á', to_date('19000101', 'yyyymmdd'), null, 1030
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
 
--- [ì½”ë“œ] REQ_PRIORITY_CD
--- REQ_PRIORITY_CD H : ë†’ìŒ
+-- [ÄÚµå] REQ_PRIORITY_CD
+-- REQ_PRIORITY_CD H : ³ôÀ½
 merge into com_code cc
 using (select 'REQ_PRIORITY_CD' code_type, 'H' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
@@ -3123,13 +3123,13 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('REQ_PRIORITY_CD', 'H', 'ë†’ìŒ', 'ë†’ìŒ', to_date('19000101', 'yyyymmdd'), null, 1000
+      ('REQ_PRIORITY_CD', 'H', '³ôÀ½', '³ôÀ½', to_date('19000101', 'yyyymmdd'), null, 1000
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
--- REQ_PRIORITY_CD M : ë³´í†µ
+-- REQ_PRIORITY_CD M : º¸Åë
 merge into com_code cc
 using (select 'REQ_PRIORITY_CD' code_type, 'M' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
@@ -3140,13 +3140,13 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('REQ_PRIORITY_CD', 'M', 'ë³´í†µ', 'ë³´í†µ', to_date('19000101', 'yyyymmdd'), null, 1010
+      ('REQ_PRIORITY_CD', 'M', 'º¸Åë', 'º¸Åë', to_date('19000101', 'yyyymmdd'), null, 1010
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
--- REQ_PRIORITY_CD L : ë‚®ìŒ
+-- REQ_PRIORITY_CD L : ³·À½
 merge into com_code cc
 using (select 'REQ_PRIORITY_CD' code_type, 'L' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
@@ -3157,60 +3157,60 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('REQ_PRIORITY_CD', 'L', 'ë‚®ìŒ', 'ë‚®ìŒ', to_date('19000101', 'yyyymmdd'), null, 1020
+      ('REQ_PRIORITY_CD', 'L', '³·À½', '³·À½', to_date('19000101', 'yyyymmdd'), null, 1020
 
 -- ------------------------------------------------------------------------------------------------
--- [ì¶”ê°€] 2026.12.08 ë°°ì¹˜ ì½”ë“œìœ í˜• Â· ì½”ë“œ 5ì¢… (ë°°ì¹˜ì„¤ì • SYS13010M Â· ë°°ì¹˜ì´ë ¥ì¡°íšŒ SYS13020M, ì´ ë¶€ë¶„ë§Œ ì‹¤í–‰í•´ë„ ë¨)
---   ê¸°ì¡´ REPEAT_TYPE_CD(ë°˜ë³µì£¼ê¸°)ëŠ” "í•œ ë²ˆë§Œ" ì´ ì—†ê³  ê°’ì´ ë‹¬ë¼ ë°°ì¹˜ ì „ìš© BATCH_SCHEDULE_CD ë¥¼ ë”°ë¡œ ë‘ 
+-- [Ãß°¡] 2026.12.08 ¹èÄ¡ ÄÚµåÀ¯Çü ¡¤ ÄÚµå 5Á¾ (¹èÄ¡¼³Á¤ SYS13010M ¡¤ ¹èÄ¡ÀÌ·ÂÁ¶È¸ SYS13020M, ÀÌ ºÎºĞ¸¸ ½ÇÇàÇØµµ µÊ)
+--   ±âÁ¸ REPEAT_TYPE_CD(¹İº¹ÁÖ±â)´Â "ÇÑ ¹ø¸¸" ÀÌ ¾ø°í °ªÀÌ ´Ş¶ó ¹èÄ¡ Àü¿ë BATCH_SCHEDULE_CD ¸¦ µû·Î µÒ
 -- ------------------------------------------------------------------------------------------------
--- BATCH_TYPE_CD : ë°°ì¹˜ì‹¤í–‰ìœ í˜•ì½”ë“œ
+-- BATCH_TYPE_CD : ¹èÄ¡½ÇÇàÀ¯ÇüÄÚµå
 merge into com_code_type cct
 using (select 'BATCH_TYPE_CD' code_type from dual) src
    on (cct.code_type = src.code_type)
 when not matched then insert
       (code_type, code_type_nm, code_type_nm_s, start_date, end_date, create_type_cd, remark, create_date, create_by, update_date, update_by)
 values
-      ('BATCH_TYPE_CD', 'ë°°ì¹˜ì‹¤í–‰ìœ í˜•ì½”ë“œ', 'ë°°ì¹˜ì‹¤í–‰ìœ í˜•', to_date('19000101', 'yyyymmdd'), null, 'S', null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+      ('BATCH_TYPE_CD', '¹èÄ¡½ÇÇàÀ¯ÇüÄÚµå', '¹èÄ¡½ÇÇàÀ¯Çü', to_date('19000101', 'yyyymmdd'), null, 'S', null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
--- BATCH_SCHEDULE_CD : ë°°ì¹˜ì£¼ê¸°ì½”ë“œ
+-- BATCH_SCHEDULE_CD : ¹èÄ¡ÁÖ±âÄÚµå
 merge into com_code_type cct
 using (select 'BATCH_SCHEDULE_CD' code_type from dual) src
    on (cct.code_type = src.code_type)
 when not matched then insert
       (code_type, code_type_nm, code_type_nm_s, start_date, end_date, create_type_cd, remark, create_date, create_by, update_date, update_by)
 values
-      ('BATCH_SCHEDULE_CD', 'ë°°ì¹˜ì£¼ê¸°ì½”ë“œ', 'ë°°ì¹˜ì£¼ê¸°', to_date('19000101', 'yyyymmdd'), null, 'S', null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+      ('BATCH_SCHEDULE_CD', '¹èÄ¡ÁÖ±âÄÚµå', '¹èÄ¡ÁÖ±â', to_date('19000101', 'yyyymmdd'), null, 'S', null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
--- BATCH_STATUS_CD : ë°°ì¹˜ì‹¤í–‰ìƒíƒœì½”ë“œ
+-- BATCH_STATUS_CD : ¹èÄ¡½ÇÇà»óÅÂÄÚµå
 merge into com_code_type cct
 using (select 'BATCH_STATUS_CD' code_type from dual) src
    on (cct.code_type = src.code_type)
 when not matched then insert
       (code_type, code_type_nm, code_type_nm_s, start_date, end_date, create_type_cd, remark, create_date, create_by, update_date, update_by)
 values
-      ('BATCH_STATUS_CD', 'ë°°ì¹˜ì‹¤í–‰ìƒíƒœì½”ë“œ', 'ë°°ì¹˜ìƒíƒœ', to_date('19000101', 'yyyymmdd'), null, 'S', null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+      ('BATCH_STATUS_CD', '¹èÄ¡½ÇÇà»óÅÂÄÚµå', '¹èÄ¡»óÅÂ', to_date('19000101', 'yyyymmdd'), null, 'S', null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
--- BATCH_RUN_TYPE_CD : ë°°ì¹˜ì‹¤í–‰êµ¬ë¶„ì½”ë“œ
+-- BATCH_RUN_TYPE_CD : ¹èÄ¡½ÇÇà±¸ºĞÄÚµå
 merge into com_code_type cct
 using (select 'BATCH_RUN_TYPE_CD' code_type from dual) src
    on (cct.code_type = src.code_type)
 when not matched then insert
       (code_type, code_type_nm, code_type_nm_s, start_date, end_date, create_type_cd, remark, create_date, create_by, update_date, update_by)
 values
-      ('BATCH_RUN_TYPE_CD', 'ë°°ì¹˜ì‹¤í–‰êµ¬ë¶„ì½”ë“œ', 'ë°°ì¹˜ì‹¤í–‰êµ¬ë¶„', to_date('19000101', 'yyyymmdd'), null, 'S', null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+      ('BATCH_RUN_TYPE_CD', '¹èÄ¡½ÇÇà±¸ºĞÄÚµå', '¹èÄ¡½ÇÇà±¸ºĞ', to_date('19000101', 'yyyymmdd'), null, 'S', null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
--- BATCH_MISFIRE_CD : ë°°ì¹˜ë†“ì¹œì‹¤í–‰ì²˜ë¦¬ì½”ë“œ
+-- BATCH_MISFIRE_CD : ¹èÄ¡³õÄ£½ÇÇàÃ³¸®ÄÚµå
 merge into com_code_type cct
 using (select 'BATCH_MISFIRE_CD' code_type from dual) src
    on (cct.code_type = src.code_type)
 when not matched then insert
       (code_type, code_type_nm, code_type_nm_s, start_date, end_date, create_type_cd, remark, create_date, create_by, update_date, update_by)
 values
-      ('BATCH_MISFIRE_CD', 'ë°°ì¹˜ë†“ì¹œì‹¤í–‰ì²˜ë¦¬ì½”ë“œ', 'ë†“ì¹œì‹¤í–‰ì²˜ë¦¬', to_date('19000101', 'yyyymmdd'), null, 'S', null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+      ('BATCH_MISFIRE_CD', '¹èÄ¡³õÄ£½ÇÇàÃ³¸®ÄÚµå', '³õÄ£½ÇÇàÃ³¸®', to_date('19000101', 'yyyymmdd'), null, 'S', null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
 
--- [ì½”ë“œ] BATCH_TYPE_CD
--- BATCH_TYPE_CD PROC : PL/SQL í”„ë¡œì‹œì €
+-- [ÄÚµå] BATCH_TYPE_CD
+-- BATCH_TYPE_CD PROC : PL/SQL ÇÁ·Î½ÃÀú
 merge into com_code cc
 using (select 'BATCH_TYPE_CD' code_type, 'PROC' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
@@ -3221,13 +3221,13 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('BATCH_TYPE_CD', 'PROC', 'PL/SQL í”„ë¡œì‹œì €', 'PL/SQL', to_date('19000101', 'yyyymmdd'), null, 1000
+      ('BATCH_TYPE_CD', 'PROC', 'PL/SQL ÇÁ·Î½ÃÀú', 'PL/SQL', to_date('19000101', 'yyyymmdd'), null, 1000
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
--- BATCH_TYPE_CD JAVA : ìë°”
+-- BATCH_TYPE_CD JAVA : ÀÚ¹Ù
 merge into com_code cc
 using (select 'BATCH_TYPE_CD' code_type, 'JAVA' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
@@ -3238,15 +3238,15 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('BATCH_TYPE_CD', 'JAVA', 'ìë°”', 'ìë°”', to_date('19000101', 'yyyymmdd'), null, 1010
+      ('BATCH_TYPE_CD', 'JAVA', 'ÀÚ¹Ù', 'ÀÚ¹Ù', to_date('19000101', 'yyyymmdd'), null, 1010
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
 
--- [ì½”ë“œ] BATCH_SCHEDULE_CD
--- BATCH_SCHEDULE_CD ONCE : í•œ ë²ˆë§Œ
+-- [ÄÚµå] BATCH_SCHEDULE_CD
+-- BATCH_SCHEDULE_CD ONCE : ÇÑ ¹ø¸¸
 merge into com_code cc
 using (select 'BATCH_SCHEDULE_CD' code_type, 'ONCE' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
@@ -3257,13 +3257,13 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('BATCH_SCHEDULE_CD', 'ONCE', 'í•œ ë²ˆë§Œ', 'í•œ ë²ˆë§Œ', to_date('19000101', 'yyyymmdd'), null, 1000
+      ('BATCH_SCHEDULE_CD', 'ONCE', 'ÇÑ ¹ø¸¸', 'ÇÑ ¹ø¸¸', to_date('19000101', 'yyyymmdd'), null, 1000
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
--- BATCH_SCHEDULE_CD MINUTE : Në¶„ë§ˆë‹¤
+-- BATCH_SCHEDULE_CD MINUTE : NºĞ¸¶´Ù
 merge into com_code cc
 using (select 'BATCH_SCHEDULE_CD' code_type, 'MINUTE' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
@@ -3274,13 +3274,13 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('BATCH_SCHEDULE_CD', 'MINUTE', 'Në¶„ë§ˆë‹¤', 'Në¶„', to_date('19000101', 'yyyymmdd'), null, 1010
+      ('BATCH_SCHEDULE_CD', 'MINUTE', 'NºĞ¸¶´Ù', 'NºĞ', to_date('19000101', 'yyyymmdd'), null, 1010
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
--- BATCH_SCHEDULE_CD HOUR : Nì‹œê°„ë§ˆë‹¤
+-- BATCH_SCHEDULE_CD HOUR : N½Ã°£¸¶´Ù
 merge into com_code cc
 using (select 'BATCH_SCHEDULE_CD' code_type, 'HOUR' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
@@ -3291,13 +3291,13 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('BATCH_SCHEDULE_CD', 'HOUR', 'Nì‹œê°„ë§ˆë‹¤', 'Nì‹œê°„', to_date('19000101', 'yyyymmdd'), null, 1020
+      ('BATCH_SCHEDULE_CD', 'HOUR', 'N½Ã°£¸¶´Ù', 'N½Ã°£', to_date('19000101', 'yyyymmdd'), null, 1020
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
--- BATCH_SCHEDULE_CD DAILY : ë§¤ì¼
+-- BATCH_SCHEDULE_CD DAILY : ¸ÅÀÏ
 merge into com_code cc
 using (select 'BATCH_SCHEDULE_CD' code_type, 'DAILY' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
@@ -3308,13 +3308,13 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('BATCH_SCHEDULE_CD', 'DAILY', 'ë§¤ì¼', 'ë§¤ì¼', to_date('19000101', 'yyyymmdd'), null, 1030
+      ('BATCH_SCHEDULE_CD', 'DAILY', '¸ÅÀÏ', '¸ÅÀÏ', to_date('19000101', 'yyyymmdd'), null, 1030
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
--- BATCH_SCHEDULE_CD WEEKLY : ë§¤ì£¼
+-- BATCH_SCHEDULE_CD WEEKLY : ¸ÅÁÖ
 merge into com_code cc
 using (select 'BATCH_SCHEDULE_CD' code_type, 'WEEKLY' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
@@ -3325,13 +3325,13 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('BATCH_SCHEDULE_CD', 'WEEKLY', 'ë§¤ì£¼', 'ë§¤ì£¼', to_date('19000101', 'yyyymmdd'), null, 1040
+      ('BATCH_SCHEDULE_CD', 'WEEKLY', '¸ÅÁÖ', '¸ÅÁÖ', to_date('19000101', 'yyyymmdd'), null, 1040
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
--- BATCH_SCHEDULE_CD MONTHLY : ë§¤ì›”
+-- BATCH_SCHEDULE_CD MONTHLY : ¸Å¿ù
 merge into com_code cc
 using (select 'BATCH_SCHEDULE_CD' code_type, 'MONTHLY' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
@@ -3342,15 +3342,15 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('BATCH_SCHEDULE_CD', 'MONTHLY', 'ë§¤ì›”', 'ë§¤ì›”', to_date('19000101', 'yyyymmdd'), null, 1050
+      ('BATCH_SCHEDULE_CD', 'MONTHLY', '¸Å¿ù', '¸Å¿ù', to_date('19000101', 'yyyymmdd'), null, 1050
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
 
--- [ì½”ë“œ] BATCH_STATUS_CD
--- BATCH_STATUS_CD R : ì‹¤í–‰ì¤‘
+-- [ÄÚµå] BATCH_STATUS_CD
+-- BATCH_STATUS_CD R : ½ÇÇàÁß
 merge into com_code cc
 using (select 'BATCH_STATUS_CD' code_type, 'R' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
@@ -3361,13 +3361,13 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('BATCH_STATUS_CD', 'R', 'ì‹¤í–‰ì¤‘', 'ì‹¤í–‰ì¤‘', to_date('19000101', 'yyyymmdd'), null, 1000
+      ('BATCH_STATUS_CD', 'R', '½ÇÇàÁß', '½ÇÇàÁß', to_date('19000101', 'yyyymmdd'), null, 1000
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
--- BATCH_STATUS_CD S : ì„±ê³µ
+-- BATCH_STATUS_CD S : ¼º°ø
 merge into com_code cc
 using (select 'BATCH_STATUS_CD' code_type, 'S' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
@@ -3378,13 +3378,13 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('BATCH_STATUS_CD', 'S', 'ì„±ê³µ', 'ì„±ê³µ', to_date('19000101', 'yyyymmdd'), null, 1010
+      ('BATCH_STATUS_CD', 'S', '¼º°ø', '¼º°ø', to_date('19000101', 'yyyymmdd'), null, 1010
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
--- BATCH_STATUS_CD F : ì‹¤íŒ¨
+-- BATCH_STATUS_CD F : ½ÇÆĞ
 merge into com_code cc
 using (select 'BATCH_STATUS_CD' code_type, 'F' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
@@ -3395,13 +3395,13 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('BATCH_STATUS_CD', 'F', 'ì‹¤íŒ¨', 'ì‹¤íŒ¨', to_date('19000101', 'yyyymmdd'), null, 1020
+      ('BATCH_STATUS_CD', 'F', '½ÇÆĞ', '½ÇÆĞ', to_date('19000101', 'yyyymmdd'), null, 1020
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
--- BATCH_STATUS_CD K : ê±´ë„ˆëœ€
+-- BATCH_STATUS_CD K : °Ç³Ê¶Ü
 merge into com_code cc
 using (select 'BATCH_STATUS_CD' code_type, 'K' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
@@ -3412,15 +3412,15 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('BATCH_STATUS_CD', 'K', 'ê±´ë„ˆëœ€', 'ê±´ë„ˆëœ€', to_date('19000101', 'yyyymmdd'), null, 1030
+      ('BATCH_STATUS_CD', 'K', '°Ç³Ê¶Ü', '°Ç³Ê¶Ü', to_date('19000101', 'yyyymmdd'), null, 1030
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
 
--- [ì½”ë“œ] BATCH_RUN_TYPE_CD
--- BATCH_RUN_TYPE_CD SCHEDULE : ìŠ¤ì¼€ì¤„
+-- [ÄÚµå] BATCH_RUN_TYPE_CD
+-- BATCH_RUN_TYPE_CD SCHEDULE : ½ºÄÉÁÙ
 merge into com_code cc
 using (select 'BATCH_RUN_TYPE_CD' code_type, 'SCHEDULE' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
@@ -3431,13 +3431,13 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('BATCH_RUN_TYPE_CD', 'SCHEDULE', 'ìŠ¤ì¼€ì¤„', 'ìŠ¤ì¼€ì¤„', to_date('19000101', 'yyyymmdd'), null, 1000
+      ('BATCH_RUN_TYPE_CD', 'SCHEDULE', '½ºÄÉÁÙ', '½ºÄÉÁÙ', to_date('19000101', 'yyyymmdd'), null, 1000
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
--- BATCH_RUN_TYPE_CD MANUAL : ìˆ˜ë™
+-- BATCH_RUN_TYPE_CD MANUAL : ¼öµ¿
 merge into com_code cc
 using (select 'BATCH_RUN_TYPE_CD' code_type, 'MANUAL' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
@@ -3448,13 +3448,13 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('BATCH_RUN_TYPE_CD', 'MANUAL', 'ìˆ˜ë™', 'ìˆ˜ë™', to_date('19000101', 'yyyymmdd'), null, 1010
+      ('BATCH_RUN_TYPE_CD', 'MANUAL', '¼öµ¿', '¼öµ¿', to_date('19000101', 'yyyymmdd'), null, 1010
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
--- BATCH_RUN_TYPE_CD MISFIRE : ë†“ì¹œ ì‹¤í–‰
+-- BATCH_RUN_TYPE_CD MISFIRE : ³õÄ£ ½ÇÇà
 merge into com_code cc
 using (select 'BATCH_RUN_TYPE_CD' code_type, 'MISFIRE' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
@@ -3465,15 +3465,15 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('BATCH_RUN_TYPE_CD', 'MISFIRE', 'ë†“ì¹œ ì‹¤í–‰', 'ë†“ì¹œ ì‹¤í–‰', to_date('19000101', 'yyyymmdd'), null, 1020
+      ('BATCH_RUN_TYPE_CD', 'MISFIRE', '³õÄ£ ½ÇÇà', '³õÄ£ ½ÇÇà', to_date('19000101', 'yyyymmdd'), null, 1020
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
 
--- [ì½”ë“œ] BATCH_MISFIRE_CD
--- BATCH_MISFIRE_CD RUN : ì¬ì‹œì‘ í›„ 1íšŒ ì‹¤í–‰
+-- [ÄÚµå] BATCH_MISFIRE_CD
+-- BATCH_MISFIRE_CD RUN : Àç½ÃÀÛ ÈÄ 1È¸ ½ÇÇà
 merge into com_code cc
 using (select 'BATCH_MISFIRE_CD' code_type, 'RUN' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
@@ -3484,13 +3484,13 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('BATCH_MISFIRE_CD', 'RUN', 'ì¬ì‹œì‘ í›„ 1íšŒ ì‹¤í–‰', '1íšŒ ì‹¤í–‰', to_date('19000101', 'yyyymmdd'), null, 1000
+      ('BATCH_MISFIRE_CD', 'RUN', 'Àç½ÃÀÛ ÈÄ 1È¸ ½ÇÇà', '1È¸ ½ÇÇà', to_date('19000101', 'yyyymmdd'), null, 1000
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
--- BATCH_MISFIRE_CD SKIP : ê±´ë„ˆë›°ê¸°
+-- BATCH_MISFIRE_CD SKIP : °Ç³Ê¶Ù±â
 merge into com_code cc
 using (select 'BATCH_MISFIRE_CD' code_type, 'SKIP' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
@@ -3501,7 +3501,7 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('BATCH_MISFIRE_CD', 'SKIP', 'ê±´ë„ˆë›°ê¸°', 'ê±´ë„ˆë›°ê¸°', to_date('19000101', 'yyyymmdd'), null, 1010
+      ('BATCH_MISFIRE_CD', 'SKIP', '°Ç³Ê¶Ù±â', '°Ç³Ê¶Ù±â', to_date('19000101', 'yyyymmdd'), null, 1010
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, null, null, null, null
@@ -3511,30 +3511,30 @@ values
 commit;
 
 -- ------------------------------------------------------------------------------------------------
--- [ì¶”ê°€] 2026.12.08 íœ´ë¬´ì¼êµ¬ë¶„ ì½”ë“œ (íœ´ë¬´ì¼ë“±ë¡ COM10020M, ì´ ë¶€ë¶„ë§Œ ì‹¤í–‰í•´ë„ ë¨)
---   LEGAL Â· SUBST Â· TEMP : ë²•ì •ê³µíœ´ì¼ ê¸°ì¤€ ë°ì´í„°(com_legal_holiday)ì™€ ê°™ì€ ê°’, ANNUAL ì—°ì°¨ (í–‰ì¶”ê°€ ê¸°ë³¸ê°’), FOUNDING Â· ETC : [ì‘ë…„ íœ´ë¬´ì¼ ë³µì‚¬] ëŒ€ìƒ
---   2026.12.09 : íšŒì‚¬íœ´ë¬´(COMPANY) ì‚­ì œ, ì—°ì°¨(ANNUAL) Â· ì°½ë¦½ê¸°ë…ì¼(FOUNDING) ì¶”ê°€ (com_holiday ë¥¼ ë§Œë“  ë’¤ ì‹¤í–‰)
+-- [Ãß°¡] 2026.12.08 ÈŞ¹«ÀÏ±¸ºĞ ÄÚµå (ÈŞ¹«ÀÏµî·Ï COM10020M, ÀÌ ºÎºĞ¸¸ ½ÇÇàÇØµµ µÊ)
+--   LEGAL ¡¤ SUBST ¡¤ TEMP : ¹ıÁ¤°øÈŞÀÏ ±âÁØ µ¥ÀÌÅÍ(com_legal_holiday)¿Í °°Àº °ª, ANNUAL ¿¬Â÷ (ÇàÃß°¡ ±âº»°ª), FOUNDING ¡¤ ETC : [ÀÛ³â ÈŞ¹«ÀÏ º¹»ç] ´ë»ó
+--   2026.12.09 : È¸»çÈŞ¹«(COMPANY) »èÁ¦, ¿¬Â÷(ANNUAL) ¡¤ Ã¢¸³±â³äÀÏ(FOUNDING) Ãß°¡ (com_holiday ¸¦ ¸¸µç µÚ ½ÇÇà)
 -- ------------------------------------------------------------------------------------------------
--- HOLIDAY_TYPE_CD : íœ´ë¬´ì¼êµ¬ë¶„ì½”ë“œ
+-- HOLIDAY_TYPE_CD : ÈŞ¹«ÀÏ±¸ºĞÄÚµå
 merge into com_code_type cct
 using (select 'HOLIDAY_TYPE_CD' code_type from dual) src
    on (cct.code_type = src.code_type)
 when not matched then insert
       (code_type, code_type_nm, code_type_nm_s, start_date, end_date, create_type_cd, remark, create_date, create_by, update_date, update_by)
 values
-      ('HOLIDAY_TYPE_CD', 'íœ´ë¬´ì¼êµ¬ë¶„ì½”ë“œ', 'íœ´ë¬´ì¼êµ¬ë¶„', to_date('19000101', 'yyyymmdd'), null, 'S', null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+      ('HOLIDAY_TYPE_CD', 'ÈŞ¹«ÀÏ±¸ºĞÄÚµå', 'ÈŞ¹«ÀÏ±¸ºĞ', to_date('19000101', 'yyyymmdd'), null, 'S', null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
 
--- [ì½”ë“œ] HOLIDAY_TYPE_CD
--- HOLIDAY_TYPE_CD LEGAL : ë²•ì •ê³µíœ´ì¼
+-- [ÄÚµå] HOLIDAY_TYPE_CD
+-- HOLIDAY_TYPE_CD LEGAL : ¹ıÁ¤°øÈŞÀÏ
 merge into com_code cc
 using (select 'HOLIDAY_TYPE_CD' code_type, 'LEGAL' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
 when matched then update set
-       cc.code_nm     = 'ë²•ì •ê³µíœ´ì¼'
-      ,cc.code_nm_s   = 'ë²•ì •'
+       cc.code_nm     = '¹ıÁ¤°øÈŞÀÏ'
+      ,cc.code_nm_s   = '¹ıÁ¤'
       ,cc.sort_order  = 1000
-      ,cc.remark      = 'ì‹ ì • Â· ì„¤ë‚  Â· ì‚¼ì¼ì ˆ Â· ì–´ë¦°ì´ë‚  ë“±'
+      ,cc.remark      = '½ÅÁ¤ ¡¤ ¼³³¯ ¡¤ »ïÀÏÀı ¡¤ ¾î¸°ÀÌ³¯ µî'
       ,cc.update_date = sysdate
       ,cc.update_by   = 'ADMIN'
 when not matched then insert
@@ -3544,19 +3544,19 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('HOLIDAY_TYPE_CD', 'LEGAL', 'ë²•ì •ê³µíœ´ì¼', 'ë²•ì •', to_date('19000101', 'yyyymmdd'), null, 1000
+      ('HOLIDAY_TYPE_CD', 'LEGAL', '¹ıÁ¤°øÈŞÀÏ', '¹ıÁ¤', to_date('19000101', 'yyyymmdd'), null, 1000
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, null, null, null, null
-      ,'ì‹ ì • Â· ì„¤ë‚  Â· ì‚¼ì¼ì ˆ Â· ì–´ë¦°ì´ë‚  ë“±', sysdate, 'ADMIN', sysdate, 'ADMIN')
+      ,'½ÅÁ¤ ¡¤ ¼³³¯ ¡¤ »ïÀÏÀı ¡¤ ¾î¸°ÀÌ³¯ µî', sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
--- HOLIDAY_TYPE_CD SUBST : ëŒ€ì²´ê³µíœ´ì¼
+-- HOLIDAY_TYPE_CD SUBST : ´ëÃ¼°øÈŞÀÏ
 merge into com_code cc
 using (select 'HOLIDAY_TYPE_CD' code_type, 'SUBST' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
 when matched then update set
-       cc.code_nm     = 'ëŒ€ì²´ê³µíœ´ì¼'
-      ,cc.code_nm_s   = 'ëŒ€ì²´'
+       cc.code_nm     = '´ëÃ¼°øÈŞÀÏ'
+      ,cc.code_nm_s   = '´ëÃ¼'
       ,cc.sort_order  = 1010
       ,cc.remark      = null
       ,cc.update_date = sysdate
@@ -3568,21 +3568,21 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('HOLIDAY_TYPE_CD', 'SUBST', 'ëŒ€ì²´ê³µíœ´ì¼', 'ëŒ€ì²´', to_date('19000101', 'yyyymmdd'), null, 1010
+      ('HOLIDAY_TYPE_CD', 'SUBST', '´ëÃ¼°øÈŞÀÏ', '´ëÃ¼', to_date('19000101', 'yyyymmdd'), null, 1010
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
--- HOLIDAY_TYPE_CD TEMP : ì„ì‹œê³µíœ´ì¼
+-- HOLIDAY_TYPE_CD TEMP : ÀÓ½Ã°øÈŞÀÏ
 merge into com_code cc
 using (select 'HOLIDAY_TYPE_CD' code_type, 'TEMP' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
 when matched then update set
-       cc.code_nm     = 'ì„ì‹œê³µíœ´ì¼'
-      ,cc.code_nm_s   = 'ì„ì‹œ'
+       cc.code_nm     = 'ÀÓ½Ã°øÈŞÀÏ'
+      ,cc.code_nm_s   = 'ÀÓ½Ã'
       ,cc.sort_order  = 1020
-      ,cc.remark      = 'ì„ ê±°ì¼ Â· ì •ë¶€ ì§€ì • ì„ì‹œê³µíœ´ì¼'
+      ,cc.remark      = '¼±°ÅÀÏ ¡¤ Á¤ºÎ ÁöÁ¤ ÀÓ½Ã°øÈŞÀÏ'
       ,cc.update_date = sysdate
       ,cc.update_by   = 'ADMIN'
 when not matched then insert
@@ -3592,21 +3592,21 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('HOLIDAY_TYPE_CD', 'TEMP', 'ì„ì‹œê³µíœ´ì¼', 'ì„ì‹œ', to_date('19000101', 'yyyymmdd'), null, 1020
+      ('HOLIDAY_TYPE_CD', 'TEMP', 'ÀÓ½Ã°øÈŞÀÏ', 'ÀÓ½Ã', to_date('19000101', 'yyyymmdd'), null, 1020
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, null, null, null, null
-      ,'ì„ ê±°ì¼ Â· ì •ë¶€ ì§€ì • ì„ì‹œê³µíœ´ì¼', sysdate, 'ADMIN', sysdate, 'ADMIN')
+      ,'¼±°ÅÀÏ ¡¤ Á¤ºÎ ÁöÁ¤ ÀÓ½Ã°øÈŞÀÏ', sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
--- HOLIDAY_TYPE_CD ANNUAL : ì—°ì°¨
+-- HOLIDAY_TYPE_CD ANNUAL : ¿¬Â÷
 merge into com_code cc
 using (select 'HOLIDAY_TYPE_CD' code_type, 'ANNUAL' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
 when matched then update set
-       cc.code_nm     = 'ì—°ì°¨'
-      ,cc.code_nm_s   = 'ì—°ì°¨'
+       cc.code_nm     = '¿¬Â÷'
+      ,cc.code_nm_s   = '¿¬Â÷'
       ,cc.sort_order  = 1030
-      ,cc.remark      = 'íšŒì‚¬ ì§€ì • ì „ì‚¬ ì—°ì°¨ì¼ (íœ´ë¬´ì¼ í–‰ì¶”ê°€ ê¸°ë³¸ê°’)'
+      ,cc.remark      = 'È¸»ç ÁöÁ¤ Àü»ç ¿¬Â÷ÀÏ (ÈŞ¹«ÀÏ ÇàÃß°¡ ±âº»°ª)'
       ,cc.update_date = sysdate
       ,cc.update_by   = 'ADMIN'
 when not matched then insert
@@ -3616,21 +3616,21 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('HOLIDAY_TYPE_CD', 'ANNUAL', 'ì—°ì°¨', 'ì—°ì°¨', to_date('19000101', 'yyyymmdd'), null, 1030
+      ('HOLIDAY_TYPE_CD', 'ANNUAL', '¿¬Â÷', '¿¬Â÷', to_date('19000101', 'yyyymmdd'), null, 1030
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, null, null, null, null
-      ,'íšŒì‚¬ ì§€ì • ì „ì‚¬ ì—°ì°¨ì¼ (íœ´ë¬´ì¼ í–‰ì¶”ê°€ ê¸°ë³¸ê°’)', sysdate, 'ADMIN', sysdate, 'ADMIN')
+      ,'È¸»ç ÁöÁ¤ Àü»ç ¿¬Â÷ÀÏ (ÈŞ¹«ÀÏ ÇàÃß°¡ ±âº»°ª)', sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
--- HOLIDAY_TYPE_CD FOUNDING : ì°½ë¦½ê¸°ë…ì¼
+-- HOLIDAY_TYPE_CD FOUNDING : Ã¢¸³±â³äÀÏ
 merge into com_code cc
 using (select 'HOLIDAY_TYPE_CD' code_type, 'FOUNDING' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
 when matched then update set
-       cc.code_nm     = 'ì°½ë¦½ê¸°ë…ì¼'
-      ,cc.code_nm_s   = 'ì°½ë¦½'
+       cc.code_nm     = 'Ã¢¸³±â³äÀÏ'
+      ,cc.code_nm_s   = 'Ã¢¸³'
       ,cc.sort_order  = 1040
-      ,cc.remark      = 'ì‘ë…„ íœ´ë¬´ì¼ ë³µì‚¬ ëŒ€ìƒ'
+      ,cc.remark      = 'ÀÛ³â ÈŞ¹«ÀÏ º¹»ç ´ë»ó'
       ,cc.update_date = sysdate
       ,cc.update_by   = 'ADMIN'
 when not matched then insert
@@ -3640,21 +3640,21 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('HOLIDAY_TYPE_CD', 'FOUNDING', 'ì°½ë¦½ê¸°ë…ì¼', 'ì°½ë¦½', to_date('19000101', 'yyyymmdd'), null, 1040
+      ('HOLIDAY_TYPE_CD', 'FOUNDING', 'Ã¢¸³±â³äÀÏ', 'Ã¢¸³', to_date('19000101', 'yyyymmdd'), null, 1040
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, null, null, null, null
-      ,'ì‘ë…„ íœ´ë¬´ì¼ ë³µì‚¬ ëŒ€ìƒ', sysdate, 'ADMIN', sysdate, 'ADMIN')
+      ,'ÀÛ³â ÈŞ¹«ÀÏ º¹»ç ´ë»ó', sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
--- HOLIDAY_TYPE_CD ETC : ê¸°íƒ€
+-- HOLIDAY_TYPE_CD ETC : ±âÅ¸
 merge into com_code cc
 using (select 'HOLIDAY_TYPE_CD' code_type, 'ETC' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
 when matched then update set
-       cc.code_nm     = 'ê¸°íƒ€'
-      ,cc.code_nm_s   = 'ê¸°íƒ€'
+       cc.code_nm     = '±âÅ¸'
+      ,cc.code_nm_s   = '±âÅ¸'
       ,cc.sort_order  = 1050
-      ,cc.remark      = 'ì‘ë…„ íœ´ë¬´ì¼ ë³µì‚¬ ëŒ€ìƒ'
+      ,cc.remark      = 'ÀÛ³â ÈŞ¹«ÀÏ º¹»ç ´ë»ó'
       ,cc.update_date = sysdate
       ,cc.update_by   = 'ADMIN'
 when not matched then insert
@@ -3664,15 +3664,15 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('HOLIDAY_TYPE_CD', 'ETC', 'ê¸°íƒ€', 'ê¸°íƒ€', to_date('19000101', 'yyyymmdd'), null, 1050
+      ('HOLIDAY_TYPE_CD', 'ETC', '±âÅ¸', '±âÅ¸', to_date('19000101', 'yyyymmdd'), null, 1050
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, null, null, null, null
-      ,'ì‘ë…„ íœ´ë¬´ì¼ ë³µì‚¬ ëŒ€ìƒ', sysdate, 'ADMIN', sysdate, 'ADMIN')
+      ,'ÀÛ³â ÈŞ¹«ÀÏ º¹»ç ´ë»ó', sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
 
--- [ë³€ê²½] 2026.12.09 íšŒì‚¬íœ´ë¬´(COMPANY) ì‚­ì œ â†’ ì—°ì°¨(ANNUAL) Â· ì°½ë¦½ê¸°ë…ì¼(FOUNDING) ì¶”ê°€
---   ì´ë¯¸ ì €ì¥ëœ íšŒì‚¬íœ´ë¬´ íœ´ë¬´ì¼ì€ ì—°ì°¨ë¡œ ë°”ê¾¼ ë’¤ ì½”ë“œ ì‚­ì œ (ì—¬ëŸ¬ ë²ˆ ì‹¤í–‰í•´ë„ ê°™ì€ ê²°ê³¼)
+-- [º¯°æ] 2026.12.09 È¸»çÈŞ¹«(COMPANY) »èÁ¦ ¡æ ¿¬Â÷(ANNUAL) ¡¤ Ã¢¸³±â³äÀÏ(FOUNDING) Ãß°¡
+--   ÀÌ¹Ì ÀúÀåµÈ È¸»çÈŞ¹« ÈŞ¹«ÀÏÀº ¿¬Â÷·Î ¹Ù²Û µÚ ÄÚµå »èÁ¦ (¿©·¯ ¹ø ½ÇÇàÇØµµ °°Àº °á°ú)
 update com_holiday
    set holiday_type_cd = 'ANNUAL'
       ,update_date     = sysdate
@@ -3688,15 +3688,15 @@ delete from com_code
 commit;
 
 -- ------------------------------------------------------------------------------------------------
--- [ì¶”ê°€] 2026.12.09 ë°°ì¹˜ ì‹¤í–‰ ì¤‘ì§€ Â· ê¸°ê°„ ì •ì§€ Â· ì¬ê¸°ë™ Â· ë†“ì¹œ ì‹¤í–‰ ëª¨ë‘ ì†Œê¸‰ (ë°°ì¹˜ì„¤ì • SYS13010M, ì´ ë¶€ë¶„ë§Œ ì‹¤í–‰í•´ë„ ë¨)
+-- [Ãß°¡] 2026.12.09 ¹èÄ¡ ½ÇÇà ÁßÁö ¡¤ ±â°£ Á¤Áö ¡¤ Àç±âµ¿ ¡¤ ³õÄ£ ½ÇÇà ¸ğµÎ ¼Ò±Ş (¹èÄ¡¼³Á¤ SYS13010M, ÀÌ ºÎºĞ¸¸ ½ÇÇàÇØµµ µÊ)
 -- ------------------------------------------------------------------------------------------------
--- BATCH_STATUS_CD X : ì •ì§€
+-- BATCH_STATUS_CD X : Á¤Áö
 merge into com_code cc
 using (select 'BATCH_STATUS_CD' code_type, 'X' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
 when matched then update set
-       cc.code_nm     = 'ì •ì§€'
-      ,cc.code_nm_s   = 'ì •ì§€'
+       cc.code_nm     = 'Á¤Áö'
+      ,cc.code_nm_s   = 'Á¤Áö'
       ,cc.sort_order  = 1040
       ,cc.update_date = sysdate
       ,cc.update_by   = 'ADMIN'
@@ -3707,19 +3707,19 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('BATCH_STATUS_CD', 'X', 'ì •ì§€', 'ì •ì§€', to_date('19000101', 'yyyymmdd'), null, 1040
+      ('BATCH_STATUS_CD', 'X', 'Á¤Áö', 'Á¤Áö', to_date('19000101', 'yyyymmdd'), null, 1040
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, null, null, null, null
-      ,'ì‹¤í–‰ ì¤‘ì§€ Â· ê¸°ê°„ ì •ì§€ (ì´ë ¥ ì£¼í™©)', sysdate, 'ADMIN', sysdate, 'ADMIN')
+      ,'½ÇÇà ÁßÁö ¡¤ ±â°£ Á¤Áö (ÀÌ·Â ÁÖÈ²)', sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
--- BATCH_STATUS_CD Z : ì¬ê¸°ë™
+-- BATCH_STATUS_CD Z : Àç±âµ¿
 merge into com_code cc
 using (select 'BATCH_STATUS_CD' code_type, 'Z' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
 when matched then update set
-       cc.code_nm     = 'ì¬ê¸°ë™'
-      ,cc.code_nm_s   = 'ì¬ê¸°ë™'
+       cc.code_nm     = 'Àç±âµ¿'
+      ,cc.code_nm_s   = 'Àç±âµ¿'
       ,cc.sort_order  = 1050
       ,cc.update_date = sysdate
       ,cc.update_by   = 'ADMIN'
@@ -3730,19 +3730,19 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('BATCH_STATUS_CD', 'Z', 'ì¬ê¸°ë™', 'ì¬ê¸°ë™', to_date('19000101', 'yyyymmdd'), null, 1050
+      ('BATCH_STATUS_CD', 'Z', 'Àç±âµ¿', 'Àç±âµ¿', to_date('19000101', 'yyyymmdd'), null, 1050
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, null, null, null, null
-      ,'ê¸°ê°„ ì •ì§€ í•´ì œ (ì´ë ¥ íŒŒë‘)', sysdate, 'ADMIN', sysdate, 'ADMIN')
+      ,'±â°£ Á¤Áö ÇØÁ¦ (ÀÌ·Â ÆÄ¶û)', sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
--- BATCH_RUN_TYPE_CD PAUSE : ê¸°ê°„ ì •ì§€
+-- BATCH_RUN_TYPE_CD PAUSE : ±â°£ Á¤Áö
 merge into com_code cc
 using (select 'BATCH_RUN_TYPE_CD' code_type, 'PAUSE' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
 when matched then update set
-       cc.code_nm     = 'ê¸°ê°„ ì •ì§€'
-      ,cc.code_nm_s   = 'ê¸°ê°„ ì •ì§€'
+       cc.code_nm     = '±â°£ Á¤Áö'
+      ,cc.code_nm_s   = '±â°£ Á¤Áö'
       ,cc.sort_order  = 1030
       ,cc.update_date = sysdate
       ,cc.update_by   = 'ADMIN'
@@ -3753,19 +3753,19 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('BATCH_RUN_TYPE_CD', 'PAUSE', 'ê¸°ê°„ ì •ì§€', 'ê¸°ê°„ ì •ì§€', to_date('19000101', 'yyyymmdd'), null, 1030
+      ('BATCH_RUN_TYPE_CD', 'PAUSE', '±â°£ Á¤Áö', '±â°£ Á¤Áö', to_date('19000101', 'yyyymmdd'), null, 1030
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
--- BATCH_RUN_TYPE_CD RESUME : ì¬ê¸°ë™
+-- BATCH_RUN_TYPE_CD RESUME : Àç±âµ¿
 merge into com_code cc
 using (select 'BATCH_RUN_TYPE_CD' code_type, 'RESUME' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
 when matched then update set
-       cc.code_nm     = 'ì¬ê¸°ë™'
-      ,cc.code_nm_s   = 'ì¬ê¸°ë™'
+       cc.code_nm     = 'Àç±âµ¿'
+      ,cc.code_nm_s   = 'Àç±âµ¿'
       ,cc.sort_order  = 1040
       ,cc.update_date = sysdate
       ,cc.update_by   = 'ADMIN'
@@ -3776,19 +3776,19 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('BATCH_RUN_TYPE_CD', 'RESUME', 'ì¬ê¸°ë™', 'ì¬ê¸°ë™', to_date('19000101', 'yyyymmdd'), null, 1040
+      ('BATCH_RUN_TYPE_CD', 'RESUME', 'Àç±âµ¿', 'Àç±âµ¿', to_date('19000101', 'yyyymmdd'), null, 1040
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
--- BATCH_MISFIRE_CD RUN : ë§ˆì§€ë§‰ 1íšŒ ì‹¤í–‰
+-- BATCH_MISFIRE_CD RUN : ¸¶Áö¸· 1È¸ ½ÇÇà
 merge into com_code cc
 using (select 'BATCH_MISFIRE_CD' code_type, 'RUN' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
 when matched then update set
-       cc.code_nm     = 'ë§ˆì§€ë§‰ 1íšŒ ì‹¤í–‰'
-      ,cc.code_nm_s   = '1íšŒ ì‹¤í–‰'
+       cc.code_nm     = '¸¶Áö¸· 1È¸ ½ÇÇà'
+      ,cc.code_nm_s   = '1È¸ ½ÇÇà'
       ,cc.sort_order  = 1000
       ,cc.update_date = sysdate
       ,cc.update_by   = 'ADMIN'
@@ -3799,19 +3799,19 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('BATCH_MISFIRE_CD', 'RUN', 'ë§ˆì§€ë§‰ 1íšŒ ì‹¤í–‰', '1íšŒ ì‹¤í–‰', to_date('19000101', 'yyyymmdd'), null, 1000
+      ('BATCH_MISFIRE_CD', 'RUN', '¸¶Áö¸· 1È¸ ½ÇÇà', '1È¸ ½ÇÇà', to_date('19000101', 'yyyymmdd'), null, 1000
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, null, null, null, null
-      ,'ì„œë²„ê°€ êº¼ì¡Œê±°ë‚˜ ê¸°ê°„ ì •ì§€ ë™ì•ˆ ì§€ë‚œ íšŒì°¨ ì¤‘ ë§ˆì§€ë§‰ 1íšŒë§Œ ì‹¤í–‰', sysdate, 'ADMIN', sysdate, 'ADMIN')
+      ,'¼­¹ö°¡ ²¨Á³°Å³ª ±â°£ Á¤Áö µ¿¾È Áö³­ È¸Â÷ Áß ¸¶Áö¸· 1È¸¸¸ ½ÇÇà', sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
--- BATCH_MISFIRE_CD ALL : ëª¨ë‘ ì†Œê¸‰ ì‹¤í–‰ (ìµœëŒ€ 100íšŒ)
+-- BATCH_MISFIRE_CD ALL : ¸ğµÎ ¼Ò±Ş ½ÇÇà (ÃÖ´ë 100È¸)
 merge into com_code cc
 using (select 'BATCH_MISFIRE_CD' code_type, 'ALL' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
 when matched then update set
-       cc.code_nm     = 'ëª¨ë‘ ì†Œê¸‰ ì‹¤í–‰ (ìµœëŒ€ 100íšŒ)'
-      ,cc.code_nm_s   = 'ëª¨ë‘ ì†Œê¸‰'
+       cc.code_nm     = '¸ğµÎ ¼Ò±Ş ½ÇÇà (ÃÖ´ë 100È¸)'
+      ,cc.code_nm_s   = '¸ğµÎ ¼Ò±Ş'
       ,cc.sort_order  = 1010
       ,cc.update_date = sysdate
       ,cc.update_by   = 'ADMIN'
@@ -3822,19 +3822,19 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('BATCH_MISFIRE_CD', 'ALL', 'ëª¨ë‘ ì†Œê¸‰ ì‹¤í–‰ (ìµœëŒ€ 100íšŒ)', 'ëª¨ë‘ ì†Œê¸‰', to_date('19000101', 'yyyymmdd'), null, 1010
+      ('BATCH_MISFIRE_CD', 'ALL', '¸ğµÎ ¼Ò±Ş ½ÇÇà (ÃÖ´ë 100È¸)', '¸ğµÎ ¼Ò±Ş', to_date('19000101', 'yyyymmdd'), null, 1010
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, null, null, null, null
-      ,'ì§€ë‚œ íšŒì°¨ë¥¼ ì˜¤ë˜ëœ ìˆœì„œëŒ€ë¡œ ëª¨ë‘ ì‹¤í–‰ (í”„ë¡œíŒŒì¼ BATCH_CATCHUP_MAX, ê¸°ë³¸ 100íšŒ)', sysdate, 'ADMIN', sysdate, 'ADMIN')
+      ,'Áö³­ È¸Â÷¸¦ ¿À·¡µÈ ¼ø¼­´ë·Î ¸ğµÎ ½ÇÇà (ÇÁ·ÎÆÄÀÏ BATCH_CATCHUP_MAX, ±âº» 100È¸)', sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
--- BATCH_MISFIRE_CD SKIP : ê±´ë„ˆë›°ê¸°
+-- BATCH_MISFIRE_CD SKIP : °Ç³Ê¶Ù±â
 merge into com_code cc
 using (select 'BATCH_MISFIRE_CD' code_type, 'SKIP' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
 when matched then update set
-       cc.code_nm     = 'ê±´ë„ˆë›°ê¸°'
-      ,cc.code_nm_s   = 'ê±´ë„ˆë›°ê¸°'
+       cc.code_nm     = '°Ç³Ê¶Ù±â'
+      ,cc.code_nm_s   = '°Ç³Ê¶Ù±â'
       ,cc.sort_order  = 1020
       ,cc.update_date = sysdate
       ,cc.update_by   = 'ADMIN'
@@ -3845,35 +3845,35 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('BATCH_MISFIRE_CD', 'SKIP', 'ê±´ë„ˆë›°ê¸°', 'ê±´ë„ˆë›°ê¸°', to_date('19000101', 'yyyymmdd'), null, 1020
+      ('BATCH_MISFIRE_CD', 'SKIP', '°Ç³Ê¶Ù±â', '°Ç³Ê¶Ù±â', to_date('19000101', 'yyyymmdd'), null, 1020
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, null, null, null, null
-      ,'ì§€ë‚œ íšŒì°¨ëŠ” ì‹¤í–‰í•˜ì§€ ì•Šê³  ë‹¤ìŒ íšŒì°¨ë¶€í„°', sysdate, 'ADMIN', sysdate, 'ADMIN')
+      ,'Áö³­ È¸Â÷´Â ½ÇÇàÇÏÁö ¾Ê°í ´ÙÀ½ È¸Â÷ºÎÅÍ', sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
 
 commit;
 
 -- ------------------------------------------------------------------------------------------------
--- [ì¶”ê°€] 2026.12.09 ì—…ë¬´êµ¬ë¶„ì½”ë“œ BIZ_CD (ì´ ë¶€ë¶„ë§Œ ì‹¤í–‰í•´ë„ ë¨)
---   í”„ë¡œê·¸ë¨ Â· ë©”ë‰´ Â· ì†ŒìŠ¤ í´ë” Â· DB ê³„ì •ì˜ ì• ì„¸ ê¸€ì (SYS ì‹œìŠ¤í…œê´€ë¦¬ Â· COM ê³µí†µê´€ë¦¬ Â· HRM ì¸ì‚¬ê´€ë¦¬)
---   ì†ì„± : attr_chr1 ìµœìƒìœ„ ë©”ë‰´ì½”ë“œ (com_menu.child_menu_cd) Â· attr_chr2 ì†ŒìŠ¤ í´ë” (bes-ui Â· sqlmap Â· java) Â· attr_chr3 DB ê³„ì •
---   ìƒˆ ì—…ë¬´ê°€ ìƒê¸°ë©´ ì½”ë“œë“±ë¡ í™”ë©´ì—ì„œ BIZ_CD ì— í–‰ ì¶”ê°€ (ì •ë ¬ìˆœì„œ 10 ë‹¨ìœ„)
+-- [Ãß°¡] 2026.12.09 ¾÷¹«±¸ºĞÄÚµå BIZ_CD (ÀÌ ºÎºĞ¸¸ ½ÇÇàÇØµµ µÊ)
+--   ÇÁ·Î±×·¥ ¡¤ ¸Ş´º ¡¤ ¼Ò½º Æú´õ ¡¤ DB °èÁ¤ÀÇ ¾Õ ¼¼ ±ÛÀÚ (SYS ½Ã½ºÅÛ°ü¸® ¡¤ COM °øÅë°ü¸® ¡¤ HRM ÀÎ»ç°ü¸®)
+--   ¼Ó¼º : attr_chr1 ÃÖ»óÀ§ ¸Ş´ºÄÚµå (com_menu.child_menu_cd) ¡¤ attr_chr2 ¼Ò½º Æú´õ (bes-ui ¡¤ sqlmap ¡¤ java) ¡¤ attr_chr3 DB °èÁ¤
+--   »õ ¾÷¹«°¡ »ı±â¸é ÄÚµåµî·Ï È­¸é¿¡¼­ BIZ_CD ¿¡ Çà Ãß°¡ (Á¤·Ä¼ø¼­ 10 ´ÜÀ§)
 -- ------------------------------------------------------------------------------------------------
 
--- [ì½”ë“œìœ í˜•]
--- BIZ_CD : ì—…ë¬´êµ¬ë¶„ì½”ë“œ
+-- [ÄÚµåÀ¯Çü]
+-- BIZ_CD : ¾÷¹«±¸ºĞÄÚµå
 merge into com_code_type cct
 using (select 'BIZ_CD' code_type from dual) src
    on (cct.code_type = src.code_type)
 when not matched then insert
       (code_type, code_type_nm, code_type_nm_s, start_date, end_date, create_type_cd, remark, create_date, create_by, update_date, update_by)
 values
-      ('BIZ_CD', 'ì—…ë¬´êµ¬ë¶„ì½”ë“œ', 'ì—…ë¬´êµ¬ë¶„', to_date('19000101', 'yyyymmdd'), null, 'S', 'í”„ë¡œê·¸ë¨ Â· ë©”ë‰´ Â· ì†ŒìŠ¤ í´ë” Â· DB ê³„ì • ì• ì„¸ ê¸€ì (attr_chr1 ìµœìƒìœ„ ë©”ë‰´ì½”ë“œ, attr_chr2 ì†ŒìŠ¤ í´ë”, attr_chr3 DB ê³„ì •)', sysdate, 'ADMIN', sysdate, 'ADMIN')
+      ('BIZ_CD', '¾÷¹«±¸ºĞÄÚµå', '¾÷¹«±¸ºĞ', to_date('19000101', 'yyyymmdd'), null, 'S', 'ÇÁ·Î±×·¥ ¡¤ ¸Ş´º ¡¤ ¼Ò½º Æú´õ ¡¤ DB °èÁ¤ ¾Õ ¼¼ ±ÛÀÚ (attr_chr1 ÃÖ»óÀ§ ¸Ş´ºÄÚµå, attr_chr2 ¼Ò½º Æú´õ, attr_chr3 DB °èÁ¤)', sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
 
--- [ì½”ë“œ] BIZ_CD
--- BIZ_CD SYS : ì‹œìŠ¤í…œê´€ë¦¬
+-- [ÄÚµå] BIZ_CD
+-- BIZ_CD SYS : ½Ã½ºÅÛ°ü¸®
 merge into com_code cc
 using (select 'BIZ_CD' code_type, 'SYS' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
@@ -3884,13 +3884,13 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('BIZ_CD', 'SYS', 'ì‹œìŠ¤í…œê´€ë¦¬', 'ì‹œìŠ¤í…œ', to_date('19000101', 'yyyymmdd'), null, 1000
+      ('BIZ_CD', 'SYS', '½Ã½ºÅÛ°ü¸®', '½Ã½ºÅÛ', to_date('19000101', 'yyyymmdd'), null, 1000
       ,'SYS_TOP', 'sys', 'bsys', null, null
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
--- BIZ_CD COM : ê³µí†µê´€ë¦¬
+-- BIZ_CD COM : °øÅë°ü¸®
 merge into com_code cc
 using (select 'BIZ_CD' code_type, 'COM' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
@@ -3901,13 +3901,13 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('BIZ_CD', 'COM', 'ê³µí†µê´€ë¦¬', 'ê³µí†µ', to_date('19000101', 'yyyymmdd'), null, 1010
+      ('BIZ_CD', 'COM', '°øÅë°ü¸®', '°øÅë', to_date('19000101', 'yyyymmdd'), null, 1010
       ,'COM_TOP', 'com', 'bcom', null, null
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
--- BIZ_CD HRM : ì¸ì‚¬ê´€ë¦¬
+-- BIZ_CD HRM : ÀÎ»ç°ü¸®
 merge into com_code cc
 using (select 'BIZ_CD' code_type, 'HRM' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
@@ -3918,7 +3918,7 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('BIZ_CD', 'HRM', 'ì¸ì‚¬ê´€ë¦¬', 'ì¸ì‚¬', to_date('19000101', 'yyyymmdd'), null, 1020
+      ('BIZ_CD', 'HRM', 'ÀÎ»ç°ü¸®', 'ÀÎ»ç', to_date('19000101', 'yyyymmdd'), null, 1020
       ,'HRM_TOP', 'hrm', 'bhrm', null, null
       ,null, null, null, null, null
       ,null, null, null, null, null
@@ -3929,25 +3929,25 @@ commit;
 
 
 -- ------------------------------------------------------------------------------------------------
--- [ì¶”ê°€] 2026.12.09 ì•Œë¦¼ì‹œì ì½”ë“œ NOTI_TIME_CD (ì—…ë¬´ë‹´ë‹¹ìë“±ë¡ COM13020M ì•Œë¦¼ ì„¤ì •, ì´ ë¶€ë¶„ë§Œ ì‹¤í–‰í•´ë„ ë¨)
---   ìš”ì²­ ì•Œë¦¼ì„ ì–¸ì œ ë³´ë‚¼ì§€ : ì¦‰ì‹œ Â· ì‹œê°„ Â· ë¶„ Â· ì´ˆ (ì €ì¥ : ë‹¨ìœ„ + ìˆ«ì, í™”ë©´ì€ ì¦‰ì‹œ / ì‹œê°„ ì§€ì •(ì‹œê°„ Â· ë¶„ Â· ì´ˆ) â†’ SEC + ì´ ì´ˆ)
---   ì†ì„± : attr_num1 ì´ˆ í™˜ì‚° (ì¦‰ì‹œ 0 Â· ì‹œê°„ 3600 Â· ë¶„ 60 Â· ì´ˆ 1) â†’ ë³´ë‚´ê¸°ê¹Œì§€ ì´ˆ = ìˆ«ì x attr_num1
---   ë‹¨ìœ„ë¥¼ ëŠ˜ë¦¬ë ¤ë©´ ì½”ë“œë“±ë¡ í™”ë©´ì—ì„œ NOTI_TIME_CD ì— í–‰ ì¶”ê°€ (attr_num1 ì´ˆ í™˜ì‚° í•„ìˆ˜, ì •ë ¬ìˆœì„œ 10 ë‹¨ìœ„)
+-- [Ãß°¡] 2026.12.09 ¾Ë¸²½ÃÁ¡ÄÚµå NOTI_TIME_CD (¾÷¹«´ã´çÀÚµî·Ï COM13020M ¾Ë¸² ¼³Á¤, ÀÌ ºÎºĞ¸¸ ½ÇÇàÇØµµ µÊ)
+--   ¿äÃ» ¾Ë¸²À» ¾ğÁ¦ º¸³¾Áö : Áï½Ã ¡¤ ½Ã°£ ¡¤ ºĞ ¡¤ ÃÊ (ÀúÀå : ´ÜÀ§ + ¼ıÀÚ, È­¸éÀº Áï½Ã / ½Ã°£ ÁöÁ¤(½Ã°£ ¡¤ ºĞ ¡¤ ÃÊ) ¡æ SEC + ÃÑ ÃÊ)
+--   ¼Ó¼º : attr_num1 ÃÊ È¯»ê (Áï½Ã 0 ¡¤ ½Ã°£ 3600 ¡¤ ºĞ 60 ¡¤ ÃÊ 1) ¡æ º¸³»±â±îÁö ÃÊ = ¼ıÀÚ x attr_num1
+--   ´ÜÀ§¸¦ ´Ã¸®·Á¸é ÄÚµåµî·Ï È­¸é¿¡¼­ NOTI_TIME_CD ¿¡ Çà Ãß°¡ (attr_num1 ÃÊ È¯»ê ÇÊ¼ö, Á¤·Ä¼ø¼­ 10 ´ÜÀ§)
 -- ------------------------------------------------------------------------------------------------
 
--- [ì½”ë“œìœ í˜•]
--- NOTI_TIME_CD : ì•Œë¦¼ì‹œì ì½”ë“œ
+-- [ÄÚµåÀ¯Çü]
+-- NOTI_TIME_CD : ¾Ë¸²½ÃÁ¡ÄÚµå
 merge into com_code_type cct
 using (select 'NOTI_TIME_CD' code_type from dual) src
    on (cct.code_type = src.code_type)
 when not matched then insert
       (code_type, code_type_nm, code_type_nm_s, start_date, end_date, create_type_cd, remark, create_date, create_by, update_date, update_by)
 values
-      ('NOTI_TIME_CD', 'ì•Œë¦¼ì‹œì ì½”ë“œ', 'ì•Œë¦¼ì‹œì ', to_date('19000101', 'yyyymmdd'), null, 'S', 'ìš”ì²­ ì•Œë¦¼ ì‹œì  ë‹¨ìœ„ (attr_num1 ì´ˆ í™˜ì‚° : ì¦‰ì‹œ 0 Â· ì‹œê°„ 3600 Â· ë¶„ 60 Â· ì´ˆ 1)', sysdate, 'ADMIN', sysdate, 'ADMIN')
+      ('NOTI_TIME_CD', '¾Ë¸²½ÃÁ¡ÄÚµå', '¾Ë¸²½ÃÁ¡', to_date('19000101', 'yyyymmdd'), null, 'S', '¿äÃ» ¾Ë¸² ½ÃÁ¡ ´ÜÀ§ (attr_num1 ÃÊ È¯»ê : Áï½Ã 0 ¡¤ ½Ã°£ 3600 ¡¤ ºĞ 60 ¡¤ ÃÊ 1)', sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
 
--- [ì½”ë“œ] NOTI_TIME_CD
--- NOTI_TIME_CD IMM : ì¦‰ì‹œ
+-- [ÄÚµå] NOTI_TIME_CD
+-- NOTI_TIME_CD IMM : Áï½Ã
 merge into com_code cc
 using (select 'NOTI_TIME_CD' code_type, 'IMM' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
@@ -3958,13 +3958,13 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('NOTI_TIME_CD', 'IMM', 'ì¦‰ì‹œ', 'ì¦‰ì‹œ', to_date('19000101', 'yyyymmdd'), null, 1000
+      ('NOTI_TIME_CD', 'IMM', 'Áï½Ã', 'Áï½Ã', to_date('19000101', 'yyyymmdd'), null, 1000
       ,null, null, null, null, null
       ,0, null, null, null, null
       ,null, null, null, null, null
-      ,'ë“±ë¡í•˜ìë§ˆì ë³´ëƒ„ (ìˆ«ì ì—†ìŒ)', sysdate, 'ADMIN', sysdate, 'ADMIN')
+      ,'µî·ÏÇÏÀÚ¸¶ÀÚ º¸³¿ (¼ıÀÚ ¾øÀ½)', sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
--- NOTI_TIME_CD HOUR : ì‹œê°„
+-- NOTI_TIME_CD HOUR : ½Ã°£
 merge into com_code cc
 using (select 'NOTI_TIME_CD' code_type, 'HOUR' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
@@ -3975,13 +3975,13 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('NOTI_TIME_CD', 'HOUR', 'ì‹œê°„', 'ì‹œê°„', to_date('19000101', 'yyyymmdd'), null, 1010
+      ('NOTI_TIME_CD', 'HOUR', '½Ã°£', '½Ã°£', to_date('19000101', 'yyyymmdd'), null, 1010
       ,null, null, null, null, null
       ,3600, null, null, null, null
       ,null, null, null, null, null
-      ,'Nì‹œê°„ ë’¤', sysdate, 'ADMIN', sysdate, 'ADMIN')
+      ,'N½Ã°£ µÚ', sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
--- NOTI_TIME_CD MIN : ë¶„
+-- NOTI_TIME_CD MIN : ºĞ
 merge into com_code cc
 using (select 'NOTI_TIME_CD' code_type, 'MIN' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
@@ -3992,13 +3992,13 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('NOTI_TIME_CD', 'MIN', 'ë¶„', 'ë¶„', to_date('19000101', 'yyyymmdd'), null, 1020
+      ('NOTI_TIME_CD', 'MIN', 'ºĞ', 'ºĞ', to_date('19000101', 'yyyymmdd'), null, 1020
       ,null, null, null, null, null
       ,60, null, null, null, null
       ,null, null, null, null, null
-      ,'Në¶„ ë’¤', sysdate, 'ADMIN', sysdate, 'ADMIN')
+      ,'NºĞ µÚ', sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
--- NOTI_TIME_CD SEC : ì´ˆ
+-- NOTI_TIME_CD SEC : ÃÊ
 merge into com_code cc
 using (select 'NOTI_TIME_CD' code_type, 'SEC' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
@@ -4009,26 +4009,26 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('NOTI_TIME_CD', 'SEC', 'ì´ˆ', 'ì´ˆ', to_date('19000101', 'yyyymmdd'), null, 1030
+      ('NOTI_TIME_CD', 'SEC', 'ÃÊ', 'ÃÊ', to_date('19000101', 'yyyymmdd'), null, 1030
       ,null, null, null, null, null
       ,1, null, null, null, null
       ,null, null, null, null, null
-      ,'Nì´ˆ ë’¤', sysdate, 'ADMIN', sysdate, 'ADMIN')
+      ,'NÃÊ µÚ', sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
 
 commit;
 
 -- ------------------------------------------------------------------------------------------------
--- [ì¶”ê°€] 2026.12.10 REQ_STATUS_CD 5 í™•ì¸ì™„ë£Œ : ìš”ì²­ìê°€ ì™„ë£Œ ê²°ê³¼ë¥¼ [í™•ì¸ ì™„ë£Œ] (í™”ë©´ìˆ˜ì •ìš”ì²­ COM13010M, ì´ ë¶€ë¶„ë§Œ ì‹¤í–‰í•´ë„ ë¨)
+-- [Ãß°¡] 2026.12.10 REQ_STATUS_CD 5 È®ÀÎ¿Ï·á : ¿äÃ»ÀÚ°¡ ¿Ï·á °á°ú¸¦ [È®ÀÎ ¿Ï·á] (È­¸é¼öÁ¤¿äÃ» COM13010M, ÀÌ ºÎºĞ¸¸ ½ÇÇàÇØµµ µÊ)
 -- ------------------------------------------------------------------------------------------------
 merge into com_code cc
 using (select 'REQ_STATUS_CD' code_type, '5' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
 when matched then update set
-       cc.code_nm     = 'í™•ì¸ì™„ë£Œ'
-      ,cc.code_nm_s   = 'í™•ì¸ì™„ë£Œ'
+       cc.code_nm     = 'È®ÀÎ¿Ï·á'
+      ,cc.code_nm_s   = 'È®ÀÎ¿Ï·á'
       ,cc.sort_order  = 1040
-      ,cc.remark      = 'ìš”ì²­ìê°€ ì™„ë£Œ ê²°ê³¼ í™•ì¸ ([í™•ì¸ ì™„ë£Œ]), [ì¬ìš”ì²­] ì€ ì²˜ë¦¬ì¤‘(2) ìœ¼ë¡œ'
+      ,cc.remark      = '¿äÃ»ÀÚ°¡ ¿Ï·á °á°ú È®ÀÎ ([È®ÀÎ ¿Ï·á]), [Àç¿äÃ»] Àº Ã³¸®Áß(2) À¸·Î'
       ,cc.update_date = sysdate
       ,cc.update_by   = 'ADMIN'
 when not matched then insert
@@ -4038,31 +4038,31 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('REQ_STATUS_CD', '5', 'í™•ì¸ì™„ë£Œ', 'í™•ì¸ì™„ë£Œ', to_date('19000101', 'yyyymmdd'), null, 1040
+      ('REQ_STATUS_CD', '5', 'È®ÀÎ¿Ï·á', 'È®ÀÎ¿Ï·á', to_date('19000101', 'yyyymmdd'), null, 1040
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, null, null, null, null
-      ,'ìš”ì²­ìê°€ ì™„ë£Œ ê²°ê³¼ í™•ì¸ ([í™•ì¸ ì™„ë£Œ]), [ì¬ìš”ì²­] ì€ ì²˜ë¦¬ì¤‘(2) ìœ¼ë¡œ', sysdate, 'ADMIN', sysdate, 'ADMIN')
+      ,'¿äÃ»ÀÚ°¡ ¿Ï·á °á°ú È®ÀÎ ([È®ÀÎ ¿Ï·á]), [Àç¿äÃ»] Àº Ã³¸®Áß(2) À¸·Î', sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
 
 commit;
 
 
 -- ------------------------------------------------------------------------------------------------
--- [ì¶”ê°€] 2026.12.10 ì „ìê²°ì¬ : ê²°ì¬ìƒíƒœ APPR_STATUS_CD Â· ê²°ì¬ê²°ê³¼ APPR_RESULT_CD (ì´ ë¶€ë¶„ë§Œ ì‹¤í–‰í•´ë„ ë¨)
+-- [Ãß°¡] 2026.12.10 ÀüÀÚ°áÀç : °áÀç»óÅÂ APPR_STATUS_CD ¡¤ °áÀç°á°ú APPR_RESULT_CD (ÀÌ ºÎºĞ¸¸ ½ÇÇàÇØµµ µÊ)
 -- ------------------------------------------------------------------------------------------------
--- [ì½”ë“œìœ í˜•] APPR_STATUS_CD
+-- [ÄÚµåÀ¯Çü] APPR_STATUS_CD
 merge into com_code_type cct
 using (select 'APPR_STATUS_CD' code_type from dual) src
    on (cct.code_type = src.code_type)
 when not matched then insert
       (code_type, code_type_nm, code_type_nm_s, start_date, end_date, create_type_cd, remark, create_date, create_by, update_date, update_by)
 values
-      ('APPR_STATUS_CD', 'ê²°ì¬ìƒíƒœì½”ë“œ', 'ê²°ì¬ìƒíƒœ', to_date('19000101', 'yyyymmdd'), null, 'S', 'ì „ìê²°ì¬ ë¬¸ì„œ ìƒíƒœ (ê²°ì¬ìƒì‹  COM14020M Â· ê²°ì¬í•¨ COM14030M)', sysdate, 'ADMIN', sysdate, 'ADMIN')
+      ('APPR_STATUS_CD', '°áÀç»óÅÂÄÚµå', '°áÀç»óÅÂ', to_date('19000101', 'yyyymmdd'), null, 'S', 'ÀüÀÚ°áÀç ¹®¼­ »óÅÂ (°áÀç»ó½Å COM14020M ¡¤ °áÀçÇÔ COM14030M)', sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
 
--- [ì½”ë“œ] APPR_STATUS_CD
--- APPR_STATUS_CD TMP : ì„ì‹œì €ì¥
+-- [ÄÚµå] APPR_STATUS_CD
+-- APPR_STATUS_CD TMP : ÀÓ½ÃÀúÀå
 merge into com_code cc
 using (select 'APPR_STATUS_CD' code_type, 'TMP' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
@@ -4073,13 +4073,13 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('APPR_STATUS_CD', 'TMP', 'ì„ì‹œì €ì¥', 'ì„ì‹œì €ì¥', to_date('19000101', 'yyyymmdd'), null, 1000
+      ('APPR_STATUS_CD', 'TMP', 'ÀÓ½ÃÀúÀå', 'ÀÓ½ÃÀúÀå', to_date('19000101', 'yyyymmdd'), null, 1000
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, null, null, null, null
-      ,'ì‘ì„± ì¤‘ (ì‘ì„±ìë§Œ ë³´ì„, ê³ ì¹˜ê¸° Â· ì‚­ì œ ê°€ëŠ¥)', sysdate, 'ADMIN', sysdate, 'ADMIN')
+      ,'ÀÛ¼º Áß (ÀÛ¼ºÀÚ¸¸ º¸ÀÓ, °íÄ¡±â ¡¤ »èÁ¦ °¡´É)', sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
--- APPR_STATUS_CD ING : ì§„í–‰ì¤‘
+-- APPR_STATUS_CD ING : ÁøÇàÁß
 merge into com_code cc
 using (select 'APPR_STATUS_CD' code_type, 'ING' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
@@ -4090,13 +4090,13 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('APPR_STATUS_CD', 'ING', 'ì§„í–‰ì¤‘', 'ì§„í–‰ì¤‘', to_date('19000101', 'yyyymmdd'), null, 1010
+      ('APPR_STATUS_CD', 'ING', 'ÁøÇàÁß', 'ÁøÇàÁß', to_date('19000101', 'yyyymmdd'), null, 1010
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, null, null, null, null
-      ,'ìƒì‹  í›„ ê²°ì¬ ì¤‘ (ë‹¤ìŒ ê²°ì¬ì ì°¨ë¡€)', sysdate, 'ADMIN', sysdate, 'ADMIN')
+      ,'»ó½Å ÈÄ °áÀç Áß (´ÙÀ½ °áÀçÀÚ Â÷·Ê)', sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
--- APPR_STATUS_CD DONE : ì™„ë£Œ
+-- APPR_STATUS_CD DONE : ¿Ï·á
 merge into com_code cc
 using (select 'APPR_STATUS_CD' code_type, 'DONE' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
@@ -4107,13 +4107,13 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('APPR_STATUS_CD', 'DONE', 'ì™„ë£Œ', 'ì™„ë£Œ', to_date('19000101', 'yyyymmdd'), null, 1020
+      ('APPR_STATUS_CD', 'DONE', '¿Ï·á', '¿Ï·á', to_date('19000101', 'yyyymmdd'), null, 1020
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, null, null, null, null
-      ,'ë§ˆì§€ë§‰ ê²°ì¬ì ìŠ¹ì¸', sysdate, 'ADMIN', sysdate, 'ADMIN')
+      ,'¸¶Áö¸· °áÀçÀÚ ½ÂÀÎ', sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
--- APPR_STATUS_CD REJ : ë°˜ë ¤
+-- APPR_STATUS_CD REJ : ¹İ·Á
 merge into com_code cc
 using (select 'APPR_STATUS_CD' code_type, 'REJ' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
@@ -4124,13 +4124,13 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('APPR_STATUS_CD', 'REJ', 'ë°˜ë ¤', 'ë°˜ë ¤', to_date('19000101', 'yyyymmdd'), null, 1030
+      ('APPR_STATUS_CD', 'REJ', '¹İ·Á', '¹İ·Á', to_date('19000101', 'yyyymmdd'), null, 1030
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, null, null, null, null
-      ,'ê²°ì¬ìê°€ ë°˜ë ¤ (ì‘ì„±ìê°€ ê³ ì³ì„œ ë‹¤ì‹œ ìƒì‹  ê°€ëŠ¥)', sysdate, 'ADMIN', sysdate, 'ADMIN')
+      ,'°áÀçÀÚ°¡ ¹İ·Á (ÀÛ¼ºÀÚ°¡ °íÃÄ¼­ ´Ù½Ã »ó½Å °¡´É)', sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
--- APPR_STATUS_CD RET : íšŒìˆ˜
+-- APPR_STATUS_CD RET : È¸¼ö
 merge into com_code cc
 using (select 'APPR_STATUS_CD' code_type, 'RET' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
@@ -4141,25 +4141,25 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('APPR_STATUS_CD', 'RET', 'íšŒìˆ˜', 'íšŒìˆ˜', to_date('19000101', 'yyyymmdd'), null, 1040
+      ('APPR_STATUS_CD', 'RET', 'È¸¼ö', 'È¸¼ö', to_date('19000101', 'yyyymmdd'), null, 1040
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, null, null, null, null
-      ,'ì‘ì„±ìê°€ íšŒìˆ˜ (ì•„ë¬´ë„ ê²°ì¬í•˜ê¸° ì „, ê³ ì³ì„œ ë‹¤ì‹œ ìƒì‹  ê°€ëŠ¥)', sysdate, 'ADMIN', sysdate, 'ADMIN')
+      ,'ÀÛ¼ºÀÚ°¡ È¸¼ö (¾Æ¹«µµ °áÀçÇÏ±â Àü, °íÃÄ¼­ ´Ù½Ã »ó½Å °¡´É)', sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
 
--- [ì½”ë“œìœ í˜•] APPR_RESULT_CD
+-- [ÄÚµåÀ¯Çü] APPR_RESULT_CD
 merge into com_code_type cct
 using (select 'APPR_RESULT_CD' code_type from dual) src
    on (cct.code_type = src.code_type)
 when not matched then insert
       (code_type, code_type_nm, code_type_nm_s, start_date, end_date, create_type_cd, remark, create_date, create_by, update_date, update_by)
 values
-      ('APPR_RESULT_CD', 'ê²°ì¬ê²°ê³¼ì½”ë“œ', 'ê²°ì¬ê²°ê³¼', to_date('19000101', 'yyyymmdd'), null, 'S', 'ì „ìê²°ì¬ ê²°ì¬ì„  ì¹¸ ê²°ê³¼ (ì°¨ë¡€ ì „ì´ë©´ ë¹ˆ ê°’)', sysdate, 'ADMIN', sysdate, 'ADMIN')
+      ('APPR_RESULT_CD', '°áÀç°á°úÄÚµå', '°áÀç°á°ú', to_date('19000101', 'yyyymmdd'), null, 'S', 'ÀüÀÚ°áÀç °áÀç¼± Ä­ °á°ú (Â÷·Ê ÀüÀÌ¸é ºó °ª)', sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
 
--- [ì½”ë“œ] APPR_RESULT_CD
--- APPR_RESULT_CD SUBMIT : ìƒì‹ 
+-- [ÄÚµå] APPR_RESULT_CD
+-- APPR_RESULT_CD SUBMIT : »ó½Å
 merge into com_code cc
 using (select 'APPR_RESULT_CD' code_type, 'SUBMIT' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
@@ -4170,13 +4170,13 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('APPR_RESULT_CD', 'SUBMIT', 'ìƒì‹ ', 'ìƒì‹ ', to_date('19000101', 'yyyymmdd'), null, 1000
+      ('APPR_RESULT_CD', 'SUBMIT', '»ó½Å', '»ó½Å', to_date('19000101', 'yyyymmdd'), null, 1000
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, null, null, null, null
-      ,'1ë²ˆ ì‘ì„±ì ì¹¸ (ìƒì‹ í•¨)', sysdate, 'ADMIN', sysdate, 'ADMIN')
+      ,'1¹ø ÀÛ¼ºÀÚ Ä­ (»ó½ÅÇÔ)', sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
--- APPR_RESULT_CD WAIT : ëŒ€ê¸°
+-- APPR_RESULT_CD WAIT : ´ë±â
 merge into com_code cc
 using (select 'APPR_RESULT_CD' code_type, 'WAIT' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
@@ -4187,13 +4187,13 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('APPR_RESULT_CD', 'WAIT', 'ëŒ€ê¸°', 'ëŒ€ê¸°', to_date('19000101', 'yyyymmdd'), null, 1010
+      ('APPR_RESULT_CD', 'WAIT', '´ë±â', '´ë±â', to_date('19000101', 'yyyymmdd'), null, 1010
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, null, null, null, null
-      ,'ì§€ê¸ˆ ê²°ì¬í•  ì°¨ë¡€', sysdate, 'ADMIN', sysdate, 'ADMIN')
+      ,'Áö±İ °áÀçÇÒ Â÷·Ê', sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
--- APPR_RESULT_CD APPR : ìŠ¹ì¸
+-- APPR_RESULT_CD APPR : ½ÂÀÎ
 merge into com_code cc
 using (select 'APPR_RESULT_CD' code_type, 'APPR' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
@@ -4204,13 +4204,13 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('APPR_RESULT_CD', 'APPR', 'ìŠ¹ì¸', 'ìŠ¹ì¸', to_date('19000101', 'yyyymmdd'), null, 1020
+      ('APPR_RESULT_CD', 'APPR', '½ÂÀÎ', '½ÂÀÎ', to_date('19000101', 'yyyymmdd'), null, 1020
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, null, null, null, null
-      ,'ìŠ¹ì¸í•¨', sysdate, 'ADMIN', sysdate, 'ADMIN')
+      ,'½ÂÀÎÇÔ', sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
--- APPR_RESULT_CD REJ : ë°˜ë ¤
+-- APPR_RESULT_CD REJ : ¹İ·Á
 merge into com_code cc
 using (select 'APPR_RESULT_CD' code_type, 'REJ' code from dual) src
    on (cc.code_type = src.code_type and cc.code = src.code)
@@ -4221,11 +4221,45 @@ when not matched then insert
       ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
       ,remark, create_date, create_by, update_date, update_by)
 values
-      ('APPR_RESULT_CD', 'REJ', 'ë°˜ë ¤', 'ë°˜ë ¤', to_date('19000101', 'yyyymmdd'), null, 1030
+      ('APPR_RESULT_CD', 'REJ', '¹İ·Á', '¹İ·Á', to_date('19000101', 'yyyymmdd'), null, 1030
       ,null, null, null, null, null
       ,null, null, null, null, null
       ,null, null, null, null, null
-      ,'ë°˜ë ¤í•¨', sysdate, 'ADMIN', sysdate, 'ADMIN')
+      ,'¹İ·ÁÇÔ', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+commit;
+
+
+-- ------------------------------------------------------------------------------------------------
+-- [º¯°æ] 2026.12.11 (ÀÌ ºÎºĞ¸¸ ½ÇÇà)
+--   1) BATCH_TYPE_CD PROC ÀÌ¸§ : PL/SQL ÇÁ·Î½ÃÀú ¡æ PL/SQL (¹èÄ¡¼³Á¤ ½ÇÇàÀ¯Çü)
+--   2) HOLIDAY_TYPE_CD ANNUAL(¿¬Â÷) »ç¿ë Á¾·á : ÈŞ¹«ÀÏµî·ÏÀº ¹ıÀÎ ÈŞ¹« °ü¸® ¸ñÀû (°³ÀÎ ¿¬Â÷ ¾Æ´Ô)
+--      ¡¤ ÀÌ¹Ì µî·ÏµÈ ¿¬Â÷ ÈŞ¹«ÀÏÀº ±âÅ¸(ETC)·Î ¹Ù²Ş
+-- ------------------------------------------------------------------------------------------------
+update com_code cc
+   set cc.code_nm     = 'PL/SQL'
+      ,cc.code_nm_s   = 'PL/SQL'
+      ,cc.update_date = sysdate
+      ,cc.update_by   = 'ADMIN'
+ where cc.code_type = 'BATCH_TYPE_CD'
+   and cc.code      = 'PROC'
+;
+
+update com_code cc
+   set cc.end_date    = to_date('20261210', 'yyyymmdd')
+      ,cc.remark      = '2026.12.11 »ç¿ë Á¾·á (¹ıÀÎ ÈŞ¹« °ü¸® ¸ñÀû, °³ÀÎ ¿¬Â÷ ¾Æ´Ô)'
+      ,cc.update_date = sysdate
+      ,cc.update_by   = 'ADMIN'
+ where cc.code_type = 'HOLIDAY_TYPE_CD'
+   and cc.code      = 'ANNUAL'
+;
+
+update com_holiday ch
+   set ch.holiday_type_cd = 'ETC'
+      ,ch.update_date     = sysdate
+      ,ch.update_by       = 'ADMIN'
+ where ch.holiday_type_cd = 'ANNUAL'
 ;
 
 commit;

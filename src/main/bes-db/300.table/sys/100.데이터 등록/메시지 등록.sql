@@ -4435,3 +4435,81 @@ commit;
 
 -- 확인 (1건)
 select sm.message_num, sm.message_text_ko from sys_message sm where sm.message_num = 'JM-ALT-10370';
+
+
+-- ------------------------------------------------------------------------------------------------
+-- [변경 · 추가] 2026.12.11 엑셀 업로드 : XENI 대신 서버(ExcelController readExcel.do)가 직접 읽음 (이 부분만 실행)
+--   NM-ALT-10310 문구 변경 (파일명 특수문자 안내 삭제), JM-ALT-10570 추가 (서버에서 읽지 못함)
+-- ------------------------------------------------------------------------------------------------
+-- NM-ALT-10310 : 엑셀 파일(xlsx · xls)만 불러올 수 있습니다. ({1})
+merge into sys_message sm
+using (select 'NM-ALT-10310' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'A'
+      ,sm.message_text_ko = '엑셀 파일(xlsx · xls)만 불러올 수 있습니다. ({1})'
+      ,sm.message_text_en = 'Only Excel files (xlsx, xls) can be imported. ({1})'
+      ,sm.message_text_zh = '只能导入Excel文件（xlsx、xls）。（{1}）'
+      ,sm.message_text_ja = 'Excelファイル（xlsx・xls）のみ取り込めます。（{1}）'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: libGrid.js gfn_excelImport (파일 형식)'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('NM-ALT-10310', 'A', '엑셀 파일(xlsx · xls)만 불러올 수 있습니다. ({1})', 'Only Excel files (xlsx, xls) can be imported. ({1})', '只能导入Excel文件（xlsx、xls）。（{1}）', 'Excelファイル（xlsx・xls）のみ取り込めます。（{1}）', '기', '시스템 등록 데이터 / 사용: libGrid.js gfn_excelImport (파일 형식)', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- JM-ALT-10570 : 엑셀 파일을 읽을 수 없습니다. xlsx · xls 파일인지, 암호가 걸려 있지 않은지 확인해 주세요. ({1})
+merge into sys_message sm
+using (select 'JM-ALT-10570' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'A'
+      ,sm.message_text_ko = '엑셀 파일을 읽을 수 없습니다. xlsx · xls 파일인지, 암호가 걸려 있지 않은지 확인해 주세요. ({1})'
+      ,sm.message_text_en = 'Unable to read the Excel file. Check that it is an xlsx or xls file and is not password protected. ({1})'
+      ,sm.message_text_zh = '无法读取Excel文件。请确认是xlsx或xls文件且未设置密码。（{1}）'
+      ,sm.message_text_ja = 'Excelファイルを読み込めません。xlsx・xlsファイルか、パスワードが設定されていないか確認してください。（{1}）'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: ExcelController.readExcel ({1} 원인)'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('JM-ALT-10570', 'A', '엑셀 파일을 읽을 수 없습니다. xlsx · xls 파일인지, 암호가 걸려 있지 않은지 확인해 주세요. ({1})', 'Unable to read the Excel file. Check that it is an xlsx or xls file and is not password protected. ({1})', '无法读取Excel文件。请确认是xlsx或xls文件且未设置密码。（{1}）', 'Excelファイルを読み込めません。xlsx・xlsファイルか、パスワードが設定されていないか確認してください。（{1}）', '기', '시스템 등록 데이터 / 사용: ExcelController.readExcel ({1} 원인)', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+commit;
+
+-- 확인 (2건)
+select sm.message_num, sm.message_text_ko from sys_message sm where sm.message_num in ('NM-ALT-10310', 'JM-ALT-10570');
+
+-- ------------------------------------------------------------------------------------------------
+-- [추가] 2026.12.11 휴무일등록 엑셀업로드 덮어쓰기 안내 (이 부분만 실행, 같은 날 문구 변경 : 불러온 건수 · 덮어쓴 건수 한 번에 → 다시 실행)
+-- ------------------------------------------------------------------------------------------------
+-- NM-INF-10050 : 엑셀 파일에서 {1}건을 불러왔습니다. 이 중 이미 등록된 휴무일 {2}건은 엑셀업로드 한 내용으로 바꿨습니다. 확인 후 저장해 주세요.
+merge into sys_message sm
+using (select 'NM-INF-10050' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'I'
+      ,sm.message_text_ko = '엑셀 파일에서 {1}건을 불러왔습니다. 이 중 이미 등록된 휴무일 {2}건은 엑셀업로드 한 내용으로 바꿨습니다. 확인 후 저장해 주세요.'
+      ,sm.message_text_en = '{1} row(s) were loaded from the Excel file, and {2} holiday(s) already registered were replaced with the uploaded data. Please check and save.'
+      ,sm.message_text_zh = '已从Excel文件导入{1}条，其中已登记的{2}个休息日已替换为上传的内容。请确认后保存。'
+      ,sm.message_text_ja = 'Excelファイルから{1}件を読み込みました。このうち既に登録されている休日{2}件はアップロードした内容に置き換えました。確認後、保存してください。'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: COM10020M fn_excelImportAfter (엑셀업로드 덮어쓰기)'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('NM-INF-10050', 'I', '엑셀 파일에서 {1}건을 불러왔습니다. 이 중 이미 등록된 휴무일 {2}건은 엑셀업로드 한 내용으로 바꿨습니다. 확인 후 저장해 주세요.', '{1} row(s) were loaded from the Excel file, and {2} holiday(s) already registered were replaced with the uploaded data. Please check and save.', '已从Excel文件导入{1}条，其中已登记的{2}个休息日已替换为上传的内容。请确认后保存。', 'Excelファイルから{1}件を読み込みました。このうち既に登録されている休日{2}件はアップロードした内容に置き換えました。確認後、保存してください。', '기', '시스템 등록 데이터 / 사용: COM10020M fn_excelImportAfter (엑셀업로드 덮어쓰기)', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+commit;
+
+-- 확인 (1건)
+select sm.message_num, sm.message_type_cd, sm.message_text_ko from sys_message sm where sm.message_num = 'NM-INF-10050';

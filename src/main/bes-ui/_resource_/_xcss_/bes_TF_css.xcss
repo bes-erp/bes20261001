@@ -23,6 +23,10 @@
  * 2026-12-01  Built1  besTopLanguage : 로그인 후 언어 변경 불가 → 표시 전용 (화살표 · 손가락 커서 · 마우스오버 색 제거, 아이콘은 화면에서 선택 언어 국기로 지정)
  * 2026-12-02  Built1  besLangGrid 선택 셀(langFlagSel · langNameSel · langCheckSel) 중복 선택자 정리 : 선택자별 한 블록으로 합침 (모양 변경 없음)
  * 2026-12-10  Built1  알림 : 종 아이콘 besTopNoti (img_TF_bell.png), 안 읽은 건수 besTopNotiBadge (빨간 원), 알림 목록 그리드 besNotiGrid
+ * 2026-12-11  Built1  새 알림 효과 : 빨간 종 besTopNotiOn (img_TF_bell_R.png), 뒤에 도는 성게 모양 besTopNotiFx0 ~ 7 (img_TF_notiFx0 ~ 7.png, 40 x 40)
+ * 2026-12-11  Built1  새 알림 효과 시안 4 : besTopNotiFx0 ~ 19 (빨간 종 + 퍼지는 빨간 물결, img_TF_notiFx0 ~ 19.png), besTopNotiOn 은 아이콘 없음 (종은 효과 그림에)
+ * 2026-12-11  Built1  건수 배지 besTopNotiBadge 흰 테두리 1px (화면 배지 높이 16 과 함께 오른쪽 끝 검은 점 방지)
+ * 2026-12-11  Built1  알림 목록 읽음 구분 : 안 읽음 연한 파랑 바탕(#EEF4FF) + 왼쪽 빨간 줄 + 굵은 제목, 읽음 흰 바탕 · 보통 글자 (notiEventRead · notiEventStopRead · notiTimeRead 추가, 회색 글자 제거)
  ***************************************************************************************/
 
 /***************************************************************************************
@@ -448,7 +452,160 @@
     border-radius : 5px;
 }
 
-/* 안 읽은 건수 : 빨간 원 + 흰 글자 */
+/* 새 알림 효과 (볼 때까지, 시안 4) : 버튼 종 아이콘은 숨기고, 효과 그림(빨간 종 + 퍼지는 빨간 물결)을 0.1초마다 0 → 19 (Form_Top fn_notiFx) */
+.Button.besTopNotiOn,
+.Button.besTopNotiOn[status=focused],
+.Button.besTopNotiOn[userstatus=pushed],
+.Button.besTopNotiOn[userstatus=selected],
+.Button.besTopNotiOn[status=mouseover]
+{
+    background : transparent;
+    cursor : pointer;
+    -nexa-border : 0px none;
+    -nexa-edge : none;
+}
+
+.Static.besTopNotiFx0
+{
+    background : url('theme://bes_icon/img_TF_notiFx0.png') no-repeat center center;
+    -nexa-border : 0px none;
+    cursor : pointer;
+}
+
+.Static.besTopNotiFx1
+{
+    background : url('theme://bes_icon/img_TF_notiFx1.png') no-repeat center center;
+    -nexa-border : 0px none;
+    cursor : pointer;
+}
+
+.Static.besTopNotiFx2
+{
+    background : url('theme://bes_icon/img_TF_notiFx2.png') no-repeat center center;
+    -nexa-border : 0px none;
+    cursor : pointer;
+}
+
+.Static.besTopNotiFx3
+{
+    background : url('theme://bes_icon/img_TF_notiFx3.png') no-repeat center center;
+    -nexa-border : 0px none;
+    cursor : pointer;
+}
+
+.Static.besTopNotiFx4
+{
+    background : url('theme://bes_icon/img_TF_notiFx4.png') no-repeat center center;
+    -nexa-border : 0px none;
+    cursor : pointer;
+}
+
+.Static.besTopNotiFx5
+{
+    background : url('theme://bes_icon/img_TF_notiFx5.png') no-repeat center center;
+    -nexa-border : 0px none;
+    cursor : pointer;
+}
+
+.Static.besTopNotiFx6
+{
+    background : url('theme://bes_icon/img_TF_notiFx6.png') no-repeat center center;
+    -nexa-border : 0px none;
+    cursor : pointer;
+}
+
+.Static.besTopNotiFx7
+{
+    background : url('theme://bes_icon/img_TF_notiFx7.png') no-repeat center center;
+    -nexa-border : 0px none;
+    cursor : pointer;
+}
+
+.Static.besTopNotiFx8
+{
+    background : url('theme://bes_icon/img_TF_notiFx8.png') no-repeat center center;
+    -nexa-border : 0px none;
+    cursor : pointer;
+}
+
+.Static.besTopNotiFx9
+{
+    background : url('theme://bes_icon/img_TF_notiFx9.png') no-repeat center center;
+    -nexa-border : 0px none;
+    cursor : pointer;
+}
+
+.Static.besTopNotiFx10
+{
+    background : url('theme://bes_icon/img_TF_notiFx10.png') no-repeat center center;
+    -nexa-border : 0px none;
+    cursor : pointer;
+}
+
+.Static.besTopNotiFx11
+{
+    background : url('theme://bes_icon/img_TF_notiFx11.png') no-repeat center center;
+    -nexa-border : 0px none;
+    cursor : pointer;
+}
+
+.Static.besTopNotiFx12
+{
+    background : url('theme://bes_icon/img_TF_notiFx12.png') no-repeat center center;
+    -nexa-border : 0px none;
+    cursor : pointer;
+}
+
+.Static.besTopNotiFx13
+{
+    background : url('theme://bes_icon/img_TF_notiFx13.png') no-repeat center center;
+    -nexa-border : 0px none;
+    cursor : pointer;
+}
+
+.Static.besTopNotiFx14
+{
+    background : url('theme://bes_icon/img_TF_notiFx14.png') no-repeat center center;
+    -nexa-border : 0px none;
+    cursor : pointer;
+}
+
+.Static.besTopNotiFx15
+{
+    background : url('theme://bes_icon/img_TF_notiFx15.png') no-repeat center center;
+    -nexa-border : 0px none;
+    cursor : pointer;
+}
+
+.Static.besTopNotiFx16
+{
+    background : url('theme://bes_icon/img_TF_notiFx16.png') no-repeat center center;
+    -nexa-border : 0px none;
+    cursor : pointer;
+}
+
+.Static.besTopNotiFx17
+{
+    background : url('theme://bes_icon/img_TF_notiFx17.png') no-repeat center center;
+    -nexa-border : 0px none;
+    cursor : pointer;
+}
+
+.Static.besTopNotiFx18
+{
+    background : url('theme://bes_icon/img_TF_notiFx18.png') no-repeat center center;
+    -nexa-border : 0px none;
+    cursor : pointer;
+}
+
+.Static.besTopNotiFx19
+{
+    background : url('theme://bes_icon/img_TF_notiFx19.png') no-repeat center center;
+    -nexa-border : 0px none;
+    cursor : pointer;
+}
+
+/* 안 읽은 건수 : 빨간 원 + 흰 글자 + 흰 테두리 (2026-12-11 : 높이 16 = 둥근 모서리 8 x 2, 흰 테두리로 아래 물결과 경계 → 오른쪽 끝 검은 점 방지) */
 .Static.besTopNotiBadge
 {
     background : #E5484D;
@@ -457,7 +614,7 @@
     border-radius : 8px;
     cursor : pointer;
     -nexa-padding : 0px 3px;
-    -nexa-border : 0px none;
+    -nexa-border : 1px solid #FFFFFF;
 }
 
 /* 알림 목록 그리드 (pdv_noti) : 줄 구분선만, 안 읽음 굵게 · 읽음 회색 */
@@ -490,74 +647,156 @@
     background : #F1F4F9;
 }
 
-/* 알림구분 (새 요청 · 담당 · 완료 · 다시 열림 : 파랑, 반려 : 주황, 읽음 : 회색) */
+/* =========================================================
+   알림 목록 읽음 구분 (2026-12-11)
+   - 안 읽음 : 연한 파랑 바탕 + 왼쪽 빨간 줄(알림구분 · 내용 칸) + 굵은 제목
+   - 읽음    : 흰 바탕 + 보통 글자 (글자는 회색으로 흐리게 하지 않음)
+   - 알림구분 색 : 새 요청 · 담당 · 완료 등 파랑, 반려 · 재요청 주황
+   ========================================================= */
 .Grid.besNotiGrid .body .row .cell.notiEvent,
-.Grid.besNotiGrid .body .row .cell.notiEvent[status=mouseover],
-.Grid.besNotiGrid .body .row .cell.notiEvent[userstatus=selected],
-.Grid.besNotiGrid .body .row .cell.notiEvent[status=mouseover][userstatus=selected]
+.Grid.besNotiGrid .body .row .cell.notiEvent[userstatus=selected]
 {
+    background : #EEF4FF;
     color : #1F5FAF;
     font : bold 11px "BESFont", "Malgun Gothic", "Arial";
+    -nexa-border : 0px none, 0px none, 0px none, 3px solid #E5484D;
+}
+
+.Grid.besNotiGrid .body .row .cell.notiEvent[status=mouseover],
+.Grid.besNotiGrid .body .row .cell.notiEvent[status=mouseover][userstatus=selected]
+{
+    background : #E1EBFB;
 }
 
 .Grid.besNotiGrid .body .row .cell.notiEventStop,
-.Grid.besNotiGrid .body .row .cell.notiEventStop[status=mouseover],
-.Grid.besNotiGrid .body .row .cell.notiEventStop[userstatus=selected],
-.Grid.besNotiGrid .body .row .cell.notiEventStop[status=mouseover][userstatus=selected]
+.Grid.besNotiGrid .body .row .cell.notiEventStop[userstatus=selected]
 {
+    background : #EEF4FF;
     color : #B35C00;
     font : bold 11px "BESFont", "Malgun Gothic", "Arial";
+    -nexa-border : 0px none, 0px none, 0px none, 3px solid #E5484D;
 }
 
-/* 제목 : 안 읽음 굵게 */
-.Grid.besNotiGrid .body .row .cell.notiUnread,
-.Grid.besNotiGrid .body .row .cell.notiUnread[status=mouseover],
-.Grid.besNotiGrid .body .row .cell.notiUnread[userstatus=selected],
-.Grid.besNotiGrid .body .row .cell.notiUnread[status=mouseover][userstatus=selected]
+.Grid.besNotiGrid .body .row .cell.notiEventStop[status=mouseover],
+.Grid.besNotiGrid .body .row .cell.notiEventStop[status=mouseover][userstatus=selected]
 {
+    background : #E1EBFB;
+}
+
+.Grid.besNotiGrid .body .row .cell.notiEventRead,
+.Grid.besNotiGrid .body .row .cell.notiEventRead[userstatus=selected]
+{
+    background : #FFFFFF;
+    color : #1F5FAF;
+    font : 11px "BESFont", "Malgun Gothic", "Arial";
+    -nexa-border : 0px none, 0px none, 0px none, 3px solid #FFFFFF;
+}
+
+.Grid.besNotiGrid .body .row .cell.notiEventRead[status=mouseover],
+.Grid.besNotiGrid .body .row .cell.notiEventRead[status=mouseover][userstatus=selected]
+{
+    background : #F1F4F9;
+}
+
+.Grid.besNotiGrid .body .row .cell.notiEventStopRead,
+.Grid.besNotiGrid .body .row .cell.notiEventStopRead[userstatus=selected]
+{
+    background : #FFFFFF;
+    color : #B35C00;
+    font : 11px "BESFont", "Malgun Gothic", "Arial";
+    -nexa-border : 0px none, 0px none, 0px none, 3px solid #FFFFFF;
+}
+
+.Grid.besNotiGrid .body .row .cell.notiEventStopRead[status=mouseover],
+.Grid.besNotiGrid .body .row .cell.notiEventStopRead[status=mouseover][userstatus=selected]
+{
+    background : #F1F4F9;
+}
+
+.Grid.besNotiGrid .body .row .cell.notiUnread,
+.Grid.besNotiGrid .body .row .cell.notiUnread[userstatus=selected]
+{
+    background : #EEF4FF;
     color : #1A2333;
     font : bold 12px "BESFont", "Malgun Gothic", "Arial";
 }
 
-/* 읽은 알림 : 회색 */
-.Grid.besNotiGrid .body .row .cell.notiRead,
-.Grid.besNotiGrid .body .row .cell.notiRead[status=mouseover],
-.Grid.besNotiGrid .body .row .cell.notiRead[userstatus=selected],
-.Grid.besNotiGrid .body .row .cell.notiRead[status=mouseover][userstatus=selected]
+.Grid.besNotiGrid .body .row .cell.notiUnread[status=mouseover],
+.Grid.besNotiGrid .body .row .cell.notiUnread[status=mouseover][userstatus=selected]
 {
-    color : #8A94A6;
+    background : #E1EBFB;
+}
+
+.Grid.besNotiGrid .body .row .cell.notiRead,
+.Grid.besNotiGrid .body .row .cell.notiRead[userstatus=selected]
+{
+    background : #FFFFFF;
+    color : #334155;
     font : 12px "BESFont", "Malgun Gothic", "Arial";
 }
 
-/* 시각 */
-.Grid.besNotiGrid .body .row .cell.notiTime,
-.Grid.besNotiGrid .body .row .cell.notiTime[status=mouseover],
-.Grid.besNotiGrid .body .row .cell.notiTime[userstatus=selected],
-.Grid.besNotiGrid .body .row .cell.notiTime[status=mouseover][userstatus=selected]
+.Grid.besNotiGrid .body .row .cell.notiRead[status=mouseover],
+.Grid.besNotiGrid .body .row .cell.notiRead[status=mouseover][userstatus=selected]
 {
-    color : #8A94A6;
+    background : #F1F4F9;
+}
+
+.Grid.besNotiGrid .body .row .cell.notiTime,
+.Grid.besNotiGrid .body .row .cell.notiTime[userstatus=selected]
+{
+    background : #EEF4FF;
+    color : #5B6678;
     font : 11px "BESFont", "Malgun Gothic", "Arial";
 }
 
-/* 내용 (둘째 줄) : 아래 구분선 */
+.Grid.besNotiGrid .body .row .cell.notiTime[status=mouseover],
+.Grid.besNotiGrid .body .row .cell.notiTime[status=mouseover][userstatus=selected]
+{
+    background : #E1EBFB;
+}
+
+.Grid.besNotiGrid .body .row .cell.notiTimeRead,
+.Grid.besNotiGrid .body .row .cell.notiTimeRead[userstatus=selected]
+{
+    background : #FFFFFF;
+    color : #6B7588;
+    font : 11px "BESFont", "Malgun Gothic", "Arial";
+}
+
+.Grid.besNotiGrid .body .row .cell.notiTimeRead[status=mouseover],
+.Grid.besNotiGrid .body .row .cell.notiTimeRead[status=mouseover][userstatus=selected]
+{
+    background : #F1F4F9;
+}
+
 .Grid.besNotiGrid .body .row .cell.notiSub,
+.Grid.besNotiGrid .body .row .cell.notiSub[userstatus=selected]
+{
+    background : #EEF4FF;
+    color : #334155;
+    font : 12px "BESFont", "Malgun Gothic", "Arial";
+    -nexa-border : 0px none, 0px none, 1px solid #DCE3EE, 3px solid #E5484D;
+}
+
 .Grid.besNotiGrid .body .row .cell.notiSub[status=mouseover],
-.Grid.besNotiGrid .body .row .cell.notiSub[userstatus=selected],
 .Grid.besNotiGrid .body .row .cell.notiSub[status=mouseover][userstatus=selected]
 {
-    color : #4A5568;
-    font : 12px "BESFont", "Malgun Gothic", "Arial";
-    -nexa-border : 0px none, 0px none, 1px solid #EEF1F5, 0px none;
+    background : #E1EBFB;
 }
 
 .Grid.besNotiGrid .body .row .cell.notiReadSub,
+.Grid.besNotiGrid .body .row .cell.notiReadSub[userstatus=selected]
+{
+    background : #FFFFFF;
+    color : #4A5568;
+    font : 12px "BESFont", "Malgun Gothic", "Arial";
+    -nexa-border : 0px none, 0px none, 1px solid #EEF1F5, 3px solid #FFFFFF;
+}
+
 .Grid.besNotiGrid .body .row .cell.notiReadSub[status=mouseover],
-.Grid.besNotiGrid .body .row .cell.notiReadSub[userstatus=selected],
 .Grid.besNotiGrid .body .row .cell.notiReadSub[status=mouseover][userstatus=selected]
 {
-    color : #A0A8B6;
-    font : 12px "BESFont", "Malgun Gothic", "Arial";
-    -nexa-border : 0px none, 0px none, 1px solid #EEF1F5, 0px none;
+    background : #F1F4F9;
 }
 ]]></CSSData>
 </XCSS>

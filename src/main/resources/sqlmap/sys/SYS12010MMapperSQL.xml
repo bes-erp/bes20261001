@@ -9,6 +9,9 @@
     - 프로그램명 : 메뉴(com_menu) 화면 파일명 기준 (com::COM10010M.xfdl → COM10010M), 배치 · 미등록 화면은 공백
     2026.11.30  Built1  최초 생성
     2026.12.09  Built1  실행 로그(로그 상세 sys_log_detail · sys_log_detail_bak) : 목록 상세 건수(DETAIL_CNT), selectLogDetailList
+    2026.12.11  Built1  접속 이력(action_cd OPEN · LOGIN · LOGOUT, 접속이력조회 SYS12020M) 제외, 실행구분 EXEC_CD (PLSQL : PL/SQL 실행 로그 줄이 있음, JAVA : 없음),
+                        목록 EXEC_CD · EXEC_NM, 실행 로그 위치 이름 DB → PL/SQL
+    2026.12.11  Built1  배치 로그 프로그램명 = 배치명 (sys_batch.batch_name)
 -->
 <mapper namespace="SYS12010M">
 
@@ -16,6 +19,17 @@
     <sql id="logWhere">
            and sl.start_date >= to_date(#{FROM_DATE}, 'YYYYMMDD')
            and sl.start_date &lt;  to_date(#{TO_DATE}, 'YYYYMMDD') + 1
+        <!-- 접속 이력(화면 열기 · 로그인 · 로그아웃)은 접속이력조회(SYS12020M)에서 -->
+           and nvl(sl.action_cd, '-') not in ('OPEN', 'LOGIN', 'LOGOUT')
+        <!-- 실행구분 : PL/SQL 실행 로그 줄(src_cd DB)이 있으면 PL/SQL, 없으면 자바 -->
+        <if test='EXEC_CD == "PLSQL"'>
+           and (exists (select 1 from sys_log_detail     d where d.log_id = sl.log_id and d.src_cd = 'DB')
+                 or exists (select 1 from sys_log_detail_bak db where db.log_id = sl.log_id and db.src_cd = 'DB'))
+        </if>
+        <if test='EXEC_CD == "JAVA"'>
+           and not (exists (select 1 from sys_log_detail     d where d.log_id = sl.log_id and d.src_cd = 'DB')
+                 or exists (select 1 from sys_log_detail_bak db where db.log_id = sl.log_id and db.src_cd = 'DB'))
+        </if>
         <if test='LOG_TYPE_CD != null and LOG_TYPE_CD != ""'>
            and sl.log_type_cd = #{LOG_TYPE_CD}
         </if>
@@ -49,7 +63,7 @@
               ,lg.user_id                                                         as "USER_ID"
               ,cu.user_name                                                       as "USER_NAME"
               ,lg.program_id                                                      as "PROGRAM_ID"
-              ,pg.menu_nm                                                         as "PROGRAM_NM"
+              ,nvl(pg.menu_nm, sb.batch_name)                                     as "PROGRAM_NM"   <!-- 배치 로그 : 배치명 -->
               ,lg.method_nm                                                       as "METHOD_NM"
               ,lg.action_cd                                                       as "ACTION_CD"
               ,lg.result_cd                                                       as "RESULT_CD"
@@ -67,6 +81,13 @@
               <!-- 실행 로그 줄 수 (운영 + 백업 : 로그와 상세의 백업 이동 시점이 조금 다를 수 있어 둘 다) -->
               ,(select count(*) from sys_log_detail sld where sld.log_id = lg.log_id)
              + (select count(*) from sys_log_detail_bak sldb where sldb.log_id = lg.log_id) as "DETAIL_CNT"
+              <!-- 실행구분 : PL/SQL 실행 로그 줄이 있으면 PL/SQL -->
+              ,case when exists (select 1 from sys_log_detail     d  where d.log_id  = lg.log_id and d.src_cd  = 'DB')
+                      or exists (select 1 from sys_log_detail_bak db where db.log_id = lg.log_id and db.src_cd = 'DB')
+                    then 'PLSQL' else 'JAVA' end                                  as "EXEC_CD"
+              ,case when exists (select 1 from sys_log_detail     d  where d.log_id  = lg.log_id and d.src_cd  = 'DB')
+                      or exists (select 1 from sys_log_detail_bak db where db.log_id = lg.log_id and db.src_cd = 'DB')
+                    then 'PL/SQL' else '자바' end                                 as "EXEC_NM"
           from (select 'LOG' as log_div
                       ,sl.log_id, sl.log_type_cd, sl.user_id, sl.program_id, sl.method_nm, sl.action_cd, sl.svc_url
                       ,sl.start_date, sl.end_date, sl.elapsed_ms, sl.result_cd, sl.error_msg
@@ -95,6 +116,9 @@
                             where cm.child_page_ulr like '%::%.xfdl'
                             group by regexp_replace(cm.child_page_ulr, '^.*::|\.xfdl$', '')) pg
             on pg.program_id = lg.program_id
+          left outer join sys_batch sb
+            on sb.batch_id    = lg.program_id
+           and lg.log_type_cd = 'BATCH'
          order by lg.start_date desc, lg.log_id desc
     </select>
 
@@ -108,7 +132,7 @@
               ,to_char(dt.log_date, 'YYYY-MM-DD HH24:MI:SS.FF3')                  as "LOG_DATE"
               ,dt.level_cd                                                        as "LEVEL_CD"
               ,dt.src_cd                                                          as "SRC_CD"
-              ,decode(dt.src_cd, 'DB', 'DB', 'JAVA', '자바', dt.src_cd)           as "SRC_NM"
+              ,decode(dt.src_cd, 'DB', 'PL/SQL', 'JAVA', '자바', dt.src_cd)           as "SRC_NM"
               ,dt.caller_nm                                                       as "CALLER_NM"
               ,dt.message                                                         as "MESSAGE"
               ,dt.param_txt                                                       as "PARAM_TXT"

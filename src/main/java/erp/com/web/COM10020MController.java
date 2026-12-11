@@ -39,6 +39,8 @@ import lombok.extern.slf4j.Slf4j;
  * ----------  --------  ---------------------------------------------
  * 2026.12.08  Built1    최초 생성
  * 2026.12.09  Built1    본인 법인만 (JM-ALT-10440), 휴무일구분 회사휴무 → 연차 · 창립기념일
+ * 2026.12.11  Built1    휴무일구분 연차(ANNUAL) 제거 (법인 휴무 관리 목적)
+ * 2026.12.11  Built1    엑셀업로드 덮어쓰기 : 신규 행 MERGE_YN = Y 이고 DB 에 같은 날짜가 있으면 수정으로 저장
  * </pre>
  */
 @Slf4j
@@ -53,9 +55,10 @@ public class COM10020MController {
     private static final String ROW_TYPE_KEY = "DataSetRowType";
     private static final int    ROW_INSERT   = DataSet.ROW_TYPE_INSERTED;
     private static final int    ROW_UPDATE   = DataSet.ROW_TYPE_UPDATED;
+    private static final int    ROW_DELETE   = DataSet.ROW_TYPE_DELETED;
 
     // 휴무일구분 (공통코드 HOLIDAY_TYPE_CD)
-    private static final Set<String> HOLIDAY_TYPES = new HashSet<>(Arrays.asList("LEGAL", "SUBST", "TEMP", "ANNUAL", "FOUNDING", "ETC"));
+    private static final Set<String> HOLIDAY_TYPES = new HashSet<>(Arrays.asList("LEGAL", "SUBST", "TEMP", "FOUNDING", "ETC"));   // 2026.12.11 연차(ANNUAL) 제거 : 법인 휴무 관리
 
     private static final DateTimeFormatter YMD = DateTimeFormatter.ofPattern("uuuuMMdd").withResolverStyle(ResolverStyle.STRICT);
 
@@ -145,6 +148,12 @@ public class COM10020MController {
         Set<String> newKeys = new HashSet<>();
         boolean bAllCorp = isAllCorpUser();
 
+        // 이번 저장에서 삭제하는 날짜 (엑셀 덮어쓰기 MERGE_YN 행을 수정으로 바꾸지 않음 : 삭제 → 등록 순서)
+        Set<String> delKeys = new HashSet<>();
+        for (Map<String, Object> row : rows) {
+            if (rowType(row) == ROW_DELETE) delKeys.add(str(row.get("CORP_CD")) + "|" + str(row.get("HOLIDAY_DATE")).replace("-", ""));
+        }
+
         for (Map<String, Object> row : rows) {
             if (!bAllCorp) checkMyCorp(str(row.get("CORP_CD")));
 
@@ -178,10 +187,18 @@ public class COM10020MController {
             row.put("OFF_YN", sOff);
 
             // 신규 : 같은 법인 · 날짜 중복 (이번 저장 안 · DB)
+            //       엑셀업로드 행(MERGE_YN = Y)이 DB 에 이미 있으면 덮어쓰기 = 수정으로 저장 (2026.12.11)
             if (nType == ROW_INSERT) {
-                if (!newKeys.add(sCorp + "|" + sDate)
-                        || toInt(commonService.selectOne(PROGRAM_ID + ".selectHolidayCnt", row)) > 0) {
+                String sKey = sCorp + "|" + sDate;
+                if (!newKeys.add(sKey)) {
                     throw new IllegalArgumentException(MessageFinder.getMessage("JM-ALT-10420", view(d)));   // {1} 휴무일이 이미 등록되어 있습니다.
+                }
+                if (toInt(commonService.selectOne(PROGRAM_ID + ".selectHolidayCnt", row)) > 0) {
+                    if ("Y".equals(str(row.get("MERGE_YN"))) && !delKeys.contains(sKey)) {
+                        row.put(ROW_TYPE_KEY, ROW_UPDATE);
+                    } else {
+                        throw new IllegalArgumentException(MessageFinder.getMessage("JM-ALT-10420", view(d)));   // {1} 휴무일이 이미 등록되어 있습니다.
+                    }
                 }
             }
         }

@@ -67,6 +67,7 @@ import lombok.extern.slf4j.Slf4j;
  * 2026.12.09  Built1    실행 중지 (정지 X), 기간 정지 · 재기동 이력 (recordEvent), 놓친 실행 여러 회 차례로 (catchUp)
  * 2026.12.09  Built1    실행 로그 (호출 · 매개변수 · 결과 자동, PL/SQL sys_log_pkg · 자바 LogDetail 연결)
  * 2026.12.09  Built1    엔진 실행 로그 시각을 DB 시각으로 (톰캣 · DB 시계 차이로 실행 완료가 프로시저 로그보다 위에 보임)
+ * 2026.12.11  Built1    실행 로그 문구 "프로시저 호출" → "PL/SQL 호출"
  * </pre>
  */
 @Slf4j
@@ -216,7 +217,7 @@ public class BatchRunner implements ApplicationContextAware {
 
         // 실행 로그 : 호출 대상 · 매개변수
         List<Map<String, Object>> lines = new ArrayList<>();
-        lines.add(engineLine(LogDetail.INFO, ENGINE, (bJava ? "자바 Job 호출 : " : "프로시저 호출 : ") + sTarget,
+        lines.add(engineLine(LogDetail.INFO, ENGINE, (bJava ? "자바 Job 호출 : " : "PL/SQL 호출 : ") + sTarget,
                   LogDetail.kv("배치", sBatchId, "실행구분", runTypeName(sRunType), "실행자", run.get("RUN_USER"), "실행ID", nRunId,
                                "제한 시간(분)", nTimeout, bJava ? "params" : "p_param", sParam.isEmpty() ? "(없음)" : sParam)));
         saveLines(nLogId, lines);
