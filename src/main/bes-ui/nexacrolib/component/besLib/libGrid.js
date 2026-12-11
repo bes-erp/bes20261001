@@ -19,7 +19,7 @@
  ● this.gfn_gridFitCol            : 그리드 컬럼을 화면 폭에 맞춤 (No · 체크박스 등 지정 컬럼은 넓이 고정, 화면 크기 변경 시 자동)
  ● this.gfn_gridAlign             : 그리드 공통 정렬 (ID 컬럼 : 쉼표 없이 가운데, 넓이 고정 컬럼 : 가운데) - gfn_gridFitCol 에서 자동 호출
  ● this.gfn_excelExport           : 그리드 → 엑셀 다운로드 (xlsx, 체크박스 컬럼 제외, 파일명 화면제목_일시, 그리드 배열 → 한 파일 여러 시트) - 2026-12-02
- ● this.gfn_excelImport           : 엑셀 업로드 → 그리드 새 행 추가 (1행 제목 = 그리드 머리글, 콤보 표시글자 → 코드) - 2026-12-02
+ ● this.gfn_excelImport           : 엑셀 업로드 → 그리드 새 행 추가 (1행 제목 = 그리드 머리글, 콤보 표시글자 → 코드) - 2026-12-02, 2026-12-11 서버 직접 읽기
 */
 
 
@@ -630,10 +630,14 @@ pForm.gfn_gridAlign = function(objGrid, arrFixedCol)
  *  - 넥사크로 ExcelExportObject / ExcelImportObject + 서버 XENI(GridExportImportServlet)
  *  - 서버 주소 : svcUrl::XExportImportServlet (web.xml, 로그인 사용자만 : XeniLoginFilter)
  *  - 파일 형식 : xlsx (Excel 2007 이상), 시트 Sheet1
+ *  - 2026-12-11 : 업로드는 서버 ExcelController(svcUrl::excel/readExcel.do)가 직접 읽음 (파일명 제한 없음, 시트가 없으면 첫 시트, xls 도 가능)
  ***************************************************************************************/
 
 /** 엑셀 서버 주소 (web.xml XExportImportServlet) */
 pForm._gfv_excelUrl = "svcUrl::XExportImportServlet";
+
+/** 엑셀 업로드 읽기 주소 (ExcelController, 2026-12-11 : 업로드는 XENI 대신 서버가 직접 읽음) */
+pForm._gfv_excelReadUrl = "svcUrl::excel/readExcel.do";
 
 /**
  * @description     그리드 → 엑셀 다운로드 (xlsx)
@@ -771,48 +775,100 @@ pForm._gfn_excelSheetName = function(sSheet, sDefault, arrUsed)
  *                  - 콤보 컬럼 : 엑셀의 표시 글자(예 : 알림)를 코드(예 : A)로 바꿔서 넣음
  *                  - 체크박스 컬럼 : Y · 1 · TRUE · 예 → 체크, 그 외 → 체크 해제
  *                  - 추가한 행은 신규(행추가와 같음) → 확인 후 [저장]
+ *                  - 2026-12-11 : XENI 대신 서버(ExcelController readExcel.do)가 직접 읽음 (FileDialog → FileUpTransfer)
+ *                    · 파일명에 ( ) [ ] 공백 등이 있어도 됨 (같은 파일을 두 번 받으면 "이름 (1).xlsx")
+ *                    · 시트 : sSheetName 시트가 없으면 첫 번째 시트 (엑셀다운로드 때 시트명을 바꾼 화면도 그대로 업로드)
+ *                    · xlsx · xls, 날짜 셀은 yyyyMMdd, 숫자는 쉼표 없이
  *                  - 결과 : NM-INF-10020 ({1}건을 불러왔습니다. 확인 후 저장해 주세요.)
  *                           NM-ALT-10320 (제목이 맞는 컬럼 없음), NM-ALT-10290 (데이터 없음)
- *                           NM-ALT-10310 (파일을 읽을 수 없음 : 서버(XENI)는 파일명에 [ ] ( ) ; ' " 등 특수문자가 있으면 거부)
+ *                           NM-ALT-10310 (xlsx · xls 가 아님), 서버 오류(JM-ALT-10570 등) : NM-ERR-10030 + 서버 메시지
  * @param           {objGrid    : nexacro.Grid}      대상 그리드
  * @param           {sCallback  : String | Function} (생략 가능) 완료 후 호출 : fn(nCount)
- * @param           {sSheetName : String}            (생략 가능) 시트명, 기본 Sheet1
+ *                                                   true 를 돌려주면 공통 안내(NM-INF-10020)를 띄우지 않음 (화면이 직접 안내, 2026-12-11)
+ * @param           {sSheetName : String}            (생략 가능) 시트명, 없으면 첫 번째 시트
  * @return          없음
  * @example         this.gfn_excelImport(this.grd_list);
  *                  this.gfn_excelImport(this.grd_list, "fn_excelImportCallback");
+ *                  this.gfn_excelImport(this.grd_list, "fn_excelImportCallback", "휴무일");
  * @since           2026-12-02
  */
 pForm.gfn_excelImport = function(objGrid, sCallback, sSheetName)
 {
     if (!objGrid) return;
 
-    var sSheet = this.gfn_isNull(sSheetName) ? "Sheet1" : String(sSheetName);
-    var sTmpId = "ds_besExcelImp";
+    var sSheet = this.gfn_isNull(sSheetName) ? "" : String(sSheetName);
+    var sKey   = String((new Date()).getTime());
+    var sDlgId = "besExcelDlg_" + sKey;
+    var sUpId  = "besExcelUp_"  + sKey;
 
-    // 가져온 엑셀 데이터를 받을 임시 Dataset (컬럼은 서버가 만듦)
-    var objTmp = this._gfn_getTempDs(sTmpId, []);
-    objTmp.clearData();
+    var objDlg = new nexacro.FileDialog(sDlgId, this);
+    this.addChild(sDlgId, objDlg);
+    try { objDlg.set_filter("Excel (*.xlsx;*.xls)|*.xlsx;*.xls|"); } catch (ex) {}
 
-    var objImp = new nexacro.ExcelImportObject("besExcelImp_" + (new Date()).getTime(), this);
-    objImp.set_importurl(this._gfv_excelUrl);
-    objImp.set_importtype(nexacro.ImportTypes.EXCEL2007);
-    objImp.set_filefilter("Excel (*.xlsx)|*.xlsx");
-
-    objImp.addEventHandler("onsuccess", function(obj, e)
+    objDlg.addEventHandler("onclose", function(obj, e)
     {
-        this._gfn_excelImportApply(objGrid, objTmp, sCallback);
+        var arrVf = e.virtualfiles;
+        this.removeChild(sDlgId);
+        if (!arrVf || arrVf.length == 0) return;   // 취소
+
+        var objVf = arrVf[0];
+        var sName = String(objVf.filename || "");
+        if (!/\.(xlsx|xls)$/i.test(sName))
+        {
+            this.gfn_msgBox("NM-ALT-10310", [sName]);   // 엑셀 파일(xlsx · xls)만 불러올 수 있습니다. ({1})
+            return;
+        }
+
+        var objUp = new nexacro.FileUpTransfer(sUpId, this);
+        this.addChild(sUpId, objUp);
+        objUp.addFile("file", objVf);
+        objUp.setPostData("SHEET", sSheet);
+
+        var fnFail = function(sMsg)
+        {
+            this.removeChild(sUpId);
+            sMsg = String(sMsg || "").replace(/\s+/g, " ").trim();
+            trace("[엑셀 업로드] 오류 : " + sMsg);
+            if (sMsg == "") this.gfn_msgBox("NM-ALT-10310", [sName]);
+            else            this.gfn_msgBox("NM-ERR-10030", [sMsg]);   // 처리 중 오류가 발생했습니다. {1}
+        };
+
+        objUp.addEventHandler("onsuccess", function(o, ev)
+        {
+            var nErr = parseInt(ev.errorcode, 10);
+            if (!isNaN(nErr) && nErr < 0)
+            {
+                fnFail.call(this, ev.errormsg);
+                return;
+            }
+
+            // 서버 결과 Dataset (outExcel) → 임시 Dataset
+            var objRes = null;
+            var arrDs  = ev.datasets;
+            if (arrDs)
+            {
+                if (arrDs.length > 0) objRes = arrDs[0];
+                for (var i = 0; arrDs.length && i < arrDs.length; i++) if (arrDs[i] && arrDs[i].id == "outExcel") objRes = arrDs[i];
+                if (!objRes && arrDs["outExcel"]) objRes = arrDs["outExcel"];
+            }
+            this.removeChild(sUpId);
+
+            var objTmp = this._gfn_getTempDs("ds_besExcelImp", []);
+            objTmp.clear();
+            if (objRes) objTmp.copyData(objRes);
+
+            this._gfn_excelImportApply(objGrid, objTmp, sCallback);
+        }, this);
+
+        objUp.addEventHandler("onerror", function(o, ev)
+        {
+            fnFail.call(this, ev.errormsg || ev.statuscode);
+        }, this);
+
+        objUp.upload(this._gfv_excelReadUrl);
     }, this);
 
-    objImp.addEventHandler("onerror", function(obj, e)
-    {
-        trace("[엑셀 업로드] 오류 : " + e.statuscode + " " + e.errortype + " " + e.errormsg);
-
-        // 서버(XENI) 오류는 영문 메시지만 있거나 비어 있음 (파일명 특수문자 · 암호 · 형식 오류 등) → 안내 메시지
-        this.gfn_msgBox("NM-ALT-10310");   // 엑셀 파일을 읽을 수 없습니다. 파일명에 특수문자( [ ] ( ) ; 등)가 없는지, xlsx 파일인지 확인해 주세요.
-    }, this);
-
-    // 시트 전체 (1행 제목 포함) → 임시 Dataset
-    objImp.importData("", "[command=getsheetdata;output=output1;body=" + sSheet + "!A1]", sTmpId + "=output1");
+    objDlg.open("엑셀 파일 선택", FileDialog.LOAD);
 };
 
 /**
@@ -876,10 +932,12 @@ pForm._gfn_excelImportApply = function(objGrid, objTmp, sCallback)
 
     if (nFirst >= 0) objDs.set_rowposition(nFirst);
 
-    this.gfn_msgBox("NM-INF-10020", [nCount]);   // 엑셀 파일에서 {1}건을 불러왔습니다. 확인 후 저장해 주세요.
+    // 화면 후처리 먼저 (2026-12-11) : 화면이 true 를 돌려주면 화면이 안내 메시지를 직접 띄운 것 → 공통 안내 생략 (안내 한 번만)
+    var bHandled = false;
+    if (typeof sCallback == "function") bHandled = (sCallback.call(this, nCount) === true);
+    else if (!this.gfn_isNull(sCallback) && typeof this[sCallback] == "function") bHandled = (this[sCallback](nCount) === true);
 
-    if (typeof sCallback == "function") sCallback.call(this, nCount);
-    else if (!this.gfn_isNull(sCallback) && typeof this[sCallback] == "function") this[sCallback](nCount);
+    if (!bHandled) this.gfn_msgBox("NM-INF-10020", [nCount]);   // 엑셀 파일에서 {1}건을 불러왔습니다. 확인 후 저장해 주세요.
 };
 
 /**

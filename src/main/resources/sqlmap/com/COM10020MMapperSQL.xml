@@ -8,6 +8,7 @@
      - 토 · 일 판단 : to_char(날짜, 'DY', 'NLS_DATE_LANGUAGE=ENGLISH') in ('SAT', 'SUN') (DB 언어 설정과 무관)
      2026.12.08  Built1  최초 생성
      2026.12.09  Built1  본인 법인만 (MY_CORP_CD : 전체법인사용자가 아니면 로그인 사용자 회사), 복사 대상 회사휴무 → 창립기념일 · 기타
+     2026.12.11  Built1  법인 콤보 CODE_NM 약칭 → 전칭 (corp_nm)
 ************************************************************* -->
 <mapper namespace="COM10020M">
 
@@ -20,7 +21,7 @@
     <select id="selectCorpList" parameterType="map" resultType="map">
         select /* COM10020M.selectCorpList */
                hc.corp_cd                                          as "CODE"
-              ,hc.corp_nm_s                                        as "CODE_NM"
+              ,hc.corp_nm                                          as "CODE_NM"   <!-- 2026.12.11 약칭 → 전칭 -->
               ,hc.corp_nm                                          as "CORP_NM"
           from hrm_corp hc
          where trunc(sysdate) between hc.start_date and nvl(hc.end_date, to_date('99991231', 'yyyymmdd'))

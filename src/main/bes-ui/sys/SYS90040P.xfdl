@@ -1,6 +1,6 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <FDL version="2.1">
-  <Form id="SYS90040P" width="480" height="400" titletext="새 알림" cssclass="frm_POP_msgBox" onload="fn_init" onkeydown="SYS90040P_onkeydown" ontimer="SYS90040P_ontimer">
+  <Form id="SYS90040P" width="480" height="400" titletext="새 알림" cssclass="frm_POP_msgBox" onload="fn_init" onkeydown="SYS90040P_onkeydown">
     <Layouts>
       <Layout height="400" width="480">
         <Static id="sta_frame" taborder="0" left="0" top="0" right="0" bottom="0" cssclass="sta_POP_msgFrame"/>
@@ -76,15 +76,14 @@
  *---------------------------------------------------------------------------------------
  * 2026-12-10        Built1            최초작성
  * 2026-12-10        Built1            뜰 때 반짝임 : 테두리 · 머리글을 주황으로 3번 깜빡 (sta_POP_notiFlashFrame · sta_POP_notiFlashHead)
+ * 2026-12-11        Built1            반짝임 제거 (대신 상단 종 아이콘이 볼 때까지 빨간 성게 모양으로 돌며 반짝임 : Form_Top)
  ***************************************************************************************/
 
 /***************************************************************************************
  * 1. FORM 변수
  ***************************************************************************************/
 
-// 반짝임 타이머 · 횟수
-this.fv_flashTimer = 1;
-this.fv_flashCnt   = 0;
+// (2026-12-11 반짝임 제거 : 상단 종 아이콘 효과로 대신)
 
 
 /***************************************************************************************
@@ -112,36 +111,6 @@ this.fn_init = function(obj:nexacro.Form, e:nexacro.LoadEventInfo)
     if (nCnt > 0) this.ds_noti.set_rowposition(0);
 
     this.grd_noti.setFocus();
-
-    // 뜰 때 반짝임 (테두리 · 머리글 주황 ↔ 기본, 3번)
-    this.fv_flashCnt = 0;
-    this.fn_flash(true);
-    this.setTimer(this.fv_flashTimer, 180);
-};
-
-
-/**
- * @description  반짝임 : 켜기 · 끄기 번갈아 6번 (3번 깜빡) 후 기본 모양
- * @event        Form : ontimer
- */
-this.SYS90040P_ontimer = function(obj, e)
-{
-    if (e.timerid != this.fv_flashTimer) return;
-
-    this.fv_flashCnt++;
-    if (this.fv_flashCnt >= 6)
-    {
-        this.killTimer(this.fv_flashTimer);
-        this.fn_flash(false);
-        return;
-    }
-    this.fn_flash(this.fv_flashCnt % 2 == 0);
-};
-
-this.fn_flash = function(bOn)
-{
-    this.sta_frame.set_cssclass(bOn ? "sta_POP_notiFlashFrame" : "sta_POP_msgFrame");
-    this.sta_head.set_cssclass(bOn ? "sta_POP_notiFlashHead" : "sta_POP_helpHead");
 };
 
 
@@ -173,7 +142,6 @@ this.btn_go_onclick = function(obj, e)
  */
 this.fn_close = function(obj, e)
 {
-    this.killTimer(this.fv_flashTimer);
     this.close(JSON.stringify({ ACTION : "CLOSE" }));
 };
 
@@ -198,7 +166,6 @@ this.fn_go = function(nRow)
 {
     if (nRow == null || nRow < 0 || nRow >= this.ds_noti.rowcount) return;
 
-    this.killTimer(this.fv_flashTimer);
 
     this.close(JSON.stringify({
         ACTION     : "GO",

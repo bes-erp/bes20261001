@@ -25,9 +25,9 @@
               <Static id="sta_marginBottom" taborder="10" text="11" background="aqua" textAlign="center" visible="false" left="0" right="0" height="11" top="35"/>
               <Static id="sta_margin_left" taborder="11" text="10" left="0" top="0" width="10" background="aqua" textAlign="center" visible="false" bottom="0"/>
               <Static id="sta_corp_cd" taborder="0" text="*법인" left="sta_margin_left:0" top="11" width="100" height="24" verticalAlign="middle" textAlign="right" cssclass="font_WF"/>
-              <Combo id="cbo_corp_cd" taborder="1" left="sta_corp_cd:5" top="sta_marginTop:0" width="160" bottom="sta_marginBottom:0" innerdataset="ds_cbo_corp" codecolumn="CODE" datacolumn="CODE_NM" cssclass="font_WF" text="" onitemchanged="fn_search_onchanged"/>
+              <Combo id="cbo_corp_cd" taborder="1" left="sta_corp_cd:5" top="sta_marginTop:0" width="220" bottom="sta_marginBottom:0" innerdataset="ds_cbo_corp" codecolumn="CODE" datacolumn="CODE_NM" cssclass="font_WF" text="" onitemchanged="fn_search_onchanged"/>
               <Static id="sta_year" taborder="2" text="*연도" left="cbo_corp_cd:10" top="11" width="100" height="24" verticalAlign="middle" textAlign="right" cssclass="font_WF"/>
-              <Spin id="spn_year" taborder="3" left="sta_year:5" top="sta_marginTop:0" width="100" bottom="sta_marginBottom:0" min="2000" max="2099" increment="1" displaycomma="false" cssclass="font_WF" onchanged="fn_search_onchanged"/>
+              <Spin id="spn_year" taborder="3" left="sta_year:5" top="sta_marginTop:0" width="100" bottom="sta_marginBottom:0" min="2000" max="2099" increment="1" displaycomma="false" textAlign="center" cssclass="font_WF" onchanged="fn_search_onchanged"/>
               <Static id="sta_holiday_type_cd" taborder="4" text="휴무일구분" left="spn_year:10" top="11" width="100" height="24" verticalAlign="middle" textAlign="right" cssclass="font_WF"/>
               <Combo id="cbo_holiday_type_cd" taborder="5" left="sta_holiday_type_cd:5" top="sta_marginTop:0" width="120" bottom="sta_marginBottom:0" innerdataset="ds_cbo_type" codecolumn="CODE" datacolumn="CODE_NM" cssclass="font_WF" text=""/>
               <Button id="btn_searchClear" taborder="7" text="초기화" top="11" height="24" width="68" right="4" tooltiptext="초기화" onclick="fn_searchClear" cssclass="btn_WF_searchClear"/>
@@ -598,6 +598,10 @@
  * 2026-12-08        Built1            최초작성
  * 2026-12-08        Built1            법인 기본값 : 로그인 사용자 회사(gds_user_info.COMPANY_CD), 없으면 첫 번째 법인 (화면 열 때 · 초기화)
  * 2026-12-09        Built1            휴무일구분 회사휴무 → 연차(ANNUAL, 행추가 기본) · 창립기념일(FOUNDING), 본인 법인만 (법인이 하나면 콤보 잠금)
+ * 2026-12-11        Built1            법인 콤보 전칭(법인명), 연차 구분 제거 (법인 휴무 관리 목적 : 행추가 · 달력 · 엑셀 기본 구분 기타 ETC, 유효한 구분 코드만),
+ *                                     연도 가운데 정렬, 엑셀업로드 : 다운로드 시트명(휴무일)으로 읽기 + 공통 업로드가 서버 직접 읽기로 변경 (파일명 · 시트명 오류 해결)
+ * 2026-12-11        Built1            엑셀업로드 덮어쓰기 : 이미 등록된 휴무일자는 엑셀 내용으로 수정 (목록에 있으면 그 행 수정, 없으면 MERGE_YN → 서버 수정), NM-INF-10050
+ * 2026-12-11        Built1            엑셀업로드 안내 한 번만 (불러온 건수 · 덮어쓴 건수를 NM-INF-10050 하나로)
  ***************************************************************************************/
 
 
@@ -639,8 +643,8 @@ this.fn_init = function(obj:Form, e:nexacro.LoadEventInfo)
     this.gfn_searchLayout(this.div_search, [["sta_corp_cd", "cbo_corp_cd"], ["sta_year", "spn_year"], ["sta_holiday_type_cd", "cbo_holiday_type_cd"]], { inputW : [160, 100, 120] });
 
     // 공통코드 : 휴무일구분 (조회 전체 포함 · 그리드)
-    this.gfn_getCode(this, "ds_cbo_type", "HOLIDAY_TYPE_CD", "", "Y");
-    this.gfn_getCode(this, "ds_grd_type", "HOLIDAY_TYPE_CD", "", "N");
+    this.gfn_getCode(this, "ds_cbo_type", "HOLIDAY_TYPE_CD", "Y", "Y");   // 유효한 코드만 (연차 ANNUAL 은 2026-12-11 종료)
+    this.gfn_getCode(this, "ds_grd_type", "HOLIDAY_TYPE_CD", "Y", "N");
 
     // 연도 : 올해
     this.div_search.form.spn_year.set_value(this.fn_thisYear());
@@ -712,7 +716,7 @@ this.fn_save = function(obj, e)
 
 
 /**
- * @description  행추가 : 조회한 법인으로 추가 (구분 연차, 휴무 체크), 휴무일자부터 입력
+ * @description  행추가 : 조회한 법인으로 추가 (구분 기타, 휴무 체크), 휴무일자부터 입력
  * @event        div_title.btn_addRow : onclick
  */
 this.fn_add_row = function(obj, e)
@@ -720,7 +724,7 @@ this.fn_add_row = function(obj, e)
     if (!this.fn_checkCorp()) return;
 
     this.gfn_gridAddRow(this.grd_holiday, this.div_title.form.sta_titleCnt);
-    this.fn_setNewRow(this.ds_holiday.rowposition, "", "", "ANNUAL", "Y", "");
+    this.fn_setNewRow(this.ds_holiday.rowposition, "", "", "ETC", "Y", "");
 };
 
 
@@ -781,7 +785,7 @@ this.fn_excel_up = function(obj, e)
 {
     if (!this.fn_checkCorp()) return;
 
-    this.gfn_excelImport(this.grd_holiday, "fn_excelImportAfter");
+    this.gfn_excelImport(this.grd_holiday, "fn_excelImportAfter", "휴무일");   // 엑셀다운로드 시트명과 같게 (없으면 첫 시트)
 };
 
 
@@ -868,25 +872,67 @@ this.fn_msgCallback = function(sMessageNum, sReturn)
 /**
  * @description  엑셀업로드 후 : 새 행 법인 · 날짜(yyyyMMdd) · 요일 · 기본값 정리
  *               - 엑셀 날짜 : 2026-01-01 · 2026.01.01 · 20260101 · 엑셀 날짜 숫자(46023) 모두 가능
+ *               - 2026-12-11 덮어쓰기 : 목록에 이미 있는 날짜면 그 행의 휴무일명 · 구분 · 휴무 · 비고를 엑셀 값으로 바꾸고 새 행은 지움
+ *                 (엑셀 안에서 같은 날짜가 여러 번이면 아래쪽 값), 목록에 없지만 DB 에 있는 날짜(구분 조건으로 숨은 날짜)는
+ *                 MERGE_YN = Y 로 보내 서버가 수정으로 저장
+ *               - 안내는 한 번만 : 덮어쓴 건수가 있으면 NM-INF-10050 (불러온 건수 + 덮어쓴 건수) 띄우고 true (공통 안내 생략), 없으면 공통 안내 NM-INF-10020
  */
 this.fn_excelImportAfter = function(nCount)
 {
-    var objDs = this.ds_holiday;
+    var objDs   = this.ds_holiday;
+    var objDate = {};   // 날짜 → 행 (이미 있는 행 · 앞에서 정리한 새 행)
+    var arrDel  = [];   // 덮어쓰고 지울 새 행
+    var nOver   = 0;
 
     this.fv_painting = true;
+
+    // 1) 목록에 있던 행 (엑셀로 추가한 행 제외)
     for (var i = 0; i < objDs.rowcount; i++)
     {
-        if (objDs.getRowType(i) != Dataset.ROWTYPE_INSERT || !this.gfn_isNull(objDs.getColumn(i, "CORP_CD"))) continue;
-
-        var sDate = this.fn_toYmd(objDs.getColumn(i, "HOLIDAY_DATE"));
-        this.fn_setNewRow(i, sDate, objDs.getColumn(i, "HOLIDAY_NM"),
-                          this.gfn_isNull(objDs.getColumn(i, "HOLIDAY_TYPE_CD")) ? "ANNUAL" : objDs.getColumn(i, "HOLIDAY_TYPE_CD"),
-                          objDs.getColumn(i, "OFF_YN") == "N" ? "N" : "Y",
-                          objDs.getColumn(i, "REMARK"));
+        if (objDs.getRowType(i) == Dataset.ROWTYPE_INSERT && this.gfn_isNull(objDs.getColumn(i, "CORP_CD"))) continue;
+        objDate[String(objDs.getColumn(i, "HOLIDAY_DATE") || "")] = i;
     }
+
+    // 2) 엑셀로 추가한 행 정리 → 같은 날짜가 있으면 덮어쓰기
+    for (var j = 0; j < objDs.rowcount; j++)
+    {
+        if (objDs.getRowType(j) != Dataset.ROWTYPE_INSERT || !this.gfn_isNull(objDs.getColumn(j, "CORP_CD"))) continue;
+
+        var sDate = this.fn_toYmd(objDs.getColumn(j, "HOLIDAY_DATE"));
+        var sName = objDs.getColumn(j, "HOLIDAY_NM");
+        var sType = this.gfn_isNull(objDs.getColumn(j, "HOLIDAY_TYPE_CD")) ? "ETC" : objDs.getColumn(j, "HOLIDAY_TYPE_CD");
+        var sOff  = objDs.getColumn(j, "OFF_YN") == "N" ? "N" : "Y";
+        var sRmk  = objDs.getColumn(j, "REMARK");
+
+        if (!this.gfn_isNull(sDate) && objDate.hasOwnProperty(sDate))
+        {
+            var nOld = objDate[sDate];
+            objDs.setColumn(nOld, "HOLIDAY_NM"     , sName);
+            objDs.setColumn(nOld, "HOLIDAY_TYPE_CD", sType);
+            objDs.setColumn(nOld, "OFF_YN"         , sOff);
+            objDs.setColumn(nOld, "REMARK"         , sRmk);
+            arrDel.push(j);
+            nOver++;
+            continue;
+        }
+
+        this.fn_setNewRow(j, sDate, sName, sType, sOff, sRmk);
+        objDs.setColumn(j, "MERGE_YN", "Y");   // DB 에 있으면 서버가 수정으로
+        if (!this.gfn_isNull(sDate)) objDate[sDate] = j;
+    }
+
+    // 3) 덮어쓴 새 행 지우기 (뒤에서부터)
+    for (var k = arrDel.length - 1; k >= 0; k--) objDs.deleteRow(arrDel[k]);
+
     this.fv_painting = false;
 
+    this.gfn_setRowCount(objDs, this.div_title.form.sta_titleCnt);
     this.fn_calPaint();
+
+    if (nOver == 0) return false;   // 공통 안내 (엑셀 파일에서 {1}건을 불러왔습니다 ...)
+
+    this.gfn_msgBox("NM-INF-10050", [nCount, nOver]);   // 엑셀 파일에서 {1}건을 불러왔습니다. 이 중 이미 등록된 휴무일 {2}건은 ... 바꿨습니다. 확인 후 저장해 주세요.
+    return true;
 };
 
 
@@ -1329,7 +1375,7 @@ this.fn_cal_oncellclick = function(obj, e)
 
     // 그 날짜로 행추가 → 휴무일명 입력
     var nNew = this.ds_holiday.addRow();
-    this.fn_setNewRow(nNew, sYmd, "", "ANNUAL", "Y", "");
+    this.fn_setNewRow(nNew, sYmd, "", "ETC", "Y", "");
     this.gfn_setRowCount(this.ds_holiday, this.div_title.form.sta_titleCnt);
     this.gfn_gridFocusCell(this.grd_holiday, nNew, this.gfn_getGridColumnIndex(this.grd_holiday, "HOLIDAY_NM"));
 };
@@ -1416,6 +1462,7 @@ this.fn_grd_oncellclick = function(obj, e)
           <Column id="REMARK" type="STRING" size="4000"/>
           <Column id="UPDATE_DATE" type="STRING" size="20"/>
           <Column id="UPDATE_BY" type="STRING" size="50"/>
+          <Column id="MERGE_YN" type="STRING" size="1"/>
         </ColumnInfo>
       </Dataset>
       <Dataset id="ds_legal">

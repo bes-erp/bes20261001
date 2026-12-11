@@ -4233,6 +4233,40 @@ commit;
 
 
 -- ------------------------------------------------------------------------------------------------
+-- [변경] 2026.12.11 (이 부분만 실행)
+--   1) BATCH_TYPE_CD PROC 이름 : PL/SQL 프로시저 → PL/SQL (배치설정 실행유형)
+--   2) HOLIDAY_TYPE_CD ANNUAL(연차) 사용 종료 : 휴무일등록은 법인 휴무 관리 목적 (개인 연차 아님)
+--      · 이미 등록된 연차 휴무일은 기타(ETC)로 바꿈
+-- ------------------------------------------------------------------------------------------------
+update com_code cc
+   set cc.code_nm     = 'PL/SQL'
+      ,cc.code_nm_s   = 'PL/SQL'
+      ,cc.update_date = sysdate
+      ,cc.update_by   = 'ADMIN'
+ where cc.code_type = 'BATCH_TYPE_CD'
+   and cc.code      = 'PROC'
+;
+
+update com_code cc
+   set cc.end_date    = to_date('20261210', 'yyyymmdd')
+      ,cc.remark      = '2026.12.11 사용 종료 (법인 휴무 관리 목적, 개인 연차 아님)'
+      ,cc.update_date = sysdate
+      ,cc.update_by   = 'ADMIN'
+ where cc.code_type = 'HOLIDAY_TYPE_CD'
+   and cc.code      = 'ANNUAL'
+;
+
+update com_holiday ch
+   set ch.holiday_type_cd = 'ETC'
+      ,ch.update_date     = sysdate
+      ,ch.update_by       = 'ADMIN'
+ where ch.holiday_type_cd = 'ANNUAL'
+;
+
+commit;
+
+
+-- ------------------------------------------------------------------------------------------------
 -- [추가] 2026.12.11 전자결재 : 결재선 직급 APPR_LINE_POS (이 부분만 실행해도 됨)
 --   결재상신(COM14020M) [결재선 · 첨부] 에 이 순서(정렬순서)대로 나오고, 체크한 직급만 결재선이 됨 (1번 작성 = 본인은 항상)
 --   속성1(attr_chr1) Y : 새 문서에서 처음부터 체크, 직급을 더 넣거나 순서 · 이름을 바꾸려면 공통코드 화면에서

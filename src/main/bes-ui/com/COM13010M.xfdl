@@ -84,7 +84,7 @@
                 <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : (PRIORITY_CD == 'H' ? 'cellMust' : '')" col="5" text="bind:PRIORITY_NM" edittype="none" textAlign="center"/>
                 <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : (STATUS_CD == '1' ? 'besHomeSt1' : (STATUS_CD == '2' ? 'besHomeSt2' : (STATUS_CD == '3' ? 'besHomeSt3' : 'besHomeSt4')))" col="6" text="expr:dataset.getRowType(currow) == 2 ? '신규' : STATUS_NM" edittype="none" textAlign="center"/>
                 <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : (DELAY_YN == 'Y' ? 'cellMust' : '')" col="7" text="expr:DUE_DATE ? DUE_DATE.substr(0, 4) + '-' + DUE_DATE.substr(4, 2) + '-' + DUE_DATE.substr(6, 2) : ''" edittype="none" textAlign="center" tooltiptext="expr:DELAY_YN == 'Y' ? '희망완료일이 지났습니다.' : ''"/>
-                <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="8" text="bind:HANDLER_USER_NM" edittype="none" textAlign="center"/>
+                <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="8" text="expr:HANDLER_USER_NM ? HANDLER_USER_NM : (STATUS_CD == '1' &amp;&amp; TARGET_USER_NM ? TARGET_USER_NM : '')" edittype="none" textAlign="center" tooltiptext="expr:!HANDLER_USER_NM &amp;&amp; STATUS_CD == '1' &amp;&amp; TARGET_USER_NM ? '기본 담당자 (담당하기 전)' : ''"/>
                 <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="9" text="bind:COMPLETE_DATE" edittype="none" textAlign="center"/>
               </Band>
             </Format>
@@ -113,49 +113,63 @@
               <Static id="sta_due_date" taborder="6" text="*희망완료일" left="10" top="66" width="80" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF"/>
               <Calendar id="cal_due_date" taborder="7" left="95" top="66" width="130" height="24" dateformat="yyyy-MM-dd" cssclass="font_WF"/>
               <Static id="sta_due_hint" taborder="8" text="언제까지 필요한지 (지나면 목록에 붉은색)" left="235" top="66" right="12" height="24" verticalAlign="middle" cssclass="font_WF_titleCnt"/>
-              <Static id="sta_req_content" taborder="9" text="*요청내용" left="10" top="94" width="80" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF"/>
-              <WebBrowser id="web_req_content" taborder="10" left="95" top="94" right="12" bottom="364" border="1px solid #B9C3D0"/>
-              <Static id="sta_file" taborder="11" text="첨부파일" left="10" bottom="334" width="80" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF"/>
-              <Static id="sta_file_hint" taborder="12" text="" left="95" bottom="334" right="290" height="24" verticalAlign="middle" cssclass="font_WF_titleCnt"/>
-              <Button id="btn_fileDown" taborder="15" text="내려받기" bottom="334" height="24" right="12" width="90" onclick="fn_fileDown" tooltiptext="체크한 첨부파일 내려받기 (여러 개는 zip 1개, 체크가 없으면 선택한 파일, 저장된 파일만)" cssclass="btn_WF_searchClear"/>
-              <Button id="btn_fileDel" taborder="14" text="파일삭제" bottom="334" height="24" right="btn_fileDown:2" width="90" onclick="fn_fileDel" tooltiptext="체크한 첨부파일을 목록에서 빼기 (체크가 없으면 선택한 파일, 저장해야 반영)" cssclass="btn_WF_delRow"/>
-              <Button id="btn_fileAdd" taborder="13" text="파일추가" bottom="334" height="24" right="btn_fileDel:2" width="90" onclick="fn_fileAdd" tooltiptext="첨부할 파일 선택 (여러 개 가능, 저장하면 올림)" cssclass="btn_WF_addRow"/>
-              <Grid id="grd_file" taborder="16" left="95" right="12" bottom="234" height="96" binddataset="ds_file" selecttype="row" autoenter="none" autofittype="none" cssclass="font_WF_grid" oncelldblclick="fn_grd_file_oncelldblclick" onheadclick="fn_grd_file_onheadclick" nodatatext="첨부파일이 없습니다.">
-                <Formats>
-                  <Format id="default">
-                    <Columns>
-                      <Column size="36"/>
-                      <Column size="30"/>
-                      <Column size="250"/>
-                      <Column size="80"/>
-                      <Column size="56"/>
-                    </Columns>
-                    <Rows>
-                      <Row size="24" band="head"/>
-                      <Row size="24"/>
-                    </Rows>
-                    <Band id="head">
-                      <Cell text="No"/>
-                      <Cell col="1" text="N" edittype="checkbox" displaytype="checkboxcontrol" checkboxtruevalue="Y" checkboxfalsevalue="N"/>
-                      <Cell col="2" text="파일명"/>
-                      <Cell col="3" text="크기"/>
-                      <Cell col="4" text="상태"/>
-                    </Band>
-                    <Band id="body">
-                      <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNewNo' : ''" text="expr:currow+1" edittype="none" textAlign="center"/>
-                      <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="1" text="bind:CHK" displaytype="checkboxcontrol" edittype="checkbox" textAlign="center" checkboxtruevalue="Y" checkboxfalsevalue="N"/>
-                      <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="2" text="bind:FILE_NM" edittype="none" textAlign="left" tooltiptext="bind:FILE_NM"/>
-                      <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="3" text="bind:FILE_SIZE_TXT" edittype="none" textAlign="right"/>
-                      <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="4" text="expr:dataset.getRowType(currow) == 2 ? '추가' : '저장'" edittype="none" textAlign="center"/>
-                    </Band>
-                  </Format>
-                </Formats>
-              </Grid>
-              <Static id="sta_req_user" taborder="17" text="요청자" left="10" bottom="204" width="80" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF"/>
-              <Static id="sta_req_user_val" taborder="18" text="" left="95" bottom="204" right="12" height="24" verticalAlign="middle" cssclass="font_WF"/>
-              <Static id="sta_proc_line" taborder="19" text="" left="10" right="12" bottom="198" height="1" background="#D5DEEA"/>
+              <Tab id="tab_content" taborder="9" left="10" top="94" right="12" bottom="250" tabindex="0" cssclass="tab_WF_box">
+                <Tabpages>
+                <Tabpage id="tpg_content" text="요청내용" border="1px solid #C9D4E3">
+                  <Layouts>
+                    <Layout>
+                      <WebBrowser id="web_req_content" taborder="0" left="4" top="4" right="4" bottom="4" border="1px solid #D5DEEA"/>
+                    </Layout>
+                  </Layouts>
+                </Tabpage>
+                <Tabpage id="tpg_file" text="첨부파일" border="1px solid #C9D4E3">
+                  <Layouts>
+                    <Layout>
+                      <Static id="sta_file_hint" taborder="0" text="" left="8" top="4" right="290" height="24" verticalAlign="middle" cssclass="font_WF_titleCnt"/>
+                      <Button id="btn_fileAdd" taborder="1" text="파일추가" top="4" height="24" right="btn_fileDel:2" width="90" onclick="fn_fileAdd" tooltiptext="첨부할 파일 선택 (여러 개 가능, 저장하면 올림)" cssclass="btn_WF_addRow"/>
+                      <Button id="btn_fileDel" taborder="2" text="파일삭제" top="4" height="24" right="btn_fileDown:2" width="90" onclick="fn_fileDel" tooltiptext="체크한 첨부파일을 목록에서 빼기 (체크가 없으면 선택한 파일, 저장해야 반영)" cssclass="btn_WF_delRow"/>
+                      <Button id="btn_fileDown" taborder="3" text="내려받기" top="4" height="24" right="4" width="90" onclick="fn_fileDown" tooltiptext="체크한 첨부파일 내려받기 (여러 개는 zip 1개, 체크가 없으면 선택한 파일, 저장된 파일만)" cssclass="btn_WF_searchClear"/>
+                      <Grid id="grd_file" taborder="4" left="4" top="32" right="4" bottom="4" binddataset="ds_file" selecttype="row" autoenter="none" autofittype="none" cssclass="font_WF_grid" oncelldblclick="fn_grd_file_oncelldblclick" onheadclick="fn_grd_file_onheadclick" nodatatext="첨부파일이 없습니다.">
+                        <Formats>
+                          <Format id="default">
+                            <Columns>
+                              <Column size="36"/>
+                              <Column size="30"/>
+                              <Column size="250"/>
+                              <Column size="80"/>
+                              <Column size="56"/>
+                            </Columns>
+                            <Rows>
+                              <Row size="24" band="head"/>
+                              <Row size="24"/>
+                            </Rows>
+                            <Band id="head">
+                              <Cell text="No"/>
+                              <Cell col="1" text="N" edittype="checkbox" displaytype="checkboxcontrol" checkboxtruevalue="Y" checkboxfalsevalue="N"/>
+                              <Cell col="2" text="파일명"/>
+                              <Cell col="3" text="크기"/>
+                              <Cell col="4" text="상태"/>
+                            </Band>
+                            <Band id="body">
+                              <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNewNo' : ''" text="expr:currow+1" edittype="none" textAlign="center"/>
+                              <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="1" text="bind:CHK" displaytype="checkboxcontrol" edittype="checkbox" textAlign="center" checkboxtruevalue="Y" checkboxfalsevalue="N"/>
+                              <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="2" text="bind:FILE_NM" edittype="none" textAlign="left" tooltiptext="bind:FILE_NM"/>
+                              <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="3" text="bind:FILE_SIZE_TXT" edittype="none" textAlign="right"/>
+                              <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="4" text="expr:dataset.getRowType(currow) == 2 ? '추가' : '저장'" edittype="none" textAlign="center"/>
+                            </Band>
+                          </Format>
+                        </Formats>
+                      </Grid>
+                    </Layout>
+                  </Layouts>
+                </Tabpage>
+                </Tabpages>
+              </Tab>
+              <Static id="sta_req_user" taborder="17" text="요청자" left="10" bottom="220" width="80" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF"/>
+              <Edit id="edt_req_user_val" taborder="18" left="95" bottom="220" right="12" height="24" readonly="true" cssclass="font_WF"/>
+              <GroupBox id="grb_proc" taborder="19" text="처리 정보" left="4" right="4" bottom="28" height="186"/>
               <Static id="sta_status_cd" taborder="20" text="처리상태" left="10" bottom="166" width="80" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF"/>
-              <Static id="sta_status_val" taborder="21" text="" left="95" bottom="166" width="70" height="24" verticalAlign="middle" cssclass="font_WF"/>
+              <Edit id="edt_status_val" taborder="21" left="95" bottom="166" width="90" height="24" readonly="true" cssclass="font_WF"/>
               <Button id="btn_reopen" taborder="26" text="다시 열기" bottom="166" right="12" width="72" height="24" cssclass="btn_WF_process" onclick="fn_reopen_onclick" tooltiptext="완료 · 반려 요청을 다시 처리 상태로 (관리자)"/>
               <Button id="btn_reject" taborder="25" text="반려" bottom="166" right="88" width="60" height="24" cssclass="btn_WF_process" onclick="fn_reject_onclick" tooltiptext="요청 반려 (관리자, 처리내용에 사유 입력)"/>
               <Button id="btn_complete" taborder="24" text="완료" bottom="166" right="152" width="60" height="24" cssclass="btn_WF_process" onclick="fn_complete_onclick" tooltiptext="개발 완료 처리 (담당자 · 관리자)"/>
@@ -163,7 +177,8 @@
               <Button id="btn_take" taborder="22" text="담당하기" bottom="166" right="292" width="72" height="24" cssclass="btn_WF_process" onclick="fn_take_onclick" tooltiptext="이 요청을 내가 개발 (담당자 = 나, 처리중)"/>
               <Static id="sta_plan_date" taborder="27" text="완료예정일" left="10" bottom="138" width="80" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF"/>
               <Calendar id="cal_plan_date" taborder="28" left="95" bottom="138" width="130" height="24" dateformat="yyyy-MM-dd" cssclass="font_WF"/>
-              <Static id="sta_proc_info" taborder="29" text="" left="235" bottom="138" right="12" height="24" verticalAlign="middle" cssclass="font_WF_titleCnt"/>
+              <Static id="sta_handler" taborder="29" text="담당자" left="235" bottom="138" width="60" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF"/>
+              <Edit id="edt_handler_val" taborder="40" left="300" bottom="138" right="12" height="24" readonly="true" cssclass="font_WF"/>
               <Static id="sta_process_content" taborder="30" text="처리내용" left="10" bottom="108" width="80" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF"/>
               <TextArea id="txa_process_content" taborder="31" left="95" right="12" bottom="60" height="72" maxlength="4000" lengthunit="utf8" wordWrap="char" scrollbartype="auto" cssclass="font_WF" displaynulltext="처리 결과 · 반려 사유 (담당자 · 관리자 입력)"/>
               <Static id="sta_confirm_content" taborder="35" text="확인의견" left="10" bottom="32" width="80" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF"/>
@@ -213,6 +228,9 @@
  * 2026-12-10        Built1            [재요청] 확인의견을 입력해도 사유 없음 안내가 뜨던 문제 : 처리 버튼 누를 때 입력 중인 값 반영 (fn_applyInput)
  * 2026-12-10        Built1            ds_request useclientlayout="true" : 모든 요청의 확인의견이 비어 있으면 서버 결과에 CONFIRM_CONTENT 컬럼이 빠져
  *                                     확인의견을 입력해도 저장 · 재요청이 안 되던 문제 (메뉴등록 ds_menu 와 같은 처리)
+ * 2026-12-11        Built1            요청내용 · 첨부파일을 탭(tab_content, tab_WF_box)으로, 요청자 · 처리상태 읽기 전용 Edit, 담당자 칸 추가
+ *                                     (접수 : 지정 담당자 또는 업무담당자등록 기본 담당자 TARGET_USER_*), 첨부 탭 이름에 건수, 목록 정렬 (미처리 오래된 순 → 완료 아래)
+ * 2026-12-11        Built1            처리 영역(처리상태 ~ 확인의견)을 그룹박스 "처리 정보" 로 감쌈 (구분선 sta_proc_line 제거, 요청내용 탭 · 요청자 16px 위로)
  ***************************************************************************************/
 
 
@@ -292,17 +310,17 @@ this.fn_init = function(obj:Form, e:nexacro.LoadEventInfo)
 
     // 그리드 컬럼 맞춤 : 제목만 늘어남
     this.gfn_gridFitCol(this.grd_request, [0, 1, 2, 4, 5, 6, 7, 8, 9]);
-    this.gfn_gridFitCol(this.div_edit.form.grd_file, [0, 1, 3, 4]);
+    this.gfn_gridFitCol(this.div_edit.form.tab_content.tpg_file.form.grd_file, [0, 1, 3, 4]);
 
     // 요청내용 편집기 (글 + 이미지, Ctrl+V 붙여넣기)
-    this.fv_edId = this.gfn_editorInit(this.div_edit.form.web_req_content, { onchange : "fn_editor_onchange", placeholder : "바꾸고 싶은 내용 · 이유 · 위치(버튼 · 항목 이름)를 적어 주세요. 캡처한 화면은 Ctrl+V 로 붙여 넣으면 됩니다." });
+    this.fv_edId = this.gfn_editorInit(this.div_edit.form.tab_content.tpg_content.form.web_req_content, { onchange : "fn_editor_onchange", placeholder : "바꾸고 싶은 내용 · 이유 · 위치(버튼 · 항목 이름)를 적어 주세요. 캡처한 화면은 Ctrl+V 로 붙여 넣으면 됩니다." });
 
     // 첨부파일 기준 (프로파일 REQ_FILE_MAX_MB · REQ_FILE_EXT)
     var nMax = parseInt(this.gfn_getProfile("REQ_FILE_MAX_MB", "10"), 10);
     this.fv_maxMb   = (nMax >= 1 && nMax <= 20) ? nMax : 10;
     this.fv_extList = this.fn_extList(this.gfn_getProfile("REQ_FILE_EXT", this.fv_defaultExt));
-    this.div_edit.form.sta_file_hint.set_text("파일 1개 " + this.fv_maxMb + "MB 이하");
-    this.div_edit.form.sta_file_hint.set_tooltiptext("가능한 형식 : " + this.fv_extList.join(", "));
+    this.div_edit.form.tab_content.tpg_file.form.sta_file_hint.set_text("파일 1개 " + this.fv_maxMb + "MB 이하");
+    this.div_edit.form.tab_content.tpg_file.form.sta_file_hint.set_tooltiptext("가능한 형식 : " + this.fv_extList.join(", "));
 
     // 관리자 여부 · 요청범위 기본값
     this.fv_admin  = this.gfn_isProfileUser("REQ_ADMIN_USER_LIST");
@@ -513,7 +531,7 @@ this.fn_callBack = function(sSvcID, nErrCd, sErrMsg)
             break;
 
         case "selectRequestFileList":
-            this.gfn_gridCheckReset(this.div_edit.form.grd_file);
+            this.gfn_gridCheckReset(this.div_edit.form.tab_content.tpg_file.form.grd_file);
             break;
 
         case "processRequest":
@@ -600,7 +618,7 @@ this.fn_validate = function()
 
             this.ds_request.set_rowposition(r);
             this.gfn_msgBox("NM-ALT-10010", [arr[2]]);   // {1} 항목은 필수입니다.
-            if (arr[0] == "REQ_CONTENT") this.gfn_editorFocus(this.fv_edId);
+            if (arr[0] == "REQ_CONTENT") { this.div_edit.form.tab_content.set_tabindex(0); this.gfn_editorFocus(this.fv_edId); }
             else                         this.div_edit.form[arr[1]].setFocus();
             return false;
         }
@@ -642,6 +660,43 @@ this.fn_canProc = function(nRow)
 
 
 /**
+ * @description  담당자 표시 문구
+ *               - 담당자(지정 · 담당 중)가 있으면 : 이름 (지정 · 담당하기 전) / 이름 (담당 일시) + 완료일 · 확인일
+ *               - 접수인데 담당자가 없으면 : 업무담당자등록(COM13020M)의 기본 담당자 (화면별 → 업무별, 접수 알림 받는 사람)
+ *               - 신규 : 저장하면 기본 담당자에게 접수 알림
+ * @param        {nRow : Number} ds_request 행
+ * @param        {bNew : Boolean} 저장 전 신규 행
+ * @return       {String}
+ */
+this.fn_handlerText = function(nRow, bNew)
+{
+    if (bNew) return "저장하면 화면 · 업무 담당자에게 접수 알림";
+
+    var sStatus   = String(this.ds_request.getColumn(nRow, "STATUS_CD") || "");
+    var sHandler  = this.ds_request.getColumn(nRow, "HANDLER_USER_NM") || this.ds_request.getColumn(nRow, "HANDLER_USER_ID") || "";
+    var sTarget   = this.ds_request.getColumn(nRow, "TARGET_USER_NM") || this.ds_request.getColumn(nRow, "TARGET_USER_ID") || "";
+    var sTake     = this.ds_request.getColumn(nRow, "TAKE_DATE") || "";
+    var sComplete = this.ds_request.getColumn(nRow, "COMPLETE_DATE") || "";
+    var sConfirm  = this.ds_request.getColumn(nRow, "CONFIRM_DATE") || "";
+
+    var sText = "";
+    if (sStatus == "1")
+    {
+        if (sHandler)     sText = sHandler + " (지정 · 담당하기 전)";
+        else if (sTarget) sText = sTarget + " (기본 담당자 · 담당하기 전)";
+        else              sText = "미지정 (업무담당자등록에 담당자 없음)";
+    }
+    else
+    {
+        sText = (sHandler || "-") + (sTake ? " (" + sTake + " 담당)" : "");
+    }
+    if (sComplete) sText += "  ·  완료 " + sComplete;
+    if (sConfirm)  sText += "  ·  확인 " + sConfirm;
+    return sText;
+};
+
+
+/**
  * @description  상세 입력 영역 사용 여부 · 처리 버튼 · 선택 요청 · 요청자 · 처리 정보 표시
  *               - 요청 항목 : 신규 · 관리자 · 접수 상태인 본인 요청만 입력
  *               - 완료예정일 · 처리내용 : 관리자 · 처리중인 본인 담당 요청만 입력
@@ -672,8 +727,9 @@ this.fn_setEdit = function()
     objF.cal_plan_date.set_readonly(!bProc);
 
     // 첨부 : 추가 · 삭제는 요청 항목을 고칠 수 있을 때, 내려받기는 누구나
-    objF.btn_fileAdd.set_enable(bRow && bEdit);
-    objF.btn_fileDel.set_enable(bRow && bEdit);
+    var objFile = this.div_edit.form.tab_content.tpg_file.form;
+    objFile.btn_fileAdd.set_enable(bRow && bEdit);
+    objFile.btn_fileDel.set_enable(bRow && bEdit);
     objF.txa_process_content.set_readonly(!bProc);
 
     // 처리 버튼
@@ -709,13 +765,7 @@ this.fn_setEdit = function()
         sUser = (this.ds_request.getColumn(nRow, "REQ_USER_NM") || "") + " (" + (this.ds_request.getColumn(nRow, "REQ_USER_ID") || "") + ")"
               + "  ·  " + (bNew ? this.fn_today() + " (저장 시 등록)" : (this.ds_request.getColumn(nRow, "REQ_DATE_TIME") || ""));
 
-        var sHandler  = this.ds_request.getColumn(nRow, "HANDLER_USER_NM") || this.ds_request.getColumn(nRow, "HANDLER_USER_ID") || "-";
-        var sTake     = this.ds_request.getColumn(nRow, "TAKE_DATE") || "";
-        var sComplete = this.ds_request.getColumn(nRow, "COMPLETE_DATE") || "-";
-        var bAssigned = (sStatus == "1" && !this.gfn_isNull(this.ds_request.getColumn(nRow, "HANDLER_USER_ID")));   // 지정 담당자 (담당하기 전)
-        sProc = (bAssigned ? "지정 담당자 " + sHandler + " (담당하기 전)" : "담당자 " + sHandler + (sTake ? " (" + sTake + " 담당)" : "")) + "  ·  완료일 " + sComplete;
-        var sConfirm = this.ds_request.getColumn(nRow, "CONFIRM_DATE") || "";
-        if (sConfirm) sProc += "  ·  확인 " + sConfirm;
+        sProc = this.fn_handlerText(nRow, bNew);
 
         if (!bNew)
         {
@@ -731,8 +781,9 @@ this.fn_setEdit = function()
         if (sHint) sInfo = sHint + (sInfo ? "  ·  " + sInfo : "");
     }
     this.div_titleEdit.form.sta_selRequest.set_text(sSel);
-    objF.sta_req_user_val.set_text(sUser);
-    objF.sta_proc_info.set_text(sProc);
+    objF.edt_req_user_val.set_value(sUser);
+    objF.edt_handler_val.set_value(sProc);
+    objF.edt_handler_val.set_tooltiptext(sProc);
     objF.sta_writer.set_text(sInfo);
 };
 
@@ -993,7 +1044,7 @@ this.fn_searchFile = function()
 
     this.ds_file.clearData();
     this.fv_vfiles = {};
-    this.gfn_gridCheckReset(this.div_edit.form.grd_file);
+    this.gfn_gridCheckReset(this.div_edit.form.tab_content.tpg_file.form.grd_file);
     this.fv_fileReqId = sId;
 
     if (this.gfn_isNull(sId)) return;
@@ -1008,7 +1059,7 @@ this.fn_searchFile = function()
 
 /**
  * @description  파일추가 : 파일 선택 창 (여러 개)
- * @event        div_edit.btn_fileAdd : onclick
+ * @event        div_edit.tab_content.tpg_file.btn_fileAdd : onclick
  */
 this.fn_fileAdd = function(obj, e)
 {
@@ -1019,7 +1070,7 @@ this.fn_fileAdd = function(obj, e)
 
 /**
  * @description  파일삭제 : 체크한 파일 (없으면 선택한 파일) 목록에서 빼기 (저장해야 반영)
- * @event        div_edit.btn_fileDel : onclick
+ * @event        div_edit.tab_content.tpg_file.btn_fileDel : onclick
  */
 this.fn_fileDel = function(obj, e)
 {
@@ -1035,13 +1086,13 @@ this.fn_fileDel = function(obj, e)
         if (!this.gfn_isNull(sKey)) delete this.fv_vfiles[sKey];
         this.ds_file.deleteRow(arrRow[i]);
     }
-    this.gfn_gridCheckReset(this.div_edit.form.grd_file);
+    this.gfn_gridCheckReset(this.div_edit.form.tab_content.tpg_file.form.grd_file);
 };
 
 
 /**
  * @description  내려받기 : 체크한 파일 (없으면 선택한 파일)
- * @event        div_edit.btn_fileDown : onclick
+ * @event        div_edit.tab_content.tpg_file.btn_fileDown : onclick
  */
 this.fn_fileDown = function(obj, e)
 {
@@ -1283,6 +1334,17 @@ this.fn_fdt_file_onerror = function(obj, e)
 
 
 /**
+ * @description  첨부파일 목록이 바뀌면 탭 이름에 건수 표시 : 첨부파일 (n)
+ * @event        ds_file : onrowsetchanged
+ */
+this.fn_ds_file_onrowsetchanged = function(obj, e)
+{
+    var nCnt = obj.rowcount;
+    this.div_edit.form.tab_content.tpg_file.set_text(nCnt > 0 ? "첨부파일 (" + nCnt + ")" : "첨부파일");
+};
+
+
+/**
  * @description  첨부 더블클릭 : 내려받기 (체크 칸 제외), 머리글 체크 : 전체 선택 · 해제
  */
 this.fn_grd_file_oncelldblclick = function(obj, e)
@@ -1451,6 +1513,8 @@ this.fn_popupCallback = function(sPopupId, sReturn)
           <Column id="DELAY_YN" type="STRING" size="1"/>
           <Column id="FILE_CNT" type="INT" size="10"/>
           <Column id="HANDLER_USER_NM" type="STRING" size="100"/>
+          <Column id="TARGET_USER_ID" type="STRING" size="50"/>
+          <Column id="TARGET_USER_NM" type="STRING" size="100"/>
           <Column id="PROCESS_CONTENT" type="STRING" size="4000"/>
           <Column id="COMPLETE_DATE" type="STRING" size="10"/>
           <Column id="CONFIRM_CONTENT" type="STRING" size="1000"/>
@@ -1557,7 +1621,7 @@ this.fn_popupCallback = function(sPopupId, sReturn)
           <Column id="REQ_ID" type="STRING" size="20"/>
         </ColumnInfo>
       </Dataset>
-      <Dataset id="ds_file">
+      <Dataset id="ds_file" onrowsetchanged="fn_ds_file_onrowsetchanged">
         <ColumnInfo>
           <Column id="CHK" type="STRING" size="1"/>
           <Column id="REQ_ID" type="STRING" size="20"/>
@@ -1591,7 +1655,7 @@ this.fn_popupCallback = function(sPopupId, sReturn)
       <BindItem id="item_pgm_nm" compid="div_edit.form.edt_program_nm" propid="value" datasetid="ds_request" columnid="PROGRAM_NM"/>
       <BindItem id="item1" compid="div_edit.form.cbo_priority_cd" propid="value" datasetid="ds_request" columnid="PRIORITY_CD"/>
       <BindItem id="item2" compid="div_edit.form.edt_req_title" propid="value" datasetid="ds_request" columnid="REQ_TITLE"/>
-      <BindItem id="item4" compid="div_edit.form.sta_status_val" propid="text" datasetid="ds_request" columnid="STATUS_NM"/>
+      <BindItem id="item4" compid="div_edit.form.edt_status_val" propid="value" datasetid="ds_request" columnid="STATUS_NM"/>
       <BindItem id="item6" compid="div_edit.form.cal_due_date" propid="value" datasetid="ds_request" columnid="DUE_DATE"/>
       <BindItem id="item7" compid="div_edit.form.cal_plan_date" propid="value" datasetid="ds_request" columnid="PLAN_DATE"/>
       <BindItem id="item5" compid="div_edit.form.txa_process_content" propid="value" datasetid="ds_request" columnid="PROCESS_CONTENT"/>
