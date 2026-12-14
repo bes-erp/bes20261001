@@ -19,6 +19,7 @@ select t.*
 --   2026.12.02 :: 최초 작성 (관할세무서 TAX_OFFICE_CD 133건 포함, 세무서코드 : 국세청 세무관서 기준)
 --   2026.12.02 :: 지역 REGION_CD 코드유형 · 코드 16건 추가 (광역 시 · 도, 01 서울 ~ 16 제주)
 --   2026.12.11 :: 결재선 직급 APPR_LINE_POS 코드유형 · 코드 5건 추가 (팀장 · 부서장 · 본부장 · 임원 · 대표이사, 맨 아래 블록)
+--   2026.12.14 :: 결재선 직급 관리팀담당 · 관리팀장 추가 (순서 바꿈), 결재결과 SKIP 전결 추가 (맨 아래 블록)
 -- ------------------------------------------------------------------------------------------------
 
 -- [코드유형]
@@ -4279,7 +4280,7 @@ using (select 'APPR_LINE_POS' code_type from dual) src
 when not matched then insert
       (code_type, code_type_nm, code_type_nm_s, start_date, end_date, create_type_cd, remark, create_date, create_by, update_date, update_by)
 values
-      ('APPR_LINE_POS', '결재선직급코드', '결재선직급', to_date('19000101', 'yyyymmdd'), null, 'S', '전자결재 결재상신에서 체크하는 결재선 (정렬순서 = 결재 순서, 속성1 Y = 처음부터 체크)', sysdate, 'ADMIN', sysdate, 'ADMIN')
+      ('APPR_LINE_POS', '결재선직급코드', '결재선직급', to_date('19000101', 'yyyymmdd'), null, 'U', '전자결재 결재상신에서 체크하는 결재선 (정렬순서 = 결재 순서, 속성1 Y = 처음부터 체크)', sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
 
 -- [코드] APPR_LINE_POS
@@ -4370,3 +4371,95 @@ values
 ;
 
 commit;
+
+
+-- ------------------------------------------------------------------------------------------------
+-- [추가] 2026.12.14 전자결재 : 결재선 직급 관리팀담당 · 관리팀장, 결재결과 SKIP 전결 (이 부분만 실행해도 됨)
+--   결재선 직급 순서 (정렬순서 = 결재 순서) : 팀장 → 부서장 → 관리팀담당 → 관리팀장 → 본부장 → 임원 → 대표이사
+--     → 본부장 · 임원 · 대표이사 정렬순서를 뒤로 미룸 (공통코드 화면에서 바꾼 순서가 있으면 다시 맞춰 주세요)
+--   결재양식(COM14010M) 목록에 이 직급들이 체크 칸으로 나옴 (직급을 추가하면 칸도 자동으로 늘어남)
+--   속성1(attr_chr1) Y : 결재양식 [신규] 때 처음부터 체크
+--   SKIP 전결 : 전결 직급보다 위 칸 (결재하지 않음, 결재칸에 "전결")
+--   APPR_LINE_POS 생성유형 : 시스템(S) → 사용자(U) (코드등록 화면에서 고칠 수 있게)
+-- ------------------------------------------------------------------------------------------------
+-- 코드유형 : 사용자(U) 생성유형으로 (코드등록 화면에서 직급 추가 · 이름 · 정렬순서를 바꿀 수 있게, 시스템(S)은 수정 · 삭제 불가)
+--   APPR_STATUS_CD · APPR_RESULT_CD 는 프로그램이 코드 값을 쓰므로 시스템(S) 그대로
+update com_code_type cct
+   set cct.create_type_cd = 'U'
+      ,cct.remark      = '전자결재 결재선 직급 : 결재양식에서 양식별로 체크 (정렬순서 = 결재 순서, 속성1 Y = 새 양식에 처음부터 체크)'
+      ,cct.update_date = sysdate
+      ,cct.update_by   = 'ADMIN'
+ where cct.code_type = 'APPR_LINE_POS'
+;
+
+-- [코드] APPR_LINE_POS 추가
+-- APPR_LINE_POS MGMT_STAFF : 관리팀담당
+merge into com_code cc
+using (select 'APPR_LINE_POS' code_type, 'MGMT_STAFF' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('APPR_LINE_POS', 'MGMT_STAFF', '관리팀담당', '관리팀담당', to_date('19000101', 'yyyymmdd'), null, 1020
+      ,'N', null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- APPR_LINE_POS MGMT_LEAD : 관리팀장
+merge into com_code cc
+using (select 'APPR_LINE_POS' code_type, 'MGMT_LEAD' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('APPR_LINE_POS', 'MGMT_LEAD', '관리팀장', '관리팀장', to_date('19000101', 'yyyymmdd'), null, 1030
+      ,'N', null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- [코드] APPR_LINE_POS 순서 : 본부장 1040 · 임원 1050 · 대표이사 1060
+update com_code cc
+   set cc.sort_order  = decode(cc.code, 'DIV', 1040, 'EXEC', 1050, 'CEO', 1060)
+      ,cc.update_date = sysdate
+      ,cc.update_by   = 'ADMIN'
+ where cc.code_type = 'APPR_LINE_POS'
+   and cc.code in ('DIV', 'EXEC', 'CEO')
+;
+
+-- [코드] APPR_RESULT_CD 추가
+-- APPR_RESULT_CD SKIP : 전결
+merge into com_code cc
+using (select 'APPR_RESULT_CD' code_type, 'SKIP' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('APPR_RESULT_CD', 'SKIP', '전결', '전결', to_date('19000101', 'yyyymmdd'), null, 1040
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,'전결 직급보다 위 칸 (결재하지 않음)', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+commit;
+
+-- 확인 (7건, 결재 순서대로)
+select cc.code, cc.code_nm, cc.sort_order, cc.attr_chr1
+  from com_code cc
+ where cc.code_type = 'APPR_LINE_POS'
+ order by cc.sort_order;

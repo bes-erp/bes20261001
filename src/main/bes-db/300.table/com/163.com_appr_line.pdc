@@ -73,3 +73,22 @@ create or replace synonym bsys.com_appr_line for bcom.com_appr_line;
 -- ----------------------------------------------------------------------------
 -- 데이터 조회
 select * from com_appr_line order by doc_id desc, line_seq;
+
+
+-- ------------------------------------------------------------------------------------------------
+-- [변경] 2026.12.14 결재선 직급 코드 · 전결 (bsys 로 실행, 이 부분만 실행)
+--   pos_cd : 결재선 직급 (공통코드 APPR_LINE_POS, 1번 작성은 빈 값) → 나중에 조직도에서 이 직급으로 결재자를 자동으로 찾음
+--   결과 SKIP (전결) : 전결 직급보다 위 칸, 결재자 없이 결재칸에 "전결" 표시 (결재 차례가 오지 않음)
+--   이미 추가되어 있으면 ORA-01430 (이미 있는 컬럼) → 무시
+-- ------------------------------------------------------------------------------------------------
+alter table bcom.com_appr_line add (
+     pos_cd                  varchar2(30)
+);
+
+comment on column bcom.com_appr_line.pos_cd    is '결재선 직급 (공통코드 APPR_LINE_POS, 1번 작성은 빈 값)';
+comment on column bcom.com_appr_line.result_cd is '결과 (공통코드 APPR_RESULT_CD : SUBMIT 상신 · WAIT 대기 · APPR 승인 · REJ 반려 · SKIP 전결, 차례 전이면 빈 값)';
+
+-- 확인
+select cal.doc_id, cal.line_seq, cal.line_nm, cal.pos_cd, cal.approver_user_id, cal.result_cd
+  from com_appr_line cal
+ order by cal.doc_id desc, cal.line_seq;

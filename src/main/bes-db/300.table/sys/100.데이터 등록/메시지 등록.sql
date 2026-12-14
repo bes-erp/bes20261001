@@ -4885,3 +4885,54 @@ commit;
 select sm.message_num, sm.message_text_ko from sys_message sm
  where sm.message_num in ('NM-ALT-10970', 'NM-ALT-10980', 'NM-ALT-10990', 'NM-ALT-11000', 'NM-ALT-11010', 'NM-CNF-10340', 'JM-ALT-10770', 'JM-ALT-10780', 'JM-ALT-10790', 'JM-ALT-10800', 'JM-ALT-10810', 'JM-ALT-10820', 'JM-ALT-10830', 'JM-ALT-10840', 'JM-ALT-10850', 'JM-ALT-10860')
  order by sm.message_num;
+
+
+-- ------------------------------------------------------------------------------------------------
+-- [추가] 2026.12.14 전자결재 결재선 : 양식별 결재선 직급 · 전결 (이 부분만 실행해도 됨)
+--   번호 : NM-ALT-11040 (pull 후 팀원 번호와 겹치면 바꿔서 화면 · 자바도 같이 고침), NM-ALT-11020 은 사용처만 늘어 비고 고침
+-- ------------------------------------------------------------------------------------------------
+-- NM-ALT-11020 : 결재선을 1개 이상 체크해 주세요.
+merge into sys_message sm
+using (select 'NM-ALT-11020' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'A'
+      ,sm.message_text_ko = '결재선을 1개 이상 체크해 주세요.'
+      ,sm.message_text_en = 'Please check at least one approval line.'
+      ,sm.message_text_zh = '请至少勾选一个审批线。'
+      ,sm.message_text_ja = '決裁線を1つ以上チェックしてください。'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: COM14010M [저장] 결재선 직급 체크 없음, COM14020M [상신] 결재선 없음 (양식 관리자), 서버 JM-ALT-10730 괄호 안'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('NM-ALT-11020', 'A', '결재선을 1개 이상 체크해 주세요.', 'Please check at least one approval line.', '请至少勾选一个审批线。', '決裁線を1つ以上チェックしてください。', '기', '시스템 등록 데이터 / 사용: COM14010M [저장] 결재선 직급 체크 없음, COM14020M [상신] 결재선 없음 (양식 관리자), 서버 JM-ALT-10730 괄호 안', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- NM-ALT-11040 : 이 양식은 결재선이 정해져 있지 않습니다. 양식 관리자에게 결재양식의 결재선 지정을 요청해 주세요.
+merge into sys_message sm
+using (select 'NM-ALT-11040' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'A'
+      ,sm.message_text_ko = '이 양식은 결재선이 정해져 있지 않습니다. 양식 관리자에게 결재양식의 결재선 지정을 요청해 주세요.'
+      ,sm.message_text_en = 'No approval line is set for this form. Please ask the form administrator to set it in Approval Forms.'
+      ,sm.message_text_zh = '此表单未设置审批线。请联系表单管理员在审批表单中设置。'
+      ,sm.message_text_ja = 'この様式は決裁線が設定されていません。様式管理者に決裁様式での設定を依頼してください。'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: COM14020M [상신] 양식에 결재선 직급 없음, 서버 JM-ALT-10730 괄호 안'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('NM-ALT-11040', 'A', '이 양식은 결재선이 정해져 있지 않습니다. 양식 관리자에게 결재양식의 결재선 지정을 요청해 주세요.', 'No approval line is set for this form. Please ask the form administrator to set it in Approval Forms.', '此表单未设置审批线。请联系表单管理员在审批表单中设置。', 'この様式は決裁線が設定されていません。様式管理者に決裁様式での設定を依頼してください。', '기', '시스템 등록 데이터 / 사용: COM14020M [상신] 양식에 결재선 직급 없음, 서버 JM-ALT-10730 괄호 안', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+commit;
+
+-- 확인 (2건)
+select sm.message_num, sm.message_text_ko from sys_message sm
+ where sm.message_num in ('NM-ALT-11020', 'NM-ALT-11040')
+ order by sm.message_num;

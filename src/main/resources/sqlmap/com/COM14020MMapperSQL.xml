@@ -7,6 +7,8 @@
      2026.12.10  Built1  최초 생성
      2026.12.11  Built1  화면 양식 입력값 form_value · 양식 저장본 form_snapshot (clob), selectDocForm
      2026.12.11  Built1  결재선 직급 selectLinePosList (공통코드 APPR_LINE_POS), 양식별 결재선 칸(com_appr_form_line) 쓰지 않음
+     2026.12.14  Built1  결재선 = 양식의 결재선 직급 (com_appr_form.appr_pos_list · final_pos_cd), 결재선 직급 코드 pos_cd,
+                         전결 위 칸은 결과 SKIP (결재 차례가 오지 않음), 양식 선택 팝업 (selectFormList FORM_BIZ_CD · FORM_SEARCH_TXT)
      - 테이블 : com_appr_doc (문서) · com_appr_line (결재선) · com_appr_file (첨부, file_data blob), com_appr_form (양식)
      - USER_ID : 로그인 사용자 (공통 서비스 · 컨트롤러가 채움), 저장 SQL 은 모두 "작성자 본인 · 고칠 수 있는 상태" 조건
        고칠 수 있는 상태 : TMP 임시저장 · REJ 반려 · RET 회수
@@ -53,17 +55,32 @@
          order by decode(cad.status_cd, 'TMP', 1, 'RET', 2, 'REJ', 3, 'ING', 4, 5), nvl(cad.submit_date, cad.update_date) desc, cad.doc_id desc
     </select>
 
-    <!-- 양식 목록 (콤보, 사용 중 양식) -->
+    <!-- 양식 목록 (사용 중 양식, 결재선 직급 · 전결) : 양식 선택 팝업은 FORM_BIZ_CD · FORM_SEARCH_TXT (양식명 · 설명) -->
     <select id="selectFormList" parameterType="map" resultType="map">
         select /* COM14020M.selectFormList */
                caf.form_cd                                               as code
               ,caf.form_nm                                               as code_nm
+              ,caf.biz_cd
+              ,nvl(cc.code_nm, caf.biz_cd)                               as biz_nm
+              ,caf.form_desc
               ,caf.appr_line_desc
+              ,caf.appr_pos_list
+              ,caf.final_pos_cd
               ,caf.file_nm
               ,case when caf.file_data is not null then 'Y' else 'N' end as screen_yn
           from com_appr_form caf
+          left outer join com_code cc
+            on cc.code_type = 'BIZ_CD'
+           and cc.code      = caf.biz_cd
          where caf.use_yn = 'Y'
-         order by caf.biz_cd, caf.sort_seq, caf.form_nm
+        <if test='FORM_BIZ_CD != null and FORM_BIZ_CD != ""'>
+           and caf.biz_cd = #{FORM_BIZ_CD}
+        </if>
+        <if test='FORM_SEARCH_TXT != null and FORM_SEARCH_TXT != ""'>
+           and (   upper(caf.form_nm)   like '%' || upper(trim(#{FORM_SEARCH_TXT})) || '%'
+                or upper(caf.form_desc) like '%' || upper(trim(#{FORM_SEARCH_TXT})) || '%')
+        </if>
+         order by nvl(cc.sort_order, 999), caf.biz_cd, caf.sort_seq, caf.form_nm
     </select>
 
     <!-- 결재선 직급 (체크 목록) : 공통코드 APPR_LINE_POS 정렬순서대로, 사용 기간 안, 속성1 Y = 처음부터 체크 -->
@@ -113,6 +130,7 @@
                cal.doc_id
               ,cal.line_seq
               ,cal.line_nm
+              ,cal.pos_cd
               ,cal.approver_user_id
               ,cu.user_name                                              as approver_user_nm
               ,cal.result_cd
@@ -227,7 +245,8 @@
         )
     </insert>
 
-    <!-- 결재선 칸 merge : 칸 이름 · 결재자, 상신이면 1번 SUBMIT · 2번 WAIT · 나머지 빈 값 (결과 · 의견 지움) -->
+    <!-- 결재선 칸 merge : 칸 이름 · 직급 · 결재자, 상신이면 1번 SUBMIT · 2번 WAIT · 나머지 빈 값 (결과 · 의견 지움)
+         전결 위 칸 (SKIP_YN Y) : 결재자 없이 결과 SKIP (임시저장 · 상신 모두) -->
     <update id="updateLine" parameterType="map">
         merge /* COM14020M.updateLine */ into com_appr_line cal
         using (select cad.doc_id
@@ -239,18 +258,22 @@
            on (cal.doc_id = src.doc_id and cal.line_seq = src.line_seq)
         when matched then update set
                cal.line_nm          = #{LINE_NM}
+              ,cal.pos_cd           = #{POS_CD,jdbcType=VARCHAR}
               ,cal.approver_user_id = #{APPROVER_USER_ID,jdbcType=VARCHAR}
-              ,cal.result_cd        = case when #{SUBMIT_YN} = 'Y' then decode(#{LINE_SEQ}, 1, 'SUBMIT', 2, 'WAIT', null) else cal.result_cd end
-              ,cal.result_date      = case when #{SUBMIT_YN} = 'Y' then decode(#{LINE_SEQ}, 1, sysdate, null) else cal.result_date end
+              ,cal.result_cd        = case when #{SKIP_YN} = 'Y' then 'SKIP'
+                                           when #{SUBMIT_YN} = 'Y' then decode(#{LINE_SEQ}, 1, 'SUBMIT', 2, 'WAIT', null)
+                                           when cal.result_cd = 'SKIP' then null
+                                           else cal.result_cd end
+              ,cal.result_date      = case when #{SKIP_YN} = 'Y' then null when #{SUBMIT_YN} = 'Y' then decode(#{LINE_SEQ}, 1, sysdate, null) else cal.result_date end
               ,cal.opinion          = case when #{SUBMIT_YN} = 'Y' then null else cal.opinion end
               ,cal.update_date      = sysdate
               ,cal.update_by        = #{USER_ID}
         when not matched then insert
-              (doc_id, line_seq, line_nm, approver_user_id, result_cd, result_date, opinion, create_date, create_by, update_date, update_by)
+              (doc_id, line_seq, line_nm, pos_cd, approver_user_id, result_cd, result_date, opinion, create_date, create_by, update_date, update_by)
         values
-              (src.doc_id, src.line_seq, #{LINE_NM}, #{APPROVER_USER_ID,jdbcType=VARCHAR}
-              ,case when #{SUBMIT_YN} = 'Y' then decode(#{LINE_SEQ}, 1, 'SUBMIT', 2, 'WAIT', null) end
-              ,case when #{SUBMIT_YN} = 'Y' and #{LINE_SEQ} = 1 then sysdate end
+              (src.doc_id, src.line_seq, #{LINE_NM}, #{POS_CD,jdbcType=VARCHAR}, #{APPROVER_USER_ID,jdbcType=VARCHAR}
+              ,case when #{SKIP_YN} = 'Y' then 'SKIP' when #{SUBMIT_YN} = 'Y' then decode(#{LINE_SEQ}, 1, 'SUBMIT', 2, 'WAIT', null) end
+              ,case when #{SKIP_YN} = 'Y' then null when #{SUBMIT_YN} = 'Y' and #{LINE_SEQ} = 1 then sysdate end
               ,null, sysdate, #{USER_ID}, sysdate, #{USER_ID})
     </update>
 
@@ -352,10 +375,10 @@
                               and cal.result_cd = 'APPR')
     </update>
 
-    <!-- 회수한 문서 결재선 결과 지우기 -->
+    <!-- 회수한 문서 결재선 결과 지우기 (전결 SKIP 은 그대로) -->
     <update id="updateRetrieveLine" parameterType="map">
         update /* COM14020M.updateRetrieveLine */ com_appr_line cal
-           set cal.result_cd   = null
+           set cal.result_cd   = decode(cal.result_cd, 'SKIP', 'SKIP', null)
               ,cal.result_date = null
               ,cal.update_date = sysdate
               ,cal.update_by   = #{USER_ID}

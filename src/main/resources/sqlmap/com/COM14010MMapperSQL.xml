@@ -7,6 +7,7 @@
      2026.12.10  Built1  최초 생성
      2026.12.11  Built1  양식 저장 (insertForm · updateForm), 레이아웃 (layout_json clob)
      2026.12.11  Built1  입력칸(field_json) · 결재선 칸(com_appr_form_line) 쓰지 않음, 새 양식코드 자동 (selectNewFormCd)
+     2026.12.14  Built1  양식별 결재선 직급 appr_pos_list · 전결 final_pos_cd (목록 체크 칸), 결재선 직급 selectLinePosList
      - 테이블 : bcom.com_appr_form (파일 내용 file_data blob, 레이아웃 layout_json clob)
      - 목록에는 파일 내용 · clob 제외 (파일크기만), 내려받기는 selectFormFile (blob → byte[])
      - ALL_YN Y : 미사용 양식도 (양식 관리자, 컨트롤러가 확인 후 넣음)
@@ -23,6 +24,8 @@
               ,caf.form_nm
               ,caf.form_desc
               ,caf.appr_line_desc
+              ,caf.appr_pos_list
+              ,caf.final_pos_cd
               ,caf.file_nm
               ,nvl(dbms_lob.getlength(caf.file_data), 0)                 as file_size
               ,caf.sort_seq
@@ -111,6 +114,29 @@
          where regexp_like(caf.form_cd, '^F[0-9]{4}$')
     </select>
 
+    <!-- 양식 결재선 직급 · 전결 (결재상신 COM14020M 저장 때 확인, 사용 여부 관계없이) -->
+    <select id="selectFormPos" parameterType="map" resultType="map">
+        select /* COM14010M.selectFormPos */
+               caf.form_cd
+              ,caf.appr_pos_list
+              ,caf.final_pos_cd
+          from com_appr_form caf
+         where caf.form_cd = #{FORM_CD}
+    </select>
+
+    <!-- 결재선 직급 (목록 체크 칸) : 공통코드 APPR_LINE_POS 정렬순서 = 결재 순서, 사용 기간 안, 속성1 Y = 새 양식에 처음부터 체크 -->
+    <select id="selectLinePosList" parameterType="map" resultType="map">
+        select /* COM14010M.selectLinePosList */
+               cc.code
+              ,cc.code_nm
+              ,case when cc.attr_chr1 = 'Y' then 'Y' else 'N' end       as def_yn
+          from com_code cc
+         where cc.code_type = 'APPR_LINE_POS'
+           and cc.start_date &lt;= sysdate
+           and (cc.end_date is null or cc.end_date >= trunc(sysdate))
+         order by cc.sort_order, cc.code
+    </select>
+
     <!-- 프로파일 값 (양식 관리자 APPR_FORM_ADMIN_USER_LIST · 파일 크기 APPR_FORM_MAX_MB) -->
     <select id="selectProfileValue" parameterType="map" resultType="string">
         select /* COM14010M.selectProfileValue */
@@ -131,6 +157,8 @@
             ,form_nm
             ,form_desc
             ,appr_line_desc
+            ,appr_pos_list
+            ,final_pos_cd
             ,file_nm
             ,file_size
             ,file_data
@@ -146,7 +174,9 @@
             ,#{BIZ_CD}
             ,#{FORM_NM}
             ,#{FORM_DESC,jdbcType=VARCHAR}
-            ,null
+            ,#{APPR_LINE_DESC,jdbcType=VARCHAR}
+            ,#{APPR_POS_LIST,jdbcType=VARCHAR}
+            ,#{FINAL_POS_CD,jdbcType=VARCHAR}
             ,#{FILE_NM}
             ,#{FILE_SIZE}
             ,#{FILE_DATA,jdbcType=BLOB,typeHandler=org.apache.ibatis.type.BlobTypeHandler}
@@ -160,7 +190,7 @@
         )
     </insert>
 
-    <!-- 양식 수정 : 새 파일이면 파일 · 레이아웃도 -->
+    <!-- 양식 수정 : 결재선 직급 · 전결, 새 파일이면 파일 · 레이아웃도 -->
     <update id="updateForm" parameterType="map">
         update /* COM14010M.updateForm */ com_appr_form caf
            set caf.biz_cd         = #{BIZ_CD}
@@ -168,6 +198,9 @@
               ,caf.form_desc      = #{FORM_DESC,jdbcType=VARCHAR}
               ,caf.sort_seq       = #{SORT_SEQ}
               ,caf.use_yn         = #{USE_YN}
+              ,caf.appr_line_desc = #{APPR_LINE_DESC,jdbcType=VARCHAR}
+              ,caf.appr_pos_list  = #{APPR_POS_LIST,jdbcType=VARCHAR}
+              ,caf.final_pos_cd   = #{FINAL_POS_CD,jdbcType=VARCHAR}
         <if test='FILE_YN == "Y"'>
               ,caf.file_nm        = #{FILE_NM}
               ,caf.file_size      = #{FILE_SIZE}

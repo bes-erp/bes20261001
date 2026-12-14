@@ -5,6 +5,7 @@
 <!-- ************************************************************
      결재함 (COM14030M) : 내가 결재자인 문서 조회 · 승인 · 반려
      2026.12.10  Built1  최초 생성
+     2026.12.14  Built1  전결 : 결과 SKIP 칸(전결 위 직급)은 다음 차례로 치지 않음 → 전결 직급이 승인하면 완료
      - 테이블 : com_appr_doc (문서) · com_appr_line (결재선)
      - USER_ID : 로그인 사용자, 처리 SQL 은 모두 "진행중 · 지금 차례(CUR_SEQ) · 결재자 본인" 조건
      - 상세 · 첨부는 COM14020M (selectDocDetail.do · downloadFile.do)
@@ -120,17 +121,17 @@
                           and cad.cur_seq   = #{CUR_SEQ})
     </update>
 
-    <!-- 문서 : 반려 → REJ, 승인 → 다음 칸이 있으면 차례 +1 · 없으면 DONE (완료) -->
+    <!-- 문서 : 반려 → REJ, 승인 → 다음 칸이 있으면 차례 +1 · 없으면 DONE (완료), 전결 칸(SKIP)은 다음 칸으로 치지 않음 -->
     <update id="updateProcDoc" parameterType="map">
         update /* COM14030M.updateProcDoc */ com_appr_doc cad
            set cad.status_cd   = case when #{TO_RESULT} = 'REJ' then 'REJ'
-                                      when exists (select 1 from com_appr_line nx where nx.doc_id = cad.doc_id and nx.line_seq > #{CUR_SEQ}) then 'ING'
+                                      when exists (select 1 from com_appr_line nx where nx.doc_id = cad.doc_id and nx.line_seq > #{CUR_SEQ} and nvl(nx.result_cd, '-') != 'SKIP') then 'ING'
                                       else 'DONE' end
               ,cad.cur_seq     = case when #{TO_RESULT} = 'REJ' then null
-                                      when exists (select 1 from com_appr_line nx where nx.doc_id = cad.doc_id and nx.line_seq > #{CUR_SEQ}) then #{CUR_SEQ} + 1
+                                      when exists (select 1 from com_appr_line nx where nx.doc_id = cad.doc_id and nx.line_seq > #{CUR_SEQ} and nvl(nx.result_cd, '-') != 'SKIP') then #{CUR_SEQ} + 1
                                       else null end
               ,cad.done_date   = case when #{TO_RESULT} = 'REJ' then sysdate
-                                      when exists (select 1 from com_appr_line nx where nx.doc_id = cad.doc_id and nx.line_seq > #{CUR_SEQ}) then null
+                                      when exists (select 1 from com_appr_line nx where nx.doc_id = cad.doc_id and nx.line_seq > #{CUR_SEQ} and nvl(nx.result_cd, '-') != 'SKIP') then null
                                       else sysdate end
               ,cad.update_date = sysdate
               ,cad.update_by   = #{USER_ID}

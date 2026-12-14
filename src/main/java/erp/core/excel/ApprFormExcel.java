@@ -1,10 +1,12 @@
 package erp.core.excel;
 
+import java.awt.Dimension;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
+import java.util.Base64;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -22,13 +24,17 @@ import org.apache.poi.ss.usermodel.BorderStyle;
 import org.apache.poi.ss.usermodel.Cell;
 import org.apache.poi.ss.usermodel.CellStyle;
 import org.apache.poi.ss.usermodel.CellType;
+import org.apache.poi.ss.usermodel.ClientAnchor;
 import org.apache.poi.ss.usermodel.Color;
 import org.apache.poi.ss.usermodel.DataFormatter;
 import org.apache.poi.ss.usermodel.DateUtil;
+import org.apache.poi.ss.usermodel.Drawing;
 import org.apache.poi.ss.usermodel.FillPatternType;
 import org.apache.poi.ss.usermodel.Font;
 import org.apache.poi.ss.usermodel.FormulaEvaluator;
 import org.apache.poi.ss.usermodel.HorizontalAlignment;
+import org.apache.poi.ss.usermodel.Picture;
+import org.apache.poi.ss.usermodel.PictureData;
 import org.apache.poi.ss.usermodel.Row;
 import org.apache.poi.ss.usermodel.Sheet;
 import org.apache.poi.ss.usermodel.VerticalAlignment;
@@ -57,11 +63,13 @@ import org.apache.poi.xssf.usermodel.extensions.XSSFCellFill;
  *     v 버전, sheet 시트명, origin [첫 행, 첫 열] (0부터), cols [px], rows [px]
  *     cells [{ r, c, rs, cs, a(주소 A1), t(보이는 글자), n(숫자 값), f(수식, = 없이), nf(표시 형식), dt(날짜 서식 1)
  *              ft { n 글꼴, s 크기 pt, b, i, u, c 색 }, h 가로정렬, va 세로정렬, w 줄바꿈, bg 배경, bd { t, r, b, l } }]
+ *     pics [{ x, y, w, h (px, 양식 왼쪽 위 기준), src (data:image/…;base64) }] : 시트에 넣은 그림 (png · jpg · gif · bmp, 없으면 키 없음)
  *
  * 수정일자      수정자    수정내용
  * ----------  --------  ---------------------------------------------
  * 2026.12.11  Built1    최초 생성 (결재양식 화면 작성 · 결재문서 엑셀 내려받기)
  * 2026.12.11  Built1    결재칸을 오른쪽 위에 붙임 (fill signs), xlsx 인라인 글자 칸 값 바꾸기
+ * 2026.12.14  Built1    그림 (로고 · 도장 등) 도 레이아웃에 넣음 (pics), 결재칸을 넣으려고 양식을 내릴 때 그림도 같이 내림
  * </pre>
  */
 public final class ApprFormExcel {
@@ -69,6 +77,11 @@ public final class ApprFormExcel {
     /** 화면에 그릴 수 있는 최대 크기 (이보다 크면 양식이 아닌 것으로 보고 오류) */
     public static final int MAX_ROWS = 300;
     public static final int MAX_COLS = 60;
+
+    // 그림 : 1개 · 모두 합친 최대 크기 (레이아웃 JSON 에 base64 로 들어감), 최대 개수
+    private static final int MAX_PIC_BYTES = 1024 * 1024;
+    private static final int MAX_PIC_TOTAL = 3 * 1024 * 1024;
+    private static final int MAX_PIC_CNT   = 20;
 
     private ApprFormExcel() {
     }
@@ -105,6 +118,19 @@ public final class ApprFormExcel {
             for (CellRangeAddress m : sheet.getMergedRegions()) {
                 r0 = Math.min(r0, m.getFirstRow());    r1 = Math.max(r1, m.getLastRow());
                 c0 = Math.min(c0, m.getFirstColumn()); c1 = Math.max(c1, m.getLastColumn());
+            }
+            // 그림이 칸 밖(위 · 오른쪽 등)에 있으면 범위를 넓힘
+            List<Picture> pics = pictures(sheet);
+            for (Picture p : pics) {
+                ClientAnchor a = p.getClientAnchor();
+                r0 = Math.min(r0, a.getRow1()); r1 = Math.max(r1, a.getRow1());
+                c0 = Math.min(c0, a.getCol1()); c1 = Math.max(c1, a.getCol1());
+                try {
+                    r1 = Math.max(r1, a.getRow2());
+                    c1 = Math.max(c1, a.getCol2());
+                } catch (RuntimeException e) {
+                    // 한 칸 기준 그림 : 끝 칸 없음
+                }
             }
             if (r1 < 0) throw new IllegalArgumentException("내용이 없는 시트 (" + sheet.getSheetName() + ")");
             if (r1 - r0 + 1 > MAX_ROWS || c1 - c0 + 1 > MAX_COLS) {
@@ -200,6 +226,10 @@ public final class ApprFormExcel {
             out.put("cols",   cols);
             out.put("rows",   rows);
             out.put("cells",  cells);
+
+            // 5. 그림
+            List<Object> picOut = picturesOut(wb, sheet, pics, r0, c0);
+            if (!picOut.isEmpty()) out.put("pics", picOut);
             return out;
         }
     }
@@ -337,11 +367,24 @@ public final class ApprFormExcel {
             c0 = Math.min(c0, m.getFirstColumn()); c1 = Math.max(c1, m.getLastColumn());
         }
         if (c1 < 0) { r0 = 0; c0 = 0; c1 = 0; }
+        // 그림 : xlsx 만 (xls 는 그림 목록을 읽으면 차트 · 복잡한 도형이 깨질 수 있어 예전처럼 둠)
+        List<Picture> pics = wb instanceof HSSFWorkbook ? new ArrayList<>() : pictures(sheet);
+        for (Picture p : pics) r0 = Math.min(r0, p.getClientAnchor().getRow1());
 
-        // 2. 위에 빈 줄 만들기
+        // 2. 위에 빈 줄 만들기 (그림은 shiftRows 로 움직이지 않아 따로 내림)
         if (r0 < SIGN_ROWS) {
             int n = SIGN_ROWS - r0;
             if (sheet.getLastRowNum() >= r0) sheet.shiftRows(r0, sheet.getLastRowNum(), n, true, false);
+            for (Picture p : pics) {
+                try {
+                    ClientAnchor a = p.getClientAnchor();
+                    int nR2 = a.getRow2();
+                    a.setRow1(a.getRow1() + n);
+                    if (nR2 >= 0) a.setRow2(nR2 + n);
+                } catch (RuntimeException ex) {
+                    // 한 칸 기준 그림 등 : 그대로 둠
+                }
+            }
             r0 += n;
         }
         int top = r0 - SIGN_ROWS;
@@ -418,6 +461,101 @@ public final class ApprFormExcel {
             wb.removePrintArea(nIdx);
             wb.setPrintArea(nIdx, nC0, nC1, Math.min(top, 0), sheet.getLastRowNum());
         }
+    }
+
+    /*
+     * 시트의 그림 (위치를 알 수 있는 것만, 도형 묶음 안 그림 · 차트 · 글상자는 빼고)
+     */
+    private static List<Picture> pictures(Sheet sheet) {
+        List<Picture> out = new ArrayList<>();
+        try {
+            Drawing<?> dr = sheet.getDrawingPatriarch();
+            if (dr == null) return out;
+            for (Object s : dr) {
+                if (s instanceof Picture && ((Picture) s).getClientAnchor() != null) out.add((Picture) s);
+            }
+        } catch (RuntimeException | LinkageError e) {
+            // 그림을 읽지 못해도 양식은 그대로 (그림만 빠짐)
+        }
+        return out;
+    }
+
+    /*
+     * 그림 → 레이아웃 pics (양식 왼쪽 위 r0 · c0 기준 px, 화면에서 보일 수 있는 형식만)
+     */
+    private static List<Object> picturesOut(Workbook wb, Sheet sheet, List<Picture> pics, int r0, int c0) {
+        List<Object> out = new ArrayList<>();
+        boolean bHssf = wb instanceof HSSFWorkbook;
+        long nTotal = 0;
+        for (Picture p : pics) {
+            if (out.size() >= MAX_PIC_CNT) break;
+            try {
+                PictureData pd = p.getPictureData();
+                byte[] img = pd == null ? null : pd.getData();
+                String sMime = pd == null ? "" : String.valueOf(pd.getMimeType()).toLowerCase(Locale.ROOT);
+                if (img == null || img.length == 0 || img.length > MAX_PIC_BYTES || nTotal + img.length > MAX_PIC_TOTAL) continue;
+                if (!(sMime.equals("image/png") || sMime.equals("image/jpeg") || sMime.equals("image/gif") || sMime.equals("image/bmp"))) continue;   // emf · wmf 는 브라우저가 못 그림
+
+                ClientAnchor a = p.getClientAnchor();
+                double x1 = colX(sheet, c0, a.getCol1()) + dxPx(sheet, bHssf, a.getCol1(), a.getDx1());
+                double y1 = rowY(sheet, r0, a.getRow1()) + dyPx(sheet, bHssf, a.getRow1(), a.getDy1());
+                double x2 = -1, y2 = -1;
+                if (a.getCol2() >= a.getCol1() && a.getRow2() >= a.getRow1() && (a.getCol2() > a.getCol1() || a.getDx2() > a.getDx1())) {
+                    x2 = colX(sheet, c0, a.getCol2()) + dxPx(sheet, bHssf, a.getCol2(), a.getDx2());
+                    y2 = rowY(sheet, r0, a.getRow2()) + dyPx(sheet, bHssf, a.getRow2(), a.getDy2());
+                }
+                if (x2 <= x1 || y2 <= y1) {
+                    Dimension d = p.getImageDimension();   // 한 칸 기준 그림 : 그림 원래 크기
+                    x2 = x1 + d.getWidth();
+                    y2 = y1 + d.getHeight();
+                }
+
+                Map<String, Object> o = new LinkedHashMap<>();
+                o.put("x",   round1(x1));
+                o.put("y",   round1(y1));
+                o.put("w",   round1(x2 - x1));
+                o.put("h",   round1(y2 - y1));
+                o.put("src", "data:" + sMime + ";base64," + Base64.getEncoder().encodeToString(img));
+                out.add(o);
+                nTotal += img.length;
+            } catch (RuntimeException | LinkageError e) {
+                // 이 그림만 빠짐
+            }
+        }
+        return out;
+    }
+
+    // 열 c0 왼쪽 끝 → 열 c 왼쪽 끝 (px)
+    private static double colX(Sheet sheet, int c0, int c) {
+        double x = 0;
+        for (int k = c0; k < c; k++) x += colPx(sheet, k);
+        return x;
+    }
+
+    // 행 r0 위 끝 → 행 r 위 끝 (px)
+    private static double rowY(Sheet sheet, int r0, int r) {
+        double y = 0;
+        for (int k = r0; k < r; k++) y += rowPx(sheet, k);
+        return y;
+    }
+
+    private static double colPx(Sheet sheet, int c) {
+        return sheet.isColumnHidden(c) ? 0 : sheet.getColumnWidthInPixels(c);
+    }
+
+    private static double rowPx(Sheet sheet, int r) {
+        Row row = sheet.getRow(r);
+        float pt = row == null ? sheet.getDefaultRowHeightInPoints() : (row.getZeroHeight() ? 0f : row.getHeightInPoints());
+        return pt * 4f / 3f;
+    }
+
+    // 칸 안 위치 : xlsx 는 EMU (1px = 9525), xls 는 열 너비의 1/1024 · 행 높이의 1/256
+    private static double dxPx(Sheet sheet, boolean bHssf, int c, int dx) {
+        return bHssf ? colPx(sheet, c) * Math.min(dx, 1023) / 1024d : dx / 9525d;
+    }
+
+    private static double dyPx(Sheet sheet, boolean bHssf, int r, int dy) {
+        return bHssf ? rowPx(sheet, r) * Math.min(dy, 255) / 256d : dy / 9525d;
     }
 
     private static Workbook open(byte[] data) throws Exception {

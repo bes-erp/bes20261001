@@ -5,6 +5,8 @@ import java.io.OutputStream;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collection;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -50,13 +52,16 @@ import lombok.extern.slf4j.Slf4j;
  *   · saveForm.do   : 양식 정보 + (새 파일이면 FILE_TOKEN) 저장, 새 양식의 양식코드는 자동 (F0001, F0002 …)
  *   · selectFormDetail.do : 레이아웃 (미리보기, 레이아웃이 없는 예전 양식은 파일로 바로 만들어 보여줌)
  *   · 레이아웃은 결재상신(COM14020M)이 양식을 화면에 그리는 데 사용 (loadForm), 입력칸은 엑셀의 빈 칸 모두 (지정 없음)
- *   · 결재선은 양식에 두지 않음 : 결재상신에서 공통코드 APPR_LINE_POS (결재선 직급) 를 체크해서 정함
+ * - [2026.12.14] 결재선 : 양식별로 결재선 직급(공통코드 APPR_LINE_POS) 체크 · 전결 직급 (appr_pos_list · final_pos_cd)
+ *   · 목록(selectFormList.do)에 직급 목록(outSelectLinePosList)도 줌 → 화면이 직급마다 체크 칸을 만듦
+ *   · 결재상신(COM14020M)은 양식을 고르면 이 직급으로 결재선을 만듦 (selectFormPos · sortPos), 전결 위 직급은 "전결" (결재 안 함)
  *
  * 수정일자      수정자    수정내용
  * ----------  --------  ---------------------------------------------
  * 2026.12.10  Built1    최초 생성 (경조금신청서)
  * 2026.12.11  Built1    엑셀 양식 올리기 · 화면 작성 (입력칸 지정), 양식 관리자
  * 2026.12.11  Built1    입력칸 지정 · 결재선 칸 없앰, 양식코드 자동
+ * 2026.12.14  Built1    양식별 결재선 직급 · 전결 (목록 체크 칸, saveForm), 결재선 직급 목록
  * </pre>
  */
 @Slf4j
@@ -89,7 +94,8 @@ public class COM14010MController {
     /**
      * 양식 목록 조회 (파일 내용 제외)
      * @param inSearch 조회조건 (BIZ_CD, SEARCH_TXT, ALL_YN : 양식 관리자만 미사용 포함)
-     * @return outSelectFormList (FORM_CD, BIZ_CD, BIZ_NM, FORM_NM, FORM_DESC, APPR_LINE_DESC, FILE_NM, FILE_SIZE, SORT_SEQ, USE_YN, SCREEN_YN, UPDATE_DATE)
+     * @return outSelectFormList (FORM_CD, BIZ_CD, BIZ_NM, FORM_NM, FORM_DESC, APPR_LINE_DESC, APPR_POS_LIST, FINAL_POS_CD, FILE_NM, FILE_SIZE, SORT_SEQ, USE_YN, SCREEN_YN, UPDATE_DATE)
+     *         outSelectLinePosList (CODE, CODE_NM, DEF_YN : 결재선 직급, 결재 순서)
      */
     @RequestMapping(value = "selectFormList.do")
     public NexacroResult selectFormList(@ParamDataSet(name = "inSearch", required = false) Map<String, Object> inSearch) throws Exception {
@@ -100,7 +106,7 @@ public class COM14010MController {
 
         Map<String, Object> param = inSearch == null ? new HashMap<>() : new HashMap<>(inSearch);
         param.put("ALL_YN", "Y".equals(str(param.get("ALL_YN"))) && isFormAdmin(sUserId, commonService) ? "Y" : "N");
-        commonService.select(result, PROGRAM_ID, param, "selectFormList");
+        commonService.select(result, PROGRAM_ID, param, "selectFormList", "selectLinePosList");
 
         return result;
     }
@@ -184,6 +190,7 @@ public class COM14010MController {
      * 양식 저장 : 양식 관리자만
      * <pre>
      * - inForm 1행 : NEW_YN, FORM_CD (수정일 때), BIZ_CD, FORM_NM, FORM_DESC, SORT_SEQ, USE_YN, FILE_TOKEN (새 파일을 올렸을 때)
+     *               APPR_POS_LIST (결재선 직급 코드 쉼표, 1개 이상), FINAL_POS_CD (전결 직급, 체크한 직급 중 하나 · 빈 값 없음)
      * - 새 양식 : 양식코드 자동 (F + 4자리 순번), 파일 필수
      * - 파일을 바꾸면 레이아웃도 새 파일로 (이미 작성한 문서는 작성할 때 모양 그대로 : form_snapshot)
      * </pre>
@@ -224,7 +231,16 @@ public class COM14010MController {
         // 2. 새 양식코드 (F0001 …)
         if (bNew) sForm = commonService.selectOne(PROGRAM_ID + ".selectNewFormCd", Collections.emptyMap());
 
-        // 3. 양식 행
+        // 3. 결재선 직급 (공통코드 순서로 정리, 1개 이상) · 전결 (체크한 직급 중 하나)
+        List<Map<String, Object>> pos = selectLinePos(commonService);
+        List<String> posCds = sortPos(Arrays.asList(str(inForm.get("APPR_POS_LIST")).toUpperCase().split(",")), pos);
+        if (posCds.isEmpty()) {
+            throw new IllegalArgumentException(MessageFinder.getMessage("JM-ALT-10730", MessageFinder.getMessage("NM-ALT-11020")));   // 결재선이 올바르지 않습니다. (결재선을 1개 이상 체크해 주세요.)
+        }
+        String sFinal = str(inForm.get("FINAL_POS_CD")).toUpperCase();
+        if (!posCds.contains(sFinal)) sFinal = "";
+
+        // 4. 양식 행
         Map<String, Object> row = new HashMap<>();
         row.put(ROW_TYPE_KEY,  bNew ? DataSet.ROW_TYPE_INSERTED : DataSet.ROW_TYPE_UPDATED);
         row.put("FORM_CD",     sForm);
@@ -234,6 +250,9 @@ public class COM14010MController {
         row.put("SORT_SEQ",    toInt(inForm.get("SORT_SEQ")));
         row.put("USE_YN",      "N".equals(str(inForm.get("USE_YN"))) ? "N" : "Y");
         row.put("FILE_YN",     upload == null ? "N" : "Y");
+        row.put("APPR_POS_LIST",  String.join(",", posCds));
+        row.put("FINAL_POS_CD",   sFinal.isEmpty() ? null : sFinal);
+        row.put("APPR_LINE_DESC", lineDesc(posCds, sFinal, pos));
         if (upload != null) {
             byte[] data = (byte[]) upload.get("data");
             row.put("FILE_NM",     upload.get("name"));
@@ -325,6 +344,56 @@ public class COM14010MController {
      */
     public static Map<String, Object> selectFormFileAll(String sForm, CommonService service) {
         return service.selectOne(PROGRAM_ID + ".selectFormFileAll", Collections.singletonMap("FORM_CD", sForm));
+    }
+
+    /**
+     * 결재선 직급 목록 (공통코드 APPR_LINE_POS, 결재 순서 = 정렬순서)
+     * @return CODE, CODE_NM, DEF_YN
+     */
+    public static List<Map<String, Object>> selectLinePos(CommonService service) {
+        return service.selectList(PROGRAM_ID + ".selectLinePosList", Collections.emptyMap());
+    }
+
+    /**
+     * 양식 결재선 직급 · 전결 (사용 여부 관계없이, 양식이 없으면 null)
+     * @return FORM_CD, APPR_POS_LIST (쉼표), FINAL_POS_CD
+     */
+    public static Map<String, Object> selectFormPos(String sForm, CommonService service) {
+        return service.selectOne(PROGRAM_ID + ".selectFormPos", Collections.singletonMap("FORM_CD", sForm));
+    }
+
+    /**
+     * 결재선 직급 코드를 결재 순서(공통코드 정렬순서)로 정리 : 목록에 없는 코드 · 빈 값 · 중복은 뺌
+     * @param codes 직급 코드
+     * @param pos   selectLinePos 결과
+     * @return 결재 순서대로 코드
+     */
+    public static List<String> sortPos(Collection<String> codes, List<Map<String, Object>> pos) {
+        Set<String> want = new HashSet<>();
+        for (String s : codes) if (s != null && !s.trim().isEmpty()) want.add(s.trim().toUpperCase());
+        List<String> out = new ArrayList<>();
+        for (Map<String, Object> p : pos) {
+            String sCd = str(p.get("CODE")).toUpperCase();
+            if (want.contains(sCd) && !out.contains(sCd)) out.add(sCd);
+        }
+        return out;
+    }
+
+    // 결재선 안내 글자 (목록 · 내려받기 안내) : 작성 → 팀장 → 관리팀장 (전결, 본부장 생략)
+    private static String lineDesc(List<String> posCds, String sFinal, List<Map<String, Object>> pos) {
+        Map<String, String> names = new HashMap<>();
+        for (Map<String, Object> p : pos) names.put(str(p.get("CODE")).toUpperCase(), str(p.get("CODE_NM")));
+        StringBuilder sb = new StringBuilder(MessageFinder.getMessage("NM-ALT-11030"));   // 작성
+        List<String> skipped = new ArrayList<>();
+        boolean bAfter = false;
+        for (String sCd : posCds) {
+            String sNm = names.getOrDefault(sCd, sCd);
+            if (bAfter) { skipped.add(sNm); continue; }
+            sb.append(" → ").append(sNm);
+            if (sCd.equals(sFinal)) bAfter = true;
+        }
+        if (!sFinal.isEmpty()) sb.append(" (전결").append(skipped.isEmpty() ? "" : ", " + String.join(" · ", skipped) + " 생략").append(")");
+        return sb.length() > 500 ? sb.substring(0, 500) : sb.toString();
     }
 
     /**

@@ -15,7 +15,10 @@
  *                       엑셀의 빈 칸은 모두 입력칸 (글자가 있는 칸 · 수식 칸 제외, 읽기 전용이면 보기)
  *                       형식은 자동 : 왼쪽 · 위 항목 이름 · 표시 형식으로 숫자 · 날짜 · 여러 줄, 성명 · 소속 · 신청일은 작성자 · 오늘로 미리 채움
  *                       "202  .  .  ." · "      (인)" 같은 글자 사이 빈칸도 입력칸, 수식 칸은 입력값으로 자동 계산
- *                       결재칸 : 결재상신에서 체크한 결재선(setLines)으로 양식 오른쪽 위에 그림 (엑셀 안 결재칸은 쓰지 않음)
+ *                       결재칸 : 결재선(setLines)으로 양식 오른쪽 위에 그림 (엑셀 안 결재칸은 쓰지 않음)
+ *                         전결 직급(final) 칸 · 전결 위 칸(result SKIP) 모두 같은 모양 "전결" (전결 직급은 서명 + 전결)
+ *                   - 그림 (layout.pics) : 엑셀에 넣은 로고 · 도장 그림을 같은 자리에 (입력은 그림 아래 칸에 그대로)
+ *                   - mode=design 에서도 setLines 를 주면 결재칸 모양을 보여줌 (결재양식에서 체크한 직급)
  *                   - 넥사크로 연결 : 상위 창의 window.besApprFormHub (libUtil.js gfn_apprFormInit)
  *                     register(id, 이 창) → 화면이 setData · getValue · getField · check 호출
  *                     notify(id, { type : change · upload · error })
@@ -29,6 +32,7 @@
  *---------------------------------------------------------------------------------------
  * 2026-12-11        Built1            최초작성
  * 2026-12-11        Built1            입력칸 지정(양식 상세) 없앰 : 빈 칸 모두 입력, 결재칸은 체크한 결재선으로 오른쪽 위에 그림
+ * 2026-12-14        Built1            그림(pics) 표시, 결재칸 전결 표시, 결재양식 미리보기에 결재칸
  ***************************************************************************************
 -->
 <html lang="ko">
@@ -81,6 +85,12 @@
     .sign small { font-size: 10px; color: #8A94A6; }
     .sign .stamp { width: 36px; height: 36px; border: 2px solid #D64545; border-radius: 50%; color: #D64545; font: bold 10px/32px "Malgun Gothic", sans-serif; letter-spacing: -1px; text-align: center; overflow: hidden; white-space: nowrap; }
     .sign .rej { color: #D64545; font-weight: bold; }
+    .sign .skip { color: #8A94A6; font-size: 13px; font-weight: bold; letter-spacing: 2px; }
+    .sign .fin { color: #2E5AA8; font-size: 10px; }
+
+    /* 엑셀에 넣은 그림 (칸 위에 겹쳐 보이기만, 누르면 아래 칸) */
+    .xlw { position: relative; }
+    .xlw img.xpic { position: absolute; pointer-events: none; }
 
     /* 상자 모양이 아닌 빈 칸 : 입력할 수 있지만 색은 칠하지 않음 */
     .xin.lite { background: transparent; box-shadow: none; }
@@ -892,7 +902,7 @@
 
         var nW = 0;
         L.cols.forEach(function (w) { nW += w; });
-        var h = signBoxHtml() + "<table class='xl' style='width:" + Math.round(nW) + "px'><colgroup>";
+        var h = signBoxHtml() + "<div class='xlw' style='width:" + Math.round(nW) + "px'><table class='xl' style='width:" + Math.round(nW) + "px'><colgroup>";
         L.cols.forEach(function (w) { h += "<col style='width:" + Math.round(w) + "px'>"; });
         h += "</colgroup>";
 
@@ -925,6 +935,11 @@
             h += "</tr>";
         }
         h += "</table>";
+        (L.pics || []).forEach(function (p) {
+            if (!p || !/^data:image\/(png|jpeg|gif|bmp);base64,/.test(String(p.src || ""))) return;
+            h += "<img class='xpic' alt='' src='" + p.src + "' style='left:" + Math.round(p.x) + "px;top:" + Math.round(p.y) + "px;width:" + Math.round(p.w) + "px;height:" + Math.round(p.h) + "px'>";
+        });
+        h += "</div>";
         elPaper.innerHTML = h;
         recalc();
         fitZoom();
@@ -967,20 +982,25 @@
 
     // 결재칸 한 칸 : 결재자 · 결과 (상신 · 승인 = 도장, 반려, 차례 · 대기)
     function signHtml(ln) {
-        if (!ln || !ln.user) return "<div class='sign'><small>" + (ln && +ln.seq !== 1 ? "결재자 미지정" : "") + "</small></div>";
+        var SKIP = "<span class='skip'>전결</span>";   // 전결 글자 (전결 직급 · 생략 칸 같은 모양)
+        if (ln && ln.result === "SKIP") return "<div class='sign'>" + SKIP + "</div>";
+        var fin = ln && ln.final ? SKIP : "";
+        if (sMode === "design") return "<div class='sign'>" + fin + "</div>";
+        if (!ln || !ln.user) return "<div class='sign'>" + fin + "<small>" + (ln && +ln.seq !== 1 ? "결재자 미지정" : "") + "</small></div>";
         var nm = String(ln.user);
         var res = String(ln.result || "");
         var d = String(ln.date || "").replace(/^\d{4}-/, "").replace(/ .*$/, "");
         if (res === "SUBMIT" || res === "APPR") {
-            return "<div class='sign'><div class='stamp'>" + esc(nm.length > 3 ? nm.substring(0, 3) : nm) + "</div><small>" + esc(d) + "</small></div>";
+            // 전결 직급이 승인 : 도장 + 전결 (날짜는 칸이 좁아 풍선 도움말)
+            return "<div class='sign' title='" + esc(d) + "'><div class='stamp'>" + esc(nm.length > 3 ? nm.substring(0, 3) : nm) + "</div>" + (fin || "<small>" + esc(d) + "</small>") + "</div>";
         }
         if (res === "REJ") return "<div class='sign'><b>" + esc(nm) + "</b><span class='rej'>반려</span><small>" + esc(d) + "</small></div>";
-        return "<div class='sign'><b>" + esc(nm) + "</b><small>" + (res === "WAIT" ? "결재 차례" : (+ln.seq === 1 ? "작성" : "대기")) + "</small></div>";
+        return "<div class='sign'><b>" + esc(nm) + "</b>" + fin + "<small>" + (res === "WAIT" ? "결재 차례" : (+ln.seq === 1 ? "작성" : "대기")) + "</small></div>";
     }
 
-    // 양식 오른쪽 위 결재칸 : 결재선 순서대로 (1번 작성 + 체크한 결재선)
+    // 양식 오른쪽 위 결재칸 : 결재선 순서대로 (1번 작성 + 결재선), 결재양식(design)은 체크한 직급 모양만
     function signBoxHtml() {
-        if (sMode === "design") return "<div id='signbox'><div class='sghint'>결재칸<br>(결재상신에서 체크한 결재선으로 여기에 생김)</div></div>";
+        if (sMode === "design" && !(st.lines || []).length) return "<div id='signbox'><div class='sghint'>결재칸<br>(목록에서 체크한 결재선 직급으로 여기에 생김)</div></div>";
         var arr = (st.lines || []).slice().sort(function (a, b) { return (+a.seq || 0) - (+b.seq || 0); });
         if (!arr.length) return "";
         var h = "<div id='signbox'><table class='sg'><tr><th class='ttl' rowspan='2'>결<br>재</th>";
