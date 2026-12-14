@@ -47,6 +47,34 @@
          where cr.req_id = #{REQ_ID}
     </select>
 
+    <!-- 전자결재 알림 : 문서 · 작성자 · 지금 차례 결재자 · 반려 의견 (2026.12.14) -->
+    <select id="selectApprInfo" parameterType="map" resultType="map">
+        select /* NTI10000M.selectApprInfo */
+               cad.doc_id
+              ,cad.doc_title
+              ,cad.status_cd
+              ,cad.writer_user_id
+              ,wu.user_name                                              as writer_user_nm
+              ,caf.form_nm
+              ,to_char(cad.submit_date, 'yyyy-mm-dd hh24:mi')            as submit_date
+              ,cur.approver_user_id                                      as cur_approver_id
+              ,cur.line_nm                                               as cur_line_nm
+              ,(select count(*) from com_appr_line a
+                 where a.doc_id = cad.doc_id and a.line_seq &gt; 1 and a.result_cd = 'APPR')   as appr_cnt
+              ,(select substr(max(r.opinion) keep (dense_rank last order by r.result_date), 1, 500)
+                  from com_appr_line r
+                 where r.doc_id = cad.doc_id and r.result_cd = 'REJ')   as rej_opinion
+          from com_appr_doc cad
+          left outer join com_user wu
+            on wu.user_id = cad.writer_user_id
+          left outer join com_appr_form caf
+            on caf.form_cd = cad.form_cd
+          left outer join com_appr_line cur
+            on cur.doc_id   = cad.doc_id
+           and cur.line_seq = cad.cur_seq
+         where cad.doc_id = to_number(#{DOC_ID})
+    </select>
+
     <!-- 사용자명 -->
     <select id="selectUserName" parameterType="map" resultType="string">
         select /* NTI10000M.selectUserName */
@@ -106,7 +134,8 @@
               ,sn.noti_type_cd                                           as "NOTI_TYPE_CD"
               ,sn.event_cd                                               as "EVENT_CD"
               ,decode(sn.event_cd, 'NEW', '새 요청', 'TAKE', '담당', 'COMPLETE', '완료', 'REJECT', '반려', 'REOPEN', '다시 열림'
-                                 , 'ASSIGN', '담당 지정', 'UNASSIGN', '담당 변경', 'CONFIRM', '확인 완료', 'RETRY', '재요청', sn.event_cd) as "EVENT_NM"
+                                 , 'ASSIGN', '담당 지정', 'UNASSIGN', '담당 변경', 'CONFIRM', '확인 완료', 'RETRY', '재요청'
+                                 , 'APPR_REQ', '결재 요청', 'APPR_OK', '결재 완료', 'APPR_REJ', '결재 반려', sn.event_cd) as "EVENT_NM"
               ,sn.ref_id                                                 as "REF_ID"
               ,sn.program_id                                             as "PROGRAM_ID"
               ,sn.noti_title                                             as "NOTI_TITLE"

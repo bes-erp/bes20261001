@@ -27,7 +27,7 @@
               <Static id="sta_corp_cd" taborder="0" text="*법인" left="sta_margin_left:0" top="11" width="100" height="24" verticalAlign="middle" textAlign="right" cssclass="font_WF"/>
               <Combo id="cbo_corp_cd" taborder="1" left="sta_corp_cd:5" top="sta_marginTop:0" width="220" bottom="sta_marginBottom:0" innerdataset="ds_cbo_corp" codecolumn="CODE" datacolumn="CODE_NM" cssclass="font_WF" text="" onitemchanged="fn_search_onchanged"/>
               <Static id="sta_year" taborder="2" text="*연도" left="cbo_corp_cd:10" top="11" width="100" height="24" verticalAlign="middle" textAlign="right" cssclass="font_WF"/>
-              <Spin id="spn_year" taborder="3" left="sta_year:5" top="sta_marginTop:0" width="100" bottom="sta_marginBottom:0" min="2000" max="2099" increment="1" displaycomma="false" textAlign="center" cssclass="font_WF" onchanged="fn_search_onchanged"/>
+              <Spin id="spn_year" taborder="3" left="sta_year:5" top="sta_marginTop:0" width="100" bottom="sta_marginBottom:0" min="2000" max="2099" increment="1" displaycomma="false" textAlign="center" cssclass="font_WF,spin_WF_center" onchanged="fn_search_onchanged"/>
               <Static id="sta_holiday_type_cd" taborder="4" text="휴무일구분" left="spn_year:10" top="11" width="100" height="24" verticalAlign="middle" textAlign="right" cssclass="font_WF"/>
               <Combo id="cbo_holiday_type_cd" taborder="5" left="sta_holiday_type_cd:5" top="sta_marginTop:0" width="120" bottom="sta_marginBottom:0" innerdataset="ds_cbo_type" codecolumn="CODE" datacolumn="CODE_NM" cssclass="font_WF" text=""/>
               <Button id="btn_searchClear" taborder="7" text="초기화" top="11" height="24" width="68" right="4" tooltiptext="초기화" onclick="fn_searchClear" cssclass="btn_WF_searchClear"/>
@@ -602,6 +602,7 @@
  *                                     연도 가운데 정렬, 엑셀업로드 : 다운로드 시트명(휴무일)으로 읽기 + 공통 업로드가 서버 직접 읽기로 변경 (파일명 · 시트명 오류 해결)
  * 2026-12-11        Built1            엑셀업로드 덮어쓰기 : 이미 등록된 휴무일자는 엑셀 내용으로 수정 (목록에 있으면 그 행 수정, 없으면 MERGE_YN → 서버 수정), NM-INF-10050
  * 2026-12-11        Built1            엑셀업로드 안내 한 번만 (불러온 건수 · 덮어쓴 건수를 NM-INF-10050 하나로)
+ * 2026-12-14        Built1            연도 가운데 정렬이 실행 화면에서 안 되던 문제 : 테마(.Spin .spinedit 오른쪽 정렬)가 우선 → cssclass spin_WF_center (bes_WF_css.xcss)
  ***************************************************************************************/
 
 

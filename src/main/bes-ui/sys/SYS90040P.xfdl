@@ -27,7 +27,7 @@
                 <Cell col="2"/>
               </Band>
               <Band id="body">
-                <Cell text="bind:EVENT_NM" textAlign="center" cursor="pointer" cssclass="expr:EVENT_CD == 'REJECT' || EVENT_CD == 'RETRY' ? 'cellStop' : 'cellResume'"/>
+                <Cell text="bind:EVENT_NM" textAlign="center" cursor="pointer" cssclass="expr:EVENT_CD == 'REJECT' || EVENT_CD == 'RETRY' || EVENT_CD == 'APPR_REJ' ? 'cellStop' : 'cellResume'"/>
                 <Cell col="1" text="bind:NOTI_TITLE" textAlign="left" font="bold 12px &quot;BESFont&quot;, &quot;Malgun Gothic&quot;" cursor="pointer" tooltiptext="bind:NOTI_TITLE"/>
                 <Cell col="2" text="bind:SEND_TXT" textAlign="right" color="#8A94A6" cursor="pointer" tooltiptext="bind:SEND_DATE"/>
                 <Cell row="1" colspan="3" text="bind:NOTI_CONTENT" textAlign="left" color="#4A5568" cursor="pointer" tooltiptext="bind:NOTI_CONTENT"/>
@@ -77,6 +77,7 @@
  * 2026-12-10        Built1            최초작성
  * 2026-12-10        Built1            뜰 때 반짝임 : 테두리 · 머리글을 주황으로 3번 깜빡 (sta_POP_notiFlashFrame · sta_POP_notiFlashHead)
  * 2026-12-11        Built1            반짝임 제거 (대신 상단 종 아이콘이 볼 때까지 빨간 성게 모양으로 돌며 반짝임 : Form_Top)
+ * 2026-12-14        Built1            전자결재 알림 결재 반려(APPR_REJ)도 주황
  ***************************************************************************************/
 
 /***************************************************************************************

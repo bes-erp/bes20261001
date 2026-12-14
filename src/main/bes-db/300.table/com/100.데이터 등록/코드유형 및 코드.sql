@@ -4370,3 +4370,351 @@ values
 ;
 
 commit;
+
+-- ------------------------------------------------------------------------------------------------
+-- [추가] 2026.12.14 인사 : 직급 HRM_POS_CD · 직책 HRM_DUTY_CD · 재직상태 HRM_EMP_STATUS_CD (조직도등록 HRM11040M, 이 부분만 실행해도 됨)
+--   직책 코드는 결재선 직급(APPR_LINE_POS : TEAM · DEPT · DIV · EXEC · CEO)과 같게 → 결재선 자동 지정에 사용 예정
+-- ------------------------------------------------------------------------------------------------
+-- [코드유형] HRM_POS_CD
+merge into com_code_type cct
+using (select 'HRM_POS_CD' code_type from dual) src
+   on (cct.code_type = src.code_type)
+when not matched then insert
+      (code_type, code_type_nm, code_type_nm_s, start_date, end_date, create_type_cd, remark, create_date, create_by, update_date, update_by)
+values
+      ('HRM_POS_CD', '직급코드', '직급', to_date('19000101', 'yyyymmdd'), null, 'S', '사원 직급 (조직도등록 HRM11040M · 인사정보등록, 직급등록 화면 개발 전 공통코드로 사용)', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- HRM_POS_CD P10 : 사원
+merge into com_code cc
+using (select 'HRM_POS_CD' code_type, 'P10' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('HRM_POS_CD', 'P10', '사원', '사원', to_date('19000101', 'yyyymmdd'), null, 1000
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- HRM_POS_CD P20 : 대리
+merge into com_code cc
+using (select 'HRM_POS_CD' code_type, 'P20' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('HRM_POS_CD', 'P20', '대리', '대리', to_date('19000101', 'yyyymmdd'), null, 1010
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- HRM_POS_CD P30 : 과장
+merge into com_code cc
+using (select 'HRM_POS_CD' code_type, 'P30' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('HRM_POS_CD', 'P30', '과장', '과장', to_date('19000101', 'yyyymmdd'), null, 1020
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- HRM_POS_CD P40 : 차장
+merge into com_code cc
+using (select 'HRM_POS_CD' code_type, 'P40' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('HRM_POS_CD', 'P40', '차장', '차장', to_date('19000101', 'yyyymmdd'), null, 1030
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- HRM_POS_CD P50 : 부장
+merge into com_code cc
+using (select 'HRM_POS_CD' code_type, 'P50' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('HRM_POS_CD', 'P50', '부장', '부장', to_date('19000101', 'yyyymmdd'), null, 1040
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- HRM_POS_CD P60 : 이사
+merge into com_code cc
+using (select 'HRM_POS_CD' code_type, 'P60' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('HRM_POS_CD', 'P60', '이사', '이사', to_date('19000101', 'yyyymmdd'), null, 1050
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- HRM_POS_CD P70 : 상무
+merge into com_code cc
+using (select 'HRM_POS_CD' code_type, 'P70' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('HRM_POS_CD', 'P70', '상무', '상무', to_date('19000101', 'yyyymmdd'), null, 1060
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- HRM_POS_CD P80 : 전무
+merge into com_code cc
+using (select 'HRM_POS_CD' code_type, 'P80' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('HRM_POS_CD', 'P80', '전무', '전무', to_date('19000101', 'yyyymmdd'), null, 1070
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- HRM_POS_CD P90 : 대표이사
+merge into com_code cc
+using (select 'HRM_POS_CD' code_type, 'P90' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('HRM_POS_CD', 'P90', '대표이사', '대표이사', to_date('19000101', 'yyyymmdd'), null, 1080
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- [코드유형] HRM_DUTY_CD
+merge into com_code_type cct
+using (select 'HRM_DUTY_CD' code_type from dual) src
+   on (cct.code_type = src.code_type)
+when not matched then insert
+      (code_type, code_type_nm, code_type_nm_s, start_date, end_date, create_type_cd, remark, create_date, create_by, update_date, update_by)
+values
+      ('HRM_DUTY_CD', '직책코드', '직책', to_date('19000101', 'yyyymmdd'), null, 'S', '사원 직책 (결재선 직급 APPR_LINE_POS 와 같은 코드 + 팀원 MEMBER)', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- HRM_DUTY_CD MEMBER : 팀원
+merge into com_code cc
+using (select 'HRM_DUTY_CD' code_type, 'MEMBER' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('HRM_DUTY_CD', 'MEMBER', '팀원', '팀원', to_date('19000101', 'yyyymmdd'), null, 1000
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- HRM_DUTY_CD TEAM : 팀장
+merge into com_code cc
+using (select 'HRM_DUTY_CD' code_type, 'TEAM' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('HRM_DUTY_CD', 'TEAM', '팀장', '팀장', to_date('19000101', 'yyyymmdd'), null, 1010
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- HRM_DUTY_CD DEPT : 부서장
+merge into com_code cc
+using (select 'HRM_DUTY_CD' code_type, 'DEPT' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('HRM_DUTY_CD', 'DEPT', '부서장', '부서장', to_date('19000101', 'yyyymmdd'), null, 1020
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- HRM_DUTY_CD DIV : 본부장
+merge into com_code cc
+using (select 'HRM_DUTY_CD' code_type, 'DIV' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('HRM_DUTY_CD', 'DIV', '본부장', '본부장', to_date('19000101', 'yyyymmdd'), null, 1030
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- HRM_DUTY_CD EXEC : 임원
+merge into com_code cc
+using (select 'HRM_DUTY_CD' code_type, 'EXEC' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('HRM_DUTY_CD', 'EXEC', '임원', '임원', to_date('19000101', 'yyyymmdd'), null, 1040
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- HRM_DUTY_CD CEO : 대표이사
+merge into com_code cc
+using (select 'HRM_DUTY_CD' code_type, 'CEO' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('HRM_DUTY_CD', 'CEO', '대표이사', '대표이사', to_date('19000101', 'yyyymmdd'), null, 1050
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- [코드유형] HRM_EMP_STATUS_CD
+merge into com_code_type cct
+using (select 'HRM_EMP_STATUS_CD' code_type from dual) src
+   on (cct.code_type = src.code_type)
+when not matched then insert
+      (code_type, code_type_nm, code_type_nm_s, start_date, end_date, create_type_cd, remark, create_date, create_by, update_date, update_by)
+values
+      ('HRM_EMP_STATUS_CD', '재직상태코드', '재직상태', to_date('19000101', 'yyyymmdd'), null, 'S', '사원 재직 상태 (퇴직은 조직도에서 기본 숨김)', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- HRM_EMP_STATUS_CD WORK : 재직
+merge into com_code cc
+using (select 'HRM_EMP_STATUS_CD' code_type, 'WORK' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('HRM_EMP_STATUS_CD', 'WORK', '재직', '재직', to_date('19000101', 'yyyymmdd'), null, 1000
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- HRM_EMP_STATUS_CD LEAVE : 휴직
+merge into com_code cc
+using (select 'HRM_EMP_STATUS_CD' code_type, 'LEAVE' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('HRM_EMP_STATUS_CD', 'LEAVE', '휴직', '휴직', to_date('19000101', 'yyyymmdd'), null, 1010
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- HRM_EMP_STATUS_CD RETIRE : 퇴직
+merge into com_code cc
+using (select 'HRM_EMP_STATUS_CD' code_type, 'RETIRE' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('HRM_EMP_STATUS_CD', 'RETIRE', '퇴직', '퇴직', to_date('19000101', 'yyyymmdd'), null, 1020
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+commit;
+
+-- 확인
+select cc.code_type, cc.code, cc.code_nm, cc.sort_order from com_code cc where cc.code_type in ('HRM_POS_CD', 'HRM_DUTY_CD', 'HRM_EMP_STATUS_CD') order by cc.code_type, cc.sort_order;

@@ -1,0 +1,71 @@
+-- ------------------------------------------------------------------------------------------------
+conn system/manager@orcl;
+-- ------------------------------------------------------------------------------------------------
+-- [인사관리] 부서정보 (bhrm.hrm_dept) : 법인 아래 부서 트리 (상위부서코드로 연결)
+--   사용 : 조직도등록 (hrm::HRM11040M.xfdl), 이후 부서등록 · 인사정보등록 · 결재선
+--   관계 : hrm_corp 1 : N hrm_dept, hrm_dept 1 : N hrm_emp
+--   수정 이력
+--     2026.12.14  Built1  최초 생성
+--   ※ 먼저 100.hrm_corp.pdc (법인) 가 있어야 함
+--   ※ 새 테이블 : drop 줄은 주석 (실수로 다시 실행해도 데이터가 지워지지 않음, 이미 있으면 ORA-00955 → 무시)
+-- ------------------------------------------------------------------------------------------------
+
+-- 테이블 삭제 (정말 다시 만들 때만 주석 해제)
+--drop table bhrm.hrm_dept cascade constraints;
+
+-- 테이블 생성
+create table bhrm.hrm_dept
+(
+     corp_cd              varchar2(30)   not null
+    ,dept_cd              varchar2(20)   not null
+    ,dept_nm              varchar2(100)  not null
+    ,upper_dept_cd        varchar2(20)
+    ,sort_order           number
+    ,start_date           date           default trunc(sysdate) not null
+    ,end_date             date
+    ,remark               varchar2(4000)
+    ,create_date          date           default sysdate
+    ,create_by            varchar2(50)   default 'ADMIN'
+    ,update_date          date           default sysdate
+    ,update_by            varchar2(50)   default 'ADMIN'
+) tablespace bes_data;
+
+-- 테이블 설명
+comment on table  bhrm.hrm_dept                  is '[인사관리] 부서정보 (법인 아래 부서 트리)';
+comment on column bhrm.hrm_dept.corp_cd           is '법인코드 (hrm_corp.corp_cd)';
+comment on column bhrm.hrm_dept.dept_cd           is '부서코드 (법인 안에서 유일)';
+comment on column bhrm.hrm_dept.dept_nm           is '부서명';
+comment on column bhrm.hrm_dept.upper_dept_cd     is '상위부서코드 (null : 최상위)';
+comment on column bhrm.hrm_dept.sort_order        is '정렬순서 (같은 상위부서 안에서)';
+comment on column bhrm.hrm_dept.start_date        is '유효시작일';
+comment on column bhrm.hrm_dept.end_date          is '유효종료일 (null : 현재 유효)';
+comment on column bhrm.hrm_dept.remark            is '비고';
+comment on column bhrm.hrm_dept.create_date       is '생성일시';
+comment on column bhrm.hrm_dept.create_by         is '생성자';
+comment on column bhrm.hrm_dept.update_date       is '수정일시';
+comment on column bhrm.hrm_dept.update_by         is '수정자';
+
+-- primary 인덱스
+alter table bhrm.hrm_dept add constraint hrm_dept_pk primary key (corp_cd, dept_cd) using index tablespace bes_index;
+
+-- 외래키 : 법인 (부서가 있으면 법인 삭제 불가), 상위부서는 화면 · 서버에서 확인 (같은 저장 안에서 순서와 관계없이 바꿀 수 있게 외래키 없음)
+alter table bhrm.hrm_dept add constraint hrm_dept_fk01 foreign key (corp_cd) references bhrm.hrm_corp (corp_cd);
+
+-- normal 인덱스
+create index bhrm.hrm_dept_ix01 on bhrm.hrm_dept (corp_cd, upper_dept_cd) tablespace bes_index;
+
+-- 권한부여
+grant all on bhrm.hrm_dept to bsys;
+
+-- 시노님 생성
+create or replace synonym bsys.hrm_dept for bhrm.hrm_dept;
+
+
+-- ----------------------------------------------------------------------------
+conn bsys/bsys@orcl;
+-- ----------------------------------------------------------------------------
+-- 데이터 조회
+select hd.*
+  from hrm_dept hd
+ order by hd.corp_cd, hd.upper_dept_cd nulls first, hd.sort_order, hd.dept_cd
+;

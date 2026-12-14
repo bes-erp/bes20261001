@@ -38,6 +38,13 @@ import lombok.extern.slf4j.Slf4j;
  * 2026.12.10  Built1    관리자(REQ_ADMIN_USER_LIST)에게도 항상 알림
  * 2026.12.10  Built1    반려 알림을 개발 담당자에게도
  * 2026.12.10  Built1    보낼 일시를 DB 시각(sysdate)으로 : 요청한 사람 PC(톰캣) 시계가 DB 보다 빠르면 로그인 중에 안 보이던 문제
+ * 2026.12.14  Built1    전자결재 알림 notifyAppr : 상신 · 승인(다음 결재자) → 지금 차례 결재자 [결재 요청], 최종 승인 → 작성자 [결재 완료], 반려 → 작성자 [결재 반려]
+ *
+ * 전자결재 (결재상신 COM14020M · 결재함 COM14030M) 알림
+ *   APPR_REQ 결재 요청 → 지금 차례 결재자 (상신 · 앞 결재자 승인 후), 알림을 누르면 결재함
+ *   APPR_OK  결재 완료 → 작성자 (마지막 결재자 승인), 알림을 누르면 결재상신
+ *   APPR_REJ 결재 반려 → 작성자 (반려 의견 포함), 알림을 누르면 결재상신
+ *   - 관리자 알림 · 업무담당자는 쓰지 않음 (결재선에 있는 사람 · 작성자만)
  * </pre>
  */
 @Slf4j
@@ -61,6 +68,14 @@ public class NotiService {
 
     // 화면수정요청 화면 (알림을 누르면 여는 화면)
     private static final String REQ_PROGRAM_ID = "COM13010M";
+
+    // 전자결재 알림
+    public static final String TYPE_APPR      = "APPR";
+    public static final String EV_APPR_REQ    = "APPR_REQ";   // 결재 요청 → 지금 차례 결재자
+    public static final String EV_APPR_OK     = "APPR_OK";    // 결재 완료 → 작성자
+    public static final String EV_APPR_REJ    = "APPR_REJ";   // 결재 반려 → 작성자
+    private static final String APPR_BOX_PROGRAM_ID    = "COM14030M";   // 결재함
+    private static final String APPR_SUBMIT_PROGRAM_ID = "COM14020M";   // 결재상신
 
     @Resource(name = "commonDao")
     private CommonDao commonDao;
@@ -188,6 +203,81 @@ public class NotiService {
         log.info("## [ NOTI ] {} {} → {}", sEvent, oReqId, toSet);
     }
 
+    /**
+     * 전자결재 알림 (상신 · 승인 · 반려 저장 뒤에 호출, 오류는 무시)
+     * - 문서 상태로 알림을 정함 : 진행중(ING) → 지금 차례 결재자 [결재 요청], 완료(DONE) → 작성자 [결재 완료], 반려(REJ) → 작성자 [결재 반려]
+     * @param oDocId   문서ID
+     * @param sActorId 처리한 사용자 (세션 사용자, 받는 사람에서 뺌)
+     */
+    public void notifyAppr(Object oDocId, String sActorId) {
+        try {
+            sendAppr(oDocId, sActorId);
+        } catch (Exception e) {
+            log.warn("## [ NOTI ] 전자결재 알림 실패 : {} - {}", oDocId, e.getMessage());
+        }
+    }
+
+    private void sendAppr(Object oDocId, String sActorId) {
+
+        if (oDocId == null || String.valueOf(oDocId).trim().isEmpty()) return;
+
+        Map<String, Object> doc = commonDao.selectOne(NS + "selectApprInfo", Collections.singletonMap("DOC_ID", String.valueOf(oDocId).trim()));
+        if (doc == null) return;
+
+        String sStatus = str(doc.get("STATUS_CD"));
+        String sWriter = str(doc.get("WRITER_USER_ID"));
+        String sForm   = str(doc.get("FORM_NM"));
+        String sTitle  = str(doc.get("DOC_TITLE"));
+
+        String sEvent, sTo, sHead, sContent, sPgm;
+        switch (sStatus) {
+            case "ING":
+                sEvent   = EV_APPR_REQ;
+                sTo      = str(doc.get("CUR_APPROVER_ID"));
+                sHead    = "[결재 요청] ";
+                sPgm     = APPR_BOX_PROGRAM_ID;
+                sContent = join(nvl(str(doc.get("WRITER_USER_NM")), sWriter) + " 님의 문서를 결재해 주세요.", sForm,
+                                label("차례 ", doc.get("CUR_LINE_NM")), label("상신 ", doc.get("SUBMIT_DATE")),
+                                toInt(doc.get("APPR_CNT")) > 0 ? label("앞 결재 ", userName(sActorId) + " 승인") : "");
+                break;
+            case "DONE":
+                sEvent   = EV_APPR_OK;
+                sTo      = sWriter;
+                sHead    = "[결재 완료] ";
+                sPgm     = APPR_SUBMIT_PROGRAM_ID;
+                sContent = join("모든 결재가 끝났습니다.", sForm, label("마지막 결재 ", userName(sActorId)));
+                break;
+            case "REJ":
+                sEvent   = EV_APPR_REJ;
+                sTo      = sWriter;
+                sHead    = "[결재 반려] ";
+                sPgm     = APPR_SUBMIT_PROGRAM_ID;
+                sContent = join(userName(sActorId) + " 님이 반려했습니다.", label("사유 : ", doc.get("REJ_OPINION")), sForm);
+                break;
+            default:
+                return;
+        }
+
+        if (sTo.isEmpty() || sTo.equalsIgnoreCase(nvl(sActorId, ""))) {
+            log.debug("## [ NOTI ] 전자결재 받는 사람 없음 · 본인 : {} {} (받는 사람 {}, 처리 {})", sEvent, oDocId, sTo, sActorId);
+            return;
+        }
+
+        Map<String, Object> m = new HashMap<>();
+        m.put("USER_ID",      sTo.toUpperCase());
+        m.put("NOTI_TYPE_CD", TYPE_APPR);
+        m.put("EVENT_CD",     sEvent);
+        m.put("REF_ID",       String.valueOf(oDocId).trim());
+        m.put("PROGRAM_ID",   sPgm);
+        m.put("NOTI_TITLE",   cut(sHead + sTitle, 500));
+        m.put("NOTI_CONTENT", cut(sContent, 2000));
+        m.put("SEND_DATE",    null);   // DB 시각
+        m.put("CREATE_BY",    sActorId);
+        commonDao.insert(NS + "insertNoti", m);
+
+        log.info("## [ NOTI ] {} {} → {}", sEvent, oDocId, sTo);
+    }
+
     /** 담당자 (업무담당자등록 : 화면별 → 업무별) */
     private String target(String sProgramId) {
         Map<String, Object> t = COM13020MController.findNotiTarget(sProgramId, commonService);
@@ -236,6 +326,14 @@ public class NotiService {
 
     private static String str(Object o) {
         return o == null ? "" : String.valueOf(o).trim();
+    }
+
+    private static int toInt(Object o) {
+        try {
+            return o == null ? 0 : (int) Double.parseDouble(String.valueOf(o).trim());
+        } catch (NumberFormatException e) {
+            return 0;
+        }
     }
 
     private static String nvl(String s, String sDefault) {
