@@ -13,6 +13,7 @@ import com.nexacro.java.xapi.data.DataSet;
 import com.nexacro.uiadapter.jakarta.core.annotation.ParamDataSet;
 import com.nexacro.uiadapter.jakarta.core.data.NexacroResult;
 
+import erp.core.noti.NotiService;
 import erp.core.service.CommonService;
 import erp.core.util.MessageFinder;
 import erp.core.util.SessionUserInfo;
@@ -30,6 +31,7 @@ import lombok.extern.slf4j.Slf4j;
  * 수정일자      수정자    수정내용
  * ----------  --------  ---------------------------------------------
  * 2026.12.10  Built1    최초 생성
+ * 2026.12.14  Built1    알림 : 승인 → 다음 결재자 [결재 요청] (마지막이면 작성자 [결재 완료]), 반려 → 작성자 [결재 반려]
  * </pre>
  */
 @Slf4j
@@ -49,6 +51,9 @@ public class COM14030MController {
 
     @Resource(name = "commonService")
     private CommonService commonService;
+
+    @Resource(name = "notiService")
+    private NotiService notiService;
 
     /**
      * 결재함 목록
@@ -111,6 +116,9 @@ public class COM14030MController {
         log.debug("## [ COM14030M.processDoc ] {} : DOC_ID {}, 차례 {}, 사용자 : {}", sAction, db.get("DOC_ID"), db.get("CUR_SEQ"), sUserId);
 
         commonService.addSaveCount(result, 1);
+
+        // 알림 : 승인 → 다음 결재자 [결재 요청] (마지막이면 작성자 [결재 완료]), 반려 → 작성자 [결재 반려]
+        notiService.notifyAppr(db.get("DOC_ID"), sUserId);
 
         return result;
     }

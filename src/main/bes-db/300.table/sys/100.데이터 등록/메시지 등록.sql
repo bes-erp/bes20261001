@@ -4936,3 +4936,72 @@ commit;
 select sm.message_num, sm.message_text_ko from sys_message sm
  where sm.message_num in ('NM-ALT-11020', 'NM-ALT-11040')
  order by sm.message_num;
+
+
+-- ------------------------------------------------------------------------------------------------
+-- [추가] 2026.12.14 조직도등록(HRM11040M) (이 부분만 실행)
+-- ------------------------------------------------------------------------------------------------
+-- NM-ALT-10760 : 하위 부서나 소속 인원이 있는 부서는 삭제할 수 없습니다. ({1})
+merge into sys_message sm
+using (select 'NM-ALT-10760' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'A'
+      ,sm.message_text_ko = '하위 부서나 소속 인원이 있는 부서는 삭제할 수 없습니다. ({1})'
+      ,sm.message_text_en = 'A department that has sub-departments or members cannot be deleted. ({1})'
+      ,sm.message_text_zh = '有下级部门或所属人员的部门不能删除。（{1}）'
+      ,sm.message_text_ja = '下位部署または所属人員がある部署は削除できません。（{1}）'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: HRM11040M fn_delDept (부서삭제)'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('NM-ALT-10760', 'A', '하위 부서나 소속 인원이 있는 부서는 삭제할 수 없습니다. ({1})', 'A department that has sub-departments or members cannot be deleted. ({1})', '有下级部门或所属人员的部门不能删除。（{1}）', '下位部署または所属人員がある部署は削除できません。（{1}）', '기', '시스템 등록 데이터 / 사용: HRM11040M fn_delDept (부서삭제)', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- JM-ALT-10580 : 하위 부서나 소속 인원이 있어 부서를 삭제할 수 없습니다. ({1})
+merge into sys_message sm
+using (select 'JM-ALT-10580' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'A'
+      ,sm.message_text_ko = '하위 부서나 소속 인원이 있어 부서를 삭제할 수 없습니다. ({1})'
+      ,sm.message_text_en = 'The department cannot be deleted because it has sub-departments or members. ({1})'
+      ,sm.message_text_zh = '该部门有下级部门或所属人员，不能删除。（{1}）'
+      ,sm.message_text_ja = '下位部署または所属人員があるため、部署を削除できません。（{1}）'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: HRM11040MController.saveOrg (부서 삭제)'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('JM-ALT-10580', 'A', '하위 부서나 소속 인원이 있어 부서를 삭제할 수 없습니다. ({1})', 'The department cannot be deleted because it has sub-departments or members. ({1})', '该部门有下级部门或所属人员，不能删除。（{1}）', '下位部署または所属人員があるため、部署を削除できません。（{1}）', '기', '시스템 등록 데이터 / 사용: HRM11040MController.saveOrg (부서 삭제)', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- JM-ALT-10590 : 상위 부서가 올바르지 않습니다. 없는 부서이거나 자기 하위 부서입니다. ({1})
+merge into sys_message sm
+using (select 'JM-ALT-10590' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'A'
+      ,sm.message_text_ko = '상위 부서가 올바르지 않습니다. 없는 부서이거나 자기 하위 부서입니다. ({1})'
+      ,sm.message_text_en = 'The upper department is not valid. It does not exist or is one of its own sub-departments. ({1})'
+      ,sm.message_text_zh = '上级部门不正确。该部门不存在或是自己的下级部门。（{1}）'
+      ,sm.message_text_ja = '上位部署が正しくありません。存在しない部署か、自分の下位部署です。（{1}）'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: HRM11040MController.saveOrg (상위부서 · 순환)'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('JM-ALT-10590', 'A', '상위 부서가 올바르지 않습니다. 없는 부서이거나 자기 하위 부서입니다. ({1})', 'The upper department is not valid. It does not exist or is one of its own sub-departments. ({1})', '上级部门不正确。该部门不存在或是自己的下级部门。（{1}）', '上位部署が正しくありません。存在しない部署か、自分の下位部署です。（{1}）', '기', '시스템 등록 데이터 / 사용: HRM11040MController.saveOrg (상위부서 · 순환)', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+commit;
+
+-- 확인 (3건)
+select sm.message_num, sm.message_text_ko from sys_message sm where sm.message_num in ('NM-ALT-10760', 'JM-ALT-10580', 'JM-ALT-10590');

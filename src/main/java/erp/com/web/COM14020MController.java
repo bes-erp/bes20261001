@@ -32,6 +32,7 @@ import com.nexacro.uiadapter.jakarta.core.annotation.ParamDataSet;
 import com.nexacro.uiadapter.jakarta.core.data.NexacroResult;
 
 import erp.core.excel.ApprFormExcel;
+import erp.core.noti.NotiService;
 import erp.core.service.CommonService;
 import erp.core.util.MessageFinder;
 import erp.core.util.SessionUserInfo;
@@ -63,6 +64,7 @@ import lombok.extern.slf4j.Slf4j;
  * 2026.12.11  Built1    화면 양식 (엑셀 양식에 바로 입력 · form_value · form_snapshot), 엑셀 내려받기
  * 2026.12.11  Built1    결재선 = 체크한 결재선 직급 (공통코드 APPR_LINE_POS), 양식별 결재선 칸 · 필수 입력칸 없앰
  * 2026.12.14  Built1    결재선 = 양식의 결재선 직급 · 전결 (양식 관리자만 바꿈), pos_cd 저장, 양식 선택 팝업 (selectFormPop.do)
+ * 2026.12.14  Built1    상신하면 첫 결재자에게 알림 [결재 요청] (NotiService.notifyAppr)
  * </pre>
  */
 @Slf4j
@@ -98,6 +100,9 @@ public class COM14020MController {
 
     @Resource(name = "commonService")
     private CommonService commonService;
+
+    @Resource(name = "notiService")
+    private NotiService notiService;
 
     /**
      * 내 결재 문서 목록 · 양식 목록(콤보) · 결재선 직급 목록(체크)
@@ -358,6 +363,9 @@ public class COM14020MController {
         commonService.addSaveCount(result, 1);
 
         log.debug("## [ COM14020M.saveDoc ] {} : DOC_ID {}, 결재선 {}칸, 첨부 삭제 {}건, 사용자 : {}", sAction, oDocId, lineRows.size(), fileRows.size(), sUserId);
+
+        // 상신 : 첫 결재자에게 [결재 요청] 알림 (실패해도 상신은 그대로)
+        if (bSubmit) notiService.notifyAppr(oDocId, sUserId);
 
         return result;
     }

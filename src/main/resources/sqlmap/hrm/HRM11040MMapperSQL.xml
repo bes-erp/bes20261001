@@ -1,0 +1,249 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+                     "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!-- ************************************************************
+     조직도등록 (HRM11040M) : 부서(hrm_dept) 트리 · 사원(hrm_emp) 소속 인원
+     2026.12.14  Built1  최초 생성
+     2026.12.14  Built1  사원 로그인 계정(사용자ID) 연결 : 이름 LINK_USER_NM, 저장 전 확인 (없는 사용자 · 다른 사원에 이미 연결) - 결재선을 조직도에서 가져올 때 사용
+     - 부서 트리 : connect by (상위부서코드), 같은 상위부서 안에서 정렬순서 · 부서코드 순, LVL 0 부터 (넥사크로 그리드 트리 레벨)
+       상위부서가 없거나 지워진 부서도 맨 위에 표시 (start with)
+     - 날짜 : 화면과 yyyymmdd 문자로 주고받음, 휴대폰은 숫자만
+************************************************************* -->
+<mapper namespace="HRM11040M">
+
+    <!-- 법인 콤보 : 유효한 법인 (CODE · CODE_NM = 전칭) -->
+    <select id="selectCorpList" parameterType="map" resultType="map">
+        select /* HRM11040M.selectCorpList */
+               hc.corp_cd                                          as "CODE"
+              ,hc.corp_nm                                          as "CODE_NM"
+          from hrm_corp hc
+         where trunc(sysdate) between hc.start_date and nvl(hc.end_date, to_date('99991231', 'yyyymmdd'))
+         order by hc.corp_cd
+    </select>
+
+    <!-- 부서 트리 (법인) -->
+    <select id="selectDeptTree" parameterType="map" resultType="map">
+        select /* HRM11040M.selectDeptTree */
+               hd.corp_cd
+              ,hd.dept_cd
+              ,hd.dept_nm
+              ,hd.upper_dept_cd
+              ,(select up.dept_nm from hrm_dept up where up.corp_cd = hd.corp_cd and up.dept_cd = hd.upper_dept_cd) as upper_dept_nm
+              ,hd.sort_order
+              ,to_char(hd.start_date, 'yyyymmdd')                  as start_date
+              ,to_char(hd.end_date, 'yyyymmdd')                    as end_date
+              ,case when hd.end_date &lt; trunc(sysdate) then 'Y' else 'N' end as end_yn
+              ,hd.remark
+              ,level - 1                                           as lvl
+              ,(select count(*) from hrm_emp he
+                 where he.corp_cd = hd.corp_cd and he.dept_cd = hd.dept_cd and he.status_cd &lt;&gt; 'RETIRE') as emp_cnt
+          from hrm_dept hd
+         where hd.corp_cd = #{CORP_CD}
+         start with hd.corp_cd = #{CORP_CD}
+                and (hd.upper_dept_cd is null
+                     or not exists (select 1 from hrm_dept up where up.corp_cd = hd.corp_cd and up.dept_cd = hd.upper_dept_cd))
+         connect by nocycle prior hd.dept_cd = hd.upper_dept_cd
+                and prior hd.corp_cd = hd.corp_cd
+         order siblings by hd.sort_order nulls last, hd.dept_cd
+    </select>
+
+    <!-- 사원 (법인 전체, 퇴직 포함 : 화면에서 퇴직자 표시 여부 · 부서별로 걸러 봄) -->
+    <select id="selectEmpList" parameterType="map" resultType="map">
+        select /* HRM11040M.selectEmpList */
+               he.emp_no
+              ,he.emp_nm
+              ,he.corp_cd
+              ,he.dept_cd
+              ,he.pos_cd
+              ,he.duty_cd
+              ,he.status_cd
+              ,to_char(he.join_date, 'yyyymmdd')                   as join_date
+              ,to_char(he.retire_date, 'yyyymmdd')                 as retire_date
+              ,he.user_id                                          as link_user_id   <!-- USER_ID 는 저장 시 세션 사용자로 쓰이므로 다른 이름 -->
+              ,(select cu.user_name from com_user cu where cu.user_id = he.user_id) as link_user_nm
+              ,he.email_address
+              ,replace(he.mobile_number, '-')                      as mobile_number
+              ,he.sort_order
+              ,he.remark
+          from hrm_emp he
+         where he.corp_cd = #{CORP_CD}
+         order by he.dept_cd
+                 ,decode(he.duty_cd, 'CEO', 1, 'EXEC', 2, 'DIV', 3, 'DEPT', 4, 'TEAM', 5, 9)
+                 ,nvl(he.sort_order, 999999)
+                 ,he.emp_no
+    </select>
+
+
+    <!-- ************************************************************
+         저장 전 확인 (서버)
+    ************************************************************* -->
+    <!-- 법인의 부서 (상위부서 · 순환 · 삭제 확인) -->
+    <select id="selectDeptKeyList" parameterType="map" resultType="map">
+        select /* HRM11040M.selectDeptKeyList */
+               hd.dept_cd
+              ,hd.upper_dept_cd
+          from hrm_dept hd
+         where hd.corp_cd = #{CORP_CD}
+    </select>
+
+    <!-- 법인의 사원 소속 (부서 삭제 확인) -->
+    <select id="selectEmpKeyList" parameterType="map" resultType="map">
+        select /* HRM11040M.selectEmpKeyList */
+               he.emp_no
+              ,he.dept_cd
+          from hrm_emp he
+         where he.corp_cd = #{CORP_CD}
+    </select>
+
+    <!-- 사용자 건수 (연결할 로그인 계정이 있는지, 대소문자 무시) -->
+    <select id="selectUserCnt" parameterType="map" resultType="int">
+        select /* HRM11040M.selectUserCnt */ count(*)
+          from com_user cu
+         where upper(cu.user_id) = upper(trim(#{LINK_USER_ID}))
+    </select>
+
+    <!-- 로그인 계정이 연결된 사원 (다른 법인 포함 : 한 계정은 한 사원에만) -->
+    <select id="selectUserLinkList" parameterType="map" resultType="map">
+        select /* HRM11040M.selectUserLinkList */
+               he.emp_no
+              ,upper(he.user_id)                                   as link_user_id
+              ,he.emp_nm
+          from hrm_emp he
+         where he.user_id is not null
+    </select>
+
+    <!-- 사번 건수 (신규 중복 : 다른 법인 포함) -->
+    <select id="selectEmpNoCnt" parameterType="map" resultType="int">
+        select /* HRM11040M.selectEmpNoCnt */ count(*)
+          from hrm_emp he
+         where he.emp_no = trim(#{EMP_NO})
+    </select>
+
+
+    <!-- =========================================================
+         부서 등록 · 수정 · 삭제
+    ========================================================= -->
+    <insert id="insertDept" parameterType="map">
+        insert /* HRM11040M.insertDept */ into hrm_dept (
+             corp_cd
+            ,dept_cd
+            ,dept_nm
+            ,upper_dept_cd
+            ,sort_order
+            ,start_date
+            ,end_date
+            ,remark
+            ,create_date
+            ,create_by
+            ,update_date
+            ,update_by
+        ) values (
+             #{CORP_CD}
+            ,trim(#{DEPT_CD})
+            ,#{DEPT_NM}
+            ,#{UPPER_DEPT_CD, jdbcType=VARCHAR}
+            ,#{SORT_ORDER, jdbcType=NUMERIC}
+            ,nvl(to_date(#{START_DATE, jdbcType=VARCHAR}, 'yyyymmdd'), trunc(sysdate))
+            ,to_date(#{END_DATE, jdbcType=VARCHAR}, 'yyyymmdd')
+            ,#{REMARK, jdbcType=VARCHAR}
+            ,sysdate
+            ,#{USER_ID}
+            ,sysdate
+            ,#{USER_ID}
+        )
+    </insert>
+
+    <update id="updateDept" parameterType="map">
+        update /* HRM11040M.updateDept */ hrm_dept
+           set dept_nm       = #{DEPT_NM}
+              ,upper_dept_cd = #{UPPER_DEPT_CD, jdbcType=VARCHAR}
+              ,sort_order    = #{SORT_ORDER, jdbcType=NUMERIC}
+              ,start_date    = nvl(to_date(#{START_DATE, jdbcType=VARCHAR}, 'yyyymmdd'), start_date)
+              ,end_date      = to_date(#{END_DATE, jdbcType=VARCHAR}, 'yyyymmdd')
+              ,remark        = #{REMARK, jdbcType=VARCHAR}
+              ,update_date   = sysdate
+              ,update_by     = #{USER_ID}
+         where corp_cd = #{CORP_CD}
+           and dept_cd = #{DEPT_CD}
+    </update>
+
+    <delete id="deleteDept" parameterType="map">
+        delete /* HRM11040M.deleteDept */ from hrm_dept
+         where corp_cd = #{CORP_CD}
+           and dept_cd = #{DEPT_CD}
+    </delete>
+
+
+    <!-- =========================================================
+         사원 등록 · 수정 · 삭제
+    ========================================================= -->
+    <insert id="insertEmp" parameterType="map">
+        insert /* HRM11040M.insertEmp */ into hrm_emp (
+             emp_no
+            ,emp_nm
+            ,corp_cd
+            ,dept_cd
+            ,pos_cd
+            ,duty_cd
+            ,status_cd
+            ,join_date
+            ,retire_date
+            ,user_id
+            ,email_address
+            ,mobile_number
+            ,sort_order
+            ,remark
+            ,create_date
+            ,create_by
+            ,update_date
+            ,update_by
+        ) values (
+             upper(trim(#{EMP_NO}))
+            ,#{EMP_NM}
+            ,#{CORP_CD}
+            ,#{DEPT_CD}
+            ,#{POS_CD, jdbcType=VARCHAR}
+            ,#{DUTY_CD, jdbcType=VARCHAR}
+            ,nvl(#{STATUS_CD, jdbcType=VARCHAR}, 'WORK')
+            ,to_date(#{JOIN_DATE, jdbcType=VARCHAR}, 'yyyymmdd')
+            ,to_date(#{RETIRE_DATE, jdbcType=VARCHAR}, 'yyyymmdd')
+            ,upper(trim(#{LINK_USER_ID, jdbcType=VARCHAR}))
+            ,#{EMAIL_ADDRESS, jdbcType=VARCHAR}
+            ,replace(#{MOBILE_NUMBER, jdbcType=VARCHAR}, '-')
+            ,#{SORT_ORDER, jdbcType=NUMERIC}
+            ,#{REMARK, jdbcType=VARCHAR}
+            ,sysdate
+            ,#{USER_ID}
+            ,sysdate
+            ,#{USER_ID}
+        )
+    </insert>
+
+    <update id="updateEmp" parameterType="map">
+        update /* HRM11040M.updateEmp */ hrm_emp
+           set emp_nm        = #{EMP_NM}
+              ,dept_cd       = #{DEPT_CD}
+              ,pos_cd        = #{POS_CD, jdbcType=VARCHAR}
+              ,duty_cd       = #{DUTY_CD, jdbcType=VARCHAR}
+              ,status_cd     = nvl(#{STATUS_CD, jdbcType=VARCHAR}, 'WORK')
+              ,join_date     = to_date(#{JOIN_DATE, jdbcType=VARCHAR}, 'yyyymmdd')
+              ,retire_date   = to_date(#{RETIRE_DATE, jdbcType=VARCHAR}, 'yyyymmdd')
+              ,user_id       = upper(trim(#{LINK_USER_ID, jdbcType=VARCHAR}))
+              ,email_address = #{EMAIL_ADDRESS, jdbcType=VARCHAR}
+              ,mobile_number = replace(#{MOBILE_NUMBER, jdbcType=VARCHAR}, '-')
+              ,sort_order    = #{SORT_ORDER, jdbcType=NUMERIC}
+              ,remark        = #{REMARK, jdbcType=VARCHAR}
+              ,update_date   = sysdate
+              ,update_by     = #{USER_ID}
+         where emp_no  = #{EMP_NO}
+           and corp_cd = #{CORP_CD}
+    </update>
+
+    <delete id="deleteEmp" parameterType="map">
+        delete /* HRM11040M.deleteEmp */ from hrm_emp
+         where emp_no  = #{EMP_NO}
+           and corp_cd = #{CORP_CD}
+    </delete>
+
+</mapper>

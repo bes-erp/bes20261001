@@ -30,6 +30,7 @@
  * 2026-12-07  Built1  그리드 필독 셀 : cellMust (빨간 글자 #D64545, 선택 · 마우스 올림 행에서도 유지) - 공지사항 팝업(SYS14010P) 목록 제목
  * 2026-12-08  Built1  달력 그리드 : grd_WF_cal (휴무일등록 COM10020M 1 ~ 12월 달력), 셀 calSun · calSat · calOff · calWork · calNew · calPick · calToday
  * 2026-12-09  Built1  그리드 상태 셀 : cellStop (정지 주황 바탕) · cellResume (재기동 파랑 바탕) - 배치설정 · 배치이력조회
+ * 2026-12-14  Built1  Spin 가운데 정렬 : spin_WF_center (테마 .Spin .spinedit 오른쪽 정렬보다 우선, 휴무일등록 연도)
  * 2026-12-11  Built1  상자형 탭 : tab_WF_box (선택 탭 흰 바탕 + 남색 굵은 테두리 · 굵은 글자, 나머지 연회색 바탕) - 배치설정 스케줄 · 화면수정요청 요청내용/첨부파일
  ***************************************************************************************/
 
@@ -1240,6 +1241,17 @@
 .Tab.tab_WF_box .tabbuttonitem .tabbuttonitemtext[status=mouseover]
 {
 	-nexa-text-decoration : none;
+}
+
+/* =========================================================
+   WF - Spin 가운데 정렬 (spin_WF_center) : 2026-12-14
+   - 테마(theme.xcss)의 .Spin .spinedit 가 오른쪽 정렬이라 화면의 textAlign 만으로는 실행 화면에서 적용되지 않음
+   사용 : <Spin cssclass="font_WF,spin_WF_center">
+   ========================================================= */
+.Spin.spin_WF_center .spinedit
+{
+	-nexa-text-align : center;
+	-nexa-padding : 0px 1px 0px 1px;
 }
 ]]></CSSData>
 </XCSS>

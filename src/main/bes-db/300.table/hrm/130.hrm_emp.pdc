@@ -1,0 +1,95 @@
+﻿-- ------------------------------------------------------------------------------------------------
+conn system/manager@bes;
+-- ------------------------------------------------------------------------------------------------
+-- [인사관리] 사원정보 (bhrm.hrm_emp) : 사원 기본 정보 · 소속 부서 · 직급 · 직책
+--   사용 : 조직도등록 (hrm::HRM11040M.xfdl) 소속 인원, 이후 인사정보등록 (HRM13010M) · 결재선 자동 지정
+--   수정 이력
+--     2026.12.14  Built1  최초 생성
+--     2026.12.14  Built1  사용자ID unique (hrm_emp_ix02 → hrm_emp_uk01) : 맨 아래 [변경] 2026.12.14
+--   ※ 먼저 120.hrm_dept.pdc (부서) 가 있어야 함
+--   ※ 새 테이블 : drop 줄은 주석 (실수로 다시 실행해도 데이터가 지워지지 않음, 이미 있으면 ORA-00955 → 무시)
+-- ------------------------------------------------------------------------------------------------
+
+-- 테이블 삭제 (정말 다시 만들 때만 주석 해제)
+--drop table bhrm.hrm_emp cascade constraints;
+
+-- 테이블 생성
+create table bhrm.hrm_emp
+(
+     emp_no               varchar2(20)   not null
+    ,emp_nm               varchar2(50)   not null
+    ,corp_cd              varchar2(30)   not null
+    ,dept_cd              varchar2(20)   not null
+    ,pos_cd               varchar2(30)
+    ,duty_cd              varchar2(30)
+    ,status_cd            varchar2(30)   default 'WORK' not null
+    ,join_date            date
+    ,retire_date          date
+    ,user_id              varchar2(30)
+    ,email_address        varchar2(128)
+    ,mobile_number        varchar2(20)
+    ,sort_order           number
+    ,remark               varchar2(4000)
+    ,create_date          date           default sysdate
+    ,create_by            varchar2(50)   default 'ADMIN'
+    ,update_date          date           default sysdate
+    ,update_by            varchar2(50)   default 'ADMIN'
+) tablespace bes_data;
+
+-- 테이블 설명
+comment on table  bhrm.hrm_emp                  is '[인사관리] 사원정보';
+comment on column bhrm.hrm_emp.emp_no            is '사번';
+comment on column bhrm.hrm_emp.emp_nm            is '성명';
+comment on column bhrm.hrm_emp.corp_cd           is '법인코드';
+comment on column bhrm.hrm_emp.dept_cd           is '부서코드 (hrm_dept)';
+comment on column bhrm.hrm_emp.pos_cd            is '직급코드 (공통코드 HRM_POS_CD)';
+comment on column bhrm.hrm_emp.duty_cd           is '직책코드 (공통코드 HRM_DUTY_CD, 결재선 직급 APPR_LINE_POS 와 같은 코드)';
+comment on column bhrm.hrm_emp.status_cd         is '재직상태코드 (공통코드 HRM_EMP_STATUS_CD)';
+comment on column bhrm.hrm_emp.join_date         is '입사일자';
+comment on column bhrm.hrm_emp.retire_date       is '퇴사일자';
+comment on column bhrm.hrm_emp.user_id           is '사용자ID (com_user, 로그인 계정이 있으면)';
+comment on column bhrm.hrm_emp.email_address     is '이메일';
+comment on column bhrm.hrm_emp.mobile_number     is '휴대폰 (숫자만)';
+comment on column bhrm.hrm_emp.sort_order        is '정렬순서 (부서 안에서)';
+comment on column bhrm.hrm_emp.remark            is '비고';
+comment on column bhrm.hrm_emp.create_date       is '생성일시';
+comment on column bhrm.hrm_emp.create_by         is '생성자';
+comment on column bhrm.hrm_emp.update_date       is '수정일시';
+comment on column bhrm.hrm_emp.update_by         is '수정자';
+
+-- primary 인덱스
+alter table bhrm.hrm_emp add constraint hrm_emp_pk primary key (emp_no) using index tablespace bes_index;
+
+-- 외래키 : 부서 (소속 인원이 있으면 부서 삭제 불가)
+alter table bhrm.hrm_emp add constraint hrm_emp_fk01 foreign key (corp_cd, dept_cd) references bhrm.hrm_dept (corp_cd, dept_cd);
+
+-- normal 인덱스
+create index bhrm.hrm_emp_ix01 on bhrm.hrm_emp (corp_cd, dept_cd) tablespace bes_index;
+create unique index bhrm.hrm_emp_uk01 on bhrm.hrm_emp (user_id) tablespace bes_index;   -- 한 로그인 계정은 한 사원에만 (null 은 여러 건 가능)
+create index bhrm.hrm_emp_ix03 on bhrm.hrm_emp (emp_nm) tablespace bes_index;
+
+-- 권한부여
+grant all on bhrm.hrm_emp to bsys;
+
+-- 시노님 생성
+create or replace synonym bsys.hrm_emp for bhrm.hrm_emp;
+
+
+-- ----------------------------------------------------------------------------
+conn bsys/bsys@bes;
+-- ----------------------------------------------------------------------------
+-- 데이터 조회
+select he.*
+  from hrm_emp he
+ order by he.corp_cd, he.dept_cd, he.sort_order, he.emp_no
+;
+
+
+-- ------------------------------------------------------------------------------------------------
+-- [변경] 2026.12.14 사용자ID(로그인 계정) unique : 한 계정은 한 사원에만 (이미 테이블을 만들었으면 이 부분만 실행)
+--   ※ 같은 user_id 가 두 사원에 있으면 ORA-01452 → 먼저 정리
+-- ------------------------------------------------------------------------------------------------
+conn system/manager@bes;
+
+drop index bhrm.hrm_emp_ix02;
+create unique index bhrm.hrm_emp_uk01 on bhrm.hrm_emp (user_id) tablespace bes_index;
