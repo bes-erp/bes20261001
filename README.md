@@ -54,6 +54,83 @@
   - 서버 : erp.core.noti.NotiService, sqlmap\core\noti\NTI10000MMapperSQL.xml (selectApprInfo, 알림구분 이름), COM14020MController · COM14030MController
   - 화면 : besframebase\Form_Top.xfdl · sys\SYS90040P.xfdl (결재 반려 주황), com\COM10020M.xfdl, _xcss_\bes_WF_css.xcss (DB 변경 없음)
 
+**☆ [2026-12-14 : dlwmsnw] 전자결재 결재자 = 조직도 자동, 결재선 직급 = 조직도 직책 **
+ 1. 결재선 직급 (공통코드 APPR_LINE_POS) = 조직도 직책 (HRM_DUTY_CD, 팀원 MEMBER 제외)
+  - 팀장 TEAM → 부서장 DEPT → 본부장 DIV → 임원 EXEC → 대표이사 CEO (정렬순서 1000 ~ 1040 = 결재 순서)
+  - 오전에 넣은 관리팀담당 MGMT_STAFF · 관리팀장 MGMT_LEAD 삭제 (조직도 직책에 없음), 결재양식에 체크한 것도 뺌
+  - 직책을 추가할 때는 HRM_DUTY_CD · APPR_LINE_POS 에 같은 코드로 같이 넣어야 결재자를 찾음
+ 2. 결재상신 (COM14020M) : 결재자 자동 (돋보기로 고르지 않음)
+  - 작성자(로그인 계정 → hrm_emp.user_id) 부서부터 위 부서로 올라가며 그 직책인 재직 사원 (가까운 부서 먼저, 같은 부서면 정렬순서)
+    예) ERP 2팀 팀원 하수진(JEMMA) → 팀장 강정기(DIMS, ERP 2팀) → 부서장 이강호(TEST01, ERP사업부) → 본부장 김규만(TEST02, 컨설팅사업부문) → 대표이사 운영자(ADMIN), 임원은 위 부서에 없어 생략
+  - 본인이 그 직책 · 위 부서에 그 직책이 없음 → 그 칸 생략 (결재선 · 결재칸에서 빠짐), 전결 직급이 생략되면 다음 결재할 직급이 전결
+  - 그 직책 사원에 로그인 계정이 없으면 [상신] NM-ALT-11050, 작성자가 조직도에 없으면 NM-ALT-11060
+  - 양식 관리자만 직급 체크 · 결재자 돋보기로 바꿀 수 있음 (서버도 같은 기준 : 그 외는 조직도로 다시 정함)
+ 3. 서버 · SQL
+  - COM14020MMapperSQL selectOrgLine : 직급마다 결재자 · 상태 (OK · SELF · NONE · NOUSER · NOEMP), hrm_dept 위로 (connect by)
+  - COM14020MController : selectDocList 에 outSelectOrgLine, saveDoc 결재자 = 조직도 (관리자는 고른 사람), 생략 · 전결 이동
+ 4. DB · 데이터 (bsys, 해당 블록만)
+  - 팀원 조직도 먼저 : 300.table\hrm\120.hrm_dept.pdc · 130.hrm_emp.pdc, 코드유형 및 코드.sql [추가] 2026.12.14 인사 ..., hrm\100.데이터 등록\조직도 등록.sql (계정 연결 블록 포함)
+  - 코드유형 및 코드.sql 맨 아래 [변경] 2026.12.14 오후 : 관리팀 직급 삭제 · 순서 · 결재양식 정리
+  - 메시지 등록.sql 맨 아래 [추가] 2026.12.14 오후 : NM-ALT-11050 · 11060
+  - 도움말 등록.sql 맨 아래 [변경] 2026.12.14 오후 : 결재상신
+  - 도움말 등록.sql 맨 아래 [변경] 2026.12.14 저녁 : 결재상신
+  - 결재양식 등록.sql : 160.com_appr_form.pdc [변경] 2026.12.14 먼저 → 지출결의서 블록 → 경조금신청서 블록 (양식 정리) → 맨 아래 양식코드 통일 블록 (한 번)
+  - 사용자명 = 사원 성명 (이미 있는 계정, 한 번) :
+    update com_user cu set user_name = (select max(he.emp_nm) keep (dense_rank first order by decode(he.status_cd, 'WORK', 0, 1), he.emp_no) from hrm_emp he where upper(he.user_id) = upper(cu.user_id)), update_date = sysdate, update_by = 'ADMIN'
+     where exists (select 1 from hrm_emp he where upper(he.user_id) = upper(cu.user_id)); commit;
+ 5. 오후 추가 · 수정
+  - 양식코드 통일 : 모두 F + 4자리 순번 (결재양식 등록.sql 블록도 양식명으로 찾고 없으면 새 번호)
+    · 이미 넣은 EVENT_PAY · LEAVE_REQ 는 결재양식 등록.sql 맨 아래 [변경] 2026.12.14 양식코드 통일 블록 (결재 문서 양식코드도 같이, 한 번만)
+  - 결재양식 등록.sql [추가] 2026.12.14 지출결의서 (공통관리) : 결재선 전 직급 테스트용, 금액 = 수량 × 단가 · 합계 자동, 로고 그림 (원본 지출결의서.xlsx)
+  - 경조금신청서 양식 정리 : 예전 결재칸(작성 · 검토 · 검토 · 승인) 없앰, 제목은 표 밖 (휴가신청서처럼), 원본 100.데이터 등록/경조금신청서.xls
+  - 결재칸 : 전결 직급 승인 전 "전결 예정 · 전결 차례", 날짜 년/월/일, 결재양식 미리보기는 "결재자 미지정" 안 씀
+  - 이름 = 사원 이름 : 결재칸 · 결재선 · 결재함 (hrm_emp, 없으면 로그인 이름), 결재함 검색어에 사원 이름
+  - 사용자명 = 사원 성명 : 조직도등록(HRM11040M) 사원 저장 시 연결된 로그인 계정 사용자명을 성명으로 (updateLinkUserNm) → 상단 이름 · 제목 · 양식 성명 칸
+  - 글꼴 : 전자결재 화면 양식 · 엑셀 받기 · 양식 받기 모두 맑은 고딕 (ApprFormExcel.FONT · malgun, besApprForm famCss)
+  - 엑셀 받기 : 상신 · 승인한 결재칸에 도장 그림 (ApprFormExcel, 서버에 한글 글꼴 필요, 못 넣으면 글자 + 로그 warn)
+  - 결재상신 양식 관리자 : 모든 사람의 상신한 문서 보기 (작성자 칸, 다른 사람 문서는 보기만 · 회수 불가, 다른 사람 임시저장은 안 보임)
+  - 결재선 포함 체크 칸 : 양식 관리자 + 고칠 수 있는 문서만 보임 (상신 뒤 · 일반 사용자는 숨김)
+  - 화면 잘림 : 결재상신 양식 줄 (버튼 위치 고정), 내 결재 문서 목록 너비 520
+ 6. 실행 후 : Studio Generate (COM14010M · COM14020M), Tomcat 재시작, 다시 로그인
+  - JEMMA(하수진) 로 경조금신청서 [신규] → 결재선 강정기 · 이강호(전결) · 본부장 전결 → [상신] → DIMS · TEST01 승인 → 완료 (TEST02 결재함에는 안 옴)
+  - ADMIN 으로 결재상신 [조회] → 하수진 문서가 보기만으로 보이는지, [엑셀 받기] 결재칸 도장
+ 7. 문서 : 코드유형 & 코드.xlsx 1.9, 메시지 등록.xlsx 2.6, 기능설계서 COM14010M · COM14020M v1.3 · COM14030M v1.2, DB 오브젝트 목록 v2.3, 프로그램 명세서
+
+**☆ [2026-12-14 : dlwmsnw] 전자결재 결재선 : 결재양식에서 양식별 결재선 직급 · 전결, 결재상신은 자동 결재선 · 양식 선택 팝업, 양식 그림 표시 **
+ 1. 결재양식 (COM14010M)
+  - 목록에 결재선 직급(공통코드 APPR_LINE_POS)마다 체크 칸 + 전결 콤보 : 양식 관리자만 바꿈 → [저장]
+    · 칸은 조회할 때 공통코드로 만듦 (fn_buildGrid) → 직급을 공통코드에 추가하면 칸도 자동으로 늘어남, 순서 = 정렬순서 = 결재 순서
+    · 전결 : 그 직급이 최종 승인, 뒤 직급은 회색 (결재하지 않고 결재칸에 "전결"), 전결 직급을 고르면 자동 체크 · 체크를 빼면 전결 없음
+    · [신규] 는 속성1 Y 직급(팀장)만 체크, [저장] 은 직급 1개 이상 (NM-ALT-11020)
+    · 오른쪽 미리보기에 결재칸 모양 (체크 · 전결을 바꾸면 바로 바뀜), 목록의 크기 칸은 파일명 풍선 도움말로
+  - 양식코드 : 저장할 때 F + 4자리 순번 (F0001, F0002 …, selectNewFormCd)
+ 2. 결재상신 (COM14020M)
+  - 양식 : 콤보 → 선택 칸 + [양식 선택] 팝업 (COM90030P 신규 : 업무 · 검색어, 결재선 미리 보기), [신규] 하면 바로 팝업 · 입력 커서 없음
+  - 결재선 = 양식의 직급 (직급 체크 없음), 결재자는 조직도 자동 (위 항목)
+    · 양식 관리자(프로파일 APPR_FORM_ADMIN_USER_LIST)만 모든 직급이 보이고 체크로 바꿀 수 있음, 서버도 같은 기준으로 다시 만듦
+    · 전결 : 전결 직급 "(전결)", 뒤 직급 "- 생략" · 결재자 없음 → 전결 직급이 승인하면 완료
+    · 양식에 결재선이 없으면 [상신] NM-ALT-11040
+  - 결재칸 (화면 · 엑셀 받기) : 전결 뒤 칸은 "전결", 결재함도 같음
+ 3. 화면 양식 (besApprForm.html · ApprFormExcel)
+  - 엑셀에 넣은 그림 (png · jpg · gif · bmp : 로고 · 도장 등) 을 같은 자리에 보여줌 (레이아웃 pics, 1개 1MB · 합계 3MB · 20개까지)
+    → 이미 저장한 양식은 [엑셀 양식 올리기] 로 다시 올려야 그림이 들어감, emf · wmf · 차트 · 도형은 안 나옴
+  - 엑셀 받기 (xlsx) : 결재칸을 넣으려고 양식을 아래로 내릴 때 그림도 같이 내림
+ 4. 서버
+  - COM14010MController : selectFormList 에 직급 목록, saveForm 에 APPR_POS_LIST · FINAL_POS_CD (공통코드 순서로 정리) · 결재선 안내 글자, selectLinePos · selectFormPos · sortPos (공통)
+  - COM14020MController : selectFormPop.do (팝업), saveDoc 결재선 = 양식 직급 (관리자는 체크) + 전결 SKIP, pos_cd 저장, downloadExcel 전결 칸
+  - SQL : COM14010M selectFormList · insertForm · updateForm (appr_pos_list · final_pos_cd), selectLinePosList · selectFormPos
+          COM14020M selectFormList (팝업 조건 FORM_BIZ_CD · FORM_SEARCH_TXT), selectLineList pos_cd, updateLine (pos_cd · SKIP), updateRetrieveLine (SKIP 유지)
+          COM14030M updateProcDoc : SKIP 칸은 다음 차례로 치지 않음
+ 5. DB · 데이터 (bsys, 해당 블록만)
+  - 300.table\com\160.com_appr_form.pdc 맨 아래 [변경] 2026.12.14 : appr_pos_list · final_pos_cd 추가, 기존 양식은 팀장(TEAM)
+  - 300.table\com\163.com_appr_line.pdc 맨 아래 [변경] 2026.12.14 : pos_cd 추가
+  - 코드유형 및 코드.sql [추가] 2026.12.14 : APPR_LINE_POS 생성유형 사용자(U) · 설명, APPR_RESULT_CD SKIP 전결 (관리팀 직급은 오후에 뺌 → 위 항목)
+  - 메시지 등록.sql [추가] 2026.12.14 : NM-ALT-11040 추가, NM-ALT-11020 비고 (pull 후 팀원 번호와 겹치면 바꾸고 화면 · 자바도 같이)
+  - 도움말 등록.sql [변경] 2026.12.14 : 결재양식 · 결재상신
+ 6. 실행 후 : Studio 에서 com 폴더 새로고침 (COM90030P 신규) → Generate (COM14010M · COM14020M · COM90030P), Tomcat 재시작, 브라우저 Ctrl+F5 후 다시 로그인
+  - 결재양식에서 양식마다 결재선 체크 · 전결 → [저장] → 결재상신 [신규] 로 확인
+ 7. 문서 : 코드유형 & 코드.xlsx 1.8, 메시지 등록.xlsx 2.5
+
 **☆ [2026-12-11 : dlwmsnw] 전자결재 변경 : 양식 상세(입력칸 지정) 없앰 · 결재선은 결재상신에서 직급 체크 · 양식코드 자동 **
  1. 결재양식 (COM14010M) : 엑셀만 올리면 끝
   - [신규] → 업무 → 오른쪽 [엑셀 양식 올리기] → [저장] (양식코드 자동 F0001 …, 양식명이 비어 있으면 파일 이름)

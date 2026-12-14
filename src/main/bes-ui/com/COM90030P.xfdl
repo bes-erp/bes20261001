@@ -1,0 +1,279 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<FDL version="2.1">
+  <Form id="COM90030P" width="820" height="560" titletext="결재 양식 선택" cssclass="frm_POP_msgBox" onload="fn_init" onkeydown="COM90030P_onkeydown">
+    <Layouts>
+      <Layout height="560" width="820">
+        <Static id="sta_frame" taborder="0" left="0" top="0" right="0" bottom="0" cssclass="sta_POP_msgFrame"/>
+        <Static id="sta_head" taborder="1" left="1" top="1" right="1" height="44" cssclass="sta_POP_helpHead"/>
+        <Static id="sta_foot" taborder="2" left="1" right="1" bottom="1" height="53" cssclass="sta_POP_msgFoot"/>
+        <Static id="sta_title" taborder="3" left="20" top="10" width="300" height="24" text="결재 양식 선택" verticalAlign="middle" cssclass="sta_POP_helpTitle" fittocontents="width"/>
+        <Button id="btn_close" taborder="4" top="10" right="13" width="24" height="24" text="×" cssclass="btn_POP_msgClose" onclick="fn_close"/>
+        <Static id="sta_biz_cd" taborder="5" left="16" top="58" width="40" height="24" text="업무" verticalAlign="middle" cssclass="font_WF"/>
+        <Combo id="cbo_biz_cd" taborder="6" left="58" top="58" width="150" height="24" innerdataset="ds_cbo_biz" codecolumn="CODE" datacolumn="CODE_NM" cssclass="font_WF" onitemchanged="fn_search"/>
+        <Static id="sta_search_txt" taborder="7" left="226" top="58" width="50" height="24" text="검색어" verticalAlign="middle" cssclass="font_WF"/>
+        <Edit id="edt_search_txt" taborder="8" left="278" top="58" right="92" height="24" maxlength="100" cssclass="font_WF" displaynulltext="양식명 · 설명" onkeyup="fn_edt_onkeyup"/>
+        <Button id="btn_search" taborder="9" top="58" right="16" width="68" height="24" text="조회" cssclass="btn_WF_search" onclick="fn_search"/>
+        <Static id="sta_hint" taborder="11" left="16" top="86" right="16" height="20" text="양식을 고르면 결재상신에 엑셀 양식이 그대로 나옵니다. 결재선은 양식에 정해진 직급입니다 (전결 : 그 직급이 최종 승인)." verticalAlign="middle" cssclass="font_WF_titleCnt"/>
+        <Grid id="grd_list" taborder="10" left="16" top="110" right="16" bottom="67" binddataset="ds_list" selecttype="row" autoenter="none" autofittype="col" cssclass="font_WF_grid" oncelldblclick="fn_grd_list_oncelldblclick" nodatatext="사용 중인 양식이 없습니다.">
+          <Formats>
+            <Format id="default">
+              <Columns>
+                <Column size="40"/>
+                <Column size="80"/>
+                <Column size="170"/>
+                <Column size="280"/>
+                <Column size="200"/>
+              </Columns>
+              <Rows>
+                <Row size="28" band="head"/>
+                <Row size="30"/>
+              </Rows>
+              <Band id="head">
+                <Cell text="No"/>
+                <Cell col="1" text="업무"/>
+                <Cell col="2" text="양식명"/>
+                <Cell col="3" text="결재선"/>
+                <Cell col="4" text="설명"/>
+              </Band>
+              <Band id="body">
+                <Cell text="expr:currow+1" textAlign="center"/>
+                <Cell col="1" text="bind:BIZ_NM" textAlign="center"/>
+                <Cell col="2" text="bind:CODE_NM" tooltiptext="bind:CODE_NM"/>
+                <Cell col="3" text="bind:LINE_TXT" tooltiptext="bind:LINE_TXT" color="expr:LINE_TXT == '(결재선 없음)' ? '#C0392B' : '#2E5AA8'"/>
+                <Cell col="4" text="bind:FORM_DESC" tooltiptext="bind:FORM_DESC" color="#7A8699"/>
+              </Band>
+            </Format>
+          </Formats>
+        </Grid>
+        <Static id="sta_cnt" taborder="20" left="16" bottom="12" width="200" height="30" text="" verticalAlign="middle" cssclass="font_WF_titleCnt"/>
+        <Button id="btn_ok" taborder="22" bottom="12" right="104" width="80" height="30" text="선택" cssclass="btn_POP_yes" onclick="fn_ok"/>
+        <Button id="btn_cancel" taborder="23" bottom="12" right="16" width="80" height="30" text="닫기" cssclass="btn_POP_no" onclick="fn_close"/>
+      </Layout>
+    </Layouts>
+    <Script type="xscript5.1"><![CDATA[/***************************************************************************************
+ * 프로젝트        : Built1 Enterprise System 구축 프로젝트
+ * 업무구분        : 공통관리
+ * 파일명          : COM90030P.xfdl
+ * 작성자          : Built1
+ * 작성일          : 2026-12-14
+ *
+ * 화면            : 결재 양식 선택 팝업 (전자결재)
+ * 설명            : 사용 중인 결재 양식을 업무 · 검색어로 찾아 선택 (결재선 직급 · 전결을 같이 보여줌)
+ *                   - 호출 : this.gfn_openPopup("popForm", "com::COM90030P.xfdl", 820, 560, {pFormCd, pTitle}, "콜백")
+ *                   - 넘기는 값 : pFormCd 지금 고른 양식 (목록에서 그 줄 선택), pTitle 제목 (모두 선택)
+ *                   - 돌려주는 값 : JSON 문자열 {FORM_CD, FORM_NM}, 닫기는 빈 값
+ *                   - 사용 : 결재상신(COM14020M) 새 문서 양식 고르기
+ *                   - 서버 : com/COM14020M/selectFormPop.do (양식 목록 · 결재선 직급 목록)
+ *---------------------------------------------------------------------------------------
+ * 변경일            변경자            변경내역
+ *---------------------------------------------------------------------------------------
+ * 2026-12-14        Built1            최초작성
+ ***************************************************************************************/
+
+/***************************************************************************************
+ * 1. FORM 변수 선언
+ ***************************************************************************************/
+
+// 서버 URL 접두어 (결재상신 COM14020MController)
+this.fv_svcUrl = "svcUrl::com/COM14020M/";
+
+// 호출 화면이 고른 양식 (목록에서 그 줄 선택)
+this.fv_formCd = "";
+
+
+/***************************************************************************************
+ * 2. FORM LOAD
+ ***************************************************************************************/
+/**
+ * @description  화면 초기화 : 넘겨받은 값 · 업무 콤보 (전체 포함) · 조회
+ * @event        Form : onload
+ */
+this.fn_init = function(obj:nexacro.Form, e:nexacro.LoadEventInfo)
+{
+    var objFrame = this.getOwnerFrame();
+
+    if (!this.gfn_isNull(objFrame.pTitle)) this.sta_title.set_text(String(objFrame.pTitle));
+    this.fv_formCd = this.gfn_isNull(objFrame.pFormCd) ? "" : String(objFrame.pFormCd);
+
+    this.gfn_getCode(this, "ds_cbo_biz", "BIZ_CD", "Y", "Y");   // 받으면 fn_ds_cbo_biz_onload : 맨 위 "전체" 선택
+
+    this.fn_search();
+    this.edt_search_txt.setFocus();
+};
+
+
+/**
+ * @description  조회 : 업무 · 검색어 (양식명 · 설명)
+ * @event        btn_search : onclick, Enter, 업무 바꿈
+ */
+this.fn_search = function(obj, e)
+{
+    this.ds_search.setColumn(0, "FORM_BIZ_CD",     this.gfn_isNull(this.cbo_biz_cd.value) ? "" : this.cbo_biz_cd.value);
+    this.ds_search.setColumn(0, "FORM_SEARCH_TXT", this.gfn_isNull(this.edt_search_txt.value) ? "" : this.edt_search_txt.value);
+
+    this.gfn_transaction("selectFormPop", this.fv_svcUrl + "selectFormPop.do", "inSearch=ds_search", "ds_list=outSelectFormList ds_linePos=outSelectLinePosList", "", "fn_callBack");
+};
+
+
+/**
+ * @description  콜백 : 결재선 글자 · 건수 · 지금 양식 줄 선택
+ */
+this.fn_callBack = function(sSvcID, nErrCd, sErrMsg)
+{
+    if (nErrCd < 0)
+    {
+        this.gfn_msgBox("NM-ERR-10030", [sErrMsg]);   // 처리 중 오류가 발생했습니다. {1}
+        return;
+    }
+
+    if (sSvcID == "selectFormPop")
+    {
+        for (var i = 0; i < this.ds_list.rowcount; i++) this.ds_list.setColumn(i, "LINE_TXT", this.fn_lineText(i));
+        this.ds_list.applyChange();
+
+        var nRow = this.gfn_isNull(this.fv_formCd) ? -1 : this.ds_list.findRow("CODE", this.fv_formCd);
+        this.ds_list.set_rowposition(nRow >= 0 ? nRow : (this.ds_list.rowcount > 0 ? 0 : -1));
+        this.sta_cnt.set_text("| " + this.ds_list.rowcount + "건");
+    }
+};
+
+
+/**
+ * @description  결재선 글자 : 작성 → 팀장 → 관리팀장 (전결, 본부장 생략)
+ *               직급 순서 = 공통코드 APPR_LINE_POS 정렬순서
+ */
+this.fn_lineText = function(nRow)
+{
+    var sList  = "," + String(this.ds_list.getColumn(nRow, "APPR_POS_LIST") || "").toUpperCase().replace(/\s/g, "") + ",";
+    var sFinal = String(this.ds_list.getColumn(nRow, "FINAL_POS_CD") || "").toUpperCase();
+    var arrOn = [], arrSkip = [];
+    var bAfter = false;
+    for (var p = 0; p < this.ds_linePos.rowcount; p++)
+    {
+        var sCd = String(this.ds_linePos.getColumn(p, "CODE")).toUpperCase();
+        if (sList.indexOf("," + sCd + ",") < 0) continue;
+        var sNm = this.ds_linePos.getColumn(p, "CODE_NM");
+        if (bAfter) arrSkip.push(sNm); else arrOn.push(sNm);
+        if (sCd == sFinal) bAfter = true;
+    }
+    if (arrOn.length == 0) return "(결재선 없음)";
+
+    var s = "작성 → " + arrOn.join(" → ");
+    if (bAfter) s += " (전결" + (arrSkip.length > 0 ? ", " + arrSkip.join(" · ") + " 생략" : "") + ")";
+    return s;
+};
+
+
+/***************************************************************************************
+ * 3. 공통 버튼
+ ***************************************************************************************/
+/**
+ * @description  선택 : 선택한 양식을 돌려주고 닫음 (행이 없으면 NM-ALT-10710)
+ * @event        btn_ok : onclick, grd_list : oncelldblclick
+ */
+this.fn_ok = function(obj, e)
+{
+    var nRow = this.ds_list.rowposition;
+    if (nRow < 0 || this.ds_list.rowcount == 0)
+    {
+        this.gfn_msgBox("NM-ALT-10710");   // 선택할 행을 고르세요.
+        return;
+    }
+    this.close(JSON.stringify({
+         FORM_CD : this.ds_list.getColumn(nRow, "CODE")
+        ,FORM_NM : this.ds_list.getColumn(nRow, "CODE_NM")
+    }));
+};
+
+
+/**
+ * @description  닫기 (선택 없음 : 빈 값)
+ * @event        btn_close · btn_cancel : onclick, ESC
+ */
+this.fn_close = function(obj, e)
+{
+    this.close("");
+};
+
+
+/***************************************************************************************
+ * 8. 이벤트
+ ***************************************************************************************/
+/**
+ * @description  업무 콤보 받으면 맨 위(전체) 선택
+ */
+this.fn_ds_cbo_biz_onload = function(obj, e)
+{
+    if (this.gfn_isNull(this.cbo_biz_cd.value) && obj.rowcount > 0) this.cbo_biz_cd.set_index(0);
+};
+
+
+/**
+ * @description  검색어 Enter : 조회
+ * @event        edt_search_txt : onkeyup
+ */
+this.fn_edt_onkeyup = function(obj, e)
+{
+    if (e.keycode == 13) this.fn_search();
+};
+
+
+/**
+ * @description  목록 더블클릭 : 선택
+ * @event        grd_list : oncelldblclick
+ */
+this.fn_grd_list_oncelldblclick = function(obj, e)
+{
+    if (e.row >= 0) this.fn_ok();
+};
+
+
+/**
+ * @description  ESC : 닫기, Enter (목록에서) : 선택
+ * @event        Form : onkeydown
+ */
+this.COM90030P_onkeydown = function(obj:nexacro.Form, e:nexacro.KeyEventInfo)
+{
+    if (e.keycode == 27) this.fn_close();
+    else if (e.keycode == 13 && e.fromobject && e.fromobject.id == "grd_list") this.fn_ok();
+};
+
+]]></Script>
+    <Objects>
+      <Dataset id="ds_search">
+        <ColumnInfo>
+          <Column id="FORM_BIZ_CD" type="STRING" size="30"/>
+          <Column id="FORM_SEARCH_TXT" type="STRING" size="100"/>
+        </ColumnInfo>
+        <Rows>
+          <Row/>
+        </Rows>
+      </Dataset>
+      <Dataset id="ds_cbo_biz" onload="fn_ds_cbo_biz_onload">
+        <ColumnInfo>
+          <Column id="CODE" type="STRING" size="30"/>
+          <Column id="CODE_NM" type="STRING" size="100"/>
+        </ColumnInfo>
+      </Dataset>
+      <Dataset id="ds_list" useclientlayout="true">
+        <ColumnInfo>
+          <Column id="CODE" type="STRING" size="30"/>
+          <Column id="CODE_NM" type="STRING" size="200"/>
+          <Column id="BIZ_CD" type="STRING" size="30"/>
+          <Column id="BIZ_NM" type="STRING" size="100"/>
+          <Column id="FORM_DESC" type="STRING" size="1000"/>
+          <Column id="APPR_POS_LIST" type="STRING" size="500"/>
+          <Column id="FINAL_POS_CD" type="STRING" size="30"/>
+          <Column id="LINE_TXT" type="STRING" size="500"/>
+        </ColumnInfo>
+      </Dataset>
+      <Dataset id="ds_linePos">
+        <ColumnInfo>
+          <Column id="CODE" type="STRING" size="30"/>
+          <Column id="CODE_NM" type="STRING" size="100"/>
+          <Column id="DEF_YN" type="STRING" size="1"/>
+        </ColumnInfo>
+      </Dataset>
+    </Objects>
+  </Form>
+</FDL>

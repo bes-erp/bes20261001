@@ -35,7 +35,7 @@
               <Button id="btn_gridTitle" taborder="0" left="0" top="4" width="24" height="24" cssclass="btn_WF_gridTitle"/>
               <Static id="sta_gridTitle" taborder="1" text="양식 목록" left="btn_gridTitle:5" top="4" width="68" height="24" cssclass="font_WF_listTitle" fittocontents="width" verticalAlign="middle"/>
               <Static id="sta_titleCnt" taborder="2" text="| 0건" left="sta_gridTitle:4" top="4" width="40" height="24" cssclass="font_WF_titleCnt" fittocontents="width" verticalAlign="middle"/>
-              <Static id="sta_hint" taborder="3" text="결재상신에서 양식을 고르면 아래 모양 그대로 나오고 빈 칸에 바로 입력합니다 (더블클릭 : 파일 내려받기, 여러 개 체크 : zip)" left="sta_titleCnt:10" top="4" right="110" height="24" cssclass="font_WF_titleCnt" verticalAlign="middle"/>
+              <Static id="sta_hint" taborder="3" text="체크한 결재선 직급이 결재상신의 결재선이 됩니다 (전결 : 그 직급이 최종 승인, 위 직급은 생략) · 더블클릭 : 파일 내려받기" left="sta_titleCnt:10" top="4" right="110" height="24" cssclass="font_WF_titleCnt" verticalAlign="middle"/>
               <Button id="btn_down" taborder="4" text="내려받기" top="4" height="24" width="90" right="4" onclick="fn_down" tooltiptext="체크한 양식 파일 내려받기 (여러 개는 zip 1개, 체크가 없으면 선택한 양식)" cssclass="btn_WF_searchClear"/>
             </Layout>
           </Layouts>
@@ -128,15 +128,21 @@
  * 화면            : 결재양식 (공통관리 > 전자결재)
  * 설명            : 결재 양식 목록 · 파일 내려받기 · 엑셀 양식 올리기
  *                   - 양식 파일은 DB(bcom.com_appr_form) 에 저장 : 어느 PC 서버로 접속해도 같은 파일을 내려받음
+ *                   - [2026-12-14] 결재선 : 목록에 결재선 직급(공통코드 APPR_LINE_POS)마다 체크 칸 + 전결 콤보 (양식 관리자만 바꿈)
+ *                       직급 칸은 조회할 때 공통코드로 만듦 (fn_buildGrid : 직급을 추가하면 칸도 늘어남, 위 Grid 의 칸은 기본 모양)
+ *                       체크한 직급 → 결재상신 결재선 (순서 = 공통코드 정렬순서), 전결 직급 뒤 직급은 결재칸에 "전결" (결재 안 함)
+ *                       오른쪽 미리보기에 결재칸 모양 (체크를 바꾸면 바로 바뀜)
  *                   - 아래 오른쪽 : 양식 미리보기 (webapp/appr/besApprForm.html, WebBrowser)
  *                       양식 관리자 (프로파일 APPR_FORM_ADMIN_USER_LIST) : [신규] → [엑셀 양식 올리기] → [저장] (양식코드는 자동)
- *                   - 입력칸 · 결재선은 여기서 정하지 않음 : 결재상신에서 엑셀의 빈 칸에 바로 입력, 결재선은 체크해서 고름
+ *                   - 입력칸은 여기서 정하지 않음 : 결재상신에서 엑셀의 빈 칸에 바로 입력
  *---------------------------------------------------------------------------------------
  * 변경일            변경자            변경내역
  *---------------------------------------------------------------------------------------
  * 2026-12-10        Built1            화면 및 스크립트 작성 (경조금신청서)
  * 2026-12-11        Built1            엑셀 양식 올리기 · 화면 양식(입력칸) 지정 · 양식 저장 (양식 관리자), 미리보기
  * 2026-12-11        Built1            입력칸 지정 · 결재선 없앰 (엑셀만 올리면 됨), 양식코드 자동
+ * 2026-12-14        Built1            목록에 결재선 직급 체크 칸 · 전결 (양식별 결재선), 미리보기 결재칸
+ * 2026-12-14        Built1            미리보기 결재칸에 "결재자 미지정" 안 씀
  ***************************************************************************************/
 
 
@@ -158,6 +164,12 @@ this.fv_tokenFile = "";
 // 저장 후 다시 선택할 양식 · 행 이동 확인 건너뛰기
 this.fv_keepCd    = "";
 this.fv_skipCheck = false;
+
+// 결재선 직급 칸 (공통코드 APPR_LINE_POS) : 만든 직급 목록 · 체크 칸 범위 (더블클릭 내려받기에서 뺌) · 값 맞추는 중
+this.fv_posKey    = "";
+this.fv_editFrom  = -1;
+this.fv_editTo    = -1;
+this.fv_posBusy   = false;
 
 
 /***************************************************************************************
@@ -183,8 +195,8 @@ this.fn_init = function(obj:nexacro.Form, e:nexacro.LoadEventInfo)
     this.div_com.form.btn_new.set_visible(this.fv_admin);
     this.div_com.form.btn_save.set_visible(this.fv_admin);
     this.div_info.form.sta_help.set_text(this.fv_admin
-        ? "· [신규] → 업무 선택 → 오른쪽 [엑셀 양식 올리기] → [저장]\n· 양식코드는 자동으로 붙습니다.\n· 결재상신에서 엑셀의 빈 칸에 바로 입력합니다. 수식 칸(합계 등)은 자동 계산됩니다.\n· 결재칸은 결재상신에서 체크한 결재선으로 양식 오른쪽 위에 붙습니다. 엑셀에는 결재칸을 넣지 않아도 됩니다.\n· 글자 · 칸 모양을 바꾸려면 엑셀에서 고쳐 다시 올립니다."
-        : "오른쪽은 결재상신에서 이 양식을 고르면 보이는 모양입니다. 빈 칸에 입력합니다.");
+        ? "· [신규] → 업무 선택 → 오른쪽 [엑셀 양식 올리기] → 목록에서 결재선 직급 체크 · 전결 선택 → [저장]\n· 양식코드는 자동으로 붙습니다.\n· 결재선 : 체크한 직급이 순서대로 결재, 전결 직급이 최종 승인 (위 직급은 결재칸에 전결)\n· 결재칸은 양식 오른쪽 위에 붙습니다. 엑셀에는 결재칸을 넣지 않아도 됩니다.\n· 엑셀에 넣은 그림(로고 등)도 같은 자리에 나옵니다.\n· 글자 · 칸 모양을 바꾸려면 엑셀에서 고쳐 다시 올립니다."
+        : "오른쪽은 결재상신에서 이 양식을 고르면 보이는 모양입니다. 빈 칸에 입력하고, 결재선은 목록에 체크된 직급입니다.");
 
     this.fv_afId = this.gfn_apprFormInit(this.web_form, { mode : this.fv_admin ? "design" : "doc", onupload : "fn_apprForm_onupload" });
 
@@ -245,6 +257,18 @@ this.fn_newRow = function()
     this.ds_form.setColumn(nRow, "SORT_SEQ", 10);
     this.ds_form.setColumn(nRow, "USE_YN",   "Y");
     this.ds_form.setColumn(nRow, "CHK",      "N");
+
+    // 결재선 : 속성1 Y 직급(팀장)만 체크, 전결 없음
+    this.fv_posBusy = true;
+    for (var p = 0; p < this.ds_linePos.rowcount; p++)
+    {
+        this.ds_form.setColumn(nRow, "POS_" + this.ds_linePos.getColumn(p, "CODE"), this.ds_linePos.getColumn(p, "DEF_YN") == "Y" ? "Y" : "N");
+    }
+    this.ds_form.setColumn(nRow, "FINAL_POS_CD", "");
+    this.fn_posToList(nRow);
+    this.fn_finalOrd(nRow);
+    this.fv_posBusy = false;
+
     this.ds_form.set_rowposition(nRow);
     this.fv_skipCheck = false;
 
@@ -283,6 +307,12 @@ this.fn_save = function(obj, e)
         return;
     }
 
+    if (this.gfn_isNull(this.ds_form.getColumn(nRow, "APPR_POS_LIST")))
+    {
+        this.gfn_msgBox("NM-ALT-11020");   // 결재선을 1개 이상 체크해 주세요.
+        return;
+    }
+
     this.gfn_msgConfirm("NM-CNF-10340", "양식을 저장하시겠습니까?", function()
     {
         this.ds_inForm.clearData();
@@ -295,6 +325,8 @@ this.fn_save = function(obj, e)
         this.ds_inForm.setColumn(n, "SORT_SEQ",   this.ds_form.getColumn(nRow, "SORT_SEQ"));
         this.ds_inForm.setColumn(n, "USE_YN",     this.ds_form.getColumn(nRow, "USE_YN") == "N" ? "N" : "Y");
         this.ds_inForm.setColumn(n, "FILE_TOKEN", this.fv_token);
+        this.ds_inForm.setColumn(n, "APPR_POS_LIST", this.ds_form.getColumn(nRow, "APPR_POS_LIST"));
+        this.ds_inForm.setColumn(n, "FINAL_POS_CD",  this.ds_form.getColumn(nRow, "FINAL_POS_CD") || "");
 
         this.fv_keepCd = "";
         this.ds_saveResult.clearData();
@@ -320,7 +352,7 @@ this.fn_searchList = function()
     var sSvcID        = "selectFormList";
     var sSvcURL       = this.fv_svcUrl + "selectFormList.do";
     var sInDatasets   = "inSearch=ds_search";
-    var sOutDatasets  = "ds_form=outSelectFormList";
+    var sOutDatasets  = "ds_form=outSelectFormList ds_linePos=outSelectLinePosList";
     var sArgument     = "";
     var sCallbackFunc = "fn_callBack";
 
@@ -359,6 +391,7 @@ this.fn_showForm = function()
 
     this.gfn_apprFormSet(this.fv_afId, {
          layout   : this.gfn_isNull(sLayout) ? null : sLayout
+        ,lines    : this.fn_lineArr()
         ,user     : { name : String(this.gfn_getUserInfo("USER_NM") || ""), dept : String(this.gfn_getUserInfo("DEPT_NM") || "") }
         ,readonly : true
         ,empty    : this.gfn_isNull(sErr) ? null : "이 양식 파일은 화면으로 바꿀 수 없습니다. (" + sErr + ")" + (this.fv_admin ? "<br><b>[엑셀 양식 올리기]</b> 로 xls · xlsx 파일을 다시 올려 주세요." : "")
@@ -486,6 +519,9 @@ this.fn_callBack = function(sSvcID, nErrCd, sErrMsg)
     switch (sSvcID)
     {
         case "selectFormList":
+            // 결재선 직급 칸 (POS_코드 · 전결 순서) · 그리드 칸
+            this.fn_setupPos();
+
             // 파일 크기 표시 (KB · MB)
             for (var i = 0; i < this.ds_form.rowcount; i++)
             {
@@ -522,6 +558,216 @@ this.fn_callBack = function(sSvcID, nErrCd, sErrMsg)
 
 
 /***************************************************************************************
+ * 6. 결재선 직급 (목록 체크 칸 · 전결)
+ **************************************************************************************/
+/*
+ * 기능 : 직급 칸 준비 (목록 조회 후) : 직급마다 POS_코드 (Y · N) 컬럼, 전결 콤보, 그리드 칸 (직급이 바뀌었을 때만 다시)
+ */
+this.fn_setupPos = function()
+{
+    var arrKey = [];
+    for (var p = 0; p < this.ds_linePos.rowcount; p++)
+    {
+        var sCd = String(this.ds_linePos.getColumn(p, "CODE"));
+        arrKey.push(sCd + ":" + this.ds_linePos.getColumn(p, "CODE_NM"));
+        if (this.ds_form.getColumnInfo("POS_" + sCd) == null) this.ds_form.addColumn("POS_" + sCd, "STRING", 1);
+    }
+
+    // 전결 콤보 : 없음 + 직급
+    this.ds_finalCbo.clearData();
+    var n = this.ds_finalCbo.addRow();
+    this.ds_finalCbo.setColumn(n, "CODE",    "");
+    this.ds_finalCbo.setColumn(n, "CODE_NM", "없음");
+    for (var k = 0; k < this.ds_linePos.rowcount; k++)
+    {
+        n = this.ds_finalCbo.addRow();
+        this.ds_finalCbo.setColumn(n, "CODE",    this.ds_linePos.getColumn(k, "CODE"));
+        this.ds_finalCbo.setColumn(n, "CODE_NM", this.ds_linePos.getColumn(k, "CODE_NM"));
+    }
+
+    // 저장된 직급 목록(APPR_POS_LIST) → 체크 칸 (호출한 쪽에서 applyChange)
+    this.fv_posBusy = true;
+    for (var i = 0; i < this.ds_form.rowcount; i++)
+    {
+        var sList = "," + String(this.ds_form.getColumn(i, "APPR_POS_LIST") || "").toUpperCase().replace(/\s/g, "") + ",";
+        for (var j = 0; j < this.ds_linePos.rowcount; j++)
+        {
+            var sPos = String(this.ds_linePos.getColumn(j, "CODE"));
+            this.ds_form.setColumn(i, "POS_" + sPos, sList.indexOf("," + sPos.toUpperCase() + ",") >= 0 ? "Y" : "N");
+        }
+        this.fn_finalOrd(i);
+    }
+    this.fv_posBusy = false;
+
+    var sKey = arrKey.join(",");
+    if (sKey != this.fv_posKey)
+    {
+        this.fv_posKey = sKey;
+        this.fn_buildGrid();
+    }
+};
+
+
+/*
+ * 기능 : 목록 그리드 칸 만들기 : 기본 칸 + 결재선 직급(체크) · 전결(콤보) + 사용 · 수정일 · 파일명 · 설명
+ *        양식 관리자만 체크 · 전결을 바꿀 수 있음
+ */
+this.fn_buildGrid = function()
+{
+    var nPos = this.ds_linePos.rowcount;
+    var sChkEdit = this.fv_admin ? "checkbox" : "none";
+    var sCboEdit = this.fv_admin ? "combo" : "none";
+    var sNew     = "expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''";
+    var x        = this.fn_xml;
+
+    var arrW = [36, 30, 64, 60, 150];
+    for (var p = 0; p < nPos; p++) arrW.push(64);
+    arrW.push(84, 40, 80, 130, 170);
+    var nFin = 5 + nPos;
+
+    var s = "<Formats><Format id=\"default\"><Columns>";
+    for (var i = 0; i < arrW.length; i++) s += "<Column size=\"" + arrW[i] + "\"/>";
+    s += "</Columns><Rows><Row size=\"24\" band=\"head\"/><Row size=\"24\" band=\"head\"/><Row size=\"28\"/></Rows>";
+
+    // 머리글 (2줄 : 결재선 아래에 직급 이름)
+    s += "<Band id=\"head\">";
+    s += "<Cell rowspan=\"2\" text=\"No\"/>";
+    s += "<Cell col=\"1\" rowspan=\"2\" text=\"0\" edittype=\"checkbox\" displaytype=\"checkboxcontrol\" checkboxtruevalue=\"Y\" checkboxfalsevalue=\"N\"/>";
+    s += "<Cell col=\"2\" rowspan=\"2\" text=\"업무\"/>";
+    s += "<Cell col=\"3\" rowspan=\"2\" text=\"양식코드\"/>";
+    s += "<Cell col=\"4\" rowspan=\"2\" text=\"양식명\"/>";
+    if (nPos > 0) s += "<Cell col=\"5\" colspan=\"" + nPos + "\" text=\"결재선 (체크한 직급이 순서대로 결재)\"/>";
+    s += "<Cell col=\"" + nFin + "\" rowspan=\"2\" text=\"전결\" tooltiptext=\"" + x("전결 직급이 최종 승인, 위 직급은 결재하지 않음 (결재칸에 전결)") + "\"/>";
+    s += "<Cell col=\"" + (nFin + 1) + "\" rowspan=\"2\" text=\"사용\"/>";
+    s += "<Cell col=\"" + (nFin + 2) + "\" rowspan=\"2\" text=\"수정일\"/>";
+    s += "<Cell col=\"" + (nFin + 3) + "\" rowspan=\"2\" text=\"파일명\"/>";
+    s += "<Cell col=\"" + (nFin + 4) + "\" rowspan=\"2\" text=\"설명\"/>";
+    for (var h = 0; h < nPos; h++) s += "<Cell row=\"1\" col=\"" + (5 + h) + "\" text=\"" + x(this.ds_linePos.getColumn(h, "CODE_NM")) + "\"/>";
+    s += "</Band>";
+
+    // 본문
+    s += "<Band id=\"body\">";
+    s += "<Cell cssclass=\"" + x("expr:dataset.getRowType(currow) == 2 ? 'cellNewNo' : ''") + "\" text=\"expr:currow+1\" textAlign=\"center\"/>";
+    s += "<Cell cssclass=\"" + x(sNew) + "\" col=\"1\" text=\"bind:CHK\" displaytype=\"checkboxcontrol\" edittype=\"checkbox\" textAlign=\"center\" checkboxtruevalue=\"Y\" checkboxfalsevalue=\"N\"/>";
+    s += "<Cell cssclass=\"" + x(sNew) + "\" col=\"2\" text=\"bind:BIZ_NM\" textAlign=\"center\"/>";
+    s += "<Cell cssclass=\"" + x(sNew) + "\" col=\"3\" text=\"" + x("expr:dataset.getRowType(currow) == 2 ? '(자동)' : FORM_CD") + "\" textAlign=\"center\" color=\"#7A8699\"/>";
+    s += "<Cell cssclass=\"" + x(sNew) + "\" col=\"4\" text=\"" + x("expr:dataset.getRowType(currow) == 2 ? (FORM_NM || '(새 양식)') : FORM_NM") + "\" tooltiptext=\"bind:FORM_NM\"/>";
+    for (var b = 0; b < nPos; b++)
+    {
+        var sCd   = String(this.ds_linePos.getColumn(b, "CODE"));
+        var sNm   = String(this.ds_linePos.getColumn(b, "CODE_NM") || "").replace(/'/g, "");
+        var sSkip = "FINAL_ORD > 0 && FINAL_ORD < " + (b + 1);   // 전결 직급보다 뒤 (생략)
+        s += "<Cell col=\"" + (5 + b) + "\" text=\"bind:POS_" + x(sCd) + "\" displaytype=\"checkboxcontrol\" edittype=\"" + sChkEdit + "\" checkboxtruevalue=\"Y\" checkboxfalsevalue=\"N\" textAlign=\"center\""
+           + " background=\"" + x("expr:" + sSkip + " ? '#EEF1F5' : ''") + "\""
+           + " tooltiptext=\"" + x("expr:" + sSkip + " ? '" + sNm + " : 전결로 생략 (결재칸에 전결)' : '" + sNm + "'") + "\"/>";
+    }
+    s += "<Cell col=\"" + nFin + "\" text=\"bind:FINAL_POS_CD\" displaytype=\"combotext\" edittype=\"" + sCboEdit + "\" combodataset=\"ds_finalCbo\" combocodecol=\"CODE\" combodatacol=\"CODE_NM\" textAlign=\"center\" color=\"#2E5AA8\"/>";
+    s += "<Cell cssclass=\"" + x(sNew) + "\" col=\"" + (nFin + 1) + "\" text=\"bind:USE_YN\" textAlign=\"center\" color=\"" + x("expr:USE_YN == 'N' ? '#C0392B' : ''") + "\"/>";
+    s += "<Cell cssclass=\"" + x(sNew) + "\" col=\"" + (nFin + 2) + "\" text=\"bind:UPDATE_DATE\" textAlign=\"center\"/>";
+    s += "<Cell cssclass=\"" + x(sNew) + "\" col=\"" + (nFin + 3) + "\" text=\"bind:FILE_NM\" tooltiptext=\"" + x("expr:FILE_NM ? FILE_NM + ' (' + (FILE_SIZE_TXT || '') + ')' : ''") + "\" color=\"#2E5AA8\"/>";
+    s += "<Cell cssclass=\"" + x(sNew) + "\" col=\"" + (nFin + 4) + "\" text=\"bind:FORM_DESC\" tooltiptext=\"bind:FORM_DESC\" color=\"#7A8699\"/>";
+    s += "</Band></Format></Formats>";
+
+    this.grd_form.set_formats(s);
+    this.fv_editFrom = 5;
+    this.fv_editTo   = nFin;
+    this.gfn_gridCheckReset(this.grd_form);
+};
+
+
+/*
+ * 기능 : 체크 · 전결을 바꿈 → 전결 직급은 체크, 전결 직급을 빼면 전결 없음 → 직급 목록 · 미리보기 결재칸
+ */
+this.fn_ds_form_oncolumnchanged = function(obj, e)
+{
+    if (this.fv_posBusy) return;
+    var sCol = String(e.columnid);
+    if (sCol.indexOf("POS_") != 0 && sCol != "FINAL_POS_CD") return;
+
+    this.fv_posBusy = true;
+    if (sCol == "FINAL_POS_CD")
+    {
+        if (!this.gfn_isNull(e.newvalue)) obj.setColumn(e.row, "POS_" + e.newvalue, "Y");   // 전결 직급은 결재선에 들어감
+    }
+    else if (e.newvalue != "Y" && sCol == "POS_" + obj.getColumn(e.row, "FINAL_POS_CD"))
+    {
+        obj.setColumn(e.row, "FINAL_POS_CD", "");   // 전결 직급을 빼면 전결 없음
+    }
+    this.fn_posToList(e.row);
+    this.fn_finalOrd(e.row);
+    this.fv_posBusy = false;
+
+    if (e.row == obj.rowposition) this.fn_previewLines();
+};
+
+
+/*
+ * 기능 : 체크 칸 → 직급 목록 (APPR_POS_LIST : 코드 쉼표, 공통코드 순서)
+ */
+this.fn_posToList = function(nRow)
+{
+    var arr = [];
+    for (var p = 0; p < this.ds_linePos.rowcount; p++)
+    {
+        var sCd = String(this.ds_linePos.getColumn(p, "CODE"));
+        if (this.ds_form.getColumn(nRow, "POS_" + sCd) == "Y") arr.push(sCd);
+    }
+    this.ds_form.setColumn(nRow, "APPR_POS_LIST", arr.join(","));
+};
+
+
+/*
+ * 기능 : 전결 직급 순서 (1부터, 없으면 0) : 그보다 뒤 직급 칸은 회색 (생략)
+ */
+this.fn_finalOrd = function(nRow)
+{
+    var sFinal = String(this.ds_form.getColumn(nRow, "FINAL_POS_CD") || "");
+    this.ds_form.setColumn(nRow, "FINAL_ORD", sFinal == "" ? 0 : this.ds_linePos.findRow("CODE", sFinal) + 1);
+};
+
+
+/*
+ * 기능 : 미리보기 결재칸 (선택한 양식의 체크한 직급 : 작성 + 직급, 전결 뒤는 "전결")
+ */
+this.fn_lineArr = function()
+{
+    var nRow = this.ds_form.rowposition;
+    var arr  = [];
+    if (nRow < 0) return arr;
+
+    var nFin = parseInt(this.ds_form.getColumn(nRow, "FINAL_ORD"), 10) || 0;
+    // preview : 결재양식 미리보기는 사람이 정해지지 않음 (작성자 조직도로 결재상신에서 정해짐) → 칸에 "결재자 미지정" 안 씀
+    arr.push({ seq : 1, name : "작성", preview : true });
+    for (var p = 0; p < this.ds_linePos.rowcount; p++)
+    {
+        if (this.ds_form.getColumn(nRow, "POS_" + this.ds_linePos.getColumn(p, "CODE")) != "Y") continue;
+        arr.push({
+             seq    : arr.length + 1
+            ,name   : this.ds_linePos.getColumn(p, "CODE_NM")
+            ,final  : nFin == p + 1
+            ,result : nFin > 0 && p + 1 > nFin ? "SKIP" : ""
+            ,preview: true
+        });
+    }
+    return arr;
+};
+
+this.fn_previewLines = function()
+{
+    this.gfn_apprFormCall(this.fv_afId, "setLines", this.fn_lineArr());
+};
+
+
+/*
+ * 기능 : 그리드 형식 글자 (XML 속성 값)
+ */
+this.fn_xml = function(s)
+{
+    return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+};
+
+
+/***************************************************************************************
  * 7. 기타 함수
  **************************************************************************************/
 /*
@@ -554,7 +800,8 @@ this.fn_edt_onkeyup = function(obj, e)
  */
 this.fn_grd_form_oncelldblclick = function(obj, e)
 {
-    if (e.row >= 0 && e.cell != 1 && this.ds_form.getRowType(e.row) != Dataset.ROWTYPE_INSERT) this.fn_download([this.ds_form.getColumn(e.row, "FORM_CD")]);
+    if (e.cell == 1 || (e.cell >= this.fv_editFrom && e.cell <= this.fv_editTo)) return;   // 체크 · 결재선 · 전결 칸
+    if (e.row >= 0 && this.ds_form.getRowType(e.row) != Dataset.ROWTYPE_INSERT) this.fn_download([this.ds_form.getColumn(e.row, "FORM_CD")]);
 };
 
 this.fn_grd_form_onheadclick = function(obj, e)
@@ -609,6 +856,7 @@ this.fn_apprForm_onupload = function(sId, objMsg)
     {
         this.ds_form.setColumn(nRow, "FORM_NM", this.fv_tokenFile.replace(/\.[^.]+$/, ""));
     }
+    this.fn_previewLines();
     this.fn_setEdit();
 };
 
@@ -642,7 +890,7 @@ this.fn_fdt_form_onerror = function(obj, e)
           <Row/>
         </Rows>
       </Dataset>
-      <Dataset id="ds_form" useclientlayout="true" canrowposchange="fn_ds_form_canrowposchange" onrowposchanged="fn_ds_form_onrowposchanged">
+      <Dataset id="ds_form" useclientlayout="true" canrowposchange="fn_ds_form_canrowposchange" onrowposchanged="fn_ds_form_onrowposchanged" oncolumnchanged="fn_ds_form_oncolumnchanged">
         <ColumnInfo>
           <Column id="CHK" type="STRING" size="1"/>
           <Column id="FORM_CD" type="STRING" size="30"/>
@@ -657,6 +905,23 @@ this.fn_fdt_form_onerror = function(obj, e)
           <Column id="USE_YN" type="STRING" size="1"/>
           <Column id="SCREEN_YN" type="STRING" size="1"/>
           <Column id="UPDATE_DATE" type="STRING" size="10"/>
+          <Column id="APPR_LINE_DESC" type="STRING" size="500"/>
+          <Column id="APPR_POS_LIST" type="STRING" size="500"/>
+          <Column id="FINAL_POS_CD" type="STRING" size="30"/>
+          <Column id="FINAL_ORD" type="INT" size="10"/>
+        </ColumnInfo>
+      </Dataset>
+      <Dataset id="ds_linePos">
+        <ColumnInfo>
+          <Column id="CODE" type="STRING" size="30"/>
+          <Column id="CODE_NM" type="STRING" size="100"/>
+          <Column id="DEF_YN" type="STRING" size="1"/>
+        </ColumnInfo>
+      </Dataset>
+      <Dataset id="ds_finalCbo">
+        <ColumnInfo>
+          <Column id="CODE" type="STRING" size="30"/>
+          <Column id="CODE_NM" type="STRING" size="100"/>
         </ColumnInfo>
       </Dataset>
       <Dataset id="ds_cbo_biz" onload="fn_ds_cbo_biz_onload">
@@ -693,6 +958,8 @@ this.fn_fdt_form_onerror = function(obj, e)
           <Column id="SORT_SEQ" type="INT" size="10"/>
           <Column id="USE_YN" type="STRING" size="1"/>
           <Column id="FILE_TOKEN" type="STRING" size="64"/>
+          <Column id="APPR_POS_LIST" type="STRING" size="500"/>
+          <Column id="FINAL_POS_CD" type="STRING" size="30"/>
         </ColumnInfo>
       </Dataset>
       <Dataset id="ds_saveResult">

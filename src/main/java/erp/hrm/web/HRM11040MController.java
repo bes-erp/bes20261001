@@ -1,5 +1,6 @@
 package erp.hrm.web;
 
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -26,11 +27,13 @@ import lombok.extern.slf4j.Slf4j;
  *   · 사원 : 사번 · 성명 필수, 사번 중복 불가 (다른 법인 포함), 부서는 그 법인에 있는 부서
  * - 사원의 로그인 계정 연결 칸은 LINK_USER_ID (USER_ID 는 공통 저장에서 세션 사용자로 쓰임)
  *   · 있는 사용자(com_user)만, 한 계정은 한 사원에만 (다른 법인 사원 포함) → 결재선을 조직도에서 가져올 때 사용
+ *   · 저장하면 그 계정의 사용자명을 사원 성명으로 맞춤 (로그인 이름 · 결재칸 · 양식 성명 칸)
  *
  * 수정일자        수정자      수정내용
  * ----------    --------    ---------------------------------------------
  * 2026.12.14    Built1      최초 생성
  * 2026.12.14    Built1      사원 로그인 계정(LINK_USER_ID) 확인 : 없는 사용자 · 다른 사원에 이미 연결된 사용자 저장 불가
+ * 2026.12.14    Built1      사원 저장 시 연결된 로그인 계정의 사용자명(com_user.user_name) = 사원 성명 (updateLinkUserNm)
  * 2026.12.14    Built1      부서 저장을 부서등록(HRM11030MController) 으로 옮김 → 사원만 저장
  * 2026.12.14    Built1      인원 수정 권한 : 프로파일 ORG_EDIT_USER_LIST 사용자만 저장 (아니면 JM-ALT-10600)
  * </pre>
@@ -157,11 +160,24 @@ public class HRM11040MController {
             }
         }
 
-        // 3. 저장 : 사원
-        commonService.saveAll(PROGRAM_ID, "Emp", emps);
+        // 3. 연결된 로그인 계정의 사용자명 = 사원 성명 (화면 · 결재칸 · 양식 성명에 실제 이름) : 신규 · 수정한 사원만
+        List<Map<String, Object>> userNm = new ArrayList<>();
+        for (Map<String, Object> row : emps) {
+            int nType = rowType(row);
+            if (nType != DataSet.ROW_TYPE_INSERTED && nType != DataSet.ROW_TYPE_UPDATED) continue;
+            if (row.get("LINK_USER_ID") == null) continue;
+            Map<String, Object> m = new HashMap<>();
+            m.put("LINK_USER_ID", row.get("LINK_USER_ID"));
+            m.put("EMP_NM",       str(row.get("EMP_NM")));
+            m.put(ROW_TYPE_KEY,   DataSet.ROW_TYPE_UPDATED);
+            userNm.add(m);
+        }
+
+        // 4. 저장 : 사원 → 연결 계정 사용자명 (부서는 부서등록에서)
+        commonService.saveAll(PROGRAM_ID, "Emp", emps, "LinkUserNm", userNm);
         int saveCount = emps.size();
 
-        log.debug("## [ HRM11040M.saveOrg ] {} : 사원 {}", sCorp, emps.size());
+        log.debug("## [ HRM11040M.saveOrg ] {} : 사원 {}, 계정 이름 {}", sCorp, emps.size(), userNm.size());
 
         commonService.addSaveCount(result, saveCount);
 

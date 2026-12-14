@@ -6,6 +6,7 @@
      조직도등록 (HRM11040M) : 부서(hrm_dept) 트리 조회 · 사원(hrm_emp) 소속 인원 등록
      2026.12.14  Built1  최초 생성
      2026.12.14  Built1  사원 로그인 계정(사용자ID) 연결 : 이름 LINK_USER_NM, 저장 전 확인 (없는 사용자 · 다른 사원에 이미 연결) - 결재선을 조직도에서 가져올 때 사용
+     2026.12.14  Built1  사원 저장 시 연결 계정 사용자명 = 사원 성명 (updateLinkUserNm)
      2026.12.14  Built1  부서 등록 · 수정 · 삭제 SQL 을 부서등록(HRM11030MMapperSQL) 으로 옮김 (여기서는 부서 조회만)
      2026.12.14  Built1  selectProfileValue 추가 : 인원 수정 권한 확인 (ORG_EDIT_USER_LIST)
      - 부서 트리 : connect by (상위부서코드), 같은 상위부서 안에서 정렬순서 · 부서코드 순, LVL 0 부터 (넥사크로 그리드 트리 레벨)
@@ -185,6 +186,16 @@
               ,update_by     = #{USER_ID}
          where emp_no  = #{EMP_NO}
            and corp_cd = #{CORP_CD}
+    </update>
+
+    <!-- 연결된 로그인 계정의 사용자명 = 사원 성명 (사원 신규 · 수정 저장 때, USER_ID 는 세션 사용자) -->
+    <update id="updateLinkUserNm" parameterType="map">
+        update /* HRM11040M.updateLinkUserNm */ com_user cu
+           set cu.user_name   = #{EMP_NM}
+              ,cu.update_date = sysdate
+              ,cu.update_by   = #{USER_ID}
+         where upper(cu.user_id) = upper(#{LINK_USER_ID})
+           and cu.user_name != #{EMP_NM}
     </update>
 
     <delete id="deleteEmp" parameterType="map">

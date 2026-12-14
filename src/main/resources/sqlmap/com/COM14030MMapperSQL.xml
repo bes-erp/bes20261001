@@ -5,6 +5,8 @@
 <!-- ************************************************************
      결재함 (COM14030M) : 내가 결재자인 문서 조회 · 승인 · 반려
      2026.12.10  Built1  최초 생성
+     2026.12.14  Built1  전결 : 결과 SKIP 칸(전결 위 직급)은 다음 차례로 치지 않음 → 전결 직급이 승인하면 완료
+     2026.12.14  Built1  작성자 · 지금 결재자 이름 = 사원 이름 (hrm_emp), 검색어에 사원 이름
      - 테이블 : com_appr_doc (문서) · com_appr_line (결재선)
      - USER_ID : 로그인 사용자, 처리 SQL 은 모두 "진행중 · 지금 차례(CUR_SEQ) · 결재자 본인" 조건
      - 상세 · 첨부는 COM14020M (selectDocDetail.do · downloadFile.do)
@@ -24,14 +26,14 @@
               ,cad.status_cd
               ,nvl(st.code_nm, cad.status_cd)                            as status_nm
               ,cad.writer_user_id
-              ,wu.user_name                                              as writer_user_nm
+              ,nvl((select max(he.emp_nm) keep (dense_rank first order by decode(he.status_cd, 'WORK', 0, 1), he.emp_no) from hrm_emp he where upper(he.user_id) = upper(wu.user_id)), wu.user_name) as writer_user_nm   -- 사원 이름 (없으면 로그인 이름)
               ,cad.cur_seq
               ,my.line_seq                                               as my_seq
               ,my.line_nm                                                as my_line_nm
               ,my.result_cd                                              as my_result_cd
               ,nvl(rs.code_nm, case when cad.status_cd = 'ING' and my.line_seq > cad.cur_seq then '예정' end) as my_result_nm
               ,case when cad.status_cd = 'ING' and cad.cur_seq = my.line_seq and my.result_cd = 'WAIT' then 'Y' else 'N' end as my_turn_yn
-              ,(select cu.user_name
+              ,(select nvl((select max(he.emp_nm) keep (dense_rank first order by decode(he.status_cd, 'WORK', 0, 1), he.emp_no) from hrm_emp he where upper(he.user_id) = upper(cu.user_id)), cu.user_name)
                   from com_appr_line cal
                   join com_user cu on cu.user_id = cal.approver_user_id
                  where cal.doc_id   = cad.doc_id
@@ -68,7 +70,8 @@
         <if test='SEARCH_TXT != null and SEARCH_TXT != ""'>
            and (   upper(cad.doc_title) like '%' || upper(trim(#{SEARCH_TXT})) || '%'
                 or upper(caf.form_nm)   like '%' || upper(trim(#{SEARCH_TXT})) || '%'
-                or upper(wu.user_name)  like '%' || upper(trim(#{SEARCH_TXT})) || '%')
+                or upper(wu.user_name)  like '%' || upper(trim(#{SEARCH_TXT})) || '%'
+                or exists (select 1 from hrm_emp he where upper(he.user_id) = upper(wu.user_id) and he.emp_nm like '%' || trim(#{SEARCH_TXT}) || '%'))
         </if>
          order by case when cad.status_cd = 'ING' and cad.cur_seq = my.line_seq then 0 else 1 end
                  ,cad.submit_date desc, cad.doc_id desc
@@ -120,17 +123,17 @@
                           and cad.cur_seq   = #{CUR_SEQ})
     </update>
 
-    <!-- 문서 : 반려 → REJ, 승인 → 다음 칸이 있으면 차례 +1 · 없으면 DONE (완료) -->
+    <!-- 문서 : 반려 → REJ, 승인 → 다음 칸이 있으면 차례 +1 · 없으면 DONE (완료), 전결 칸(SKIP)은 다음 칸으로 치지 않음 -->
     <update id="updateProcDoc" parameterType="map">
         update /* COM14030M.updateProcDoc */ com_appr_doc cad
            set cad.status_cd   = case when #{TO_RESULT} = 'REJ' then 'REJ'
-                                      when exists (select 1 from com_appr_line nx where nx.doc_id = cad.doc_id and nx.line_seq > #{CUR_SEQ}) then 'ING'
+                                      when exists (select 1 from com_appr_line nx where nx.doc_id = cad.doc_id and nx.line_seq > #{CUR_SEQ} and nvl(nx.result_cd, '-') != 'SKIP') then 'ING'
                                       else 'DONE' end
               ,cad.cur_seq     = case when #{TO_RESULT} = 'REJ' then null
-                                      when exists (select 1 from com_appr_line nx where nx.doc_id = cad.doc_id and nx.line_seq > #{CUR_SEQ}) then #{CUR_SEQ} + 1
+                                      when exists (select 1 from com_appr_line nx where nx.doc_id = cad.doc_id and nx.line_seq > #{CUR_SEQ} and nvl(nx.result_cd, '-') != 'SKIP') then #{CUR_SEQ} + 1
                                       else null end
               ,cad.done_date   = case when #{TO_RESULT} = 'REJ' then sysdate
-                                      when exists (select 1 from com_appr_line nx where nx.doc_id = cad.doc_id and nx.line_seq > #{CUR_SEQ}) then null
+                                      when exists (select 1 from com_appr_line nx where nx.doc_id = cad.doc_id and nx.line_seq > #{CUR_SEQ} and nvl(nx.result_cd, '-') != 'SKIP') then null
                                       else sysdate end
               ,cad.update_date = sysdate
               ,cad.update_by   = #{USER_ID}
