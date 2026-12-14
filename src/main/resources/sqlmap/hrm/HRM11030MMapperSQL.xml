@@ -1,0 +1,175 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+                     "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!-- ************************************************************
+     부서등록 (HRM11030M) : 부서(hrm_dept) 목록 등록 · 수정 · 삭제 (부서 정보만, 인원은 조직도등록)
+     2026.12.14  Built1  최초 생성 (조직도등록 HRM11040M 의 부서 편집을 옮김)
+     - 목록 순서 : connect by (상위부서코드), 같은 상위부서 안에서 정렬순서 · 부서코드 순
+       상위부서가 없거나 지워진 부서도 맨 위에 표시 (start with)
+     - 날짜 : 화면과 yyyymmdd 문자로 주고받음
+************************************************************* -->
+<mapper namespace="HRM11030M">
+
+    <!-- 법인 콤보 : 유효한 법인 (CODE · CODE_NM = 전칭) -->
+    <select id="selectCorpList" parameterType="map" resultType="map">
+        select /* HRM11030M.selectCorpList */
+               hc.corp_cd                                          as "CODE"
+              ,hc.corp_nm                                          as "CODE_NM"
+          from hrm_corp hc
+         where trunc(sysdate) between hc.start_date and nvl(hc.end_date, to_date('99991231', 'yyyymmdd'))
+         order by hc.corp_cd
+    </select>
+
+    <!-- ************************************************************
+         부서 목록 (법인) : 조직 순서 (상위부서 → 정렬순서 · 부서코드), 부서 경로
+         - DEPT_TXT : 부서코드 · 부서명, USE_YN : Y 사용 중 (종료일이 없거나 오늘 이후) / N 종료
+         - EMP_ALL_CNT : 소속 인원 (퇴직 포함, 화면에는 안 보이고 삭제 확인에만 사용)
+    ************************************************************* -->
+    <select id="selectDeptList" parameterType="map" resultType="map">
+        select /* HRM11030M.selectDeptList */
+               'N'                                                 as chk
+              ,t.corp_cd
+              ,t.dept_cd
+              ,t.dept_nm
+              ,t.upper_dept_cd
+              ,t.dept_path
+              ,t.sort_order
+              ,t.start_date
+              ,t.end_date
+              ,t.end_yn
+              ,t.remark
+              ,t.emp_all_cnt
+              ,t.update_date
+              ,t.update_by
+          from (select hd.corp_cd
+                      ,hd.dept_cd
+                      ,hd.dept_nm
+                      ,hd.upper_dept_cd
+                      ,substr(sys_connect_by_path(replace(hd.dept_nm, '>', ' '), ' > '), 4) as dept_path
+                      ,hd.sort_order
+                      ,to_char(hd.start_date, 'yyyymmdd')          as start_date
+                      ,to_char(hd.end_date, 'yyyymmdd')            as end_date
+                      ,case when hd.end_date &lt; trunc(sysdate) then 'Y' else 'N' end as end_yn
+                      ,hd.remark
+                      ,(select count(*) from hrm_emp he
+                         where he.corp_cd = hd.corp_cd and he.dept_cd = hd.dept_cd) as emp_all_cnt
+                      ,to_char(hd.update_date, 'yyyy-mm-dd hh24:mi') as update_date
+                      ,hd.update_by
+                      ,rownum                                      as ord
+                  from hrm_dept hd
+                 where hd.corp_cd = #{CORP_CD}
+                 start with hd.corp_cd = #{CORP_CD}
+                        and (hd.upper_dept_cd is null
+                             or not exists (select 1 from hrm_dept up where up.corp_cd = hd.corp_cd and up.dept_cd = hd.upper_dept_cd))
+                 connect by nocycle prior hd.dept_cd = hd.upper_dept_cd
+                        and prior hd.corp_cd = hd.corp_cd
+                 order siblings by hd.sort_order nulls last, hd.dept_cd) t
+         where 1=1
+        <if test='DEPT_TXT != null and DEPT_TXT != ""'>
+           and (upper(t.dept_cd) like '%' || upper(#{DEPT_TXT}) || '%' or t.dept_nm like '%' || #{DEPT_TXT} || '%')
+        </if>
+        <if test='USE_YN == "Y"'>
+           and t.end_yn = 'N'
+        </if>
+        <if test='USE_YN == "N"'>
+           and t.end_yn = 'Y'
+        </if>
+         order by t.ord
+    </select>
+
+    <!-- 상위부서 콤보 · 저장 전 확인 · 새 부서 정렬순서 (화면) : 법인의 모든 부서 (조직 순서, LVL 0 부터) -->
+    <select id="selectUpperList" parameterType="map" resultType="map">
+        select /* HRM11030M.selectUpperList */
+               hd.dept_cd                                          as "CODE"
+              ,hd.dept_nm                                          as "DEPT_NM"
+              ,hd.upper_dept_cd                                    as "UPPER_DEPT_CD"
+              ,hd.sort_order                                       as "SORT_ORDER"
+              ,level - 1                                           as "LVL"
+          from hrm_dept hd
+         where hd.corp_cd = #{CORP_CD}
+         start with hd.corp_cd = #{CORP_CD}
+                and (hd.upper_dept_cd is null
+                     or not exists (select 1 from hrm_dept up where up.corp_cd = hd.corp_cd and up.dept_cd = hd.upper_dept_cd))
+         connect by nocycle prior hd.dept_cd = hd.upper_dept_cd
+                and prior hd.corp_cd = hd.corp_cd
+         order siblings by hd.sort_order nulls last, hd.dept_cd
+    </select>
+
+
+    <!-- ************************************************************
+         저장 전 확인 (서버)
+    ************************************************************* -->
+    <!-- 법인의 부서 (상위부서 · 순환 · 삭제 확인) -->
+    <select id="selectDeptKeyList" parameterType="map" resultType="map">
+        select /* HRM11030M.selectDeptKeyList */
+               hd.dept_cd
+              ,hd.upper_dept_cd
+          from hrm_dept hd
+         where hd.corp_cd = #{CORP_CD}
+    </select>
+
+    <!-- 법인의 사원 소속 (부서 삭제 확인) -->
+    <select id="selectEmpKeyList" parameterType="map" resultType="map">
+        select /* HRM11030M.selectEmpKeyList */
+               he.emp_no
+              ,he.dept_cd
+          from hrm_emp he
+         where he.corp_cd = #{CORP_CD}
+    </select>
+
+
+    <!-- =========================================================
+         부서 등록 · 수정 · 삭제
+    ========================================================= -->
+    <insert id="insertDept" parameterType="map">
+        insert /* HRM11030M.insertDept */ into hrm_dept (
+             corp_cd
+            ,dept_cd
+            ,dept_nm
+            ,upper_dept_cd
+            ,sort_order
+            ,start_date
+            ,end_date
+            ,remark
+            ,create_date
+            ,create_by
+            ,update_date
+            ,update_by
+        ) values (
+             #{CORP_CD}
+            ,trim(#{DEPT_CD})
+            ,#{DEPT_NM}
+            ,#{UPPER_DEPT_CD, jdbcType=VARCHAR}
+            ,#{SORT_ORDER, jdbcType=NUMERIC}
+            ,nvl(to_date(#{START_DATE, jdbcType=VARCHAR}, 'yyyymmdd'), trunc(sysdate))
+            ,to_date(#{END_DATE, jdbcType=VARCHAR}, 'yyyymmdd')
+            ,#{REMARK, jdbcType=VARCHAR}
+            ,sysdate
+            ,#{USER_ID}
+            ,sysdate
+            ,#{USER_ID}
+        )
+    </insert>
+
+    <update id="updateDept" parameterType="map">
+        update /* HRM11030M.updateDept */ hrm_dept
+           set dept_nm       = #{DEPT_NM}
+              ,upper_dept_cd = #{UPPER_DEPT_CD, jdbcType=VARCHAR}
+              ,sort_order    = #{SORT_ORDER, jdbcType=NUMERIC}
+              ,start_date    = nvl(to_date(#{START_DATE, jdbcType=VARCHAR}, 'yyyymmdd'), start_date)
+              ,end_date      = to_date(#{END_DATE, jdbcType=VARCHAR}, 'yyyymmdd')
+              ,remark        = #{REMARK, jdbcType=VARCHAR}
+              ,update_date   = sysdate
+              ,update_by     = #{USER_ID}
+         where corp_cd = #{CORP_CD}
+           and dept_cd = #{DEPT_CD}
+    </update>
+
+    <delete id="deleteDept" parameterType="map">
+        delete /* HRM11030M.deleteDept */ from hrm_dept
+         where corp_cd = #{CORP_CD}
+           and dept_cd = #{DEPT_CD}
+    </delete>
+
+</mapper>

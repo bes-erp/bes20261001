@@ -12,7 +12,7 @@
             <Layout>
               <Static id="sta_title" taborder="0" text="조직도등록" left="29" top="2" width="229" height="24" cssclass="font_WF_title" fittocontents="width"/>
               <Button id="btn_pageTitle" taborder="1" left="0" top="2" width="24" height="24" onclick="nfn_searchOpen_onclick" cssclass="btn_WF_pageTitle"/>
-              <Button id="btn_save" taborder="2" text="저장" top="2" height="24" right="4" width="68" onclick="fn_save" tooltiptext="부서 · 소속 인원 변경 내용 저장" cssclass="btn_WF_save"/>
+              <Button id="btn_save" taborder="2" text="저장" top="2" height="24" right="4" width="68" onclick="fn_save" tooltiptext="소속 인원 변경 내용 저장 (부서는 부서등록 화면)" cssclass="btn_WF_save"/>
             </Layout>
           </Layouts>
         </Div>
@@ -36,12 +36,10 @@
               <Button id="btn_gridTitle" taborder="0" left="0" top="4" width="24" height="24" cssclass="btn_WF_gridTitle"/>
               <Static id="sta_gridTitle" taborder="1" text="조직도" left="btn_gridTitle:5" top="4" width="50" height="24" cssclass="font_WF_listTitle" fittocontents="width" verticalAlign="middle"/>
               <Static id="sta_titleCnt" taborder="2" text="| 0개 부서" left="sta_gridTitle:4" top="4" width="60" height="24" cssclass="font_WF_titleCnt" fittocontents="width" verticalAlign="middle"/>
-              <Button id="btn_delDept" taborder="4" text="부서삭제" top="4" width="80" height="24" right="0" tooltiptext="선택한 부서 삭제 (하위 부서 · 소속 인원이 없을 때, 저장해야 반영)" onclick="fn_delDept" cssclass="btn_WF_delRow"/>
-              <Button id="btn_addDept" taborder="3" text="하위부서" top="4" width="80" height="24" right="btn_delDept:2" tooltiptext="선택한 부서 아래에 새 부서 추가 (부서가 없으면 맨 위)" onclick="fn_addDept" cssclass="btn_WF_addRow"/>
             </Layout>
           </Layouts>
         </Div>
-        <Grid id="grd_dept" taborder="7" left="10" top="div_titleTree:0" width="300" bottom="10" binddataset="ds_dept" selecttype="row" autoenter="none" autofittype="col" treeinitstatus="expand,all" treeusecheckbox="false" treeuseline="true" treeusebutton="use" cssclass="font_WF_grid" nodatatext="부서가 없습니다. [하위부서] 로 추가하세요.">
+        <Grid id="grd_dept" taborder="7" left="10" top="div_titleTree:0" width="300" bottom="10" binddataset="ds_dept" selecttype="row" autoenter="none" autofittype="col" treeinitstatus="expand,all" treeusecheckbox="false" treeuseline="true" treeusebutton="use" cssclass="font_WF_grid" nodatatext="부서가 없습니다. 부서등록 화면에서 추가하세요.">
           <Formats>
             <Format id="default">
               <Columns>
@@ -66,6 +64,7 @@
               <Button id="btn_gridTitle" taborder="0" left="0" top="4" width="24" height="24" cssclass="btn_WF_gridTitle"/>
               <Static id="sta_gridTitle" taborder="1" text="부서 정보" left="btn_gridTitle:5" top="4" width="68" height="24" cssclass="font_WF_listTitle" fittocontents="width" verticalAlign="middle"/>
               <Static id="sta_selDept" taborder="2" text="" left="sta_gridTitle:8" top="4" width="300" height="24" cssclass="font_WF_titleCnt" fittocontents="width" verticalAlign="middle"/>
+              <Static id="sta_deptHint" taborder="3" text="조회만 (부서 추가 · 수정 · 삭제는 부서등록)" top="4" width="280" height="24" right="0" textAlign="right" cssclass="font_WF_titleCnt" verticalAlign="middle"/>
             </Layout>
           </Layouts>
         </Div>
@@ -73,20 +72,20 @@
           <Layouts>
             <Layout>
               <Static id="sta_dept_cd" taborder="0" text="*부서코드" left="10" top="8" width="80" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF"/>
-              <Edit id="edt_dept_cd" taborder="1" left="95" top="8" width="150" height="24" maxlength="20" inputmode="upper" inputfilter="space" cssclass="font_WF" displaynulltext="예) D2140"/>
+              <Edit id="edt_dept_cd" readonly="true" taborder="1" left="95" top="8" width="150" height="24" maxlength="20" inputmode="upper" inputfilter="space" cssclass="font_WF"/>
               <Static id="sta_dept_nm" taborder="2" text="*부서명" left="260" top="8" width="80" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF"/>
-              <Edit id="edt_dept_nm" taborder="3" left="345" top="8" right="12" height="24" maxlength="100" cssclass="font_WF"/>
+              <Edit id="edt_dept_nm" readonly="true" taborder="3" left="345" top="8" right="12" height="24" maxlength="100" cssclass="font_WF"/>
               <Static id="sta_upper_dept_cd" taborder="4" text="상위부서" left="10" top="36" width="80" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF"/>
-              <Combo id="cbo_upper_dept_cd" taborder="5" left="95" top="36" width="150" height="24" innerdataset="ds_cbo_upper" codecolumn="CODE" datacolumn="CODE_NM" cssclass="font_WF" text="" tooltiptext="상위 부서를 바꾸면 저장 후 조직도에서 그 부서 아래로 옮겨짐"/>
+              <Combo id="cbo_upper_dept_cd" readonly="true" taborder="5" left="95" top="36" width="150" height="24" innerdataset="ds_cbo_upper" codecolumn="CODE" datacolumn="CODE_NM" cssclass="font_WF" text=""/>
               <Static id="sta_sort_order" taborder="6" text="정렬순서" left="260" top="36" width="80" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF"/>
-              <Edit id="edt_sort_order" taborder="7" left="345" top="36" width="80" height="24" maxlength="6" inputtype="digit" textAlign="right" cssclass="font_WF" tooltiptext="같은 상위 부서 안에서 작은 순서가 위"/>
+              <Edit id="edt_sort_order" readonly="true" taborder="7" left="345" top="36" width="80" height="24" maxlength="6" inputtype="digit" textAlign="right" cssclass="font_WF" tooltiptext="같은 상위 부서 안에서 작은 순서가 위 (부서등록에서 변경)"/>
               <Static id="sta_move_hint" taborder="8" text="" left="435" top="36" right="12" height="24" verticalAlign="middle" cssclass="font_WF_titleCnt"/>
               <Static id="sta_start_date" taborder="9" text="유효시작일" left="10" top="64" width="80" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF"/>
-              <Calendar id="cal_start_date" taborder="10" left="95" top="64" width="150" height="24" dateformat="yyyy-MM-dd" editformat="yyyy-MM-dd" cssclass="font_WF"/>
+              <Calendar id="cal_start_date" readonly="true" taborder="10" left="95" top="64" width="150" height="24" dateformat="yyyy-MM-dd" editformat="yyyy-MM-dd" cssclass="font_WF"/>
               <Static id="sta_end_date" taborder="11" text="유효종료일" left="260" top="64" width="80" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF"/>
-              <Calendar id="cal_end_date" taborder="12" left="345" top="64" width="150" height="24" dateformat="yyyy-MM-dd" editformat="yyyy-MM-dd" cssclass="font_WF"/>
+              <Calendar id="cal_end_date" readonly="true" taborder="12" left="345" top="64" width="150" height="24" dateformat="yyyy-MM-dd" editformat="yyyy-MM-dd" cssclass="font_WF"/>
               <Static id="sta_remark" taborder="13" text="비고" left="10" top="92" width="80" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF"/>
-              <Edit id="edt_remark" taborder="14" left="95" top="92" right="12" height="24" maxlength="1000" lengthunit="utf8" cssclass="font_WF"/>
+              <Edit id="edt_remark" readonly="true" taborder="14" left="95" top="92" right="12" height="24" maxlength="1000" lengthunit="utf8" cssclass="font_WF"/>
             </Layout>
           </Layouts>
         </Div>
@@ -170,17 +169,20 @@
  * 작성일          : 2026-12-14
  *
  * 화면            : 조직도등록
- * 설명            : 법인의 부서(bhrm.hrm_dept) 트리와 부서별 소속 인원(bhrm.hrm_emp) 등록 · 수정 · 삭제
- *                   - 왼쪽 조직도 (트리, 부서명 옆 인원 수) → 오른쪽 부서 정보 + 소속 인원
- *                   - [하위부서] : 선택한 부서 아래에 새 부서 (부서가 없으면 맨 위), [부서삭제] : 하위 부서 · 소속 인원이 없을 때
- *                   - 상위부서 변경 · 정렬순서 · 인원 부서 이동은 [저장] 후 조직도에 반영 (다시 조회)
+ * 설명            : 법인의 부서(bhrm.hrm_dept) 트리 조회와 부서별 소속 인원(bhrm.hrm_emp) 등록 · 수정 · 삭제
+ *                   - 왼쪽 조직도 (트리, 부서명 옆 인원 수) → 오른쪽 부서 정보(조회만) + 소속 인원
+ *                   - 부서 추가 · 수정 · 삭제는 부서등록(HRM11030M) 에서만
+ *                   - 인원 부서 이동은 [저장] 후 조직도에 반영 (다시 조회)
  *                   - 소속 인원 : 부서 칸을 바꾸면 그 부서로 이동, 퇴직자는 [퇴직자 포함] 체크 시 표시
- *                   - 부서 · 인원 변경을 [저장] 한 번에 저장 (서버에서 상위부서 순환 · 삭제 조건 · 사번 중복 다시 확인)
+ *                   - 인원 변경을 [저장] (서버에서 사번 중복 · 부서 · 로그인 계정 다시 확인)
  *---------------------------------------------------------------------------------------
  * 변경일            변경자            변경내역
  *---------------------------------------------------------------------------------------
  * 2026-12-14        Built1            최초작성
  * 2026-12-14        Built1            사용자ID(로그인 계정) : 돋보기 → 사용자 선택 팝업(COM90020P, 다른 사원에 연결된 계정 제외 · [연결 해제]), 한 계정은 한 사원에만
+ * 2026-12-14        Built1            사용자 선택 팝업 : 다른 사원에 연결된 계정을 숨기지 않고 회색으로 표시, 선택 불가 (고르면 연결된 사원명 (사번) 안내)
+ * 2026-12-14        Built1            인원 수정 권한 : 프로파일 ORG_EDIT_USER_LIST 사용자만 소속 인원 저장 · 행추가 · 행삭제 · 계정 연결 (그 외 조회만, NM-ALT-10780)
+ * 2026-12-14        Built1            부서 편집([하위부서] · [부서삭제] · 부서 정보 수정)을 부서등록(HRM11030M) 으로 옮김 → 부서 정보는 조회만
  ***************************************************************************************/
 
 
@@ -198,6 +200,13 @@ this.fv_keepDept = "";
 // 데이터를 한꺼번에 바꾸는 중 (이벤트 처리 건너뜀)
 this.fv_painting = false;
 
+// 인원 수정 권한 (프로파일 ORG_EDIT_USER_LIST 사용자, fn_setAuth 에서 설정)
+this.fv_canEdit = false;
+
+// 권한 없을 때 풍선 도움말 표시 시간 (ms) · 타이머 ID
+this.fv_tipTime  = 3000;
+this.fv_tipTimer = 99101;
+
 
 /***************************************************************************************
  * 2. 폼 오픈
@@ -214,6 +223,7 @@ this.fn_init = function(obj:Form, e:nexacro.LoadEventInfo)
     this.gfn_getCode(this, "ds_cbo_duty"  , "HRM_DUTY_CD"      , "Y", "N");   // 직책
     this.gfn_getCode(this, "ds_cbo_status", "HRM_EMP_STATUS_CD", "Y", "N");   // 재직상태
 
+    this.fn_setAuth();   // 인원 수정 권한 : 없으면 소속 인원 읽기 전용 · 버튼 비활성
     this.fn_setEdit();
     this.gfn_essential(this);
 
@@ -252,11 +262,13 @@ this.fn_searchClear = function(obj, e)
 
 
 /**
- * @description  저장 : 부서 · 인원 확인 후 한 번에 저장
+ * @description  저장 : 소속 인원 확인 후 저장
  * @event        div_com.btn_save : onclick
  */
 this.fn_save = function(obj, e)
 {
+    if (!this.fv_canEdit) return;   // 인원 수정 권한 없음 (버튼 비활성)
+
     if (!this.fn_isChanged())
     {
         this.gfn_msgBox("NM-ALT-10020");   // 변경된 데이터가 존재하지 않습니다.
@@ -273,111 +285,13 @@ this.fn_save = function(obj, e)
     // 걸러 보던 인원도 모두 보냄 (필터 해제 → 실패하면 다시 걸러 봄)
     this.ds_emp.filter("");
 
-    this.gfn_transaction("saveOrg", this.fv_svcUrl + "saveOrg.do", "inSearch=ds_search inDept=ds_dept:U inEmp=ds_emp:U", "", "", "fn_callBack");
+    this.gfn_transaction("saveOrg", this.fv_svcUrl + "saveOrg.do", "inSearch=ds_search inEmp=ds_emp:U", "", "", "fn_callBack");
 };
 
 
 /***************************************************************************************
  * 4. 화면 버튼
  ***************************************************************************************/
-/**
- * @description  하위부서 : 선택한 부서 아래 (그 부서의 하위 부서들 끝)에 새 부서, 부서가 없으면 맨 위 부서
- *               - 정렬순서 = 같은 상위 부서의 가장 큰 값 + 10, 유효시작일 오늘
- * @event        div_titleTree.btn_addDept : onclick
- */
-this.fn_addDept = function(obj, e)
-{
-    if (this.gfn_isNull(this.fv_corp)) return;
-
-    var objDs = this.ds_dept;
-    var nSel  = objDs.rowposition;
-    var sUp   = "", sUpNm = "", nLvl = 0, nIns = objDs.rowcount;
-
-    if (nSel >= 0)
-    {
-        sUp = String(objDs.getColumn(nSel, "DEPT_CD") || "");
-        if (this.gfn_isNull(sUp))
-        {
-            this.gfn_msgBox("NM-ALT-10010", ["부서코드"]);   // {1} 항목은 필수입니다. (새 부서 코드부터 입력)
-            this.div_dept.form.edt_dept_cd.setFocus();
-            return;
-        }
-        sUpNm = objDs.getColumn(nSel, "DEPT_NM");
-        nLvl  = nexacro.toNumber(objDs.getColumn(nSel, "LVL"), 0) + 1;
-
-        nIns = nSel + 1;
-        while (nIns < objDs.rowcount && nexacro.toNumber(objDs.getColumn(nIns, "LVL"), 0) >= nLvl) nIns++;
-    }
-
-    var nMax = 0;
-    for (var i = 0; i < objDs.rowcount; i++)
-    {
-        if (String(objDs.getColumn(i, "UPPER_DEPT_CD") || "") != sUp) continue;
-        nMax = Math.max(nMax, nexacro.toNumber(objDs.getColumn(i, "SORT_ORDER"), 0));
-    }
-
-    this.fv_painting = true;
-    var nRow = objDs.insertRow(nIns);
-    objDs.setColumn(nRow, "CORP_CD"      , this.fv_corp);
-    objDs.setColumn(nRow, "UPPER_DEPT_CD", sUp);
-    objDs.setColumn(nRow, "UPPER_DEPT_NM", sUpNm);
-    objDs.setColumn(nRow, "LVL"          , nLvl);
-    objDs.setColumn(nRow, "SORT_ORDER"   , nMax + 10);
-    objDs.setColumn(nRow, "START_DATE"   , this.fn_today());
-    objDs.setColumn(nRow, "EMP_CNT"      , 0);
-    objDs.setColumn(nRow, "END_YN"       , "N");
-    this.fv_painting = false;
-
-    objDs.set_rowposition(nRow);
-    this.fn_setDeptCount();
-    this.div_dept.form.edt_dept_cd.setFocus();
-};
-
-
-/**
- * @description  부서삭제 : 하위 부서 · 소속 인원(퇴직 포함)이 없을 때만 (NM-ALT-10760)
- *               - 저장 전 새 부서는 바로 제거, 저장된 부서는 확인 후 삭제 표시 → [저장] 해야 반영
- * @event        div_titleTree.btn_delDept : onclick
- */
-this.fn_delDept = function(obj, e)
-{
-    var objDs = this.ds_dept;
-    var nRow  = objDs.rowposition;
-    if (nRow < 0) return;
-
-    var sCd   = String(objDs.getColumn(nRow, "DEPT_CD") || "");
-    var sName = (objDs.getColumn(nRow, "DEPT_NM") || "") + (sCd ? " (" + sCd + ")" : "");
-
-    var bChild = (nRow + 1 < objDs.rowcount) && nexacro.toNumber(objDs.getColumn(nRow + 1, "LVL"), 0) > nexacro.toNumber(objDs.getColumn(nRow, "LVL"), 0);
-    var bEmp   = false;
-    if (!this.gfn_isNull(sCd))
-    {
-        for (var i = 0; i < this.ds_emp.getRowCountNF(); i++)
-        {
-            if (this.ds_emp.getColumnNF(i, "DEPT_CD") == sCd) { bEmp = true; break; }
-        }
-    }
-    if (bChild || bEmp)
-    {
-        this.gfn_msgBox("NM-ALT-10760", [sName]);   // 하위 부서나 소속 인원이 있는 부서는 삭제할 수 없습니다. ({1})
-        return;
-    }
-
-    if (objDs.getRowType(nRow) == Dataset.ROWTYPE_INSERT)
-    {
-        objDs.deleteRow(nRow);
-        this.fn_afterDeptChange();
-        return;
-    }
-
-    this.gfn_msgConfirm("NM-CNF-10000", "선택된 데이터를 삭제하시겠습니까?", function()
-    {
-        this.ds_dept.deleteRow(nRow);
-        this.fn_afterDeptChange();
-    });
-};
-
-
 /**
  * @description  행추가 (소속 인원) : 선택한 부서로 새 사원 (재직 · 팀원 · 사원 · 입사일 오늘)
  * @event        div_titleEmp.btn_addEmp : onclick
@@ -518,12 +432,10 @@ this.fn_searchOrg = function()
 
 
 /**
- * @description  변경 여부 (부서 · 인원)
+ * @description  변경 여부 (인원, 부서는 조회만)
  */
 this.fn_isChanged = function()
 {
-    if (this.gfn_dataSetChange(this.ds_dept)) return true;
-
     // 인원은 걸러 보는 중이라 숨은 행까지 (NF)
     if (this.ds_emp.getDeletedRowCount() > 0) return true;
     for (var i = 0; i < this.ds_emp.getRowCountNF(); i++)
@@ -610,20 +522,7 @@ this.fn_setEmpCount = function()
 
 
 /**
- * @description  부서 추가 · 삭제 · 코드 · 이름 변경 후 : 콤보 · 건수 · 선택 부서 다시
- */
-this.fn_afterDeptChange = function()
-{
-    this.fn_buildDeptCombo();
-    this.fn_setDeptCount();
-    this.fn_filterEmp();
-    this.fn_setEdit();
-};
-
-
-/**
- * @description  입력 영역 사용 여부 · 선택 부서 표시
- *               - 부서코드는 새 부서만 입력, 상위부서를 바꾸면 "저장하면 조직도에 반영" 안내
+ * @description  선택 부서 표시 · 인원 버튼 사용 여부 (부서 정보는 조회만)
  */
 this.fn_setEdit = function()
 {
@@ -633,11 +532,8 @@ this.fn_setEdit = function()
     var objF = this.div_dept.form;
 
     this.div_dept.set_enable(bRow);
-    objF.edt_dept_cd.set_readonly(!bNew);
-    this.div_titleTree.form.btn_delDept.set_enable(bRow);
-    this.div_titleTree.form.btn_addDept.set_enable(!this.gfn_isNull(this.fv_corp));
-    this.div_titleEmp.form.btn_addEmp.set_enable(bRow && !this.gfn_isNull(this.ds_dept.getColumn(nRow, "DEPT_CD")));
-    this.div_titleEmp.form.btn_delEmp.set_enable(bRow);
+    this.div_titleEmp.form.btn_addEmp.set_enable(this.fv_canEdit && bRow && !this.gfn_isNull(this.ds_dept.getColumn(nRow, "DEPT_CD")));
+    this.div_titleEmp.form.btn_delEmp.set_enable(this.fv_canEdit && bRow);
 
     var sSel = "", sHint = "";
     if (bRow)
@@ -645,10 +541,6 @@ this.fn_setEdit = function()
         var sUpNm = this.ds_dept.getColumn(nRow, "UPPER_DEPT_NM") || "";
         sSel = bNew ? "| 신규" + (sUpNm ? " (" + sUpNm + " 아래)" : "")
                     : "| " + (this.ds_dept.getColumn(nRow, "DEPT_CD") || "") + " " + (this.ds_dept.getColumn(nRow, "DEPT_NM") || "") + (sUpNm ? "  ·  상위 " + sUpNm : "");
-
-        var sOrgUp = this.ds_dept.getOrgColumn(nRow, "UPPER_DEPT_CD");
-        var sNowUp = this.ds_dept.getColumn(nRow, "UPPER_DEPT_CD");
-        if (!bNew && String(sOrgUp || "") != String(sNowUp || "")) sHint = "저장하면 조직도에서 새 상위 부서 아래로 옮겨집니다.";
     }
     this.div_titleDept.form.sta_selDept.set_text(sSel);
     objF.sta_move_hint.set_text(sHint);
@@ -657,9 +549,8 @@ this.fn_setEdit = function()
 
 /**
  * @description  저장 전 확인
- *               - 부서 : 부서코드(영문 · 숫자 · _ · -) · 부서명 필수, 부서코드 중복, 상위부서가 자기 자신 · 자기 하위 부서이면 안 됨
  *               - 인원 : 사번 · 성명 · 부서 필수, 사번 중복, 사용자ID(로그인 계정) 중복
- *               - 문제가 있는 부서 · 사원을 선택하고 안내
+ *               - 문제가 있는 사원을 선택하고 안내
  * @return       {Boolean}
  */
 this.fn_validate = function()
@@ -667,32 +558,8 @@ this.fn_validate = function()
     var objDs = this.ds_dept;
     var objSeen = {};
 
-    for (var i = 0; i < objDs.rowcount; i++)
-    {
-        var sCd = String(objDs.getColumn(i, "DEPT_CD") || "").trim();
-        var sNm = String(objDs.getColumn(i, "DEPT_NM") || "").trim();
-
-        if (sCd == "")                    return this.fn_failDept(i, "edt_dept_cd", "NM-ALT-10010", ["부서코드"]);
-        if (!/^[A-Za-z0-9_\-]+$/.test(sCd)) return this.fn_failDept(i, "edt_dept_cd", "NM-ALT-10280", ["부서코드", "[예시] D2140 (영문 · 숫자)"]);
-        if (sNm == "")                    return this.fn_failDept(i, "edt_dept_nm", "NM-ALT-10010", ["부서명"]);
-        if (objSeen[sCd])                 return this.fn_failDept(i, "edt_dept_cd", "NM-ALT-10120", ["부서코드", sCd]);
-        objSeen[sCd] = true;
-    }
-
-    // 상위부서 순환 (자기 자신 · 자기 하위)
-    var objUp = {};
-    for (var j = 0; j < objDs.rowcount; j++) objUp[objDs.getColumn(j, "DEPT_CD")] = String(objDs.getColumn(j, "UPPER_DEPT_CD") || "");
-    for (var k = 0; k < objDs.rowcount; k++)
-    {
-        var sStart = objDs.getColumn(k, "DEPT_CD");
-        var sCur   = objUp[sStart];
-        var nGuard = 0;
-        while (sCur && nGuard++ < 100)
-        {
-            if (sCur == sStart) return this.fn_failDept(k, "cbo_upper_dept_cd", "NM-ALT-10280", ["상위부서", "자기 부서나 자기 하위 부서는 고를 수 없습니다."]);
-            sCur = objUp[sCur];
-        }
-    }
+    // 부서 (조회만) : 인원 부서 확인용
+    for (var i = 0; i < objDs.rowcount; i++) objSeen[String(objDs.getColumn(i, "DEPT_CD") || "")] = true;
 
     // 인원 (걸러 보지 않은 전체)
     var objEmp = this.ds_emp;
@@ -718,15 +585,6 @@ this.fn_validate = function()
         if (sLink != "") objLink[sLink] = objEmp.getColumnNF(r, "EMP_NM") || sNo;
     }
     return true;
-};
-
-/** 부서 확인 실패 : 그 부서 선택 → 안내 → 입력칸 */
-this.fn_failDept = function(nRow, sComp, sMsg, arrArg)
-{
-    this.ds_dept.set_rowposition(nRow);
-    this.gfn_msgBox(sMsg, arrArg);
-    if (this.div_dept.form[sComp]) this.div_dept.form[sComp].setFocus();
-    return false;
 };
 
 /** 인원 확인 실패 : 그 사원의 부서 선택 → 그 사원 선택 → 안내 (NF 행 번호) */
@@ -773,6 +631,142 @@ this.fn_today = function()
 };
 
 
+/**
+ * @description  인원 수정 권한 설정
+ *               - 권한 : 프로파일 ORG_EDIT_USER_LIST 에 로그인 사용자 포함 (쉼표 구분, * : 전체, 다음 로그인부터 적용)
+ *               - 권한 없음 : 소속 인원 읽기 전용 (사용자ID 돋보기 숨김), 저장 · 행추가 · 행삭제 비활성 (조회 · 초기화 · 퇴직자 포함은 사용)
+ *               - 비활성 버튼은 클릭 이벤트가 없으므로 같은 자리에 투명 Static 을 올려 클릭 시 풍선 도움말 (NM-ALT-10780)
+ * @see          gfn_isProfileUser, fn_noAuth_onclick (프로파일등록 SYS11010M 과 같은 방식)
+ */
+this.fn_setAuth = function()
+{
+    this.fv_canEdit = this.gfn_isProfileUser("ORG_EDIT_USER_LIST");
+    if (this.fv_canEdit) return;
+
+    this.grd_emp.set_readonly(true);
+    for (var c = 0; c < this.grd_emp.getCellCount("body"); c++)
+    {
+        if (this.grd_emp.getCellProperty("body", c, "expandshow") == "show") this.grd_emp.setCellProperty("body", c, "expandshow", "hide");
+    }
+    this.div_titleEmp.form.sta_empHint.set_text("조회만 (인원 수정 권한 없음)");
+
+    var arrBtn = [this.div_com.form.btn_save,
+                  this.div_titleEmp.form.btn_addEmp,
+                  this.div_titleEmp.form.btn_delEmp];
+
+    for (var i = 0; i < arrBtn.length; i++)
+    {
+        var objBtn  = arrBtn[i];
+        var objForm = objBtn.parent;
+        var sId     = "sta_noAuth_" + objBtn.name;
+
+        objBtn.set_enable(false);
+
+        // 버튼과 같은 위치 · 크기 (버튼이 오른쪽 기준 배치라 오른쪽 여백으로 지정 → 화면 폭이 바뀌어도 따라감)
+        var nW     = objBtn.getOffsetWidth();
+        var nH     = objBtn.getOffsetHeight();
+        var nRight = objForm.getOffsetWidth() - objBtn.getOffsetLeft() - nW;
+        var objCover = new nexacro.Static(sId, null, objBtn.getOffsetTop(), nW, nH, nRight, null, null, null, null, null, objForm);
+        objForm.addChild(sId, objCover);
+        objCover.set_text("");
+        objCover.set_cursor("not-allowed");
+        objCover.targetBtn = objBtn;
+        objCover.addEventHandler("onclick", this.fn_noAuth_onclick, this);
+        objCover.show();
+        objCover.bringToFront();
+    }
+};
+
+
+/**
+ * @description  권한 없는 버튼 클릭 : 버튼 아래 풍선 도움말 (조직도 인원을 수정할 권한이 없습니다. NM-ALT-10780)
+ * @event        sta_noAuth_[버튼ID] : onclick (fn_setAuth 에서 연결)
+ */
+this.fn_noAuth_onclick = function(obj, e)
+{
+    this.fn_showTip(obj.targetBtn, this._gfn_selMessage("NM-ALT-10780"));   // 조직도 인원을 수정할 권한이 없습니다.
+};
+
+
+/**
+ * @description  컴포넌트 아래 풍선 도움말 표시 후 자동 숨김 (공통 그리드 풍선 도움말과 같은 모양 : sta_WF_cellTip)
+ *               - 화면(this) 기준 위치로 표시 (Div 안 버튼도 Div 밖으로 잘리지 않음)
+ *               - 화면 오른쪽 밖으로 나가지 않도록 보정
+ * @param        {objComp : nexacro.Component} 기준 컴포넌트
+ * @param        {sText   : String} 표시 문구
+ */
+this.fn_showTip = function(objComp, sText)
+{
+    var objTip  = this._sta_authTip;
+    var objTail = this._sta_authTipTail;
+
+    // 풍선 · 꼬리 Static 생성 (한 번)
+    if (!objTip)
+    {
+        objTip = new nexacro.Static("_sta_authTip", 0, 0, 100, 28, null, null, null, null, null, null, this);
+        this.addChild("_sta_authTip", objTip);
+        objTip.set_cssclass("sta_WF_cellTip");
+        objTip.set_textAlign("center");
+        objTip.set_verticalAlign("middle");
+        objTip.set_wordWrap("none");
+        objTip.set_visible(false);
+        objTip.show();
+        this._sta_authTip = objTip;
+
+        objTail = new nexacro.Static("_sta_authTipTail", 0, 0, 12, 6, null, null, null, null, null, null, this);
+        this.addChild("_sta_authTipTail", objTail);
+        objTail.set_cssclass("sta_WF_cellTipTailUp");
+        objTail.set_visible(false);
+        objTail.show();
+        this._sta_authTipTail = objTail;
+
+        this.addEventHandler("ontimer", this.fn_tip_ontimer, this);
+    }
+
+    // 기준 컴포넌트의 화면 기준 위치 (Div 를 거슬러 올라가며 합산)
+    var nX = 0, nY = 0, objCur = objComp;
+    while (objCur && objCur != this)
+    {
+        nX += objCur.getOffsetLeft();
+        nY += objCur.getOffsetTop();
+        objCur = objCur.parent;
+    }
+
+    var nTextW = this.gfn_getTextWidth(sText, "12px Malgun Gothic");
+    if (nTextW <= 0) nTextW = sText.length * 12;
+
+    var nTipW = nTextW + 28, nTipH = 28, nGap = 6;
+    var nLeft = Math.min(nX, this.getOffsetWidth() - 12 - nTipW);
+    var nTop  = nY + objComp.getOffsetHeight() + nGap;
+
+    objTip.set_text(sText);
+    objTip.move(Math.max(4, nLeft), nTop, nTipW, nTipH);
+    objTip.set_visible(true);
+    objTip.bringToFront();
+
+    objTail.move(nX + Math.floor(objComp.getOffsetWidth() / 2) - 6, nTop - nGap, 12, nGap);
+    objTail.set_visible(true);
+    objTail.bringToFront();
+
+    this.killTimer(this.fv_tipTimer);
+    this.setTimer(this.fv_tipTimer, this.fv_tipTime);
+};
+
+
+/**
+ * @description  풍선 도움말 자동 숨김
+ * @event        Form : ontimer (fn_showTip 에서 연결)
+ */
+this.fn_tip_ontimer = function(obj, e)
+{
+    if (e.timerid != this.fv_tipTimer) return;
+
+    this.killTimer(this.fv_tipTimer);
+    if (this._sta_authTip)     this._sta_authTip.set_visible(false);
+    if (this._sta_authTipTail) this._sta_authTipTail.set_visible(false);
+};
+
+
 /***************************************************************************************
  * 8. 이벤트
  ***************************************************************************************/
@@ -785,44 +779,6 @@ this.fn_ds_dept_onrowposchanged = function(obj, e)
     if (this.fv_painting) return;
     this.fn_filterEmp();
     this.fn_setEdit();
-};
-
-
-/**
- * @description  부서 값 변경
- *               - 부서코드 (새 부서) : 그 부서를 상위로 둔 새 부서 · 소속 인원 코드도 같이 바꿈 → 콤보 다시
- *               - 부서명 : 콤보 다시, 상위부서 : 상위부서명 · 안내
- * @event        ds_dept : oncolumnchanged
- */
-this.fn_ds_dept_oncolumnchanged = function(obj, e)
-{
-    if (this.fv_painting) return;
-
-    if (e.columnid == "DEPT_CD")
-    {
-        var sOld = String(e.oldvalue || ""), sNew = String(e.newvalue || "");
-        this.fv_painting = true;
-        if (sOld != "")
-        {
-            for (var i = 0; i < obj.rowcount; i++) if (obj.getColumn(i, "UPPER_DEPT_CD") == sOld) obj.setColumn(i, "UPPER_DEPT_CD", sNew);
-            for (var j = 0; j < this.ds_emp.getRowCountNF(); j++) if (this.ds_emp.getColumnNF(j, "DEPT_CD") == sOld) this.ds_emp.setColumnNF(j, "DEPT_CD", sNew);
-        }
-        this.fv_painting = false;
-        this.fn_afterDeptChange();
-    }
-    else if (e.columnid == "DEPT_NM")
-    {
-        this.fn_buildDeptCombo();
-        this.fn_setEdit();
-    }
-    else if (e.columnid == "UPPER_DEPT_CD")
-    {
-        var nUp = this.ds_cbo_upper.findRow("CODE", e.newvalue || "");
-        this.fv_painting = true;
-        obj.setColumn(e.row, "UPPER_DEPT_NM", nUp > 0 ? String(this.ds_cbo_upper.getColumn(nUp, "CODE_NM")).replace(/^　+/, "") : "");
-        this.fv_painting = false;
-        this.fn_setEdit();
-    }
 };
 
 
@@ -873,7 +829,7 @@ this.fn_grd_emp_onheadclick = function(obj, e)
 
 
 /**
- * @description  사용자ID 돋보기 : 로그인 계정 선택 팝업 (다른 사원에 연결된 계정은 목록에서 뺌, [연결 해제] 가능)
+ * @description  사용자ID 돋보기 : 로그인 계정 선택 팝업 (다른 사원에 연결된 계정은 회색 · 선택 불가, [연결 해제] 가능)
  * @event        grd_emp : onexpandup
  */
 this.fn_grd_emp_onexpandup = function(obj, e)
@@ -899,20 +855,26 @@ this.fn_grd_emp_oncelldblclick = function(obj, e)
  */
 this.fn_openLinkUser = function(nRow)
 {
+    if (!this.fv_canEdit) return;   // 인원 수정 권한 없음 (돋보기 숨김)
+
     var e = { row : nRow };
     this.ds_emp.set_rowposition(e.row);
     var sMine = String(this.ds_emp.getColumn(e.row, "LINK_USER_ID") || "");
 
-    var arrUsed = [];
+    // 다른 사원에 연결된 계정 → 팝업에서 회색 · 선택 불가, 고르면 "사원명 (사번)" 안내 (퇴직자 · 걸러 둔 사원 포함)
+    var objLinked = {}, nUsed = 0;
     for (var i = 0; i < this.ds_emp.getRowCountNF(); i++)
     {
-        var sUser = String(this.ds_emp.getColumnNF(i, "LINK_USER_ID") || "");
-        if (sUser != "" && sUser != sMine && arrUsed.indexOf(sUser) < 0) arrUsed.push(sUser);
+        if (this.ds_emp.getRowTypeNF(i) == Dataset.ROWTYPE_DELETE) continue;
+        var sUser = String(this.ds_emp.getColumnNF(i, "LINK_USER_ID") || "").toUpperCase();
+        if (sUser == "" || sUser == sMine.toUpperCase() || objLinked[sUser] != null) continue;
+        objLinked[sUser] = (this.ds_emp.getColumnNF(i, "EMP_NM") || "") + " (" + (this.ds_emp.getColumnNF(i, "EMP_NO") || "새 사원") + ")";
+        nUsed++;
     }
 
     this.gfn_openPopup("popLinkUser", "com::COM90020P.xfdl", 520, 520,
         { pTitle : "로그인 계정 선택 (" + (this.ds_emp.getColumn(e.row, "EMP_NM") || "") + ")", pAllowNone : "Y",
-          pExclude : arrUsed.join(","), pExcludeText : arrUsed.length > 0 ? "(다른 사원에 연결된 계정 제외)" : "" }, "fn_popupCallback");
+          pLinked : JSON.stringify(objLinked), pExcludeText : nUsed > 0 ? "(회색 : 다른 사원에 연결된 계정, 선택 불가)" : "" }, "fn_popupCallback");
 };
 
 
@@ -940,7 +902,7 @@ this.fn_popupCallback = function(sPopupId, sReturn)
           <Row/>
         </Rows>
       </Dataset>
-      <Dataset id="ds_dept" useclientlayout="true" onrowposchanged="fn_ds_dept_onrowposchanged" oncolumnchanged="fn_ds_dept_oncolumnchanged">
+      <Dataset id="ds_dept" useclientlayout="true" onrowposchanged="fn_ds_dept_onrowposchanged">
         <ColumnInfo>
           <Column id="CORP_CD" type="STRING" size="30"/>
           <Column id="DEPT_CD" type="STRING" size="20"/>

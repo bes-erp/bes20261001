@@ -1,0 +1,619 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<FDL version="2.1">
+  <Form id="HRM11030M" width="1080" height="705" titletext="부서등록" onload="fn_init">
+    <Layouts>
+      <Layout height="705" mobileorientation="landscape" width="1080">
+        <Static id="sta_margin_left" taborder="0" text="10" left="0" top="0" width="10" height="705" background="aqua" textAlign="center" visible="false"/>
+        <Static id="sta_margin_top" taborder="1" text="10" left="0" top="0" width="1080" height="10" background="aqua" textAlign="center" visible="false"/>
+        <Static id="sta_margin_right" taborder="2" text="10" left="1070" top="0" width="10" height="705" background="aqua" textAlign="center" visible="false"/>
+        <Static id="sta_margin_bottom" taborder="3" text="10" left="0" top="695" width="1080" height="10" background="aqua" textAlign="center" visible="false"/>
+        <Div id="div_com" taborder="4" text="28" left="10" top="sta_margin_top:0" height="28" right="10">
+          <Layouts>
+            <Layout>
+              <Static id="sta_title" taborder="0" text="부서등록" left="29" top="2" width="229" height="24" cssclass="font_WF_title" fittocontents="width"/>
+              <Button id="btn_pageTitle" taborder="1" left="0" top="2" width="24" height="24" onclick="nfn_searchOpen_onclick" cssclass="btn_WF_pageTitle"/>
+              <Button id="btn_save" taborder="2" text="저장" top="2" height="24" right="4" width="68" onclick="fn_save" tooltiptext="저장" cssclass="btn_WF_save"/>
+            </Layout>
+          </Layouts>
+        </Div>
+        <Div id="div_search" taborder="5" left="10" top="div_com:5" height="46" background="#EEF2F9" right="10" formscrolltype="none" formscrollbartype="none" text="" border="1px solid #D5DEEA">
+          <Layouts>
+            <Layout>
+              <Static id="sta_marginTop" taborder="9" text="11" background="aqua" textAlign="center" visible="false" height="11" left="0" top="0" right="0"/>
+              <Static id="sta_marginBottom" taborder="10" text="11" background="aqua" textAlign="center" visible="false" left="0" right="0" height="11" top="35"/>
+              <Static id="sta_margin_left" taborder="11" text="10" left="0" top="0" width="10" background="aqua" textAlign="center" visible="false" bottom="0"/>
+              <Static id="sta_corp_cd" taborder="0" text="*법인" left="sta_margin_left:0" top="11" width="100" height="24" verticalAlign="middle" textAlign="right" cssclass="font_WF"/>
+              <Combo id="cbo_corp_cd" taborder="1" left="sta_corp_cd:5" top="sta_marginTop:0" width="220" bottom="sta_marginBottom:0" innerdataset="ds_cbo_corp" codecolumn="CODE" datacolumn="CODE_NM" cssclass="font_WF" text="" onitemchanged="fn_corp_onitemchanged"/>
+              <Static id="sta_dept_txt" taborder="2" text="부서" left="cbo_corp_cd:10" top="11" width="100" height="24" verticalAlign="middle" textAlign="right" cssclass="font_WF"/>
+              <Edit id="edt_dept_txt" taborder="3" left="sta_dept_txt:5" top="sta_marginTop:0" width="160" bottom="sta_marginBottom:0" maxlength="100" cssclass="font_WF" onkeyup="fn_search_onkeyup" displaynulltext="부서코드 · 부서명"/>
+              <Static id="sta_use_yn" taborder="4" text="사용여부" left="edt_dept_txt:10" top="11" width="100" height="24" verticalAlign="middle" textAlign="right" cssclass="font_WF"/>
+              <Combo id="cbo_use_yn" taborder="5" left="sta_use_yn:5" top="sta_marginTop:0" width="110" bottom="sta_marginBottom:0" innerdataset="ds_cbo_use_yn" codecolumn="CODE" datacolumn="CODE_NM" cssclass="font_WF" text="" index="0"/>
+              <Button id="btn_searchClear" taborder="7" text="초기화" top="11" height="24" width="68" right="4" tooltiptext="초기화" onclick="fn_searchClear" cssclass="btn_WF_searchClear"/>
+              <Button id="btn_search" taborder="6" text="조회" top="11" height="24" width="68" right="btn_searchClear:2" tooltiptext="조회" onclick="fn_search" cssclass="btn_WF_search"/>
+            </Layout>
+          </Layouts>
+        </Div>
+        <Div id="div_title" taborder="6" text="32" left="10" top="div_search:5" height="32" right="10">
+          <Layouts>
+            <Layout>
+              <Button id="btn_gridTitle" taborder="0" left="0" top="4" width="24" height="24" cssclass="btn_WF_gridTitle"/>
+              <Static id="sta_gridTitle" taborder="1" text="부서 목록" left="btn_gridTitle:5" top="4" width="68" height="24" cssclass="font_WF_listTitle" fittocontents="width" verticalAlign="middle"/>
+              <Static id="sta_titleCnt" taborder="2" text="| 0건" left="sta_gridTitle:4" top="4" width="40" height="24" cssclass="font_WF_titleCnt" fittocontents="width" verticalAlign="middle"/>
+              <Button id="btn_delRow" taborder="5" text="행삭제" top="4" width="68" height="24" right="4" tooltiptext="체크한 부서 삭제 (하위 부서 · 소속 인원이 없을 때, 저장해야 반영)" onclick="fn_delRow" cssclass="btn_WF_delRow"/>
+              <Button id="btn_addRow" taborder="4" text="행추가" top="4" width="68" height="24" right="btn_delRow:2" tooltiptext="새 부서 추가" onclick="fn_addRow" cssclass="btn_WF_addRow"/>
+              <Button id="btn_excel_down" taborder="3" text="엑셀다운로드" top="4" width="100" height="24" right="btn_addRow:2" tooltiptext="부서 목록 엑셀 다운로드" onclick="fn_excelDown" cssclass="btn_WF_excelDown"/>
+            </Layout>
+          </Layouts>
+        </Div>
+        <Grid id="grd_dept" taborder="7" left="10" top="div_title:0" right="10" bottom="10" binddataset="ds_dept" selecttype="row" autoenter="select" autofittype="none" cssclass="font_WF_grid" onheadclick="fn_grd_onheadclick" oncellclick="fn_grd_oncellclick" nodatatext="부서가 없습니다. [행추가] 로 추가하세요.">
+          <Formats>
+            <Format id="default">
+              <Columns>
+                <Column size="40"/>
+                <Column size="30"/>
+                <Column size="90"/>
+                <Column size="150"/>
+                <Column size="160"/>
+                <Column size="230"/>
+                <Column size="64"/>
+                <Column size="100"/>
+                <Column size="100"/>
+                <Column size="50"/>
+                <Column size="180"/>
+                <Column size="120"/>
+                <Column size="80"/>
+              </Columns>
+              <Rows>
+                <Row size="28" band="head"/>
+                <Row size="28"/>
+              </Rows>
+              <Band id="head">
+                <Cell text="No"/>
+                <Cell col="1" text="0" edittype="checkbox" displaytype="checkboxcontrol" checkboxtruevalue="Y" checkboxfalsevalue="N"/>
+                <Cell col="2" text="*부서코드"/>
+                <Cell col="3" text="*부서명"/>
+                <Cell col="4" text="상위부서" tooltiptext="비우면 최상위 부서, 새 부서를 상위로 고르려면 먼저 저장"/>
+                <Cell col="5" text="부서 경로" tooltiptext="최상위부터 이 부서까지 (저장 후 다시 계산)"/>
+                <Cell col="6" text="정렬순서" tooltiptext="같은 상위 부서 안에서 작은 순서가 위"/>
+                <Cell col="7" text="*유효시작일"/>
+                <Cell col="8" text="유효종료일"/>
+                <Cell col="9" text="상태"/>
+                <Cell col="10" text="비고"/>
+                <Cell col="11" text="수정일시"/>
+                <Cell col="12" text="수정자"/>
+              </Band>
+              <Band id="body">
+                <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNewNo' : ''" text="expr:currow+1" edittype="none" textAlign="center"/>
+                <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="1" text="bind:CHK" displaytype="checkboxcontrol" edittype="checkbox" textAlign="center" checkboxtruevalue="Y" checkboxfalsevalue="N"/>
+                <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="2" text="bind:DEPT_CD" edittype="expr:dataset.getRowType(currow) == 2 ? 'text' : 'none'" editinputmode="upper" editmaxlength="20" textAlign="center"/>
+                <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="3" text="bind:DEPT_NM" edittype="text" editmaxlength="100" textAlign="left"/>
+                <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="4" text="bind:UPPER_DEPT_CD" displaytype="combotext" edittype="combo" combodataset="ds_cbo_upper" combocodecol="CODE" combodatacol="CODE_NM" combodisplayrowcount="15" textAlign="left"/>
+                <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="5" text="bind:DEPT_PATH" edittype="none" textAlign="left" color="#7A8699" tooltiptext="bind:DEPT_PATH"/>
+                <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="6" text="bind:SORT_ORDER" edittype="text" editinputtype="digit" editmaxlength="6" textAlign="right"/>
+                <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="7" text="bind:START_DATE" displaytype="date" edittype="date" calendardateformat="yyyy-MM-dd" calendardisplaynulltype="none" textAlign="center"/>
+                <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="8" text="bind:END_DATE" displaytype="date" edittype="date" calendardateformat="yyyy-MM-dd" calendardisplaynulltype="none" textAlign="center"/>
+                <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : (END_YN == 'Y' ? 'cellStop' : '')" col="9" text="expr:END_YN == 'Y' ? '종료' : '사용'" edittype="none" textAlign="center"/>
+                <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="10" text="bind:REMARK" edittype="text" editmaxlength="1000" textAlign="left" tooltiptext="bind:REMARK"/>
+                <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="11" text="bind:UPDATE_DATE" edittype="none" textAlign="center"/>
+                <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="12" text="bind:UPDATE_BY" edittype="none" textAlign="center"/>
+              </Band>
+            </Format>
+          </Formats>
+        </Grid>
+      </Layout>
+    </Layouts>
+    <Script type="xscript5.1"><![CDATA[/***************************************************************************************
+ * 프로젝트        : Built1 Enterprise System 구축 프로젝트
+ * 업무구분        : 인사관리
+ * 파일명          : HRM11030M.xfdl
+ * 작성자          : Built1
+ * 작성일          : 2026-12-14
+ *
+ * 화면            : 부서등록
+ * 설명            : 법인의 부서(bhrm.hrm_dept) 정보 등록 · 수정 · 삭제 (부서는 이 화면에서만 관리)
+ *                   - 목록은 조직 순서 (상위부서 → 정렬순서), 부서 경로 표시
+ *                   - 행추가 · 행삭제 후 [저장] (서버에서 부서코드 중복 · 상위부서 순환 · 삭제 조건 다시 확인)
+ *                   - 하위 부서나 소속 인원(퇴직 포함)이 있는 부서는 삭제 불가 (NM-ALT-10760)
+ *                   - 소속 인원 등록 · 부서 이동은 조직도등록(HRM11040M)
+ *---------------------------------------------------------------------------------------
+ * 변경일            변경자            변경내역
+ *---------------------------------------------------------------------------------------
+ * 2026-12-14        Built1            최초작성
+ ***************************************************************************************/
+
+
+/***************************************************************************************
+ * 1. 폼 변수
+ ***************************************************************************************/
+
+// 서버 URL 접두어 : [업무구분ID]/[프로그램ID]/ (HRM11030MController)
+this.fv_svcUrl   = "svcUrl::hrm/HRM11030M/";
+
+// 조회한 법인, 저장 후 다시 선택할 부서코드
+this.fv_corp     = "";
+this.fv_keepDept = "";
+
+
+/***************************************************************************************
+ * 2. 폼 오픈
+ ***************************************************************************************/
+/**
+ * @description  화면 초기화 : 사용여부 콤보 → 법인 콤보 조회 → 콜백에서 로그인 사용자 회사로 조회
+ * @event        Form : onload
+ */
+this.fn_init = function(obj:Form, e:nexacro.LoadEventInfo)
+{
+    this.gfn_showProgramId(this);
+
+    var arrUse = [["", "전체"], ["Y", "사용"], ["N", "종료"]];
+    for (var i = 0; i < arrUse.length; i++)
+    {
+        var nRow = this.ds_cbo_use_yn.addRow();
+        this.ds_cbo_use_yn.setColumn(nRow, "CODE"   , arrUse[i][0]);
+        this.ds_cbo_use_yn.setColumn(nRow, "CODE_NM", arrUse[i][1]);
+    }
+    this.div_search.form.cbo_use_yn.set_value("");
+
+    this.gfn_essential(this);
+
+    this.gfn_transaction("selectInit", this.fv_svcUrl + "selectInit.do", "", "ds_cbo_corp=outSelectCorpList", "", "fn_callBack");
+};
+
+
+/***************************************************************************************
+ * 3. 공통 버튼
+ ***************************************************************************************/
+/**
+ * @description  조회 : 저장하지 않은 변경이 있으면 확인 후 조회
+ * @event        div_search.btn_search : onclick
+ */
+this.fn_search = function(obj, e)
+{
+    if (this.gfn_dataSetChange(this.ds_dept))
+    {
+        this.gfn_msgConfirm("NM-CNF-10020", "저장하지 않은 변경사항이 있습니다. 다시 조회하시겠습니까?", function() { this.fn_searchDept(); });
+        return;
+    }
+    this.fn_searchDept();
+};
+
+
+/**
+ * @description  조회초기화 : 법인은 로그인 사용자 회사, 부서 · 사용여부 비움
+ * @event        div_search.btn_searchClear : onclick
+ */
+this.fn_searchClear = function(obj, e)
+{
+    var objF = this.div_search.form;
+    objF.cbo_corp_cd.set_value(this.fn_myCorp());
+    objF.edt_dept_txt.set_value("");
+    objF.cbo_use_yn.set_value("");
+};
+
+
+/**
+ * @description  저장 : 확인 후 저장 (신규 · 수정 → 삭제)
+ * @event        div_com.btn_save : onclick
+ */
+this.fn_save = function(obj, e)
+{
+    if (!this.gfn_dataSetChange(this.ds_dept))
+    {
+        this.gfn_msgBox("NM-ALT-10020");   // 변경된 데이터가 존재하지 않습니다.
+        return;
+    }
+    if (!this.fn_validate()) return;
+
+    var nRow = this.ds_dept.rowposition;
+    this.fv_keepDept = nRow >= 0 ? String(this.ds_dept.getColumn(nRow, "DEPT_CD") || "") : "";
+
+    this.ds_search.setColumn(0, "CORP_CD", this.fv_corp);
+    this.gfn_transaction("saveDept", this.fv_svcUrl + "saveDept.do", "inSearch=ds_search inDept=ds_dept:U", "", "", "fn_callBack");
+};
+
+
+/***************************************************************************************
+ * 4. 화면 버튼
+ ***************************************************************************************/
+/**
+ * @description  행추가 : 선택한 행 바로 아래에 새 부서 (선택한 행이 없으면 맨 위)
+ *               - 조회한 법인, 유효시작일 오늘, 상위부서는 선택한 (저장된) 부서, 정렬순서 = 같은 상위 안 최대 + 10
+ * @event        div_title.btn_addRow : onclick
+ */
+this.fn_addRow = function(obj, e)
+{
+    if (this.gfn_isNull(this.fv_corp))
+    {
+        this.gfn_msgBox("NM-ALT-10010", ["법인"]);   // {1} 항목은 필수입니다.
+        return;
+    }
+
+    // 선택한 (저장된) 부서를 상위부서로
+    var nSel = this.ds_dept.rowposition;
+    var sUp  = (nSel >= 0 && this.ds_dept.getRowType(nSel) != Dataset.ROWTYPE_INSERT) ? String(this.ds_dept.getColumn(nSel, "DEPT_CD") || "") : "";
+
+    var nRow = this.ds_dept.insertRow(nSel >= 0 ? nSel + 1 : 0);
+    this.ds_dept.setColumn(nRow, "CHK"          , "N");
+    this.ds_dept.setColumn(nRow, "CORP_CD"      , this.fv_corp);
+    this.ds_dept.setColumn(nRow, "UPPER_DEPT_CD", sUp);
+    this.ds_dept.setColumn(nRow, "SORT_ORDER"   , this.fn_nextSort(sUp));
+    this.ds_dept.setColumn(nRow, "START_DATE"   , this.fn_today());
+    this.ds_dept.setColumn(nRow, "END_YN"       , "N");
+    this.ds_dept.setColumn(nRow, "EMP_ALL_CNT"  , 0);
+
+    // 새 행 부서코드 칸에서 입력 시작, 건수
+    this.ds_dept.set_rowposition(nRow);
+    this.grd_dept.setFocus();
+    this.grd_dept.setCellPos(this.gfn_getGridColumnIndex(this.grd_dept, "DEPT_CD"));
+    this.grd_dept.showEditor(true);
+    this.gfn_setRowCount(this.ds_dept, this.div_title.form.sta_titleCnt);
+};
+
+
+/**
+ * @description  행삭제 : 체크한 부서 (하위 부서 · 소속 인원이 있으면 NM-ALT-10760), 저장해야 반영
+ * @event        div_title.btn_delRow : onclick
+ */
+this.fn_delRow = function(obj, e)
+{
+    var objDs  = this.ds_dept;
+    var objDel = {};
+    for (var i = 0; i < objDs.rowcount; i++)
+    {
+        if (objDs.getColumn(i, "CHK") == "Y") objDel[String(objDs.getColumn(i, "DEPT_CD") || "")] = true;
+    }
+
+    // 저장 후 기준 상위부서 (지울 부서 제외)
+    var objUp = this.fn_upperMap();
+    for (var r = 0; r < objDs.rowcount; r++)
+    {
+        if (objDs.getColumn(r, "CHK") != "Y" || objDs.getRowType(r) == Dataset.ROWTYPE_INSERT) continue;
+
+        var sCd = String(objDs.getColumn(r, "DEPT_CD") || "");
+        var bChild = false;
+        for (var sKey in objUp)
+        {
+            if (objUp[sKey] == sCd && !objDel[sKey]) { bChild = true; break; }
+        }
+        if (bChild || nexacro.toNumber(objDs.getColumn(r, "EMP_ALL_CNT"), 0) > 0)
+        {
+            objDs.set_rowposition(r);
+            this.gfn_msgBox("NM-ALT-10760", [sCd + " " + (objDs.getColumn(r, "DEPT_NM") || "")]);   // 하위 부서나 소속 인원이 있는 부서는 삭제할 수 없습니다. ({1})
+            return;
+        }
+    }
+
+    this.gfn_gridDelRow(this.grd_dept, this.div_title.form.sta_titleCnt);
+};
+
+
+/**
+ * @description  엑셀다운로드 : 보이는 부서 목록 (파일명 : 화면 제목_일시.xlsx)
+ * @event        div_title.btn_excel_down : onclick
+ */
+this.fn_excelDown = function(obj, e)
+{
+    this.gfn_excelExport(this.grd_dept, "", "부서");
+};
+
+
+/***************************************************************************************
+ * 5. 콜백
+ ***************************************************************************************/
+/**
+ * @description  트랜잭션 콜백
+ *               - selectInit : 법인 콤보 → 로그인 사용자 회사 선택 후 조회
+ *               - selectDept : 상위부서 콤보 만들기, 건수, 부서 다시 선택
+ *               - saveDept   : 저장 안내 후 다시 조회
+ */
+this.fn_callBack = function(sSvcID, nErrCd, sErrMsg)
+{
+    if (nErrCd < 0)
+    {
+        this.gfn_msgBox("NM-ERR-10030", [sErrMsg]);   // 처리 중 오류가 발생했습니다. {1}
+        return;
+    }
+
+    switch (sSvcID)
+    {
+        case "selectInit":
+            this.div_search.form.cbo_corp_cd.set_value(this.fn_myCorp());
+            this.fn_searchDept();
+            break;
+
+        case "selectDept":
+            this.fn_buildUpperCombo();
+            this.gfn_gridSearchAfter(this.grd_dept, this.div_title.form.sta_titleCnt, false);
+
+            var nRow = this.gfn_isNull(this.fv_keepDept) ? -1 : this.ds_dept.findRow("DEPT_CD", this.fv_keepDept);
+            this.fv_keepDept = "";
+            this.ds_dept.set_rowposition(nRow >= 0 ? nRow : (this.ds_dept.rowcount > 0 ? 0 : -1));
+            break;
+
+        case "saveDept":
+            this.gfn_msgBox("NM-ALT-10000");   // 정상적으로 저장 되었습니다.
+            this.fn_searchDept();
+            break;
+    }
+};
+
+
+/***************************************************************************************
+ * 7. 기타 함수
+ ***************************************************************************************/
+/**
+ * @description  부서 조회 (변경 확인 없이) : 부서 목록 + 상위부서 콤보 (법인 전체)
+ */
+this.fn_searchDept = function()
+{
+    var objF = this.div_search.form;
+    this.fv_corp = String(objF.cbo_corp_cd.value || "");
+    if (this.gfn_isNull(this.fv_corp))
+    {
+        this.gfn_msgBox("NM-ALT-10010", ["법인"]);   // {1} 항목은 필수입니다.
+        return;
+    }
+
+    this.ds_search.setColumn(0, "CORP_CD" , this.fv_corp);
+    this.ds_search.setColumn(0, "DEPT_TXT", String(objF.edt_dept_txt.value || "").trim());
+    this.ds_search.setColumn(0, "USE_YN"  , String(objF.cbo_use_yn.value || ""));
+
+    this.gfn_transaction("selectDept", this.fv_svcUrl + "selectDept.do", "inSearch=ds_search", "ds_dept=outSelectDeptList ds_upper=outSelectUpperList", "", "fn_callBack");
+};
+
+
+/**
+ * @description  상위부서 콤보 : 맨 위 "(최상위)" + 법인의 모든 부서 (이름 앞을 조직 깊이만큼 띄움)
+ */
+this.fn_buildUpperCombo = function()
+{
+    var objSrc = this.ds_upper;
+    this.ds_cbo_upper.clearData();
+
+    var nTop = this.ds_cbo_upper.addRow();
+    this.ds_cbo_upper.setColumn(nTop, "CODE"   , "");
+    this.ds_cbo_upper.setColumn(nTop, "CODE_NM", "(최상위)");
+
+    for (var i = 0; i < objSrc.rowcount; i++)
+    {
+        var nLvl = nexacro.toNumber(objSrc.getColumn(i, "LVL"), 0);
+        var nRow = this.ds_cbo_upper.addRow();
+        this.ds_cbo_upper.setColumn(nRow, "CODE"   , objSrc.getColumn(i, "CODE"));
+        this.ds_cbo_upper.setColumn(nRow, "CODE_NM", new Array(nLvl + 1).join("　") + (objSrc.getColumn(i, "DEPT_NM") || objSrc.getColumn(i, "CODE")));
+    }
+};
+
+
+/**
+ * @description  저장 후 기준 부서 → 상위부서 (법인 전체 + 화면 변경 : 신규 · 수정 반영, 삭제 행 제외)
+ * @return       {Object} { 부서코드 : 상위부서코드 }
+ */
+this.fn_upperMap = function()
+{
+    var objUp = {};
+    for (var i = 0; i < this.ds_upper.rowcount; i++)
+    {
+        objUp[String(this.ds_upper.getColumn(i, "CODE") || "")] = String(this.ds_upper.getColumn(i, "UPPER_DEPT_CD") || "");
+    }
+    for (var d = 0; d < this.ds_dept.getDeletedRowCount(); d++)
+    {
+        delete objUp[String(this.ds_dept.getDeletedColumn(d, "DEPT_CD") || "")];
+    }
+    for (var r = 0; r < this.ds_dept.rowcount; r++)
+    {
+        var sCd = String(this.ds_dept.getColumn(r, "DEPT_CD") || "").trim().toUpperCase();
+        if (sCd != "") objUp[sCd] = String(this.ds_dept.getColumn(r, "UPPER_DEPT_CD") || "");
+    }
+    return objUp;
+};
+
+
+/**
+ * @description  새 부서 정렬순서 : 같은 상위부서 안 가장 큰 값 + 10
+ */
+this.fn_nextSort = function(sUp)
+{
+    var nMax = 0;
+    for (var i = 0; i < this.ds_upper.rowcount; i++)
+    {
+        if (String(this.ds_upper.getColumn(i, "UPPER_DEPT_CD") || "") == sUp) nMax = Math.max(nMax, nexacro.toNumber(this.ds_upper.getColumn(i, "SORT_ORDER"), 0));
+    }
+    for (var r = 0; r < this.ds_dept.rowcount; r++)
+    {
+        if (String(this.ds_dept.getColumn(r, "UPPER_DEPT_CD") || "") == sUp) nMax = Math.max(nMax, nexacro.toNumber(this.ds_dept.getColumn(r, "SORT_ORDER"), 0));
+    }
+    return nMax + 10;
+};
+
+
+/**
+ * @description  저장 전 확인
+ *               - 부서코드 · 부서명 · 유효시작일 필수, 부서코드 형식(영문 · 숫자 · _ · -) · 중복 (법인 전체)
+ *               - 유효종료일은 시작일 이후, 상위부서가 자기 자신 · 자기 하위 부서이면 안 됨
+ * @return       {Boolean}
+ */
+this.fn_validate = function()
+{
+    if (!this.gfn_gridCheckRequired(this.grd_dept, ["DEPT_CD", "DEPT_NM", "START_DATE"])) return false;
+
+    var objDs = this.ds_dept;
+
+    // 저장된 부서코드 (화면에서 지운 부서 제외)
+    var objSaved = {};
+    for (var i = 0; i < this.ds_upper.rowcount; i++) objSaved[String(this.ds_upper.getColumn(i, "CODE") || "")] = true;
+    for (var d = 0; d < objDs.getDeletedRowCount(); d++) delete objSaved[String(objDs.getDeletedColumn(d, "DEPT_CD") || "")];
+
+    var objNew = {};
+    for (var r = 0; r < objDs.rowcount; r++)
+    {
+        var nType = objDs.getRowType(r);
+        if (nType != Dataset.ROWTYPE_INSERT && nType != Dataset.ROWTYPE_UPDATE) continue;
+
+        var sCd = String(objDs.getColumn(r, "DEPT_CD") || "").trim().toUpperCase();
+        if (nType == Dataset.ROWTYPE_INSERT)
+        {
+            if (!/^[A-Z0-9_\-]{1,20}$/.test(sCd)) return this.fn_fail(r, "DEPT_CD", "NM-ALT-10280", ["부서코드", "[예시] D2140 (영문 · 숫자)"]);   // {1} 형식이 올바르지 않습니다. {2}
+            if (objSaved[sCd] || objNew[sCd])     return this.fn_fail(r, "DEPT_CD", "NM-ALT-10120", ["부서코드", sCd]);
+            objNew[sCd] = true;
+            objDs.setColumn(r, "DEPT_CD", sCd);
+        }
+
+        var sStart = String(objDs.getColumn(r, "START_DATE") || "");
+        var sEnd   = String(objDs.getColumn(r, "END_DATE") || "");
+        if (sEnd != "" && sEnd < sStart) return this.fn_fail(r, "END_DATE", "NM-ALT-10280", ["유효종료일", "유효시작일 이후 날짜"]);
+    }
+
+    // 상위부서 : 자기 자신 · 자기 하위 부서 (순환)
+    var objUp = this.fn_upperMap();
+    for (var k = 0; k < objDs.rowcount; k++)
+    {
+        var sStartCd = String(objDs.getColumn(k, "DEPT_CD") || "");
+        var sCur     = objUp[sStartCd];
+        var nGuard   = 0;
+        while (sCur && nGuard++ < 100)
+        {
+            if (sCur == sStartCd) return this.fn_fail(k, "UPPER_DEPT_CD", "NM-ALT-10280", ["상위부서", "자기 부서나 자기 하위 부서는 고를 수 없습니다."]);
+            sCur = objUp[sCur];
+        }
+    }
+    return true;
+};
+
+
+/** 확인 실패 : 안내 후 그 행 · 칸으로 이동 */
+this.fn_fail = function(nRow, sColumn, sMsg, arrArg)
+{
+    var objGrid = this.grd_dept;
+    var nCell   = this.gfn_getGridColumnIndex(objGrid, sColumn);
+    this.ds_dept.set_rowposition(nRow);
+    var objForm = this;
+    this.gfn_msgBox(sMsg, arrArg, function() { objForm.gfn_gridFocusCell(objGrid, nRow, nCell); });
+    return false;
+};
+
+
+/**
+ * @description  로그인 사용자 회사(gds_user_info.COMPANY_CD) 법인코드 (없으면 첫 번째, 법인이 없으면 "")
+ */
+this.fn_myCorp = function()
+{
+    if (this.ds_cbo_corp.rowcount == 0) return "";
+
+    var sMyCorp = String(this.gfn_getUserInfo("COMPANY_CD") || "");
+    if (!this.gfn_isNull(sMyCorp) && this.ds_cbo_corp.findRow("CODE", sMyCorp) >= 0) return sMyCorp;
+
+    return this.ds_cbo_corp.getColumn(0, "CODE");
+};
+
+
+/**
+ * @description  오늘 날짜 (yyyyMMdd)
+ */
+this.fn_today = function()
+{
+    var d = new Date();
+    return String(d.getFullYear()) + ("0" + (d.getMonth() + 1)).slice(-2) + ("0" + d.getDate()).slice(-2);
+};
+
+
+/***************************************************************************************
+ * 8. 이벤트
+ ***************************************************************************************/
+/**
+ * @description  법인 변경 : 다시 조회 (변경 확인)
+ * @event        div_search.cbo_corp_cd : onitemchanged
+ */
+this.fn_corp_onitemchanged = function(obj, e)
+{
+    this.fn_search();
+};
+
+
+/**
+ * @description  검색어 Enter : 조회
+ * @event        div_search.edt_dept_txt : onkeyup
+ */
+this.fn_search_onkeyup = function(obj, e)
+{
+    if (e.keycode == 13) this.fn_search();
+};
+
+
+/**
+ * @description  머리글 체크 : 전체 선택 / 해제
+ * @event        grd_dept : onheadclick
+ */
+this.fn_grd_onheadclick = function(obj, e)
+{
+    this.gfn_gridCheckAll(obj, e);
+};
+
+
+/**
+ * @description  셀 클릭 : 상위부서 콤보 · 날짜 바로 펼치기
+ * @event        grd_dept : oncellclick
+ */
+this.fn_grd_oncellclick = function(obj, e)
+{
+    this.gfn_gridComboDropdown(obj, e);
+};
+]]></Script>
+    <Objects>
+      <Dataset id="ds_search">
+        <ColumnInfo>
+          <Column id="CORP_CD" type="STRING" size="30"/>
+          <Column id="DEPT_TXT" type="STRING" size="100"/>
+          <Column id="USE_YN" type="STRING" size="1"/>
+        </ColumnInfo>
+        <Rows>
+          <Row/>
+        </Rows>
+      </Dataset>
+      <Dataset id="ds_dept" useclientlayout="true">
+        <ColumnInfo>
+          <Column id="CHK" type="STRING" size="1"/>
+          <Column id="CORP_CD" type="STRING" size="30"/>
+          <Column id="DEPT_CD" type="STRING" size="20"/>
+          <Column id="DEPT_NM" type="STRING" size="100"/>
+          <Column id="UPPER_DEPT_CD" type="STRING" size="20"/>
+          <Column id="DEPT_PATH" type="STRING" size="4000"/>
+          <Column id="SORT_ORDER" type="INT" size="10"/>
+          <Column id="START_DATE" type="STRING" size="8"/>
+          <Column id="END_DATE" type="STRING" size="8"/>
+          <Column id="END_YN" type="STRING" size="1"/>
+          <Column id="REMARK" type="STRING" size="4000"/>
+          <Column id="EMP_ALL_CNT" type="INT" size="10"/>
+          <Column id="UPDATE_DATE" type="STRING" size="20"/>
+          <Column id="UPDATE_BY" type="STRING" size="50"/>
+        </ColumnInfo>
+      </Dataset>
+      <Dataset id="ds_upper" useclientlayout="true">
+        <ColumnInfo>
+          <Column id="CODE" type="STRING" size="20"/>
+          <Column id="DEPT_NM" type="STRING" size="100"/>
+          <Column id="UPPER_DEPT_CD" type="STRING" size="20"/>
+          <Column id="SORT_ORDER" type="INT" size="10"/>
+          <Column id="LVL" type="INT" size="10"/>
+        </ColumnInfo>
+      </Dataset>
+      <Dataset id="ds_cbo_corp">
+        <ColumnInfo>
+          <Column id="CODE" type="STRING" size="30"/>
+          <Column id="CODE_NM" type="STRING" size="200"/>
+        </ColumnInfo>
+      </Dataset>
+      <Dataset id="ds_cbo_upper">
+        <ColumnInfo>
+          <Column id="CODE" type="STRING" size="30"/>
+          <Column id="CODE_NM" type="STRING" size="200"/>
+        </ColumnInfo>
+      </Dataset>
+      <Dataset id="ds_cbo_use_yn">
+        <ColumnInfo>
+          <Column id="CODE" type="STRING" size="30"/>
+          <Column id="CODE_NM" type="STRING" size="200"/>
+        </ColumnInfo>
+      </Dataset>
+    </Objects>
+  </Form>
+</FDL>

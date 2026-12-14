@@ -32,6 +32,7 @@
  * 2026-12-09  Built1  그리드 상태 셀 : cellStop (정지 주황 바탕) · cellResume (재기동 파랑 바탕) - 배치설정 · 배치이력조회
  * 2026-12-14  Built1  Spin 가운데 정렬 : spin_WF_center (테마 .Spin .spinedit 오른쪽 정렬보다 우선, 휴무일등록 연도)
  * 2026-12-11  Built1  상자형 탭 : tab_WF_box (선택 탭 흰 바탕 + 남색 굵은 테두리 · 굵은 글자, 나머지 연회색 바탕) - 배치설정 스케줄 · 화면수정요청 요청내용/첨부파일
+ * 2026-12-14  Built1  선택 불가 셀 : cellLinked (회색 바탕 · 연한 글자, 선택 · 마우스 올림 행에서도 유지) - 사용자 선택 팝업 연결된 계정
  ***************************************************************************************/
 
 /* =========================================================
@@ -1184,6 +1185,23 @@
     font : bold 12px "BESFont", "Malgun Gothic", "Arial";
     color : #1F5FAF;
     background : #E3EEFF;
+}
+
+/* 선택 불가 셀 (cellLinked, 2026-12-14) : 회색 바탕 + 연한 글자, 선택 · 마우스 올림 행에서도 유지
+   - 사용 : 사용자 선택 팝업(COM90020P) 다른 사원에 이미 연결된 계정
+            body 셀 cssclass="expr:LINK_NM ? 'cellLinked' : ''" */
+.Grid .body .row .cell.cellLinked,
+.Grid .body .row .cell.cellLinked[status=mouseover]
+{
+    color : #A3ABB8;
+    background : #EEF0F3;
+}
+
+.Grid .body .row .cell.cellLinked[userstatus=selected],
+.Grid .body .row .cell.cellLinked[status=mouseover][userstatus=selected]
+{
+    color : #8A94A6;
+    background : #E1E5EB;
 }
 
 /* =========================================================

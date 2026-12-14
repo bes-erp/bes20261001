@@ -3,9 +3,11 @@
                      "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 
 <!-- ************************************************************
-     조직도등록 (HRM11040M) : 부서(hrm_dept) 트리 · 사원(hrm_emp) 소속 인원
+     조직도등록 (HRM11040M) : 부서(hrm_dept) 트리 조회 · 사원(hrm_emp) 소속 인원 등록
      2026.12.14  Built1  최초 생성
      2026.12.14  Built1  사원 로그인 계정(사용자ID) 연결 : 이름 LINK_USER_NM, 저장 전 확인 (없는 사용자 · 다른 사원에 이미 연결) - 결재선을 조직도에서 가져올 때 사용
+     2026.12.14  Built1  부서 등록 · 수정 · 삭제 SQL 을 부서등록(HRM11030MMapperSQL) 으로 옮김 (여기서는 부서 조회만)
+     2026.12.14  Built1  selectProfileValue 추가 : 인원 수정 권한 확인 (ORG_EDIT_USER_LIST)
      - 부서 트리 : connect by (상위부서코드), 같은 상위부서 안에서 정렬순서 · 부서코드 순, LVL 0 부터 (넥사크로 그리드 트리 레벨)
        상위부서가 없거나 지워진 부서도 맨 위에 표시 (start with)
      - 날짜 : 화면과 yyyymmdd 문자로 주고받음, 휴대폰은 숫자만
@@ -78,22 +80,13 @@
     <!-- ************************************************************
          저장 전 확인 (서버)
     ************************************************************* -->
-    <!-- 법인의 부서 (상위부서 · 순환 · 삭제 확인) -->
+    <!-- 법인의 부서 (사원 부서 확인) -->
     <select id="selectDeptKeyList" parameterType="map" resultType="map">
         select /* HRM11040M.selectDeptKeyList */
                hd.dept_cd
               ,hd.upper_dept_cd
           from hrm_dept hd
          where hd.corp_cd = #{CORP_CD}
-    </select>
-
-    <!-- 법인의 사원 소속 (부서 삭제 확인) -->
-    <select id="selectEmpKeyList" parameterType="map" resultType="map">
-        select /* HRM11040M.selectEmpKeyList */
-               he.emp_no
-              ,he.dept_cd
-          from hrm_emp he
-         where he.corp_cd = #{CORP_CD}
     </select>
 
     <!-- 사용자 건수 (연결할 로그인 계정이 있는지, 대소문자 무시) -->
@@ -113,66 +106,20 @@
          where he.user_id is not null
     </select>
 
+    <!-- 프로파일 값 (ORG_EDIT_USER_LIST : 인원 수정 권한) -->
+    <select id="selectProfileValue" parameterType="map" resultType="string">
+        select /* HRM11040M.selectProfileValue */
+               sp.profile_value
+          from sys_profile sp
+         where sp.profile_cd = #{PROFILE_CD}
+    </select>
+
     <!-- 사번 건수 (신규 중복 : 다른 법인 포함) -->
     <select id="selectEmpNoCnt" parameterType="map" resultType="int">
         select /* HRM11040M.selectEmpNoCnt */ count(*)
           from hrm_emp he
          where he.emp_no = trim(#{EMP_NO})
     </select>
-
-
-    <!-- =========================================================
-         부서 등록 · 수정 · 삭제
-    ========================================================= -->
-    <insert id="insertDept" parameterType="map">
-        insert /* HRM11040M.insertDept */ into hrm_dept (
-             corp_cd
-            ,dept_cd
-            ,dept_nm
-            ,upper_dept_cd
-            ,sort_order
-            ,start_date
-            ,end_date
-            ,remark
-            ,create_date
-            ,create_by
-            ,update_date
-            ,update_by
-        ) values (
-             #{CORP_CD}
-            ,trim(#{DEPT_CD})
-            ,#{DEPT_NM}
-            ,#{UPPER_DEPT_CD, jdbcType=VARCHAR}
-            ,#{SORT_ORDER, jdbcType=NUMERIC}
-            ,nvl(to_date(#{START_DATE, jdbcType=VARCHAR}, 'yyyymmdd'), trunc(sysdate))
-            ,to_date(#{END_DATE, jdbcType=VARCHAR}, 'yyyymmdd')
-            ,#{REMARK, jdbcType=VARCHAR}
-            ,sysdate
-            ,#{USER_ID}
-            ,sysdate
-            ,#{USER_ID}
-        )
-    </insert>
-
-    <update id="updateDept" parameterType="map">
-        update /* HRM11040M.updateDept */ hrm_dept
-           set dept_nm       = #{DEPT_NM}
-              ,upper_dept_cd = #{UPPER_DEPT_CD, jdbcType=VARCHAR}
-              ,sort_order    = #{SORT_ORDER, jdbcType=NUMERIC}
-              ,start_date    = nvl(to_date(#{START_DATE, jdbcType=VARCHAR}, 'yyyymmdd'), start_date)
-              ,end_date      = to_date(#{END_DATE, jdbcType=VARCHAR}, 'yyyymmdd')
-              ,remark        = #{REMARK, jdbcType=VARCHAR}
-              ,update_date   = sysdate
-              ,update_by     = #{USER_ID}
-         where corp_cd = #{CORP_CD}
-           and dept_cd = #{DEPT_CD}
-    </update>
-
-    <delete id="deleteDept" parameterType="map">
-        delete /* HRM11040M.deleteDept */ from hrm_dept
-         where corp_cd = #{CORP_CD}
-           and dept_cd = #{DEPT_CD}
-    </delete>
 
 
     <!-- =========================================================

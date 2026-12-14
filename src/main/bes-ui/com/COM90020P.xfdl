@@ -32,10 +32,10 @@
                 <Cell col="3" text="이메일"/>
               </Band>
               <Band id="body">
-                <Cell text="expr:currow+1" textAlign="center"/>
-                <Cell col="1" text="bind:USER_ID" textAlign="center"/>
-                <Cell col="2" text="bind:USER_NM"/>
-                <Cell col="3" text="bind:EMAIL_ADDRESS" color="#7A8699"/>
+                <Cell text="expr:currow+1" textAlign="center" cssclass="expr:LINK_NM ? 'cellLinked' : ''"/>
+                <Cell col="1" text="bind:USER_ID" textAlign="center" cssclass="expr:LINK_NM ? 'cellLinked' : ''"/>
+                <Cell col="2" text="bind:USER_NM" cssclass="expr:LINK_NM ? 'cellLinked' : ''"/>
+                <Cell col="3" text="bind:EMAIL_ADDRESS" cssclass="expr:LINK_NM ? 'cellLinked' : ''"/>
               </Band>
             </Format>
           </Formats>
@@ -57,14 +57,18 @@
  * 설명            : 사용 중인 사용자를 검색어(사용자ID · 이름)로 찾아 선택
  *                   - 호출 : this.gfn_openPopup("popUser", "com::COM90020P.xfdl", 520, 520, {pDevOnly, pExclude, pExcludeText, pAllowNone, pTitle}, "콜백")
  *                   - 넘기는 값 : pDevOnly Y 개발자(REQ_DEV_USER_LIST)만, pExclude 뺄 사용자ID 쉼표 구분, pExcludeText 안내 문구,
- *                                 pAllowNone Y [담당자 없음] 버튼 보임, pTitle 제목 (모두 선택)
+ *                                 pAllowNone Y [담당자 없음] 버튼 보임, pTitle 제목,
+ *                                 pLinked 이미 연결된 사용자 JSON 문자열 {사용자ID : 표시 이름} → 회색으로 보이고 선택 불가, 고르면 표시 이름 안내 (모두 선택)
  *                   - 돌려주는 값 : JSON 문자열 {USER_ID, USER_NM} ([담당자 없음] 은 USER_ID 빈 값), 닫기는 빈 값
- *                   - 사용 : 업무담당자등록(COM13020M) 업무별 · 화면별 담당자
+ *                   - 사용 : 업무담당자등록(COM13020M) 업무별 · 화면별 담당자, 조직도등록(HRM11040M) 사원 로그인 계정
  *                   - 서버 : com/COM90020P/selectUserList.do
  *---------------------------------------------------------------------------------------
  * 변경일            변경자            변경내역
  *---------------------------------------------------------------------------------------
  * 2026-12-09        Built1            최초작성
+ * 2026-12-14        Built1            pLinked : 이미 연결된 사용자는 숨기지 않고 회색으로 표시, 선택 불가 (고르면 연결된 사원 안내 NM-ALT-10770)
+ * 2026-12-14        Built1            연결된 사용자 회색 : 셀 color 는 실행 화면에서 적용되지 않아 css 클래스 cellLinked (회색 바탕 · 연한 글자) 로 변경
+ * 2026-12-14        Built1            정렬 : 고를 수 있는 사용자가 위, 연결된 사용자(회색)는 아래
  ***************************************************************************************/
 
 /***************************************************************************************
@@ -76,6 +80,7 @@ this.fv_svcUrl  = "svcUrl::com/COM90020P/";
 
 // 호출 화면이 넘긴 값 (fn_init 에서 채움)
 this.fv_exclude = {};   // 목록에서 뺄 사용자ID (예 : 업무 담당자)
+this.fv_linked  = {};   // 이미 연결된 사용자ID → 표시 이름 (회색, 선택 불가)
 
 
 /***************************************************************************************
@@ -101,6 +106,21 @@ this.fn_init = function(obj:nexacro.Form, e:nexacro.LoadEventInfo)
     {
         var s = arr[i].trim().toUpperCase();
         if (s) { this.fv_exclude[s] = true; arrNm.push(s); }
+    }
+
+    // 이미 연결된 사용자 (JSON 문자열 또는 객체, 키는 대문자로)
+    var objLinked = objFrame.pLinked;
+    if (!this.gfn_isNull(objLinked) && typeof objLinked == "string")
+    {
+        try { objLinked = JSON.parse(objLinked); } catch (ex) { objLinked = null; }
+    }
+    if (objLinked && typeof objLinked == "object")
+    {
+        for (var sKey in objLinked)
+        {
+            var sId = String(sKey).trim().toUpperCase();
+            if (sId) this.fv_linked[sId] = String(objLinked[sKey] || "-");
+        }
     }
 
     // 안내 : 개발자만 · 빠진 사용자
@@ -141,13 +161,38 @@ this.fn_callBack = function(sSvcID, nErrCd, sErrMsg)
 
     if (sSvcID == "selectUserList")
     {
+        var nLinked = 0;
         for (var i = this.ds_list.rowcount - 1; i >= 0; i--)
         {
-            if (this.fv_exclude[String(this.ds_list.getColumn(i, "USER_ID")).toUpperCase()]) this.ds_list.deleteRow(i);
+            var sId = String(this.ds_list.getColumn(i, "USER_ID")).toUpperCase();
+            if (this.fv_exclude[sId]) { this.ds_list.deleteRow(i); continue; }
+            if (this.fv_linked[sId] != null)
+            {
+                this.ds_list.setColumn(i, "LINK_NM", this.fv_linked[sId]);
+                nLinked++;
+            }
+        }
+
+        // 연결된 사용자(회색, 선택 불가)는 아래로 : 고를 수 있는 사용자가 위 (각각 원래 순서 유지)
+        var arrLinked = [];
+        for (var k = 0; k < this.ds_list.rowcount; k++)
+        {
+            if (!this.gfn_isNull(this.ds_list.getColumn(k, "LINK_NM"))) arrLinked.push(this.ds_list.getColumn(k, "USER_ID"));
+        }
+        for (var m = 0; m < arrLinked.length; m++)
+        {
+            this.ds_list.moveRow(this.ds_list.findRow("USER_ID", arrLinked[m]), this.ds_list.rowcount - 1);
         }
         this.ds_list.applyChange();
-        this.ds_list.set_rowposition(this.ds_list.rowcount > 0 ? 0 : -1);
-        this.sta_cnt.set_text("| " + this.ds_list.rowcount + "명");
+
+        // 처음 선택 : 고를 수 있는 첫 행
+        var nFirst = -1;
+        for (var j = 0; j < this.ds_list.rowcount; j++)
+        {
+            if (this.gfn_isNull(this.ds_list.getColumn(j, "LINK_NM"))) { nFirst = j; break; }
+        }
+        this.ds_list.set_rowposition(nFirst >= 0 ? nFirst : (this.ds_list.rowcount > 0 ? 0 : -1));
+        this.sta_cnt.set_text("| " + this.ds_list.rowcount + "명" + (nLinked > 0 ? " (연결됨 " + nLinked + "명)" : ""));
     }
 };
 
@@ -178,7 +223,7 @@ this.fn_returnRow = function(nRow)
  * 3. 공통 버튼
  ***************************************************************************************/
 /**
- * @description  선택 : 선택한 행을 돌려주고 닫음 (행이 없으면 NM-ALT-10710)
+ * @description  선택 : 선택한 행을 돌려주고 닫음 (행이 없으면 NM-ALT-10710, 연결됨(회색) 행은 NM-ALT-10770)
  * @event        btn_ok : onclick, grd_list : oncelldblclick
  */
 this.fn_ok = function(obj, e)
@@ -187,6 +232,14 @@ this.fn_ok = function(obj, e)
     if (nRow < 0 || this.ds_list.rowcount == 0)
     {
         this.gfn_msgBox("NM-ALT-10710");   // 선택할 행을 고르세요.
+        return;
+    }
+
+    // 이미 다른 사원에 연결된 계정 (회색) : 선택 불가
+    var sLinkNm = this.ds_list.getColumn(nRow, "LINK_NM");
+    if (!this.gfn_isNull(sLinkNm))
+    {
+        this.gfn_msgBox("NM-ALT-10770", [this.ds_list.getColumn(nRow, "USER_ID") + " → " + sLinkNm]);   // 이미 다른 사원에 연결된 계정입니다. ({1})
         return;
     }
     this.close(this.fn_returnRow(nRow));
@@ -252,6 +305,7 @@ this.COM90020P_onkeydown = function(obj:nexacro.Form, e:nexacro.KeyEventInfo)
           <Column id="USER_ID" type="STRING" size="30"/>
           <Column id="USER_NM" type="STRING" size="50"/>
           <Column id="EMAIL_ADDRESS" type="STRING" size="128"/>
+          <Column id="LINK_NM" type="STRING" size="100"/>
         </ColumnInfo>
       </Dataset>
     </Objects>

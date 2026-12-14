@@ -670,3 +670,23 @@ values
 ;
 
 commit;
+
+-- ------------------------------------------------------------------------------------------------
+-- [추가] 2026.12.14 ORG_EDIT_USER_LIST : 조직도인원수정권한자 (이 부분만 실행, 이미 등록된 경우 값은 바꾸지 않음)
+-- ------------------------------------------------------------------------------------------------
+merge into sys_profile sp
+using (select 'ORG_EDIT_USER_LIST' profile_cd from dual) src
+   on (sp.profile_cd = src.profile_cd)
+when matched then update set
+       sp.profile_name = '조직도인원수정권한자'
+      ,sp.init_yn      = 'Y'
+      ,sp.remark       = '조직도등록(HRM11040M) 소속 인원 저장 · 행추가 · 행삭제 · 로그인 계정 연결 가능 사용자ID, 쉼표(,) 구분, * : 전체 사용자 (그 외 사용자는 조회만, 다음 로그인부터 적용)'
+      ,sp.update_date  = sysdate
+      ,sp.update_by    = 'ADMIN'
+when not matched then insert
+      (profile_cd, profile_name, profile_value, init_yn, remark, create_date, create_by, update_date, update_by)
+values
+      ('ORG_EDIT_USER_LIST', '조직도인원수정권한자', 'ADMIN', 'Y', '조직도등록(HRM11040M) 소속 인원 저장 · 행추가 · 행삭제 · 로그인 계정 연결 가능 사용자ID, 쉼표(,) 구분, * : 전체 사용자 (그 외 사용자는 조회만, 다음 로그인부터 적용)', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+commit;

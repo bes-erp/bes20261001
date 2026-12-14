@@ -1,6 +1,5 @@
 package erp.hrm.web;
 
-import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -15,16 +14,16 @@ import com.nexacro.uiadapter.jakarta.core.annotation.ParamDataSet;
 import com.nexacro.uiadapter.jakarta.core.data.NexacroResult;
 import erp.core.service.CommonService;
 import erp.core.util.MessageFinder;
+import erp.core.util.SessionUserInfo;
 import lombok.extern.slf4j.Slf4j;
 
 /**
  * 조직도등록 : 부서(bhrm.hrm_dept) 트리 · 소속 인원(bhrm.hrm_emp) 조회 · 저장 (공통 서비스 사용 : 패턴 A)
  * <pre>
  * - 조회 : 법인 → 부서 트리(outSelectDeptTree) + 사원(outSelectEmpList, 퇴직 포함)
- * - 저장 (한 트랜잭션) : 부서 신규 · 수정 → 사원 (삭제 · 수정 · 신규) → 부서 삭제
- *   · 부서 : 부서코드 형식 · 법인 안 중복, 부서명 필수, 상위부서는 같은 법인에 있어야 하고 순환 불가 (JM-ALT-10590)
- *   · 부서 삭제 : 하위 부서 · 소속 인원(퇴직 포함)이 있으면 불가 (JM-ALT-10580)
- *   · 사원 : 사번 · 성명 필수, 사번 중복 불가 (다른 법인 포함), 부서는 저장 후에도 있는 부서
+ * - 저장 : 사원 (삭제 · 수정 · 신규) - 부서는 조회만 (부서 저장은 부서등록 HRM11030M)
+ *   · 인원 수정 권한 : 프로파일 ORG_EDIT_USER_LIST 사용자만 (JM-ALT-10600)
+ *   · 사원 : 사번 · 성명 필수, 사번 중복 불가 (다른 법인 포함), 부서는 그 법인에 있는 부서
  * - 사원의 로그인 계정 연결 칸은 LINK_USER_ID (USER_ID 는 공통 저장에서 세션 사용자로 쓰임)
  *   · 있는 사용자(com_user)만, 한 계정은 한 사원에만 (다른 법인 사원 포함) → 결재선을 조직도에서 가져올 때 사용
  *
@@ -32,6 +31,8 @@ import lombok.extern.slf4j.Slf4j;
  * ----------    --------    ---------------------------------------------
  * 2026.12.14    Built1      최초 생성
  * 2026.12.14    Built1      사원 로그인 계정(LINK_USER_ID) 확인 : 없는 사용자 · 다른 사원에 이미 연결된 사용자 저장 불가
+ * 2026.12.14    Built1      부서 저장을 부서등록(HRM11030MController) 으로 옮김 → 사원만 저장
+ * 2026.12.14    Built1      인원 수정 권한 : 프로파일 ORG_EDIT_USER_LIST 사용자만 저장 (아니면 JM-ALT-10600)
  * </pre>
  */
 @Slf4j
@@ -79,77 +80,32 @@ public class HRM11040MController {
     }
 
     /**
-     * 조직도 저장 (부서 · 사원)
+     * 조직도 저장 (사원, 부서는 부서등록에서)
      * @param inSearch 법인 (CORP_CD)
-     * @param inDept   부서 변경 행
      * @param inEmp    사원 변경 행
      * @return saveCount
      */
     @RequestMapping(value = "saveOrg.do")
     public NexacroResult saveOrg(@ParamDataSet(name = "inSearch") Map<String, Object> inSearch
-                               , @ParamDataSet(name = "inDept", required = false) List<Map<String, Object>> inDept
                                , @ParamDataSet(name = "inEmp",  required = false) List<Map<String, Object>> inEmp) throws Exception {
 
         NexacroResult result = new NexacroResult();
 
+        checkEditUser();   // 인원 수정 권한
+
         String sCorp = inSearch == null ? "" : str(inSearch.get("CORP_CD"));
         if (sCorp.isEmpty()) fail("법인", "");
 
-        List<Map<String, Object>> depts = inDept == null ? Collections.emptyList() : inDept;
         List<Map<String, Object>> emps  = inEmp  == null ? Collections.emptyList() : inEmp;
 
-        // 1. 저장 후 부서 모양 : DB + 변경 (부서코드 → 상위부서코드)
-        Map<String, String> tree = new HashMap<>();
+        // 1. 법인의 부서 (사원 부서 확인)
+        Set<String> tree = new HashSet<>();
         Map<String, Object> pCorp = Collections.singletonMap("CORP_CD", sCorp);
         for (Map<String, Object> m : commonService.selectList(PROGRAM_ID + ".selectDeptKeyList", pCorp)) {
-            tree.put(str(m.get("DEPT_CD")), str(m.get("UPPER_DEPT_CD")));
+            tree.add(str(m.get("DEPT_CD")));
         }
 
-        List<Map<String, Object>> deptSave = new ArrayList<>();   // 신규 · 수정
-        List<Map<String, Object>> deptDel  = new ArrayList<>();   // 삭제 (사원 저장 뒤)
-        Set<String> newDept = new HashSet<>();
-
-        for (Map<String, Object> row : depts) {
-            int nType = rowType(row);
-            row.put("CORP_CD", sCorp);
-            String sCd = str(row.get("DEPT_CD"));
-
-            if (nType == DataSet.ROW_TYPE_DELETED) {
-                tree.remove(sCd);
-                deptDel.add(row);
-                continue;
-            }
-            if (nType != DataSet.ROW_TYPE_INSERTED && nType != DataSet.ROW_TYPE_UPDATED) continue;
-
-            if (!sCd.matches("^[A-Za-z0-9_\\-]{1,20}$")) fail("부서코드", sCd);
-            if (str(row.get("DEPT_NM")).isEmpty())         fail("부서명", sCd);
-            if (nType == DataSet.ROW_TYPE_INSERTED) {
-                if (tree.containsKey(sCd) || !newDept.add(sCd)) fail("부서코드", sCd + " 이미 있는 부서코드");
-            }
-            String sUp = str(row.get("UPPER_DEPT_CD"));
-            row.put("UPPER_DEPT_CD", sUp.isEmpty() ? null : sUp);
-            tree.put(sCd, sUp);
-            deptSave.add(row);
-        }
-
-        // 상위부서 : 있는 부서 · 순환 없음
-        for (Map.Entry<String, String> e : tree.entrySet()) {
-            Set<String> seen = new HashSet<>();
-            String sCur = e.getKey();
-            while (true) {
-                if (!seen.add(sCur)) throw new IllegalArgumentException(MessageFinder.getMessage("JM-ALT-10590", e.getKey()));   // 상위 부서가 올바르지 않습니다. ({1})
-                String sUp = tree.get(sCur);
-                if (sUp == null || sUp.isEmpty()) break;
-                if (!tree.containsKey(sUp)) throw new IllegalArgumentException(MessageFinder.getMessage("JM-ALT-10590", e.getKey() + " → " + sUp));
-                sCur = sUp;
-            }
-        }
-
-        // 2. 사원 : 저장 후 소속 (사번 → 부서)
-        Map<String, String> member = new HashMap<>();
-        for (Map<String, Object> m : commonService.selectList(PROGRAM_ID + ".selectEmpKeyList", pCorp)) {
-            member.put(str(m.get("EMP_NO")), str(m.get("DEPT_CD")));
-        }
+        // 2. 사원
         Set<String> newEmp = new HashSet<>();
 
         // 로그인 계정 연결 : 저장 후 사번 → 사용자ID (DB 전체 + 변경)
@@ -165,7 +121,6 @@ public class HRM11040MController {
             String sNo = str(row.get("EMP_NO")).toUpperCase();
 
             if (nType == DataSet.ROW_TYPE_DELETED) {
-                member.remove(sNo);
                 link.remove(sNo);
                 continue;
             }
@@ -174,14 +129,13 @@ public class HRM11040MController {
             if (!sNo.matches("^[A-Z0-9_\\-]{1,20}$")) fail("사번", sNo);
             if (str(row.get("EMP_NM")).isEmpty())     fail("성명", sNo);
             String sDept = str(row.get("DEPT_CD"));
-            if (!tree.containsKey(sDept))             fail("부서", sNo + " " + str(row.get("EMP_NM")) + " → " + sDept);
+            if (!tree.contains(sDept))                fail("부서", sNo + " " + str(row.get("EMP_NM")) + " → " + sDept);
             if (nType == DataSet.ROW_TYPE_INSERTED) {
                 if (!newEmp.add(sNo) || toInt(commonService.selectOne(PROGRAM_ID + ".selectEmpNoCnt", row)) > 0) {
                     fail("사번", sNo + " 이미 있는 사번");
                 }
             }
             row.put("EMP_NO", sNo);
-            member.put(sNo, sDept);
 
             // 로그인 계정 : 있는 사용자만
             String sLink = str(row.get("LINK_USER_ID")).toUpperCase();
@@ -203,25 +157,34 @@ public class HRM11040MController {
             }
         }
 
-        // 3. 부서 삭제 : 하위 부서 · 소속 인원 없음 (저장 후 기준)
-        for (Map<String, Object> row : deptDel) {
-            String sCd = str(row.get("DEPT_CD"));
-            boolean bChild = tree.containsValue(sCd);
-            boolean bEmp   = member.containsValue(sCd);
-            if (bChild || bEmp) {
-                throw new IllegalArgumentException(MessageFinder.getMessage("JM-ALT-10580", sCd + " " + str(row.get("DEPT_NM"))));   // 하위 부서나 소속 인원이 있는 부서는 삭제할 수 없습니다. ({1})
-            }
-        }
+        // 3. 저장 : 사원
+        commonService.saveAll(PROGRAM_ID, "Emp", emps);
+        int saveCount = emps.size();
 
-        // 4. 저장 : 부서 신규 · 수정 → 사원 → 부서 삭제
-        commonService.saveAll(PROGRAM_ID, "Dept", deptSave, "Emp", emps, "Dept", deptDel);
-        int saveCount = deptSave.size() + emps.size() + deptDel.size();
-
-        log.debug("## [ HRM11040M.saveOrg ] {} : 부서 {} · 삭제 {}, 사원 {}", sCorp, deptSave.size(), deptDel.size(), emps.size());
+        log.debug("## [ HRM11040M.saveOrg ] {} : 사원 {}", sCorp, emps.size());
 
         commonService.addSaveCount(result, saveCount);
 
         return result;
+    }
+
+    /**
+     * 인원 수정 권한 확인 : 로그인 사용자가 프로파일 ORG_EDIT_USER_LIST 에 없으면 오류
+     * - 프로파일 값 : 사용자ID 쉼표(,) 구분, * : 전체 사용자 (화면 gfn_isProfileUser 와 같은 기준)
+     */
+    private void checkEditUser() {
+
+        String sUserId = SessionUserInfo.getUserId() == null ? "" : SessionUserInfo.getUserId().trim().toUpperCase();
+        String sList   = commonService.selectOne(PROGRAM_ID + ".selectProfileValue", Collections.singletonMap("PROFILE_CD", "ORG_EDIT_USER_LIST"));
+
+        if (!sUserId.isEmpty() && sList != null) {
+            for (String sAllow : sList.toUpperCase().split(",")) {
+                String s = sAllow.trim();
+                if ("*".equals(s) || sUserId.equals(s)) return;
+            }
+        }
+
+        throw new IllegalArgumentException(MessageFinder.getMessage("JM-ALT-10600"));   // 조직도 인원을 수정할 권한이 없습니다.
     }
 
     private void fail(String sItem, String sValue) {

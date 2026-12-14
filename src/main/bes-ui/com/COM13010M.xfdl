@@ -170,11 +170,11 @@
               <GroupBox id="grb_proc" taborder="19" text="처리 정보" left="4" right="4" bottom="28" height="186"/>
               <Static id="sta_status_cd" taborder="20" text="처리상태" left="10" bottom="166" width="80" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF"/>
               <Edit id="edt_status_val" taborder="21" left="95" bottom="166" width="90" height="24" readonly="true" cssclass="font_WF"/>
-              <Button id="btn_reopen" taborder="26" text="다시 열기" bottom="166" right="12" width="72" height="24" cssclass="btn_WF_process" onclick="fn_reopen_onclick" tooltiptext="완료 · 반려 요청을 다시 처리 상태로 (관리자)"/>
+              <Button id="btn_reopen" taborder="26" text="다시 열기" bottom="166" right="12" width="90" height="24" cssclass="btn_WF_process" onclick="fn_reopen_onclick" tooltiptext="완료 · 반려 요청을 다시 처리 상태로 (관리자)"/>
               <Button id="btn_reject" taborder="25" text="반려" bottom="166" right="88" width="60" height="24" cssclass="btn_WF_process" onclick="fn_reject_onclick" tooltiptext="요청 반려 (관리자, 처리내용에 사유 입력)"/>
               <Button id="btn_complete" taborder="24" text="완료" bottom="166" right="152" width="60" height="24" cssclass="btn_WF_process" onclick="fn_complete_onclick" tooltiptext="개발 완료 처리 (담당자 · 관리자)"/>
-              <Button id="btn_cancel" taborder="23" text="담당취소" bottom="166" right="216" width="72" height="24" cssclass="btn_WF_process" onclick="fn_cancel_onclick" tooltiptext="담당 취소 → 접수 상태로 (담당자 · 관리자)"/>
-              <Button id="btn_take" taborder="22" text="담당하기" bottom="166" right="292" width="72" height="24" cssclass="btn_WF_process" onclick="fn_take_onclick" tooltiptext="이 요청을 내가 개발 (담당자 = 나, 처리중)"/>
+              <Button id="btn_cancel" taborder="23" text="담당취소" bottom="166" right="216" width="88" height="24" cssclass="btn_WF_process" onclick="fn_cancel_onclick" tooltiptext="담당 취소 → 접수 상태로 (담당자 · 관리자)"/>
+              <Button id="btn_take" taborder="22" text="담당하기" bottom="166" right="292" width="88" height="24" cssclass="btn_WF_process" onclick="fn_take_onclick" tooltiptext="이 요청을 내가 개발 (담당자 = 나, 처리중)"/>
               <Static id="sta_plan_date" taborder="27" text="완료예정일" left="10" bottom="138" width="80" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF"/>
               <Calendar id="cal_plan_date" taborder="28" left="95" bottom="138" width="130" height="24" dateformat="yyyy-MM-dd" cssclass="font_WF"/>
               <Static id="sta_handler" taborder="29" text="담당자" left="235" bottom="138" width="60" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF"/>
@@ -183,9 +183,9 @@
               <TextArea id="txa_process_content" taborder="31" left="95" right="12" bottom="60" height="72" maxlength="4000" lengthunit="utf8" wordWrap="char" scrollbartype="auto" cssclass="font_WF" displaynulltext="처리 결과 · 반려 사유 (담당자 · 관리자 입력)"/>
               <Static id="sta_confirm_content" taborder="35" text="확인의견" left="10" bottom="32" width="80" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF"/>
               <Edit id="edt_confirm_content" taborder="36" left="95" right="12" bottom="32" height="24" maxlength="1000" lengthunit="utf8" cssclass="font_WF" displaynulltext="완료된 요청 확인 : [확인 완료] 의견 · [재요청] 사유 (요청자)"/>
-              <Button id="btn_assign" taborder="37" text="담당자 변경" bottom="166" right="12" width="88" height="24" visible="false" cssclass="btn_WF_process" onclick="fn_assign_onclick" tooltiptext="이 요청만 다른 개발자에게 (관리자, 접수 · 처리중 → 접수 + 지정 담당자, 새 담당자가 [담당하기] 를 누르면 처리중)"/>
-              <Button id="btn_retry" taborder="38" text="재요청" bottom="166" right="12" width="64" height="24" visible="false" cssclass="btn_WF_process" onclick="fn_retry_onclick" tooltiptext="다시 처리해 달라고 요청 (요청자, 확인의견에 사유 → 처리중, 담당자에게 알림)"/>
-              <Button id="btn_confirm" taborder="39" text="확인 완료" bottom="166" right="12" width="76" height="24" visible="false" cssclass="btn_WF_process" onclick="fn_confirm_onclick" tooltiptext="처리 결과 확인 → 확인완료 (요청자, 담당자에게 알림)"/>
+              <Button id="btn_assign" taborder="37" text="담당자 변경" bottom="166" right="12" width="102" height="24" visible="false" cssclass="btn_WF_process" onclick="fn_assign_onclick" tooltiptext="이 요청만 다른 개발자에게 (관리자, 접수 · 처리중 → 접수 + 지정 담당자, 새 담당자가 [담당하기] 를 누르면 처리중)"/>
+              <Button id="btn_retry" taborder="38" text="재요청" bottom="166" right="12" width="76" height="24" visible="false" cssclass="btn_WF_process" onclick="fn_retry_onclick" tooltiptext="다시 처리해 달라고 요청 (요청자, 확인의견에 사유 → 처리중, 담당자에게 알림)"/>
+              <Button id="btn_confirm" taborder="39" text="확인 완료" bottom="166" right="12" width="90" height="24" visible="false" cssclass="btn_WF_process" onclick="fn_confirm_onclick" tooltiptext="처리 결과 확인 → 확인완료 (요청자, 담당자에게 알림)"/>
               <Static id="sta_writer" taborder="32" text="" left="95" bottom="6" right="12" height="22" verticalAlign="middle" cssclass="font_WF_titleCnt"/>
             </Layout>
           </Layouts>
@@ -231,6 +231,7 @@
  * 2026-12-11        Built1            요청내용 · 첨부파일을 탭(tab_content, tab_WF_box)으로, 요청자 · 처리상태 읽기 전용 Edit, 담당자 칸 추가
  *                                     (접수 : 지정 담당자 또는 업무담당자등록 기본 담당자 TARGET_USER_*), 첨부 탭 이름에 건수, 목록 정렬 (미처리 오래된 순 → 완료 아래)
  * 2026-12-11        Built1            처리 영역(처리상태 ~ 확인의견)을 그룹박스 "처리 정보" 로 감쌈 (구분선 sta_proc_line 제거, 요청내용 탭 · 요청자 16px 위로)
+ * 2026-12-14        Built1            처리 버튼 넓이 : 아이콘 + 글자가 잘리지 않게 (다시 열기 90 · 담당취소 88 · 담당하기 88 · 담당자 변경 102 · 재요청 76 · 확인 완료 90)
  ***************************************************************************************/
 
 
