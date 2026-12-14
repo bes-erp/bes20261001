@@ -33,6 +33,10 @@
  * 2026-12-11        Built1            최초작성
  * 2026-12-11        Built1            입력칸 지정(양식 상세) 없앰 : 빈 칸 모두 입력, 결재칸은 체크한 결재선으로 오른쪽 위에 그림
  * 2026-12-14        Built1            그림(pics) 표시, 결재칸 전결 표시, 결재양식 미리보기에 결재칸
+ * 2026-12-14        Built1            미리보기(preview) 칸은 "결재자 미지정" 안 씀
+ * 2026-12-14        Built1            전결 칸 승인 전 : 이름 + 전결 예정 · 전결 차례 (대기 대신)
+ * 2026-12-14        Built1            결재칸 날짜 년/월/일 (2026/12/14)
+ * 2026-12-14        Built1            양식 글꼴 모두 맑은 고딕 (famCss)
  ***************************************************************************************
 -->
 <html lang="ko">
@@ -86,6 +90,7 @@
     .sign .stamp { width: 36px; height: 36px; border: 2px solid #D64545; border-radius: 50%; color: #D64545; font: bold 10px/32px "Malgun Gothic", sans-serif; letter-spacing: -1px; text-align: center; overflow: hidden; white-space: nowrap; }
     .sign .rej { color: #D64545; font-weight: bold; }
     .sign .skip { color: #8A94A6; font-size: 13px; font-weight: bold; letter-spacing: 2px; }
+    .sign .skip.pre { font-size: 11px; letter-spacing: 0; }
     .sign .fin { color: #2E5AA8; font-size: 10px; }
 
     /* 엑셀에 넣은 그림 (칸 위에 겹쳐 보이기만, 누르면 아래 칸) */
@@ -877,9 +882,9 @@
         });
     }
 
+    // 글꼴 : 전자결재는 모두 맑은 고딕 (엑셀 내려받기 ApprFormExcel.FONT 와 같음, 양식의 글꼴 이름 n 은 쓰지 않음)
     function famCss(n) {
-        var m = { "굴림" : "Gulim, 굴림", "굴림체" : "GulimChe, 굴림체", "돋움" : "Dotum, 돋움", "돋움체" : "DotumChe, 돋움체", "바탕" : "Batang, 바탕, serif", "바탕체" : "BatangChe, 바탕체, serif", "궁서" : "Gungsuh, 궁서, serif", "맑은 고딕" : "'Malgun Gothic'" };
-        return (m[n] || ("'" + String(n || "").replace(/['"<>;\\]/g, "") + "'")) + ", 'Malgun Gothic', sans-serif";
+        return "'Malgun Gothic', '맑은 고딕', 'Noto Sans KR', sans-serif";
     }
 
     function cellStyle(c) {
@@ -981,21 +986,24 @@
     }
 
     // 결재칸 한 칸 : 결재자 · 결과 (상신 · 승인 = 도장, 반려, 차례 · 대기)
+    //   ln.preview : 결재양식 미리보기 (사람 없음) → 직급 · 전결 모양만, "결재자 미지정" 안 씀 (2026.12.14)
     function signHtml(ln) {
         var SKIP = "<span class='skip'>전결</span>";   // 전결 글자 (전결 직급 · 생략 칸 같은 모양)
         if (ln && ln.result === "SKIP") return "<div class='sign'>" + SKIP + "</div>";
         var fin = ln && ln.final ? SKIP : "";
         if (sMode === "design") return "<div class='sign'>" + fin + "</div>";
-        if (!ln || !ln.user) return "<div class='sign'>" + fin + "<small>" + (ln && +ln.seq !== 1 ? "결재자 미지정" : "") + "</small></div>";
+        if (!ln || !ln.user) return "<div class='sign'>" + fin + "<small>" + (ln && +ln.seq !== 1 && !ln.preview ? "결재자 미지정" : "") + "</small></div>";
         var nm = String(ln.user);
         var res = String(ln.result || "");
-        var d = String(ln.date || "").replace(/^\d{4}-/, "").replace(/ .*$/, "");
+        var d = String(ln.date || "").replace(/ .*$/, "").replace(/-/g, "/");   // 년/월/일 (2026/12/14)
         if (res === "SUBMIT" || res === "APPR") {
             // 전결 직급이 승인 : 도장 + 전결 (날짜는 칸이 좁아 풍선 도움말)
             return "<div class='sign' title='" + esc(d) + "'><div class='stamp'>" + esc(nm.length > 3 ? nm.substring(0, 3) : nm) + "</div>" + (fin || "<small>" + esc(d) + "</small>") + "</div>";
         }
         if (res === "REJ") return "<div class='sign'><b>" + esc(nm) + "</b><span class='rej'>반려</span><small>" + esc(d) + "</small></div>";
-        return "<div class='sign'><b>" + esc(nm) + "</b>" + fin + "<small>" + (res === "WAIT" ? "결재 차례" : (+ln.seq === 1 ? "작성" : "대기")) + "</small></div>";
+        // 전결 직급 (승인 전) : 이름 + 전결 예정 / 전결 차례 (두 줄, 전결 글자 모양은 같게)
+        if (fin) return "<div class='sign'><b>" + esc(nm) + "</b><span class='skip pre'>" + (res === "WAIT" ? "전결 차례" : "전결 예정") + "</span></div>";
+        return "<div class='sign'><b>" + esc(nm) + "</b><small>" + (res === "WAIT" ? "결재 차례" : (+ln.seq === 1 ? "작성" : "대기")) + "</small></div>";
     }
 
     // 양식 오른쪽 위 결재칸 : 결재선 순서대로 (1번 작성 + 결재선), 결재양식(design)은 체크한 직급 모양만

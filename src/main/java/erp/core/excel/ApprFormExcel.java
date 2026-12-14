@@ -1,6 +1,12 @@
 package erp.core.excel;
 
+import java.awt.BasicStroke;
 import java.awt.Dimension;
+import java.awt.FontMetrics;
+import java.awt.Graphics2D;
+import java.awt.RenderingHints;
+import java.awt.image.BufferedImage;
+import javax.imageio.ImageIO;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.time.LocalDate;
@@ -51,6 +57,8 @@ import org.apache.poi.xssf.usermodel.extensions.XSSFCellBorder;
 import org.apache.poi.xssf.usermodel.extensions.XSSFCellBorder.BorderSide;
 import org.apache.poi.xssf.usermodel.extensions.XSSFCellFill;
 
+import lombok.extern.slf4j.Slf4j;
+
 /**
  * 전자결재 엑셀 양식 : 엑셀 파일 ↔ 화면 그리기용 레이아웃
  * <pre>
@@ -69,12 +77,18 @@ import org.apache.poi.xssf.usermodel.extensions.XSSFCellFill;
  * ----------  --------  ---------------------------------------------
  * 2026.12.11  Built1    최초 생성 (결재양식 화면 작성 · 결재문서 엑셀 내려받기)
  * 2026.12.11  Built1    결재칸을 오른쪽 위에 붙임 (fill signs), xlsx 인라인 글자 칸 값 바꾸기
+ * 2026.12.14  Built1    글꼴 모두 맑은 고딕 (fill · malgun 양식 받기, 결재칸)
+ * 2026.12.14  Built1    결재칸 도장 그림 (상신 · 승인 : 빨간 원 + 이름, signs[2]), xls 도 넣음, 글꼴 · 그림을 못 넣으면 글자 + 로그(warn)
  * 2026.12.14  Built1    그림 (로고 · 도장 등) 도 레이아웃에 넣음 (pics), 결재칸을 넣으려고 양식을 내릴 때 그림도 같이 내림
  * </pre>
  */
+@Slf4j
 public final class ApprFormExcel {
 
     /** 화면에 그릴 수 있는 최대 크기 (이보다 크면 양식이 아닌 것으로 보고 오류) */
+    /** 전자결재 엑셀 글꼴 : 내려받는 양식 · 문서 엑셀은 모두 맑은 고딕 (화면 besApprForm 도 같음) */
+    public static final String FONT = "맑은 고딕";
+
     public static final int MAX_ROWS = 300;
     public static final int MAX_COLS = 60;
 
@@ -252,7 +266,7 @@ public final class ApprFormExcel {
      * 양식 파일에 입력값 + 오른쪽 위 결재칸을 넣은 엑셀 파일
      * @param template 양식 파일 내용
      * @param cells    주소(A1) → { t, v, txt }
-     * @param signs    결재선 순서대로 [칸 이름, 칸 글자 (결재자\n날짜 등)], null · 빈 목록이면 결재칸 없음
+     * @param signs    결재선 순서대로 [칸 이름, 칸 글자 (결재자\n날짜 등), 도장 이름 (있으면 도장 그림 + 칸 글자는 아래)], null · 빈 목록이면 결재칸 없음
      * @return 새 파일 내용
      */
     public static byte[] fill(byte[] template, Map<String, Map<String, Object>> cells, List<String[]> signs) throws Exception {
@@ -319,6 +333,9 @@ public final class ApprFormExcel {
                 }
             }
 
+            // 글꼴 : 모두 맑은 고딕
+            setFonts(wb);
+
             // 결재칸 (입력값을 넣은 뒤 : 양식이 아래로 내려가도 수식 · 병합은 같이 내려감)
             if (signs != null && !signs.isEmpty()) signBox(wb, sheet, signs);
 
@@ -335,9 +352,37 @@ public final class ApprFormExcel {
         }
     }
 
+    /**
+     * 엑셀 파일 글꼴을 모두 맑은 고딕으로 (양식 받기), 엑셀이 아니거나 못 읽으면 원래 내용
+     * @param data 파일 내용
+     * @return 새 파일 내용
+     */
+    public static byte[] malgun(byte[] data) {
+        try (Workbook wb = open(data); ByteArrayOutputStream out = new ByteArrayOutputStream()) {
+            setFonts(wb);
+            wb.write(out);
+            return out.toByteArray();
+        } catch (Exception e) {
+            return data;
+        }
+    }
+
     /* =====================================================================
      * 내부 함수
      * ===================================================================== */
+
+    // 통합 문서의 글꼴 모두 맑은 고딕 (xls 는 4번 글꼴이 없어 하나 더 봄)
+    private static void setFonts(Workbook wb) {
+        int n = wb.getNumberOfFontsAsInt() + (wb instanceof HSSFWorkbook ? 1 : 0);
+        for (int i = 0; i < n; i++) {
+            try {
+                Font ft = wb.getFontAt(i);
+                if (ft != null) ft.setFontName(FONT);
+            } catch (RuntimeException e) {
+                // 없는 번호 : 건너뜀
+            }
+        }
+    }
 
     private enum Side { TOP, RIGHT, BOTTOM, LEFT }
 
@@ -410,7 +455,7 @@ public final class ApprFormExcel {
 
         // 4. 서식 : 가는 선 · 가운데 · 줄바꿈
         Font font = wb.createFont();
-        font.setFontName(wb.getFontAt(0).getFontName());
+        font.setFontName(FONT);
         font.setFontHeightInPoints((short) 10);
         CellStyle box = wb.createCellStyle();
         box.setFont(font);
@@ -421,6 +466,11 @@ public final class ApprFormExcel {
         box.setBorderBottom(BorderStyle.THIN);
         box.setBorderLeft(BorderStyle.THIN);
         box.setBorderRight(BorderStyle.THIN);
+
+        CellStyle boxLow = wb.createCellStyle();   // 도장 칸 : 날짜 · 전결 글자는 아래 (위는 도장 그림)
+        boxLow.cloneStyleFrom(box);
+        boxLow.setVerticalAlignment(VerticalAlignment.BOTTOM);
+        Drawing<?> draw = stampDrawing(sheet);   // 도장 그림 (못 넣으면 null → 글자)
 
         Row rName = sheet.getRow(top)     != null ? sheet.getRow(top)     : sheet.createRow(top);
         Row rSign = sheet.getRow(top + 1) != null ? sheet.getRow(top + 1) : sheet.createRow(top + 1);
@@ -445,7 +495,16 @@ public final class ApprFormExcel {
             } else {
                 String[] sg = signs.get(signs.size() - 1 - g);
                 rName.getCell(col[0]).setCellValue(sg[0] == null ? "" : sg[0]);
-                rSign.getCell(col[0]).setCellValue(sg.length > 1 && sg[1] != null ? sg[1] : "");
+                String sTxt   = sg.length > 1 && sg[1] != null ? sg[1] : "";
+                String sStamp = sg.length > 2 && sg[2] != null ? sg[2].trim() : "";
+                if (!sStamp.isEmpty()) {
+                    if (draw != null && stamp(wb, sheet, draw, col, top + 1, sStamp)) {
+                        for (int k = col[0]; k <= col[1]; k++) rSign.getCell(k).setCellStyle(boxLow);
+                    } else {
+                        sTxt = sStamp + (sTxt.isEmpty() ? "" : "\n" + sTxt);   // 그림을 못 넣음 : 이름 글자
+                    }
+                }
+                rSign.getCell(col[0]).setCellValue(sTxt);
                 if (col[1] > col[0]) {
                     sheet.addMergedRegion(new CellRangeAddress(top, top, col[0], col[1]));
                     sheet.addMergedRegion(new CellRangeAddress(top + 1, top + 1, col[0], col[1]));
@@ -460,6 +519,114 @@ public final class ApprFormExcel {
             int nC1 = Math.max(c1, groups.get(0)[1]);
             wb.removePrintArea(nIdx);
             wb.setPrintArea(nIdx, nC0, nC1, Math.min(top, 0), sheet.getLastRowNum());
+        }
+    }
+
+    /*
+     * 도장 그림을 넣을 그리기 영역 : 있으면 그것, 없으면 새로 (xls · xlsx 같음)
+     */
+    private static Drawing<?> stampDrawing(Sheet sheet) {
+        try {
+            Drawing<?> dr = sheet.getDrawingPatriarch();
+            return dr != null ? dr : sheet.createDrawingPatriarch();
+        } catch (RuntimeException ex) {
+            log.warn("## [ ApprFormExcel ] 결재칸 도장 : 그리기 영역을 만들 수 없어 글자로 넣음", ex);
+            return null;
+        }
+    }
+
+    // 도장 크기 (px), 칸 위에서 띄움 (px)
+    private static final int STAMP_PX  = 38;
+    private static final int STAMP_TOP = 3;
+
+    /*
+     * 결재칸에 도장 그림 : 칸(열 묶음 col) 가운데 위, 빨간 원 + 이름 (3글자까지, 화면 결재칸과 같은 모양)
+     * @return 넣었으면 true (글꼴이 이름을 못 그리면 false → 글자)
+     */
+    private static boolean stamp(Workbook wb, Sheet sheet, Drawing<?> draw, int[] col, int row, String sName) {
+        try {
+            byte[] png = stampPng(sName.length() > 3 ? sName.substring(0, 3) : sName);
+            if (png == null) {
+                log.warn("## [ ApprFormExcel ] 결재칸 도장 : 이름({})을 그릴 한글 글꼴이 서버에 없어 글자로 넣음", sName);
+                return false;
+            }
+            int nIdx = wb.addPicture(png, Workbook.PICTURE_TYPE_PNG);
+            boolean bHssf = wb instanceof HSSFWorkbook;
+
+            double w  = colX(sheet, col[0], col[1] + 1);
+            double x1 = Math.max(0, (w - STAMP_PX) / 2), x2 = Math.min(w, x1 + STAMP_PX);
+            double h  = rowPx(sheet, row);
+            double y1 = Math.min(STAMP_TOP, h), y2 = Math.min(h, y1 + STAMP_PX);
+
+            ClientAnchor a = wb.getCreationHelper().createClientAnchor();
+            int[] p1 = colAt(sheet, bHssf, col, x1), p2 = colAt(sheet, bHssf, col, x2);
+            a.setCol1(p1[0]); a.setDx1(p1[1]);
+            a.setCol2(p2[0]); a.setDx2(p2[1]);
+            a.setRow1(row);   a.setDy1(dyOf(sheet, bHssf, row, y1));
+            a.setRow2(row);   a.setDy2(dyOf(sheet, bHssf, row, y2));
+            a.setAnchorType(ClientAnchor.AnchorType.MOVE_DONT_RESIZE);
+            draw.createPicture(a, nIdx);
+            return true;
+        } catch (Exception ex) {
+            log.warn("## [ ApprFormExcel ] 결재칸 도장 : 그림을 넣을 수 없어 글자로 넣음 ({})", sName, ex);
+            return false;
+        }
+    }
+
+    // 열 묶음 왼쪽 끝에서 x px → [열, 열 안 위치 (xlsx EMU · xls 1/1024)]
+    private static int[] colAt(Sheet sheet, boolean bHssf, int[] col, double x) {
+        int c = col[0];
+        while (c < col[1] && x >= colPx(sheet, c)) { x -= colPx(sheet, c); c++; }
+        double cw = Math.max(1, colPx(sheet, c));
+        x = Math.min(x, cw);
+        return new int[] { c, bHssf ? (int) Math.min(1023, Math.round(x / cw * 1024)) : (int) Math.round(x * 9525) };
+    }
+
+    private static int dyOf(Sheet sheet, boolean bHssf, int r, double y) {
+        double rh = Math.max(1, rowPx(sheet, r));
+        return bHssf ? (int) Math.min(255, Math.round(y / rh * 256)) : (int) Math.round(Math.min(y, rh) * 9525);
+    }
+
+    /*
+     * 도장 PNG (투명 바탕, 2배 크기로 그려 선명하게) : 빨간 원 테두리 + 굵은 이름
+     * 서버에 한글 글꼴이 없으면 null
+     */
+    static byte[] stampPng(String sName) throws Exception {
+        java.awt.Font ft = null;
+        for (String sFont : new String[] { "Malgun Gothic", "맑은 고딕", "NanumGothic", "나눔고딕", "Noto Sans CJK KR", "Gulim", "굴림", java.awt.Font.SANS_SERIF }) {
+            java.awt.Font f = new java.awt.Font(sFont, java.awt.Font.BOLD, 20);
+            if (f.canDisplayUpTo(sName) == -1) { ft = f; break; }
+        }
+        if (ft == null) return null;
+
+        int n = STAMP_PX * 2;
+        BufferedImage img = new BufferedImage(n, n, BufferedImage.TYPE_INT_ARGB);
+        Graphics2D g = img.createGraphics();
+        try {
+            g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+            g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
+            java.awt.Color red = new java.awt.Color(0xD6, 0x45, 0x45);
+            g.setColor(red);
+            g.setStroke(new BasicStroke(4f));
+            g.drawOval(3, 3, n - 6, n - 6);
+
+            // 이름 : 원 안 너비에 맞춤
+            float size = 22f;
+            FontMetrics fm;
+            do {
+                g.setFont(ft.deriveFont(size));
+                fm = g.getFontMetrics();
+                size -= 1f;
+            } while (fm.stringWidth(sName) > n - 18 && size > 8f);
+            int tx = (n - fm.stringWidth(sName)) / 2;
+            int ty = (n - fm.getHeight()) / 2 + fm.getAscent();
+            g.drawString(sName, tx, ty);
+        } finally {
+            g.dispose();
+        }
+        try (ByteArrayOutputStream bo = new ByteArrayOutputStream()) {
+            ImageIO.write(img, "png", bo);
+            return bo.toByteArray();
         }
     }
 

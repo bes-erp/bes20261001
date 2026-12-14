@@ -142,6 +142,7 @@
  * 2026-12-11        Built1            엑셀 양식 올리기 · 화면 양식(입력칸) 지정 · 양식 저장 (양식 관리자), 미리보기
  * 2026-12-11        Built1            입력칸 지정 · 결재선 없앰 (엑셀만 올리면 됨), 양식코드 자동
  * 2026-12-14        Built1            목록에 결재선 직급 체크 칸 · 전결 (양식별 결재선), 미리보기 결재칸
+ * 2026-12-14        Built1            미리보기 결재칸에 "결재자 미지정" 안 씀
  ***************************************************************************************/
 
 
@@ -735,7 +736,8 @@ this.fn_lineArr = function()
     if (nRow < 0) return arr;
 
     var nFin = parseInt(this.ds_form.getColumn(nRow, "FINAL_ORD"), 10) || 0;
-    arr.push({ seq : 1, name : "작성" });
+    // preview : 결재양식 미리보기는 사람이 정해지지 않음 (작성자 조직도로 결재상신에서 정해짐) → 칸에 "결재자 미지정" 안 씀
+    arr.push({ seq : 1, name : "작성", preview : true });
     for (var p = 0; p < this.ds_linePos.rowcount; p++)
     {
         if (this.ds_form.getColumn(nRow, "POS_" + this.ds_linePos.getColumn(p, "CODE")) != "Y") continue;
@@ -744,6 +746,7 @@ this.fn_lineArr = function()
             ,name   : this.ds_linePos.getColumn(p, "CODE_NM")
             ,final  : nFin == p + 1
             ,result : nFin > 0 && p + 1 > nFin ? "SKIP" : ""
+            ,preview: true
         });
     }
     return arr;

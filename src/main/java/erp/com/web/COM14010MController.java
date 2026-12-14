@@ -62,6 +62,7 @@ import lombok.extern.slf4j.Slf4j;
  * 2026.12.11  Built1    엑셀 양식 올리기 · 화면 작성 (입력칸 지정), 양식 관리자
  * 2026.12.11  Built1    입력칸 지정 · 결재선 칸 없앰, 양식코드 자동
  * 2026.12.14  Built1    양식별 결재선 직급 · 전결 (목록 체크 칸, saveForm), 결재선 직급 목록
+ * 2026.12.14  Built1    양식 받기 글꼴 맑은 고딕 (ApprFormExcel.malgun)
  * </pre>
  */
 @Slf4j
@@ -440,12 +441,12 @@ public class COM14010MController {
                 throw new IllegalArgumentException(MessageFinder.getMessage("JM-ALT-10700", row == null ? sCd : String.valueOf(row.get("FILE_NM"))));   // 양식 파일을 찾을 수 없습니다. ({1})
             }
             nameList.add(String.valueOf(row.get("FILE_NM")));
-            dataList.add((byte[]) oData);
+            dataList.add(ApprFormExcel.malgun((byte[]) oData));   // 글꼴 맑은 고딕 (엑셀이 아니면 그대로)
         }
 
         log.debug("## [ COM14010M.downloadForm ] 양식 : {}, 사용자 : {}", codes, sUserId);
 
-        // 1개 : 원래 파일
+        // 1개 : 원래 파일 (글꼴만 맑은 고딕)
         if (dataList.size() == 1) {
             writeHeader(response, nameList.get(0), "application/octet-stream");
             response.setContentLengthLong(dataList.get(0).length);

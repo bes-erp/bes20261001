@@ -123,6 +123,7 @@ alter table bcom.com_appr_form add (
 
 comment on column bcom.com_appr_form.appr_pos_list is '결재선 직급 (공통코드 APPR_LINE_POS 코드, 쉼표 구분 예 : TEAM,MGMT_STAFF,MGMT_LEAD, 결재 순서는 공통코드 정렬순서)';
 comment on column bcom.com_appr_form.final_pos_cd  is '전결 직급 (APPR_LINE_POS 코드, 이 직급이 최종 승인 · 위 직급은 생략, 빈 값이면 전결 없음)';
+comment on column bcom.com_appr_form.form_cd       is '양식코드 (F + 4자리 순번 자동 : 결재양식 화면 · 결재양식 등록.sql 같은 규칙, 결재 문서와 연결하는 키)';
 
 -- 기존 양식 : 팀장(TEAM) 결재로 시작 (결재양식 화면에서 바꿈)
 update bcom.com_appr_form caf

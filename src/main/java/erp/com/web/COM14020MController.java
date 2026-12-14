@@ -46,7 +46,8 @@ import lombok.extern.slf4j.Slf4j;
  * - 결재선 : 1번 = 작성자 본인, 2번부터 양식에 정한 결재선 직급 (결재양식 COM14010M : appr_pos_list, 공통코드 APPR_LINE_POS 정렬순서대로)
  *   [2026.12.14] 양식 관리자(프로파일 APPR_FORM_ADMIN_USER_LIST)만 상신할 때 직급을 바꿀 수 있음, 그 외는 양식 그대로 (서버에서 다시 만듦)
  *   전결 : 양식의 전결 직급(final_pos_cd)이 최종 승인, 그 뒤 직급은 결과 SKIP (결재자 없음 · 차례 없음, 결재칸 "전결")
- *   결재자는 지금은 사용자 선택 팝업으로 고름 (조직도 개발 후 직급 pos_cd 로 자동 지정 예정)
+ *   [2026.12.14 오후] 결재자 = 조직도 (selectOrgLine) : 작성자 부서부터 위로 올라가며 직책(duty_cd)이 결재선 직급(pos_cd)과 같은 재직 사원
+ *     본인 · 조직도에 없는 직급은 결재선에서 뺌 (전결 직급이 빠지면 그 다음 결재할 직급이 전결), 양식 관리자만 결재자를 직접 바꿀 수 있음
  * - 상태 (APPR_STATUS_CD) : TMP 임시저장 → (상신) ING 진행중 → DONE 완료 / REJ 반려, (회수) RET
  *   고치기 · 첨부 · 삭제 · 상신 : 작성자 본인, TMP · REJ · RET 상태만
  *   회수 : 작성자 본인, ING 이고 아직 아무도 승인하지 않았을 때
@@ -64,6 +65,10 @@ import lombok.extern.slf4j.Slf4j;
  * 2026.12.11  Built1    화면 양식 (엑셀 양식에 바로 입력 · form_value · form_snapshot), 엑셀 내려받기
  * 2026.12.11  Built1    결재선 = 체크한 결재선 직급 (공통코드 APPR_LINE_POS), 양식별 결재선 칸 · 필수 입력칸 없앰
  * 2026.12.14  Built1    결재선 = 양식의 결재선 직급 · 전결 (양식 관리자만 바꿈), pos_cd 저장, 양식 선택 팝업 (selectFormPop.do)
+ * 2026.12.14  Built1    결재자 = 조직도 자동 (selectOrgLine, 본인 · 없는 직급 생략, 전결 이동)
+ * 2026.12.14  Built1    엑셀 결재칸 날짜 년/월/일 (2026/12/14)
+ * 2026.12.14  Built1    엑셀 결재칸 상신 · 승인 = 도장 그림 (ApprFormExcel signs[2])
+ * 2026.12.14  Built1    양식 관리자 : 모든 사람의 상신한 문서 목록 · 보기 · 첨부 · 엑셀 받기 (고치기는 작성자만)
  * 2026.12.14  Built1    상신하면 첫 결재자에게 알림 [결재 요청] (NotiService.notifyAppr)
  * </pre>
  */
@@ -105,7 +110,7 @@ public class COM14020MController {
     private NotiService notiService;
 
     /**
-     * 내 결재 문서 목록 · 양식 목록(콤보) · 결재선 직급 목록(체크)
+     * 내 결재 문서 목록 (양식 관리자는 모든 사람의 상신한 문서도) · 양식 목록 · 결재선 직급 목록 · 조직도 결재자 (직급마다, outSelectOrgLine)
      * @param inSearch STATUS_CD (빈 값 전체), SEARCH_TXT (제목 · 양식명)
      * @return outSelectDocList, outSelectFormList, outSelectLinePosList (CODE, CODE_NM, DEF_YN 처음부터 체크)
      */
@@ -115,9 +120,12 @@ public class COM14020MController {
         NexacroResult result = new NexacroResult();
 
         Map<String, Object> param = inSearch == null ? new HashMap<>() : new HashMap<>(inSearch);
-        param.put("USER_ID", SessionUserInfo.getLoginUserRequired().getUserId());
+        String sUserId = SessionUserInfo.getLoginUserRequired().getUserId();
+        param.put("USER_ID", sUserId);
+        // 양식 관리자 : 모든 사람의 상신한 문서도 (다른 사람 임시저장은 빼고), 서버에서 정함
+        param.put("ADMIN_YN", COM14010MController.isFormAdmin(sUserId, commonService) ? "Y" : "N");
 
-        commonService.select(result, PROGRAM_ID, param, "selectDocList", "selectFormList", "selectLinePosList");
+        commonService.select(result, PROGRAM_ID, param, "selectDocList", "selectFormList", "selectLinePosList", "selectOrgLine");
 
         return result;
     }
@@ -154,7 +162,7 @@ public class COM14020MController {
 
         String sUserId = SessionUserInfo.getLoginUserRequired().getUserId();
         Map<String, Object> db = selectDoc(inSearch == null ? null : inSearch.get("DOC_ID"));
-        checkView(db, sUserId);
+        checkView(db, sUserId, COM14010MController.isFormAdmin(sUserId, commonService));
 
         commonService.select(result, PROGRAM_ID, Collections.singletonMap("DOC_ID", db.get("DOC_ID")), "selectLineList", "selectFileList");
         result.addDataSet("outDocForm", Collections.singletonList(docForm(db)));
@@ -237,7 +245,7 @@ public class COM14020MController {
         // 2. 결재선 : 1번 작성자 + 결재선 직급 (공통코드 정렬순서 = 결재 순서, 화면 순서 · 번호는 쓰지 않음)
         //    - 직급 : 양식에 정한 직급 (결재양식 appr_pos_list), 양식 관리자만 화면에서 체크한 직급으로 바꿀 수 있음
         //    - 전결 : 양식의 전결 직급이 결재선에 있으면 그 직급이 최종 승인, 뒤 직급은 SKIP (결재자 없음)
-        //    - 결재자 : 화면에서 직급별로 지정 (조직도 개발 후 자동)
+        //    - 결재자 : 조직도 (selectOrgLine), 양식 관리자는 화면에서 고른 결재자 (없으면 조직도)
         List<Map<String, Object>> pos = commonService.selectList(PROGRAM_ID + ".selectLinePosList", Collections.emptyMap());
         Map<String, String> posName  = new HashMap<>();   // 직급 코드 → 이름
         Map<String, String> nameToCd = new HashMap<>();   // 이름 → 직급 코드 (예전 문서 : 코드 없이 이름만)
@@ -264,10 +272,39 @@ public class COM14020MController {
             if ("1".equals(sChk) || "Y".equals(sChk) || "TRUE".equals(sChk)) checked.add(sCd);
         }
         List<String> codes = COM14010MController.sortPos(bAdmin ? checked : Arrays.asList(sFormPos.split(",")), pos);
-        int nFinal = codes.indexOf(sFinal);
-        int nAppr  = nFinal >= 0 ? nFinal + 1 : codes.size();   // 결재하는 직급 수 (나머지는 전결로 생략)
-
         boolean bSubmit = ACT_SUBMIT.equals(sAction);
+
+        // 2-1. 조직도 결재자 : 본인 · 조직도에 없는 직급은 결재선에서 뺌 (양식 관리자가 결재자를 고른 직급은 넣음)
+        //      전결 직급이 빠지면 그 다음 결재할 직급이 전결
+        Map<String, Map<String, Object>> org = new HashMap<>();
+        List<Map<String, Object>> orgList = commonService.selectList(PROGRAM_ID + ".selectOrgLine", Collections.singletonMap("USER_ID", sUserId));
+        for (Map<String, Object> o : orgList) {
+            org.put(str(o.get("POS_CD")).toUpperCase(), o);
+        }
+        List<String> live = new ArrayList<>();
+        int     nFinal     = -1;
+        boolean bWantFinal = false;
+        for (String sCd : codes) {
+            String  sSt   = org.get(sCd) == null ? "NONE" : str(org.get(sCd).get("ORG_ST"));
+            String  sPick = bAdmin ? approvers.getOrDefault(sCd, "") : "";
+            if (("SELF".equals(sSt) || "NONE".equals(sSt)) && sPick.isEmpty()) {
+                if (sCd.equals(sFinal)) bWantFinal = true;
+                continue;
+            }
+            if (bSubmit && !bAdmin && "NOEMP".equals(sSt)) {
+                throw new IllegalArgumentException(MessageFinder.getMessage("JM-ALT-10730", MessageFinder.getMessage("NM-ALT-11060")));   // 결재선이 올바르지 않습니다. (조직도에 내 사원 정보가 없어 …)
+            }
+            live.add(sCd);
+            if (nFinal < 0 && (sCd.equals(sFinal) || bWantFinal)) nFinal = live.size() - 1;
+
+            // 결재자 : 양식 관리자가 고른 사람 → 조직도
+            Map<String, Object> o = org.get(sCd);
+            String sOrg = o != null && "OK".equals(str(o.get("ORG_ST"))) ? str(o.get("APPROVER_USER_ID")).toUpperCase() : "";
+            approvers.put(sCd, sPick.isEmpty() ? sOrg : sPick);
+        }
+        codes = live;
+        int nAppr = nFinal >= 0 ? nFinal + 1 : codes.size();   // 결재하는 직급 수 (나머지는 전결로 생략)
+
         if (bSubmit && nAppr == 0) {
             throw new IllegalArgumentException(MessageFinder.getMessage("JM-ALT-10730", MessageFinder.getMessage(bAdmin ? "NM-ALT-11020" : "NM-ALT-11040")));   // 결재선이 올바르지 않습니다. (결재선을 1개 이상 체크해 주세요. / 이 양식은 결재선이 정해져 있지 않습니다 …)
         }
@@ -284,7 +321,12 @@ public class COM14020MController {
             String  sNm   = i < 0 ? MessageFinder.getMessage("NM-ALT-11030") : posName.get(sCd);   // 작성
             String  sAppr = i < 0 ? sUserId : (bSkip ? "" : approvers.getOrDefault(sCd, ""));
 
-            if (bSubmit && i >= 0 && !bSkip) checkApprover(sAppr, sNm, sUserId, used);
+            if (bSubmit && i >= 0 && !bSkip) {
+                if (sAppr.isEmpty() && !bAdmin) {
+                    throw new IllegalArgumentException(MessageFinder.getMessage("JM-ALT-10730", MessageFinder.getMessage("NM-ALT-11050", sNm)));   // 결재선이 올바르지 않습니다. (조직도에서 결재자를 찾을 수 없습니다 …)
+                }
+                checkApprover(sAppr, sNm, sUserId, used);
+            }
 
             Map<String, Object> r = new HashMap<>();
             r.put(ROW_TYPE_KEY,       DataSet.ROW_TYPE_UPDATED);   // merge (updateLine)
@@ -511,7 +553,7 @@ public class COM14020MController {
 
         String sUserId = SessionUserInfo.getLoginUserRequired().getUserId();
         Map<String, Object> db = selectDoc(request.getParameter("DOC_ID"));
-        checkView(db, sUserId);
+        checkView(db, sUserId, COM14010MController.isFormAdmin(sUserId, commonService));
 
         Set<Long> seqs = new LinkedHashSet<>();
         for (String s : String.valueOf(request.getParameter("FILE_SEQ")).split(",")) {
@@ -586,7 +628,7 @@ public class COM14020MController {
 
         String sUserId = SessionUserInfo.getLoginUserRequired().getUserId();
         Map<String, Object> db = selectDoc(request.getParameter("DOC_ID"));
-        checkView(db, sUserId);
+        checkView(db, sUserId, COM14010MController.isFormAdmin(sUserId, commonService));
 
         Map<String, Object> form = docForm(db);
         Map<String, Object> file = COM14010MController.selectFormFileAll(str(db.get("FORM_CD")), commonService);
@@ -605,7 +647,7 @@ public class COM14020MController {
             }
         }
 
-        // 2. 결재칸 : 결재선 순서대로 [이름, 칸 글자] (상신 · 승인 = 결재자 + 날짜, 반려 = 결재자 + 반려, 아직 = 결재자)
+        // 2. 결재칸 : 결재선 순서대로 [이름, 칸 글자, 도장] (상신 · 승인 = 도장 그림 + 날짜, 반려 = 결재자 + 반려, 아직 = 결재자)
         List<String[]> signs = new ArrayList<>();
         List<Map<String, Object>> lines = commonService.selectList(PROGRAM_ID + ".selectLineList", Collections.singletonMap("DOC_ID", db.get("DOC_ID")));
         for (int k = 0; k < lines.size(); k++) {
@@ -613,16 +655,19 @@ public class COM14020MController {
             String sRes = str(ln.get("RESULT_CD"));
             // 전결 직급 : 바로 뒤 칸이 전결(SKIP)이면 이 칸에도 "전결"
             boolean bFinal = !"SKIP".equals(sRes) && k + 1 < lines.size() && "SKIP".equals(str(lines.get(k + 1).get("RESULT_CD")));
-            String sTxt = str(ln.get("APPROVER_USER_NM"));
+            String sTxt   = str(ln.get("APPROVER_USER_NM"));
+            String sStamp = null;
             if ("SUBMIT".equals(sRes) || "APPR".equals(sRes)) {
-                sTxt += "\n" + str(ln.get("RESULT_DATE")).replaceAll("^\\d{4}-", "").replaceAll(" .*$", "");
+                // 상신 · 승인 : 도장 그림 (이름) + 아래 날짜 년/월/일 (그림을 못 넣으면 이름 글자)
+                sStamp = sTxt;
+                sTxt   = str(ln.get("RESULT_DATE")).replaceAll(" .*$", "").replace('-', '/');
             } else if ("REJ".equals(sRes)) {
                 sTxt += "\n반려";
             } else if ("SKIP".equals(sRes)) {
                 sTxt = "전결";   // 전결 직급보다 위 칸
             }
             if (bFinal) sTxt += "\n전결";
-            signs.add(new String[] { str(ln.get("LINE_NM")), sTxt });
+            signs.add(new String[] { str(ln.get("LINE_NM")), sTxt, sStamp });
         }
 
         byte[] out = ApprFormExcel.fill((byte[]) oData, cells, signs);
@@ -669,6 +714,17 @@ public class COM14020MController {
      * @param sUserId 로그인 사용자
      */
     public static void checkView(Map<String, Object> db, String sUserId) {
+        checkView(db, sUserId, false);
+    }
+
+    /**
+     * 볼 수 있는 사람인지 : 작성자, 임시저장이 아닌 문서의 결재자 · 양식 관리자 (아니면 JM-ALT-10750)
+     * @param db      selectDoc 결과
+     * @param sUserId 로그인 사용자
+     * @param bAdmin  양식 관리자 (보기만, 고치기 · 상신 · 삭제는 작성자만)
+     */
+    public static void checkView(Map<String, Object> db, String sUserId, boolean bAdmin) {
+        if (bAdmin && !ST_TMP.equals(String.valueOf(db.get("STATUS_CD")))) return;
         String sUser = sUserId == null ? "" : sUserId.trim().toUpperCase();
         boolean bWriter = sUser.equalsIgnoreCase(String.valueOf(db.get("WRITER_USER_ID")));
         boolean bAppr   = !ST_TMP.equals(String.valueOf(db.get("STATUS_CD")))

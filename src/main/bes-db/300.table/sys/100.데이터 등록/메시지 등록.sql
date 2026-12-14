@@ -5005,3 +5005,54 @@ commit;
 
 -- 확인 (3건)
 select sm.message_num, sm.message_text_ko from sys_message sm where sm.message_num in ('NM-ALT-10760', 'JM-ALT-10580', 'JM-ALT-10590');
+
+
+-- ------------------------------------------------------------------------------------------------
+-- [추가] 2026.12.14 오후 전자결재 결재자 = 조직도 자동 (이 부분만 실행해도 됨)
+--   번호 : NM-ALT-11050 · 11060 (pull 후 팀원 번호와 겹치면 바꿔서 화면 · 자바도 같이 고침)
+-- ------------------------------------------------------------------------------------------------
+-- NM-ALT-11050 : 조직도에서 결재자를 찾을 수 없습니다. ({1}) 인사 담당자에게 조직도의 사원 · 로그인 계정 연결을 요청해 주세요.
+merge into sys_message sm
+using (select 'NM-ALT-11050' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'A'
+      ,sm.message_text_ko = '조직도에서 결재자를 찾을 수 없습니다. ({1}) 인사 담당자에게 조직도의 사원 · 로그인 계정 연결을 요청해 주세요.'
+      ,sm.message_text_en = 'Cannot find the approver in the organization chart. ({1}) Please ask HR to link the employee to a login account.'
+      ,sm.message_text_zh = '无法在组织图中找到审批人。({1}) 请联系人事负责人关联员工与登录账号。'
+      ,sm.message_text_ja = '組織図で決裁者が見つかりません。({1}) 人事担当者に社員とログインアカウントの連携を依頼してください。'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: COM14020M [상신] 조직도 결재자 없음 (로그인 계정 없음), 서버 JM-ALT-10730 괄호 안'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('NM-ALT-11050', 'A', '조직도에서 결재자를 찾을 수 없습니다. ({1}) 인사 담당자에게 조직도의 사원 · 로그인 계정 연결을 요청해 주세요.', 'Cannot find the approver in the organization chart. ({1}) Please ask HR to link the employee to a login account.', '无法在组织图中找到审批人。({1}) 请联系人事负责人关联员工与登录账号。', '組織図で決裁者が見つかりません。({1}) 人事担当者に社員とログインアカウントの連携を依頼してください。', '기', '시스템 등록 데이터 / 사용: COM14020M [상신] 조직도 결재자 없음 (로그인 계정 없음), 서버 JM-ALT-10730 괄호 안', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- NM-ALT-11060 : 조직도에 내 사원 정보가 없어 결재자를 정할 수 없습니다. 인사 담당자에게 조직도 등록을 요청해 주세요.
+merge into sys_message sm
+using (select 'NM-ALT-11060' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'A'
+      ,sm.message_text_ko = '조직도에 내 사원 정보가 없어 결재자를 정할 수 없습니다. 인사 담당자에게 조직도 등록을 요청해 주세요.'
+      ,sm.message_text_en = 'Your employee record is not in the organization chart, so approvers cannot be set. Please ask HR to register you.'
+      ,sm.message_text_zh = '组织图中没有您的员工信息，无法确定审批人。请联系人事负责人登记组织图。'
+      ,sm.message_text_ja = '組織図に自分の社員情報がないため決裁者を決められません。人事担当者に組織図への登録を依頼してください。'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: COM14020M [상신] 작성자가 조직도(hrm_emp)에 없음, 서버 JM-ALT-10730 괄호 안'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('NM-ALT-11060', 'A', '조직도에 내 사원 정보가 없어 결재자를 정할 수 없습니다. 인사 담당자에게 조직도 등록을 요청해 주세요.', 'Your employee record is not in the organization chart, so approvers cannot be set. Please ask HR to register you.', '组织图中没有您的员工信息，无法确定审批人。请联系人事负责人登记组织图。', '組織図に自分の社員情報がないため決裁者を決められません。人事担当者に組織図への登録を依頼してください。', '기', '시스템 등록 데이터 / 사용: COM14020M [상신] 작성자가 조직도(hrm_emp)에 없음, 서버 JM-ALT-10730 괄호 안', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+commit;
+
+-- 확인 (2건)
+select sm.message_num, sm.message_text_ko from sys_message sm
+ where sm.message_num in ('NM-ALT-11050', 'NM-ALT-11060')
+ order by sm.message_num;
