@@ -69,6 +69,8 @@ import lombok.extern.slf4j.Slf4j;
  * 2026.12.14  Built1    엑셀 결재칸 날짜 년/월/일 (2026/12/14)
  * 2026.12.14  Built1    엑셀 결재칸 상신 · 승인 = 도장 그림 (ApprFormExcel signs[2])
  * 2026.12.14  Built1    양식 관리자 : 모든 사람의 상신한 문서 목록 · 보기 · 첨부 · 엑셀 받기 (고치기는 작성자만)
+ * 2026.12.15  Built1    selectDocList : 내 사원 정보(outSelectMyInfo : 소속 · 직위 미리 채움) · 회사 휴무일(outSelectHolidayList : 날짜 칸 휴무일 막기)
+ * 2026.12.15  Built1    엑셀 받기 : 상신한 문서는 양식 (인) 자리에 작성자 도장 그림
  * 2026.12.14  Built1    상신하면 첫 결재자에게 알림 [결재 요청] (NotiService.notifyAppr)
  * </pre>
  */
@@ -125,7 +127,8 @@ public class COM14020MController {
         // 양식 관리자 : 모든 사람의 상신한 문서도 (다른 사람 임시저장은 빼고), 서버에서 정함
         param.put("ADMIN_YN", COM14010MController.isFormAdmin(sUserId, commonService) ? "Y" : "N");
 
-        commonService.select(result, PROGRAM_ID, param, "selectDocList", "selectFormList", "selectLinePosList", "selectOrgLine");
+        // 내 사원 정보 (양식 소속 · 직위 미리 채움) · 회사 휴무일 (양식 날짜 칸 : 토 · 일 · 휴무일은 고를 수 없음)
+        commonService.select(result, PROGRAM_ID, param, "selectDocList", "selectFormList", "selectLinePosList", "selectOrgLine", "selectMyInfo", "selectHolidayList");
 
         return result;
     }
@@ -670,7 +673,14 @@ public class COM14020MController {
             signs.add(new String[] { str(ln.get("LINE_NM")), sTxt, sStamp });
         }
 
-        byte[] out = ApprFormExcel.fill((byte[]) oData, cells, signs);
+        // 3. 작성자 도장 : 상신한 문서는 양식의 "(인)" 자리에 작성자 도장 그림
+        String sWriterStamp = null;
+        if (!lines.isEmpty()) {
+            String sRes0 = str(lines.get(0).get("RESULT_CD"));
+            if ("SUBMIT".equals(sRes0) || "APPR".equals(sRes0)) sWriterStamp = str(lines.get(0).get("APPROVER_USER_NM"));
+        }
+
+        byte[] out = ApprFormExcel.fill((byte[]) oData, cells, signs, sWriterStamp);
 
         String sExt = UploadFileStore.extension(str(file.get("FILE_NM")));
         writeHeader(response, safeName(str(db.get("DOC_TITLE"))) + "." + (sExt.isEmpty() ? "xlsx" : sExt), "application/octet-stream");

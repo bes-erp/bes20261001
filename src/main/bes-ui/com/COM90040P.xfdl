@@ -1,0 +1,236 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<FDL version="2.1">
+  <Form id="COM90040P" width="620" height="540" titletext="사원 선택" cssclass="frm_POP_msgBox" onload="fn_init" onkeydown="COM90040P_onkeydown">
+    <Layouts>
+      <Layout height="540" width="620">
+        <Static id="sta_frame" taborder="0" left="0" top="0" right="0" bottom="0" cssclass="sta_POP_msgFrame"/>
+        <Static id="sta_head" taborder="1" left="1" top="1" right="1" height="44" cssclass="sta_POP_helpHead"/>
+        <Static id="sta_foot" taborder="2" left="1" right="1" bottom="1" height="53" cssclass="sta_POP_msgFoot"/>
+        <Static id="sta_title" taborder="3" left="20" top="10" width="300" height="24" text="사원 선택" verticalAlign="middle" cssclass="sta_POP_helpTitle" fittocontents="width"/>
+        <Button id="btn_close" taborder="4" top="10" right="13" width="24" height="24" text="×" cssclass="btn_POP_msgClose" onclick="fn_close"/>
+        <Static id="sta_search_txt" taborder="7" left="16" top="58" width="50" height="24" text="검색어" verticalAlign="middle" cssclass="font_WF"/>
+        <Edit id="edt_search_txt" taborder="8" left="68" top="58" right="92" height="24" maxlength="100" cssclass="font_WF" displaynulltext="성명 · 사번 · 부서" onkeyup="fn_edt_onkeyup"/>
+        <Button id="btn_search" taborder="9" top="58" right="16" width="68" height="24" text="조회" cssclass="btn_WF_search" onclick="fn_search"/>
+        <Static id="sta_hint" taborder="11" left="16" top="86" right="16" height="20" text="조직도 재직 사원 (같은 법인)" verticalAlign="middle" cssclass="font_WF_titleCnt"/>
+        <Grid id="grd_list" taborder="10" left="16" top="110" right="16" bottom="67" binddataset="ds_list" selecttype="row" autoenter="none" autofittype="col" cssclass="font_WF_grid" oncelldblclick="fn_grd_list_oncelldblclick">
+          <Formats>
+            <Format id="default">
+              <Columns>
+                <Column size="40"/>
+                <Column size="90"/>
+                <Column size="80"/>
+                <Column size="150"/>
+                <Column size="80"/>
+                <Column size="80"/>
+              </Columns>
+              <Rows>
+                <Row size="28" band="head"/>
+                <Row size="28"/>
+              </Rows>
+              <Band id="head">
+                <Cell text="No"/>
+                <Cell col="1" text="사번"/>
+                <Cell col="2" text="성명"/>
+                <Cell col="3" text="부서"/>
+                <Cell col="4" text="직위"/>
+                <Cell col="5" text="직책"/>
+              </Band>
+              <Band id="body">
+                <Cell text="expr:currow+1" textAlign="center"/>
+                <Cell col="1" text="bind:EMP_NO" textAlign="center"/>
+                <Cell col="2" text="bind:EMP_NM" textAlign="center"/>
+                <Cell col="3" text="bind:DEPT_NM"/>
+                <Cell col="4" text="bind:POS_NM" textAlign="center"/>
+                <Cell col="5" text="bind:DUTY_NM" textAlign="center"/>
+              </Band>
+            </Format>
+          </Formats>
+        </Grid>
+        <Static id="sta_cnt" taborder="20" left="16" bottom="12" width="200" height="30" text="" verticalAlign="middle" cssclass="font_WF_titleCnt"/>
+        <Button id="btn_none" taborder="21" bottom="12" right="192" width="96" height="30" text="비우기" cssclass="btn_POP_no" onclick="fn_none" visible="false" tooltiptext="입력한 사원을 지움"/>
+        <Button id="btn_ok" taborder="22" bottom="12" right="104" width="80" height="30" text="선택" cssclass="btn_POP_yes" onclick="fn_ok"/>
+        <Button id="btn_cancel" taborder="23" bottom="12" right="16" width="80" height="30" text="닫기" cssclass="btn_POP_no" onclick="fn_close"/>
+      </Layout>
+    </Layouts>
+    <Script type="xscript5.1"><![CDATA[/***************************************************************************************
+ * 프로젝트        : Built1 Enterprise System 구축 프로젝트
+ * 업무구분        : 공통관리
+ * 파일명          : COM90040P.xfdl
+ * 작성자          : Built1
+ * 작성일          : 2026-12-15
+ *
+ * 화면            : 사원 선택 팝업 (공통)
+ * 설명            : 조직도 재직 사원(같은 법인)을 검색어(성명 · 사번 · 부서)로 찾아 선택
+ *                   - 호출 : this.gfn_openPopup("popEmp", "com::COM90040P.xfdl", 620, 540, {pTitle, pAllowNone, pSearch}, "콜백")
+ *                   - 넘기는 값 : pTitle 제목, pAllowNone Y [비우기] 버튼 보임, pSearch 처음 검색어
+ *                   - 돌려주는 값 : JSON 문자열 {EMP_NO, EMP_NM, DEPT_NM, POS_NM, USER_ID} ([비우기] 는 EMP_NM 빈 값), 닫기는 빈 값
+ *                   - 사용 : 결재상신(COM14020M) 화면 양식의 업무 대행자 · 대리자 칸
+ *                   - 서버 : com/COM90040P/selectEmpList.do (본인 제외)
+ *---------------------------------------------------------------------------------------
+ * 변경일            변경자            변경내역
+ *---------------------------------------------------------------------------------------
+ * 2026-12-15        Built1            최초작성
+ ***************************************************************************************/
+
+/***************************************************************************************
+ * 1. FORM 변수 선언
+ ***************************************************************************************/
+
+// 서버 URL 접두어 (COM90040PController)
+this.fv_svcUrl = "svcUrl::com/COM90040P/";
+
+
+/***************************************************************************************
+ * 2. FORM LOAD
+ ***************************************************************************************/
+/**
+ * @description  화면 초기화 : 제목 · [비우기] 버튼 · 처음 검색어 → 조회
+ * @event        Form : onload
+ */
+this.fn_init = function(obj:nexacro.Form, e:nexacro.LoadEventInfo)
+{
+    var objFrame = this.getOwnerFrame();
+
+    if (!this.gfn_isNull(objFrame.pTitle)) this.sta_title.set_text(String(objFrame.pTitle));
+    this.btn_none.set_visible(String(objFrame.pAllowNone) == "Y");
+    if (!this.gfn_isNull(objFrame.pSearch)) this.edt_search_txt.set_value(String(objFrame.pSearch));
+
+    this.fn_search();
+    this.edt_search_txt.setFocus();
+};
+
+
+/**
+ * @description  조회 : 검색어 (성명 · 사번 · 부서)
+ * @event        btn_search : onclick, Enter
+ */
+this.fn_search = function(obj, e)
+{
+    this.ds_search.setColumn(0, "SEARCH_TXT", this.gfn_isNull(this.edt_search_txt.value) ? "" : this.edt_search_txt.value);
+    this.ds_search.setColumn(0, "EXCLUDE_SELF", "Y");
+
+    this.gfn_transaction("selectEmpList", this.fv_svcUrl + "selectEmpList.do", "inSearch=ds_search", "ds_list=outSelectEmpList", "", "fn_callBack");
+};
+
+
+/**
+ * @description  콜백 : 건수
+ */
+this.fn_callBack = function(sSvcID, nErrCd, sErrMsg)
+{
+    if (nErrCd < 0)
+    {
+        this.gfn_msgBox("NM-ERR-10030", [sErrMsg]);   // 처리 중 오류가 발생했습니다. {1}
+        return;
+    }
+
+    if (sSvcID == "selectEmpList")
+    {
+        this.ds_list.set_rowposition(this.ds_list.rowcount > 0 ? 0 : -1);
+        this.sta_cnt.set_text("| " + this.ds_list.rowcount + "명");
+    }
+};
+
+
+/**
+ * @description  비우기 : 빈 사원 돌려줌
+ * @event        btn_none : onclick
+ */
+this.fn_none = function(obj, e)
+{
+    this.close(JSON.stringify({ EMP_NO : "", EMP_NM : "", DEPT_NM : "", POS_NM : "", USER_ID : "" }));
+};
+
+
+/***************************************************************************************
+ * 3. 공통 버튼
+ ***************************************************************************************/
+/**
+ * @description  선택 : 선택한 행을 돌려주고 닫음 (행이 없으면 NM-ALT-10710)
+ * @event        btn_ok : onclick, grd_list : oncelldblclick
+ */
+this.fn_ok = function(obj, e)
+{
+    var nRow = this.ds_list.rowposition;
+    if (nRow < 0 || this.ds_list.rowcount == 0)
+    {
+        this.gfn_msgBox("NM-ALT-10710");   // 선택할 행을 고르세요.
+        return;
+    }
+    this.close(JSON.stringify({
+         EMP_NO  : this.ds_list.getColumn(nRow, "EMP_NO")  || ""
+        ,EMP_NM  : this.ds_list.getColumn(nRow, "EMP_NM")  || ""
+        ,DEPT_NM : this.ds_list.getColumn(nRow, "DEPT_NM") || ""
+        ,POS_NM  : this.ds_list.getColumn(nRow, "POS_NM")  || ""
+        ,USER_ID : this.ds_list.getColumn(nRow, "USER_ID") || ""
+    }));
+};
+
+
+/**
+ * @description  닫기 (선택 없음 : 빈 값)
+ * @event        btn_close · btn_cancel : onclick, ESC
+ */
+this.fn_close = function(obj, e)
+{
+    this.close("");
+};
+
+
+/***************************************************************************************
+ * 8. 이벤트
+ ***************************************************************************************/
+/**
+ * @description  검색어 Enter : 조회
+ * @event        edt_search_txt : onkeyup
+ */
+this.fn_edt_onkeyup = function(obj, e)
+{
+    if (e.keycode == 13) this.fn_search();
+};
+
+
+/**
+ * @description  목록 더블클릭 : 선택
+ * @event        grd_list : oncelldblclick
+ */
+this.fn_grd_list_oncelldblclick = function(obj, e)
+{
+    this.fn_ok();
+};
+
+
+/**
+ * @description  ESC : 닫기, Enter (목록에서) : 선택
+ * @event        Form : onkeydown
+ */
+this.COM90040P_onkeydown = function(obj:nexacro.Form, e:nexacro.KeyEventInfo)
+{
+    if (e.keycode == 27) this.fn_close();
+    else if (e.keycode == 13 && e.fromobject && e.fromobject.id == "grd_list") this.fn_ok();
+};
+
+]]></Script>
+    <Objects>
+      <Dataset id="ds_search">
+        <ColumnInfo>
+          <Column id="SEARCH_TXT" type="STRING" size="100"/>
+          <Column id="EXCLUDE_SELF" type="STRING" size="1"/>
+        </ColumnInfo>
+        <Rows>
+          <Row/>
+        </Rows>
+      </Dataset>
+      <Dataset id="ds_list" useclientlayout="true">
+        <ColumnInfo>
+          <Column id="EMP_NO" type="STRING" size="20"/>
+          <Column id="EMP_NM" type="STRING" size="100"/>
+          <Column id="DEPT_NM" type="STRING" size="100"/>
+          <Column id="POS_NM" type="STRING" size="100"/>
+          <Column id="DUTY_NM" type="STRING" size="100"/>
+          <Column id="USER_ID" type="STRING" size="50"/>
+        </ColumnInfo>
+      </Dataset>
+    </Objects>
+  </Form>
+</FDL>

@@ -13,11 +13,22 @@
               <Static id="sta_title" taborder="0" text="업무 담당자 등록" left="29" top="2" width="229" height="24" cssclass="font_WF_title" fittocontents="width"/>
               <Button id="btn_pageTitle" taborder="1" left="0" top="2" width="24" height="24" cssclass="btn_WF_pageTitle"/>
               <Button id="btn_save" taborder="3" top="2" height="24" right="4" width="68" onclick="fn_save" tooltiptext="저장 (업무별 담당자 · 알림 설정, 화면별 담당자 한 번에)" cssclass="btn_WF_save" text="저장"/>
-              <Button id="btn_search" taborder="2" top="2" height="24" right="btn_save:2" width="68" onclick="fn_search" tooltiptext="조회" cssclass="btn_WF_search" text="조회"/>
             </Layout>
           </Layouts>
         </Div>
-        <Div id="div_titleBiz" taborder="6" text="30" left="10" top="div_com:5" width="380" height="32">
+        <Div id="div_search" taborder="5" left="10" top="div_com:5" height="46" background="#EEF2F9" right="10" formscrolltype="none" formscrollbartype="none" text="" border="1px solid #D5DEEA">
+          <Layouts>
+            <Layout>
+              <Static id="sta_biz_cd" taborder="0" text="업무" left="10" top="11" width="60" height="24" verticalAlign="middle" textAlign="right" cssclass="font_WF"/>
+              <Combo id="cbo_biz_cd" taborder="1" left="sta_biz_cd:5" top="11" width="140" height="24" innerdataset="ds_cbo_s_biz" codecolumn="CODE" datacolumn="CODE_NM" cssclass="font_WF" onitemchanged="fn_search"/>
+              <Static id="sta_search_txt" taborder="2" text="검색어" left="cbo_biz_cd:20" top="11" width="60" height="24" verticalAlign="middle" textAlign="right" cssclass="font_WF"/>
+              <Edit id="edt_search_txt" taborder="3" left="sta_search_txt:5" top="11" width="280" height="24" maxlength="100" cssclass="font_WF" displaynulltext="담당자 이름 · ID, 화면ID · 화면명" onkeyup="fn_search_onkeyup"/>
+              <Button id="btn_searchClear" taborder="5" text="초기화" top="11" height="24" width="68" right="4" tooltiptext="초기화" onclick="fn_searchClear" cssclass="btn_WF_searchClear"/>
+              <Button id="btn_search" taborder="4" text="조회" top="11" height="24" width="68" right="btn_searchClear:2" tooltiptext="조회" onclick="fn_search" cssclass="btn_WF_search"/>
+            </Layout>
+          </Layouts>
+        </Div>
+        <Div id="div_titleBiz" taborder="6" text="30" left="10" top="div_search:5" width="380" height="32">
           <Layouts>
             <Layout>
               <Button id="btn_gridTitle" taborder="0" left="0" top="4" width="24" height="24" cssclass="btn_WF_gridTitle"/>
@@ -84,7 +95,7 @@
             </Layout>
           </Layouts>
         </Div>
-        <Div id="div_titlePgm" taborder="8" text="30" left="400" top="div_com:5" height="32" right="10">
+        <Div id="div_titlePgm" taborder="8" text="30" left="400" top="div_search:5" height="32" right="10">
           <Layouts>
             <Layout>
               <Button id="btn_gridTitle" taborder="0" left="0" top="4" width="24" height="24" cssclass="btn_WF_gridTitle"/>
@@ -171,6 +182,7 @@
  *                                     화면별 담당자 제목 겹침 수정 : 업무는 제목 대신 옆 안내 칸에 표시
  *                                     화면별 담당자는 받는 사람만, 알림 시점 · 휴무일은 그 업무 설정, 휴무일이면 다음 근무일 09:00
  *                                     (조회 순서에 따라 "(업무 코드 없음)" · 빈 값으로 남던 문제)
+ * 2026-12-15        Built1            조회 조건 칸 (업무 · 검색어 : 담당자 이름 · ID, 화면ID · 화면명), [조회] · [초기화] 는 조회 조건 칸으로
  ***************************************************************************************/
 
 
@@ -203,6 +215,9 @@ this.fn_init = function(obj:Form, e:nexacro.LoadEventInfo)
     // 필수항목 * 붉은색 표기
     this.gfn_essential(this);
 
+    // 조회 조건 : 업무 콤보 (공통코드 BIZ_CD + 전체) → 받으면 fn_ds_cbo_s_biz_onload
+    this.gfn_getCode(this, "ds_cbo_s_biz", "BIZ_CD", "", "Y");
+
     this.fn_doSearch();
 };
 
@@ -231,6 +246,35 @@ this.fn_search = function(obj:nexacro.Button, e:nexacro.ClickEventInfo)
 
 
 /*
+ * 기능 : 조회 조건 초기화 (업무 전체 · 검색어 비움)
+ */
+this.fn_searchClear = function(obj, e)
+{
+    this.gfn_searchClear(this.div_search);
+    this.div_search.form.cbo_biz_cd.set_index(0);
+};
+
+
+/*
+ * 기능 : 업무 콤보를 받으면 처음은 전체
+ */
+this.fn_ds_cbo_s_biz_onload = function(obj, e)
+{
+    var objCbo = this.div_search.form.cbo_biz_cd;
+    if (this.gfn_isNull(objCbo.value) && obj.rowcount > 0) objCbo.set_index(0);
+};
+
+
+/*
+ * 기능 : 검색어 Enter → 조회
+ */
+this.fn_search_onkeyup = function(obj, e)
+{
+    if (e.keycode == 13) this.fn_search();
+};
+
+
+/*
  * 기능 : 조회 실행
  * : 업무별 담당자 · 알림 설정, 화면별 담당자
  */
@@ -238,7 +282,7 @@ this.fn_doSearch = function()
 {
     var sSvcID        = "selectHandler";
     var sSvcURL       = "svcUrl::com/COM13020M/selectHandler.do";
-    var sInDatasets   = "";
+    var sInDatasets   = "inSearch=ds_search";
     var sOutDatasets  = "ds_biz=outSelectBizHandlerList ds_pgm=outSelectPgmHandlerList";
     var sArgument     = "";
     var sCallbackFunc = "fn_callBack";
@@ -806,6 +850,21 @@ this.fn_popupCallback = function(sPopupId, sReturn)
 };
 ]]></Script>
     <Objects>
+      <Dataset id="ds_search">
+        <ColumnInfo>
+          <Column id="BIZ_CD" type="STRING" size="30"/>
+          <Column id="SEARCH_TXT" type="STRING" size="100"/>
+        </ColumnInfo>
+        <Rows>
+          <Row/>
+        </Rows>
+      </Dataset>
+      <Dataset id="ds_cbo_s_biz" onload="fn_ds_cbo_s_biz_onload">
+        <ColumnInfo>
+          <Column id="CODE" type="STRING" size="30"/>
+          <Column id="CODE_NM" type="STRING" size="100"/>
+        </ColumnInfo>
+      </Dataset>
       <Dataset id="ds_send_mode">
         <ColumnInfo>
           <Column id="CODE" type="STRING" size="10"/>
@@ -862,6 +921,8 @@ this.fn_popupCallback = function(sPopupId, sReturn)
       <BindItem id="item2" compid="div_bizCfg.form.edt_send_m" propid="value" datasetid="ds_biz" columnid="SEND_M"/>
       <BindItem id="item3" compid="div_bizCfg.form.edt_send_s" propid="value" datasetid="ds_biz" columnid="SEND_S"/>
       <BindItem id="item4" compid="div_bizCfg.form.chk_holiday_skip_yn" propid="value" datasetid="ds_biz" columnid="HOLIDAY_SKIP_YN"/>
+      <BindItem id="item_s_biz" compid="div_search.form.cbo_biz_cd" propid="value" datasetid="ds_search" columnid="BIZ_CD"/>
+      <BindItem id="item_s_txt" compid="div_search.form.edt_search_txt" propid="value" datasetid="ds_search" columnid="SEARCH_TXT"/>
     </Bind>
   </Form>
 </FDL>

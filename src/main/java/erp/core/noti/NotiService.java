@@ -1,7 +1,12 @@
 package erp.core.noti;
 
+import java.sql.Timestamp;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.Map;
 import java.util.Set;
@@ -28,7 +33,10 @@ import lombok.extern.slf4j.Slf4j;
  *   CONFIRM  확인 완료 (요청자) → 담당자, RETRY 재요청 (요청자) → 담당자
  *   - 관리자(프로파일 REQ_ADMIN_USER_LIST, 비어 있으면 ADMIN)에게는 모든 알림을 항상 같이 보냄
  *   - 받는 사람이 처리한 본인이면 보내지 않음 (내가 내 요청을 담당 · 완료한 경우 등), 같은 사람에게 두 번 보내지 않음
- *   - 항상 바로 보냄 (업무담당자등록 알림 시점 · 회사 휴무일 제외 설정은 쓰지 않음)
+ *   - 보내는 시점 (2026.12.15) : 담당자 쪽 알림(NEW · REOPEN · ASSIGN · CONFIRM · RETRY)은 업무담당자등록의 그 업무 알림 설정대로
+ *       즉시 → 바로, 시간 지정 → 처리 시각(DB) + 지정 시간 뒤, 회사 휴무일 제외 Y 이고 그날이 요청자 회사 휴무일이면 다음 근무일 09:00
+ *       (sys_noti.send_date 에 보낼 일시를 넣고, 종 · 새 알림 팝업은 그 시각이 지나야 보임), 같이 받는 관리자도 같은 시각
+ *     요청자 쪽 알림(TAKE · COMPLETE · REJECT)과 담당 변경 전 담당자(UNASSIGN)는 바로
  *   - 알림 실패는 업무(저장 · 처리)에 영향 주지 않음 (오류는 서버 로그만)
  *
  * 수정일자      수정자    수정내용
@@ -39,6 +47,7 @@ import lombok.extern.slf4j.Slf4j;
  * 2026.12.10  Built1    반려 알림을 개발 담당자에게도
  * 2026.12.10  Built1    보낼 일시를 DB 시각(sysdate)으로 : 요청한 사람 PC(톰캣) 시계가 DB 보다 빠르면 로그인 중에 안 보이던 문제
  * 2026.12.14  Built1    전자결재 알림 notifyAppr : 상신 · 승인(다음 결재자) → 지금 차례 결재자 [결재 요청], 최종 승인 → 작성자 [결재 완료], 반려 → 작성자 [결재 반려]
+ * 2026.12.15  Built1    화면수정요청 담당자 쪽 알림 : 업무담당자등록 알림 시점(즉시 · 시간 지정) · 회사 휴무일 제외대로 보낼 일시 (sendTime)
  *
  * 전자결재 (결재상신 COM14020M · 결재함 COM14030M) 알림
  *   APPR_REQ 결재 요청 → 지금 차례 결재자 (상신 · 앞 결재자 승인 후), 알림을 누르면 결재함
@@ -65,6 +74,12 @@ public class NotiService {
     public static final String EV_UNASSIGN    = "UNASSIGN";   // 담당자 변경 → 바뀌기 전 담당자 (관리자에게는 보내지 않음)
     public static final String EV_CONFIRM     = "CONFIRM";    // 요청자 확인 완료 → 담당자
     public static final String EV_RETRY       = "RETRY";      // 요청자 재요청 → 담당자
+
+    // 담당자 쪽 알림 : 업무담당자등록 알림 시점 · 회사 휴무일 제외대로 보냄
+    private static final Set<String> HANDLER_EVENTS = new HashSet<>(Arrays.asList(EV_NEW, EV_REOPEN, EV_ASSIGN, EV_CONFIRM, EV_RETRY));
+
+    // DB 시각 형식 (selectDbNow)
+    private static final DateTimeFormatter DB_TIME = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
 
     // 화면수정요청 화면 (알림을 누르면 여는 화면)
     private static final String REQ_PROGRAM_ID = "COM13010M";
@@ -175,6 +190,9 @@ public class NotiService {
         }
 
         // 받는 사람 : 담당자 · 요청자 + 관리자(프로파일 REQ_ADMIN_USER_LIST, 항상), 본인이 한 일 · 중복은 빼고
+        // 보낼 일시 : 담당자 쪽 알림은 업무 알림 설정대로 (즉시면 null = DB 시각)
+        Timestamp tsSend = HANDLER_EVENTS.contains(sEvent) ? sendTime(str(req.get("PROGRAM_ID")), sReqUser) : null;
+
         Set<String> toSet = new LinkedHashSet<>();
         if (sTo != null && !sTo.isEmpty()) toSet.add(sTo.toUpperCase());
         if (EV_REJECT.equals(sEvent) && !sHandler.isEmpty()) toSet.add(sHandler.toUpperCase());   // 반려는 개발 담당자에게도
@@ -195,12 +213,12 @@ public class NotiService {
             m.put("PROGRAM_ID",   REQ_PROGRAM_ID);
             m.put("NOTI_TITLE",   cut(sHead + sTitle, 500));
             m.put("NOTI_CONTENT", cut(sContent, 2000));
-            m.put("SEND_DATE",    null);   // DB 시각(sysdate) : 톰캣 PC 시계가 DB 보다 빠르면 그만큼 늦게 보이던 문제
+            m.put("SEND_DATE",    tsSend);   // null 이면 DB 시각(sysdate) : 톰캣 PC 시계가 DB 보다 빠르면 그만큼 늦게 보이던 문제
             m.put("CREATE_BY",    sActorId);
             commonDao.insert(NS + "insertNoti", m);
         }
 
-        log.info("## [ NOTI ] {} {} → {}", sEvent, oReqId, toSet);
+        log.info("## [ NOTI ] {} {} → {}{}", sEvent, oReqId, toSet, tsSend == null ? "" : " (보낼 일시 " + tsSend + ")");
     }
 
     /**
@@ -276,6 +294,25 @@ public class NotiService {
         commonDao.insert(NS + "insertNoti", m);
 
         log.info("## [ NOTI ] {} {} → {}", sEvent, oDocId, sTo);
+    }
+
+    /**
+     * 보낼 일시 : DB 지금 시각 + 업무 알림 시점, 회사 휴무일이면 다음 근무일 09:00 (업무담당자등록 COM13020MController.calcSendTime)
+     * @param sProgramId 요청 대상 화면 (업무 = 앞 세 글자)
+     * @param sReqUser   요청자 (회사 휴무일 기준)
+     * @return 보낼 일시, 즉시 · 계산 실패면 null (DB 시각)
+     */
+    private Timestamp sendTime(String sProgramId, String sReqUser) {
+        try {
+            String sNow = commonDao.selectOne(NS + "selectDbNow", Collections.emptyMap());
+            if (sNow == null || sNow.isEmpty()) return null;
+            LocalDateTime dtNow  = LocalDateTime.parse(sNow, DB_TIME);
+            LocalDateTime dtSend = COM13020MController.calcSendTime(sProgramId, sReqUser, dtNow, commonService);
+            return dtSend == null || !dtSend.isAfter(dtNow) ? null : Timestamp.valueOf(dtSend);
+        } catch (Exception e) {
+            log.warn("## [ NOTI ] 보낼 일시 계산 실패 → 바로 보냄 : {} - {}", sProgramId, e.getMessage());
+            return null;
+        }
     }
 
     /** 담당자 (업무담당자등록 : 화면별 → 업무별) */

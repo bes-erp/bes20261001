@@ -91,8 +91,9 @@
           <Layouts>
             <Layout>
               <Static id="sta_form_cd" taborder="0" text="*양식" left="10" top="10" width="70" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF"/>
-              <Static id="sta_form_val" taborder="1" left="85" top="10" right="278" height="24" cssclass="font_WF" border="1px solid #B9C3D0" background="#FFFFFF" padding="0px 6px" verticalAlign="middle" cursor="pointer" text="" onclick="fn_formPick" tooltiptext="눌러서 양식 선택 (양식 목록 팝업)"/>
-              <Button id="btn_formPick" taborder="25" text="양식 선택" top="10" right="188" width="86" height="24" onclick="fn_formPick" tooltiptext="양식 목록에서 고르기 (새 문서만, 저장한 문서는 양식을 바꿀 수 없음)" cssclass="btn_WF_search"/>
+              <Static id="sta_form_val" taborder="1" left="85" top="10" right="366" height="24" cssclass="font_WF" border="1px solid #B9C3D0" background="#FFFFFF" padding="0px 6px" verticalAlign="middle" cursor="pointer" text="" onclick="fn_formPick" tooltiptext="눌러서 양식 선택 (양식 목록 팝업)"/>
+              <Button id="btn_formPick" taborder="25" text="양식 선택" top="10" right="276" width="86" height="24" onclick="fn_formPick" tooltiptext="양식 목록에서 고르기 (새 문서만, 저장한 문서는 양식을 바꿀 수 없음)" cssclass="btn_WF_search"/>
+              <Button id="btn_pdfDown" taborder="26" text="PDF 받기" top="10" right="188" width="86" height="24" onclick="fn_pdfDown" tooltiptext="문서를 PDF 로 저장 (인쇄 창이 열리면 대상을 [PDF로 저장] 으로)" cssclass="btn_WF_searchClear"/>
               <Button id="btn_excelDown" taborder="20" text="엑셀 받기" top="10" right="100" width="86" height="24" onclick="fn_excelDown" tooltiptext="입력한 내용 · 결재자가 들어간 엑셀 파일 내려받기 (저장한 문서)" cssclass="btn_WF_searchClear"/>
               <Button id="btn_formDown" taborder="2" text="양식 받기" top="10" right="12" width="86" height="24" onclick="fn_formDown" tooltiptext="빈 양식 파일 내려받기" cssclass="btn_WF_searchClear"/>
               <Static id="sta_doc_title" taborder="3" text="*제목" left="10" top="38" width="70" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF"/>
@@ -213,6 +214,8 @@
  * 2026-12-14        Built1            결재자 = 조직도 자동 (본인 · 없는 직급 생략, 전결 이동), 돋보기는 양식 관리자만
  * 2026-12-14        Built1            결재선 포함 칸 : 양식 관리자 + 고칠 수 있는 문서만 보임
  * 2026-12-14        Built1            양식 관리자 : 모든 사람의 상신한 문서 (작성자 칸, 다른 사람 문서는 보기만), 문서 목록 너비 520
+ * 2026-12-15        Built1            화면 양식 : 소속 · 직위 · 직책 미리 채움 (조직도 ds_me), 날짜 칸 토 · 일 · 회사 휴무일 막기 (ds_holiday, 저장 · 상신 전 NM-ALT-11070)
+ * 2026-12-15        Built1            업무 대행자 · 대리자 칸 : 사원 선택 팝업 (COM90040P), [PDF 받기] (인쇄 창 → PDF로 저장)
  ***************************************************************************************/
 
 
@@ -222,6 +225,7 @@
 this.fv_svcUrl    = "svcUrl::com/COM14020M/";
 this.fv_userId    = "";
 this.fv_userNm    = "";
+this.fv_pickKey   = "";   // 사원 선택 팝업으로 넣을 화면 양식 칸 (업무 대행자 등)
 
 // 고칠 수 있는 상태 (신규 행 포함)
 this.fv_editSt    = ["TMP", "REJ", "RET"];
@@ -288,7 +292,7 @@ this.fn_init = function(obj:nexacro.Form, e:nexacro.LoadEventInfo)
     this.div_edit.form.sta_file_hint.set_tooltiptext("가능한 형식 : " + this.fv_extList.join(", "));
 
     // 화면 양식 (엑셀 양식을 그대로 그려서 입력)
-    this.fv_afId = this.gfn_apprFormInit(this.div_edit.form.web_doc, { mode : "doc", onchange : "fn_apprForm_onchange" });
+    this.fv_afId = this.gfn_apprFormInit(this.div_edit.form.web_doc, { mode : "doc", onchange : "fn_apprForm_onchange", onpick : "fn_apprForm_onpick" });
 
     this.gfn_essential(this);
     this.fn_showTab("DOC");
@@ -492,7 +496,7 @@ this.fn_searchDoc = function()
     this.ds_search.setColumn(nRow, "STATUS_CD",  this.gfn_isNull(objF.cbo_status_cd.value) ? "" : objF.cbo_status_cd.value);
     this.ds_search.setColumn(nRow, "SEARCH_TXT", this.gfn_isNull(objF.edt_search_txt.value) ? "" : objF.edt_search_txt.value);
 
-    this.gfn_transaction("selectDocList", this.fv_svcUrl + "selectDocList.do", "inSearch=ds_search", "ds_doc=outSelectDocList ds_form=outSelectFormList ds_linePos=outSelectLinePosList ds_orgLine=outSelectOrgLine", "", "fn_callBack");
+    this.gfn_transaction("selectDocList", this.fv_svcUrl + "selectDocList.do", "inSearch=ds_search", "ds_doc=outSelectDocList ds_form=outSelectFormList ds_linePos=outSelectLinePosList ds_orgLine=outSelectOrgLine ds_me=outSelectMyInfo ds_holiday=outSelectHolidayList", "", "fn_callBack");
 };
 
 
@@ -561,10 +565,41 @@ this.fn_showForm = function()
          layout   : sLayout
         ,value    : this.gfn_isNull(sValue) ? null : sValue
         ,lines    : this.fn_formLines()
-        ,user     : { name : this.fv_userNm, dept : String(this.gfn_getUserInfo("DEPT_NM") || "") }
+        ,user     : this.fn_formUser()
+        ,holidays : this.fn_holidays()
         ,readonly : !this.fn_canEdit(nRow)
     });
     this.fn_showTab("DOC");
+};
+
+
+/*
+ * 기능 : 화면 양식 미리 채움 값 (성명 · 소속 · 직위 · 직책) : 조직도 내 사원 정보 (ds_me), 없으면 로그인 정보
+ */
+this.fn_formUser = function()
+{
+    var bMe = this.ds_me.rowcount > 0;
+    return {
+         name : (bMe && this.ds_me.getColumn(0, "EMP_NM"))  || this.fv_userNm
+        ,dept : (bMe && this.ds_me.getColumn(0, "DEPT_NM")) || String(this.gfn_getUserInfo("DEPT_NM") || "")
+        ,updept : (bMe && this.ds_me.getColumn(0, "UPPER_DEPT_NM")) || ""
+        ,pos  : (bMe && this.ds_me.getColumn(0, "POS_NM"))  || ""
+        ,duty : (bMe && this.ds_me.getColumn(0, "DUTY_NM")) || ""
+    };
+};
+
+
+/*
+ * 기능 : 회사 휴무일 [{ d : yyyy-mm-dd, n : 이름 }] (양식 날짜 칸 : 토 · 일 · 휴무일은 고를 수 없음)
+ */
+this.fn_holidays = function()
+{
+    var arr = [];
+    for (var i = 0; i < this.ds_holiday.rowcount; i++)
+    {
+        arr.push({ d : this.ds_holiday.getColumn(i, "HOLIDAY_DATE"), n : this.ds_holiday.getColumn(i, "HOLIDAY_NM") || "" });
+    }
+    return arr;
 };
 
 
@@ -815,6 +850,29 @@ this.fn_excelDown = function(obj, e)
 
 
 /*
+ * 기능 : PDF 받기 (화면 양식을 인쇄 창으로 → [PDF로 저장], 파일 이름은 제목)
+ */
+this.fn_pdfDown = function(obj, e)
+{
+    var nRow = this.ds_doc.rowposition;
+    if (nRow < 0 || !this.fv_hasScreen) return;
+    var sTitle = String(this.ds_doc.getColumn(nRow, "DOC_TITLE") || this.div_edit.form.sta_form_val.text || "결재문서");
+    this.gfn_apprFormCall(this.fv_afId, "print", { title : sTitle });
+};
+
+
+/*
+ * 기능 : 화면 양식의 사원 고르는 칸 (업무 대행자 등)을 누름 → 사원 선택 팝업
+ */
+this.fn_apprForm_onpick = function(sId, msg)
+{
+    if (!msg || !this.fn_canEdit(this.ds_doc.rowposition)) return;
+    this.fv_pickKey = msg.key;
+    this.gfn_openPopup("popEmp", "com::COM90040P.xfdl", 620, 540, { pTitle : (msg.label || "사원") + " 선택", pAllowNone : "Y" }, "fn_popupCallback");
+};
+
+
+/*
  * 기능 : 화면 양식에 입력함 → 변경 있음
  */
 this.fn_apprForm_onchange = function(sId)
@@ -934,6 +992,17 @@ this.fn_validate = function(bSubmit)
         this.gfn_msgBox("NM-ALT-10010", ["제목"], function() { objF.edt_doc_title.setFocus(); });   // {1} 항목은 필수입니다.
         return false;
     }
+    // 화면 양식 날짜 : 토 · 일 · 회사 휴무일은 안 됨 (작성일 · 신청일 같은 오늘 기본값 칸 제외)
+    if (this.fv_hasScreen)
+    {
+        var objChk = this.gfn_apprFormCall(this.fv_afId, "checkDates");
+        if (objChk && objChk.ok === false)
+        {
+            this.fn_showTab("DOC");
+            this.gfn_msgBox("NM-ALT-11070", [objChk.label + " : " + objChk.text]);   // 휴무일(토 · 일 · 회사 휴무일)은 고를 수 없습니다. ({1})
+            return false;
+        }
+    }
     if (!bSubmit) return true;
 
     // 결재선 : 결재할 칸 1개 이상 (전결로 생략하는 칸 제외)
@@ -1028,6 +1097,7 @@ this.fn_setEdit = function()
     objF.btn_fileDel.set_enable(bEdit);
     objF.btn_formDown.set_enable(bRow && !this.gfn_isNull(this.ds_doc.getColumn(nRow, "FORM_CD")));
     objF.btn_excelDown.set_enable(bRow && !bNew && this.fv_hasScreen);
+    objF.btn_pdfDown.set_enable(bRow && this.fv_hasScreen);
 
     objC.btn_save.set_enable(bEdit);
     objC.btn_submit.set_enable(bEdit);
@@ -1261,6 +1331,16 @@ this.fn_callBack = function(sSvcID, nErrCd, sErrMsg)
 this.fn_popupCallback = function(sPopupId, sReturn)
 {
     var obj  = this.gfn_popupValue(sReturn);
+
+    // 사원 선택 팝업 (업무 대행자 등) : "이름 (부서)", [비우기] 는 빈 값
+    if (String(sPopupId).indexOf("popEmp") == 0)
+    {
+        if (!obj || this.gfn_isNull(this.fv_pickKey)) return;
+        var sVal = this.gfn_isNull(obj.EMP_NM) ? "" : obj.EMP_NM + (this.gfn_isNull(obj.DEPT_NM) ? "" : " (" + obj.DEPT_NM + ")");
+        this.gfn_apprFormCall(this.fv_afId, "setValue", { key : this.fv_pickKey, value : sVal });
+        this.fv_formDirty = true;
+        return;
+    }
 
     // 양식 선택 팝업
     if (String(sPopupId).indexOf("popForm") == 0)
@@ -1572,6 +1652,24 @@ this.fn_grd_file_onheadclick = function(obj, e)
           <Column id="APPROVER_USER_ID" type="STRING" size="50"/>
           <Column id="APPROVER_USER_NM" type="STRING" size="50"/>
           <Column id="ORG_DEPT_NM" type="STRING" size="100"/>
+        </ColumnInfo>
+      </Dataset>
+      <Dataset id="ds_me">
+        <ColumnInfo>
+          <Column id="EMP_NO" type="STRING" size="20"/>
+          <Column id="EMP_NM" type="STRING" size="100"/>
+          <Column id="DEPT_NM" type="STRING" size="100"/>
+          <Column id="UPPER_DEPT_NM" type="STRING" size="100"/>
+          <Column id="POS_NM" type="STRING" size="100"/>
+          <Column id="DUTY_NM" type="STRING" size="100"/>
+          <Column id="CORP_CD" type="STRING" size="30"/>
+          <Column id="MOBILE_NUMBER" type="STRING" size="30"/>
+        </ColumnInfo>
+      </Dataset>
+      <Dataset id="ds_holiday">
+        <ColumnInfo>
+          <Column id="HOLIDAY_DATE" type="STRING" size="10"/>
+          <Column id="HOLIDAY_NM" type="STRING" size="200"/>
         </ColumnInfo>
       </Dataset>
       <Dataset id="ds_linePos">

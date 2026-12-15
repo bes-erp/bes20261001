@@ -12,6 +12,7 @@
      2026.12.14  Built1  조직도로 결재자 자동 (selectOrgLine : hrm_emp · hrm_dept, 직책 duty_cd = 결재선 직급 pos_cd)
      2026.12.14  Built1  결재칸 · 결재선 이름 = 사원 이름 (hrm_emp, 없으면 로그인 이름)
      2026.12.14  Built1  selectDocList : 양식 관리자(ADMIN_YN) 는 모든 사람의 상신한 문서, 작성자 이름 · MINE_YN, 검색어에 작성자
+     2026.12.15  Built1  selectMyInfo (양식 소속 · 직위 미리 채움), selectHolidayList (양식 날짜 칸 휴무일 막기 : 휴무달력 + 법정공휴일)
      - 테이블 : com_appr_doc (문서) · com_appr_line (결재선) · com_appr_file (첨부, file_data blob), com_appr_form (양식)
      - USER_ID : 로그인 사용자 (공통 서비스 · 컨트롤러가 채움), 저장 SQL 은 모두 "작성자 본인 · 고칠 수 있는 상태" 조건
        고칠 수 있는 상태 : TMP 임시저장 · REJ 반려 · RET 회수
@@ -107,6 +108,71 @@
            and cc.start_date &lt;= sysdate
            and (cc.end_date is null or cc.end_date >= trunc(sysdate))
          order by cc.sort_order, cc.code
+    </select>
+
+    <!-- 내 사원 정보 (양식 미리 채움) : 재직 사원 (로그인 계정 연결), 없으면 0건
+         EMP_NM 성명 · DEPT_NM 소속 · UPPER_DEPT_NM 상위 부서 (양식 "      부" 칸) · POS_NM 직위(직급) · DUTY_NM 직책 · CORP_CD 법인 · MOBILE_NUMBER 휴대폰 -->
+    <select id="selectMyInfo" parameterType="map" resultType="map">
+        select /* COM14020M.selectMyInfo */
+               x.emp_no
+              ,x.emp_nm
+              ,x.dept_nm
+              ,x.upper_dept_nm
+              ,x.pos_nm
+              ,x.duty_nm
+              ,x.corp_cd
+              ,x.mobile_number
+          from (select he.emp_no
+                      ,he.emp_nm
+                      ,hd.dept_nm
+                      ,(select max(ud.dept_nm) from hrm_dept ud where ud.corp_cd = hd.corp_cd and ud.dept_cd = hd.upper_dept_cd) as upper_dept_nm
+                      ,(select max(cc.code_nm) from com_code cc where cc.code_type = 'HRM_POS_CD'  and cc.code = he.pos_cd)  as pos_nm
+                      ,(select max(cc.code_nm) from com_code cc where cc.code_type = 'HRM_DUTY_CD' and cc.code = he.duty_cd) as duty_nm
+                      ,he.corp_cd
+                      ,he.mobile_number
+                  from hrm_emp he
+                  left outer join hrm_dept hd
+                    on hd.corp_cd = he.corp_cd
+                   and hd.dept_cd = he.dept_cd
+                 where upper(he.user_id) = upper(#{USER_ID})
+                   and he.status_cd      = 'WORK'
+                 order by he.emp_no) x
+         where rownum = 1
+    </select>
+
+    <!-- 회사 휴무일 (양식 날짜 칸 막기, 토 · 일은 화면에서) : 작년 1월 1일 ~ 내후년 12월 31일
+         회사 = 사용자 정보 뷰 company_cd (업무담당자등록 알림 휴무일과 같은 기준), 없으면 재직 사원 법인
+         휴무달력(com_holiday) 휴무여부 Y + 법정공휴일(com_legal_holiday) 중 휴무달력에서 근무(N)로 바꾸지 않은 날
+         HOLIDAY_DATE yyyy-mm-dd · HOLIDAY_NM -->
+    <select id="selectHolidayList" parameterType="map" resultType="map">
+        with cp as (
+            select nvl((select max(cuiv.company_cd) from com_user_info_v cuiv where cuiv.user_id = #{USER_ID})
+                      ,(select max(he.corp_cd) from hrm_emp he where upper(he.user_id) = upper(#{USER_ID}) and he.status_cd = 'WORK')) as corp_cd
+                  ,add_months(trunc(sysdate, 'YYYY'), -12)                 as start_date
+                  ,add_months(trunc(sysdate, 'YYYY'), 36) - 1              as end_date
+              from dual
+        )
+        select /* COM14020M.selectHolidayList */
+               to_char(h.holiday_date, 'yyyy-mm-dd')                     as holiday_date
+              ,max(h.holiday_nm)                                         as holiday_nm
+          from (select ch.holiday_date
+                      ,ch.holiday_nm
+                  from com_holiday ch, cp
+                 where ch.corp_cd = cp.corp_cd
+                   and ch.off_yn  = 'Y'
+                   and ch.holiday_date between cp.start_date and cp.end_date
+                 union all
+                select clh.holiday_date
+                      ,clh.holiday_nm
+                  from com_legal_holiday clh, cp
+                 where clh.holiday_date between cp.start_date and cp.end_date
+                   and not exists (select 1
+                                     from com_holiday ch
+                                    where ch.corp_cd      = cp.corp_cd
+                                      and ch.holiday_date = clh.holiday_date
+                                      and ch.off_yn       = 'N')) h
+         group by h.holiday_date
+         order by h.holiday_date
     </select>
 
     <!-- 조직도 결재자 (결재선 직급마다 1건) : 작성자(USER_ID) 부서부터 위로 올라가며 그 직책(duty_cd = 직급 코드)인 재직 사원
