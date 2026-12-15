@@ -28,6 +28,7 @@
  ● this.gfn_editorUploading         : 편집기 이미지 올리는 중 여부
  ● this.gfn_editorFocus             : 편집기로 입력 위치 이동
  ● this.gfn_apprFormInit            : 전자결재 화면 양식(webapp/appr/besApprForm.html)을 WebBrowser 에 띄우고 연결 (엑셀 양식 그리기 · 입력) - 2026-12-11, 사원 고르는 칸 onpick - 2026-12-15
+ ● this.gfn_apprFormPrint           : 화면 양식 PDF 받기 (문서만 있는 새 창 → 인쇄 창, 용지 세로 · 가로) - 2026-12-15
  ● this.gfn_apprFormSet             : 화면 양식 내용 넣기 (레이아웃 · 입력칸 · 입력값 · 결재선 · 읽기 전용)
  ● this.gfn_apprFormCall            : 화면 양식 함수 부르기 (getValue · getField · check · signNames · isDirty 등)
  ● this.gfn_openPopup               : 공통 팝업 열기 (모달, 가운데, 제목줄 없음) · 돌려받은 JSON 값 풀기 gfn_popupValue - 2026-12-09
@@ -1328,6 +1329,46 @@ pForm.gfn_apprFormCall = function(sId, sMethod, vArg)
         trace("gfn_apprFormCall " + sMethod + " : " + ex);
         return null;
     }
+};
+
+
+/**
+ * @description     화면 양식 PDF 받기 : 문서만 들어 있는 새 브라우저 창을 열고 인쇄 창 (대상 [PDF로 저장])
+ *                  - 새 창은 옮기기 · 크기 바꾸기 · 닫기 가능, 위 줄에서 용지 세로 · 가로를 고르고 다시 인쇄
+ *                  - 버튼 클릭 이벤트 안에서 바로 호출 (팝업 차단 방지), 차단되면 안내
+ * @param           {sId : String}     gfn_apprFormInit 이 돌려준 ID
+ * @param           {sTitle : String}  창 제목 · PDF 파일 이름 (문서 제목)
+ * @return          {Boolean}          새 창을 열었으면 true
+ * @example         this.gfn_apprFormPrint(this.fv_afId, "휴가신청서 (하수진)");
+ * @since           2026-12-15
+ */
+pForm.gfn_apprFormPrint = function(sId, sTitle)
+{
+    var sHtml = this.gfn_apprFormCall(sId, "printHtml", { title : sTitle || "결재문서" });
+    if (!sHtml) return false;
+
+    if (typeof window == "undefined" || !window.open)
+    {
+        // 브라우저가 아니면 (넥사크로 런타임) 양식 화면에서 바로 인쇄
+        this.gfn_apprFormCall(sId, "print", { title : sTitle });
+        return true;
+    }
+
+    var nW = Math.min(1100, screen.availWidth  - 40);
+    var nH = Math.min(900 , screen.availHeight - 60);
+    var sFeature = "width=" + nW + ",height=" + nH + ",left=" + Math.max(0, (screen.availWidth - nW) / 2)
+                 + ",top=" + Math.max(0, (screen.availHeight - nH) / 2) + ",resizable=yes,scrollbars=yes";
+    var objWin = window.open("", "bes_appr_pdf", sFeature);
+    if (!objWin)
+    {
+        this.alert("팝업이 차단되었습니다. 브라우저 주소창 오른쪽에서 팝업을 허용해 주세요.");
+        return false;
+    }
+    objWin.document.open();
+    objWin.document.write(sHtml);
+    objWin.document.close();
+    objWin.focus();
+    return true;
 };
 
 
