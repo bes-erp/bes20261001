@@ -27,7 +27,7 @@
  ● this.gfn_editorGetHtml           : 편집기 내용 꺼내기 (바뀌지 않았으면 null)
  ● this.gfn_editorUploading         : 편집기 이미지 올리는 중 여부
  ● this.gfn_editorFocus             : 편집기로 입력 위치 이동
- ● this.gfn_apprFormInit            : 전자결재 화면 양식(webapp/appr/besApprForm.html)을 WebBrowser 에 띄우고 연결 (엑셀 양식 그리기 · 입력) - 2026-12-11
+ ● this.gfn_apprFormInit            : 전자결재 화면 양식(webapp/appr/besApprForm.html)을 WebBrowser 에 띄우고 연결 (엑셀 양식 그리기 · 입력) - 2026-12-11, 사원 고르는 칸 onpick - 2026-12-15
  ● this.gfn_apprFormSet             : 화면 양식 내용 넣기 (레이아웃 · 입력칸 · 입력값 · 결재선 · 읽기 전용)
  ● this.gfn_apprFormCall            : 화면 양식 함수 부르기 (getValue · getField · check · signNames · isDirty 등)
  ● this.gfn_openPopup               : 공통 팝업 열기 (모달, 가운데, 제목줄 없음) · 돌려받은 JSON 값 풀기 gfn_popupValue - 2026-12-09
@@ -1252,8 +1252,9 @@ pForm._gfn_editorHub = function()
  *                  - 연결 : 브라우저 창 window.besApprFormHub (편집기 gfn_editorInit 과 같은 방식)
  *                    양식 화면이 열리기 전에 넘긴 내용은 기다렸다가 열리면 넣음
  *                  - 바뀌면 objOpt.onchange(sId) (0.3초 모아서), 엑셀을 올리면 objOpt.onupload(sId, { token, fileNm, fileSize })
+ *                  - 사원 고르는 칸(업무 대행자 등)을 누르면 objOpt.onpick(sId, { key, kind : "emp", label, value }) → 고른 값은 gfn_apprFormCall(sId, "setValue", { key, value }) (2026-12-15)
  * @param           {objWeb : nexacro.WebBrowser}  양식을 띄울 WebBrowser
- * @param           {objOpt : Object}             { mode : "design" · "doc", onchange : "fn_xxx", onupload : "fn_xxx" }
+ * @param           {objOpt : Object}             { mode : "design" · "doc", onchange : "fn_xxx", onupload : "fn_xxx", onpick : "fn_xxx" }
  * @return          {String} 양식 화면 ID (gfn_apprFormSet · gfn_apprFormCall 에 사용)
  * @example         this.fv_afId = this.gfn_apprFormInit(this.div_edit.form.web_doc, { mode : "doc", onchange : "fn_apprForm_onchange" });
  * @since           2026-12-11
@@ -1271,6 +1272,7 @@ pForm.gfn_apprFormInit = function(objWeb, objOpt)
         ,data     : null
         ,onchange : opt.onchange || ""
         ,onupload : opt.onupload || ""
+        ,onpick   : opt.onpick   || ""
     };
 
     var objSvc  = nexacro.getEnvironment().services ? nexacro.getEnvironment().services["svcUrl"] : null;
@@ -1361,6 +1363,7 @@ pForm._gfn_apprFormHub = function()
         var objForm = item.form;
         if (msg.type == "change" && item.onchange && typeof objForm[item.onchange] == "function") objForm[item.onchange].call(objForm, sId);
         if (msg.type == "upload" && item.onupload && typeof objForm[item.onupload] == "function") objForm[item.onupload].call(objForm, sId, msg);
+        if (msg.type == "pick"   && item.onpick   && typeof objForm[item.onpick]   == "function") objForm[item.onpick].call(objForm, sId, msg);   // 사원 고르는 칸 (업무 대행자 등) : msg { key, kind, label, value }
     };
 
     root.besApprFormHub = hub;

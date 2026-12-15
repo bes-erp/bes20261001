@@ -53,6 +53,7 @@ import lombok.extern.slf4j.Slf4j;
  * 2026.12.09  Built1    조회에서 화면 목록 · 개발자 목록 제외 (화면 · 담당자 선택 팝업으로 변경), 화면별 담당자 화면명(PROGRAM_NM)
  * 2026.12.10  Built1    알림 시점 · 회사 휴무일 제외를 업무별로 (com_req_noti_config → com_req_biz_handler), inConfig 제거
  *                       휴무일 처리 : 건너뜀 → 다음 근무일 09:00 으로 미룸 (calcSendTime), isHolidaySkip → isHoliday
+ * 2026.12.15  Built1    조회 조건 (inSearch : BIZ_CD 업무 · SEARCH_TXT 담당자 · 화면)
  * </pre>
  */
 @Slf4j
@@ -86,17 +87,21 @@ public class COM13020MController {
 
     /**
      * 조회 : 업무별 담당자 · 알림 설정, 화면별 담당자 (화면 · 담당자 선택은 팝업 COM90010P · COM90020P)
+     * @param inSearch 조회 조건 (BIZ_CD 업무 : 빈 값 전체, SEARCH_TXT : 담당자 이름 · ID, 화면ID · 화면명)
      * @return outSelectBizHandlerList, outSelectPgmHandlerList
      */
     @RequestMapping(value = "selectHandler.do")
-    public NexacroResult selectHandler() throws Exception {
+    public NexacroResult selectHandler(@ParamDataSet(name = "inSearch", required = false) Map<String, Object> inSearch) throws Exception {
 
         NexacroResult result = new NexacroResult();
 
         // 로그인 확인 (세션 만료 시 JM-ERR-10000)
         SessionUserInfo.getLoginUserRequired();
 
-        commonService.select(result, PROGRAM_ID, new HashMap<>(),
+        Map<String, Object> param = inSearch == null ? new HashMap<>() : new HashMap<>(inSearch);
+        param.put("BIZ_CD",     str(param.get("BIZ_CD")));
+        param.put("SEARCH_TXT", str(param.get("SEARCH_TXT")));
+        commonService.select(result, PROGRAM_ID, param,
                 "selectBizHandlerList", "selectPgmHandlerList");
 
         return result;

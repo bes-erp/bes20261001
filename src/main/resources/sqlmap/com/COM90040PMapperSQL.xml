@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+                     "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!-- ************************************************************
+     사원 선택 팝업 (COM90040P, 공통) : 조직도 재직 사원
+     2026.12.15  Built1  최초 생성
+     - 재직(WORK) 사원만, 로그인 사용자와 같은 법인 (내 사원 정보가 없으면 모든 법인)
+     - 휴대폰 · 이메일 등 개인정보는 조회하지 않음
+     - EXCLUDE_SELF Y : 본인(로그인 계정이 연결된 사원) 제외
+************************************************************* -->
+<mapper namespace="COM90040P">
+
+    <!-- 사원 목록 : SEARCH_TXT (성명 · 사번 · 부서명), 부서 정렬순서 · 부서 안 정렬순서 · 성명 순 -->
+    <select id="selectEmpList" parameterType="map" resultType="map">
+        with me as (
+            select max(he.corp_cd)                                       as corp_cd
+              from hrm_emp he
+             where upper(he.user_id) = upper(#{USER_ID})
+               and he.status_cd      = 'WORK'
+        )
+        select /* COM90040P.selectEmpList */
+               he.emp_no
+              ,he.emp_nm
+              ,hd.dept_nm
+              ,(select max(cc.code_nm) from com_code cc where cc.code_type = 'HRM_POS_CD'  and cc.code = he.pos_cd)  as pos_nm
+              ,(select max(cc.code_nm) from com_code cc where cc.code_type = 'HRM_DUTY_CD' and cc.code = he.duty_cd) as duty_nm
+              ,he.user_id
+          from hrm_emp he
+          join me
+            on (me.corp_cd is null or he.corp_cd = me.corp_cd)
+          left outer join hrm_dept hd
+            on hd.corp_cd = he.corp_cd
+           and hd.dept_cd = he.dept_cd
+         where he.status_cd = 'WORK'
+        <if test='EXCLUDE_SELF == "Y"'>
+           and (he.user_id is null or upper(he.user_id) != upper(#{USER_ID}))
+        </if>
+        <if test='SEARCH_TXT != null and SEARCH_TXT != ""'>
+           and (   he.emp_nm         like '%' || trim(#{SEARCH_TXT}) || '%'
+                or upper(he.emp_no)  like '%' || upper(trim(#{SEARCH_TXT})) || '%'
+                or hd.dept_nm        like '%' || trim(#{SEARCH_TXT}) || '%')
+        </if>
+         order by hd.sort_order nulls last
+                 ,hd.dept_nm
+                 ,he.sort_order nulls last
+                 ,he.emp_nm
+    </select>
+
+</mapper>

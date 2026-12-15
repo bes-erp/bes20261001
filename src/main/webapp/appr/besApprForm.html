@@ -21,7 +21,7 @@
  *                   - mode=design 에서도 setLines 를 주면 결재칸 모양을 보여줌 (결재양식에서 체크한 직급)
  *                   - 넥사크로 연결 : 상위 창의 window.besApprFormHub (libUtil.js gfn_apprFormInit)
  *                     register(id, 이 창) → 화면이 setData · getValue · getField · check 호출
- *                     notify(id, { type : change · upload · error })
+ *                     notify(id, { type : change · upload · error · pick })
  *                   - 저장 형식
  *                       입력값(value) : { v : { 키 : 값 }, cells : { 주소 : { t : s · n · d, v, txt } } } (값이 있는 칸만)
  *                         키 : 칸 주소 (문장 칸은 주소.이름), cells 는 엑셀 내려받기용 (서버가 양식 파일에 넣음)
@@ -37,6 +37,15 @@
  * 2026-12-14        Built1            전결 칸 승인 전 : 이름 + 전결 예정 · 전결 차례 (대기 대신)
  * 2026-12-14        Built1            결재칸 날짜 년/월/일 (2026/12/14)
  * 2026-12-14        Built1            양식 글꼴 모두 맑은 고딕 (famCss)
+ * 2026-12-15        Built1            날짜 칸 : 토 · 일 · 회사 휴무일(holidays)은 고를 수 없음 (작성일 · 신청일 · 서명 날짜 같은 오늘 기본값 칸 제외), checkDates
+ *                                     사유발생일 · 예식일 · 사망일 · 출생일 등 일이 일어난 날(ANY_DAY)은 휴무일이어도 됨
+ *                                     휴일 근무 · 휴일 출근 · 특근 양식은 휴무일 막기 안 함 (anyDay)
+ *                                     빈칸에 줄바꿈 없는 공백 · 전각 공백도 인식, "(인)" 만 있는 칸 → 이름 칸, "  월  일  시  분" 숫자 자리 칸,
+ *                                     "      부" 는 상위 부서(user.updept), 부 · 팀 칸은 단위 글자를 뺀 이름 (ERP 2 + 팀)
+ *                                     날짜 칸은 칸 가운데 (11em), 월 · 일 · 시 · 분 칸은 숫자만 (2자리, 시간 3자리)
+ * 2026-12-15        Built1            여러 줄 칸(사유 등)은 처음부터 칸 높이만큼, 직위 · 직급 · 직책 미리 채움 (user.pos · duty)
+ * 2026-12-15        Built1            업무 대행자 · 대리자 칸 : 누르면 사원 선택 (notify pick → setValue)
+ * 2026-12-15        Built1            작성자 도장 : 상신한 문서는 "(인)" 글자 위에 작성자 도장, PDF 받기 (print : 인쇄 창 → PDF 로 저장)
  ***************************************************************************************
 -->
 <html lang="ko">
@@ -110,6 +119,32 @@
     table.sg th.ttl { width: 22px; white-space: normal; line-height: 1.2; letter-spacing: 2px; }
     table.sg td { height: 58px; }
     .sghint { border: 1px dashed #9AA8BC; color: #8A94A6; padding: 8px 12px; font-size: 11px; line-height: 1.5; text-align: center; }
+
+    /* 사원 고르는 칸 (업무 대행자 등) : 누르면 사원 선택 팝업 */
+    input.xin.pick { cursor: pointer; padding-right: 18px; background-image: linear-gradient(transparent, transparent); }
+    .pickw { position: relative; display: block; height: 100%; }
+    .pickw::after { content: "\2315"; position: absolute; right: 4px; top: 50%; transform: translateY(-50%); color: #4F76B5; font-size: 13px; pointer-events: none; }
+
+    /* 작성자 도장 ((인) 글자 위) */
+    .seal { position: relative; display: inline-block; }
+    .seal .sealimg { position: absolute; left: 50%; top: 50%; width: 30px; height: 30px; margin: -17px 0 0 -17px; border: 2px solid #D64545; border-radius: 50%; color: #D64545;
+                     font: bold 10px/30px "Malgun Gothic", sans-serif; letter-spacing: -1px; text-align: center; overflow: hidden; white-space: nowrap; pointer-events: none;
+                     background: rgba(255, 255, 255, .7); }
+
+    /* 알림 (휴무일 등) */
+    #toast { position: fixed; left: 50%; top: 40px; transform: translateX(-50%); z-index: 10; max-width: 80%; padding: 8px 14px; border-radius: 3px; background: #D64545; color: #FFFFFF;
+             font-size: 12px; box-shadow: 0 2px 6px rgba(16, 32, 60, .25); display: none; }
+
+    /* 인쇄 · PDF : 양식만 (도구 줄 · 그림자 · 회색 바탕 없음, 색 그대로) */
+    @page { size: A4; margin: 10mm; }
+    @media print {
+        html, body { height: auto; background: #FFFFFF; overflow: visible; display: block; }
+        #bar, #toast { display: none !important; }
+        #main, #scroll { display: block; overflow: visible; padding: 0; }
+        #paper { box-shadow: none; padding: 0; margin: 0 auto; }
+        * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+        .xin { background: transparent !important; box-shadow: none !important; }
+    }
 </style>
 </head>
 <body>
@@ -126,6 +161,7 @@
         </select>
     </span>
 </div>
+<div id="toast"></div>
 <div id="main">
     <div id="scroll"><div id="paper"><div id="empty"></div></div></div>
 </div>
@@ -148,7 +184,9 @@
         fmap     : {},        // 주소 → 입력칸
         values   : {},        // 입력값 (키 → 값)
         lines    : [],        // 결재선 [{ seq, name, user, result, date }]
-        user     : { name : "", dept : "" },
+        user     : { name : "", dept : "", pos : "", duty : "" },
+        holidays : {},        // 회사 휴무일 "yyyy-mm-dd" → 이름 (토 · 일은 따로 계산)
+        seal     : "",        // 작성자 도장 이름 (상신한 문서 : 결재선 1번 결과 SUBMIT · APPR)
         readonly : false,
         dirty    : false,
         cellMap  : {},        // 주소 → 레이아웃 칸
@@ -198,6 +236,26 @@
     function message(s, bErr) {
         elMsg.textContent = s || "";
         elMsg.className = "msg" + (bErr ? " err" : "");
+    }
+
+    // 잠깐 보이는 알림 (휴무일 등, 3초)
+    var nToast = 0;
+    function toast(s) {
+        var el = document.getElementById("toast");
+        el.textContent = s || "";
+        el.style.display = s ? "block" : "none";
+        clearTimeout(nToast);
+        nToast = setTimeout(function () { el.style.display = "none"; }, 3000);
+    }
+
+    // 휴무일 : 토 · 일 · 회사 휴무일(st.holidays) → 이유 글자, 근무일이면 ""
+    function offReason(sIso) {
+        if (st.anyDay) return "";   // 휴일 근무 · 특근 신청서 : 휴일이 정상
+        var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(sIso || ""));
+        if (!m) return "";
+        if (st.holidays[sIso] != null) return st.holidays[sIso] || "휴무일";
+        var nDay = new Date(+m[1], +m[2] - 1, +m[3]).getDay();
+        return nDay === 0 ? "일요일" : (nDay === 6 ? "토요일" : "");
     }
 
     /* =====================================================================
@@ -735,6 +793,10 @@
     var DEF_USER = /^(성명|이름|작성자|신청인|신청자|기안자|청구인|청구자|담당자)$/;
     var DEF_DEPT = /^(소속|부서|부서명|소속부서|소속팀|팀명)$/;
     var DEF_DAY  = /^(작성일|작성일자|신청일|신청일자|기안일|기안일자|청구일|청구일자)$/;
+    var DEF_POS  = /^(직위|직급)$/;
+    var DEF_DUTY = /^(직책)$/;
+    var ANY_DAY  = /(발생일|발생일자|예식일|결혼일|사망일|별세일|출생일|출산일|행사일)/;   // 휴무일이어도 되는 날짜 (경조사 등 일이 일어난 날)
+    var PICK_EMP = /^(업무대행자|업무대리자|직무대행자|대행자|대리자|업무인수자|인수자)$/;   // 누르면 사원 선택 팝업
 
     function buildFields() {
         var L = st.layout, out = [], used = {};
@@ -751,8 +813,12 @@
                 if (DEF_USER.test(sBase)) f.def = "user";
                 else if (DEF_DEPT.test(sBase)) f.def = "dept";
                 else if (DEF_DAY.test(sBase)) { f.type = "date"; f.def = "today"; }
+                else if (DEF_POS.test(sBase)) f.def = "pos";
+                else if (DEF_DUTY.test(sBase)) f.def = "duty";
+                else if (PICK_EMP.test(sBase)) { f.type = "text"; f.pick = "emp"; }
             }
             if (f.type === "date" && f.label === "날짜" && !f.def) f.def = "today";   // 서명 줄 날짜 (20  년  월  일)
+            if (f.type === "date" && ANY_DAY.test(sBase)) f.any = true;                // 사유발생일 등 : 휴무일 막지 않음
             out.push(f);
         });
 
@@ -832,17 +898,26 @@
             used[c.a] = true;
         });
 
-        // 3. 글자 사이 빈칸 : 날짜 (202  .  .  .) · (인) 앞 이름 · "      팀" 같은 칸
+        // 3. 글자 사이 빈칸 : 날짜 (202  .  .  .) · (인) 앞 이름 · "      팀" 같은 칸 · "   월   일   시   분" 같은 숫자 자리
+        //    빈칸은 보통 공백 · 줄바꿈 없는 공백(U+00A0) · 전각 공백(U+3000) 모두 같게 봄
         var nTok = 0;
         L.cells.forEach(function (c) {
-            if (used[c.a] || !c.t || c.f || !/ {3,}/.test(c.t)) return;
-            var s = c.t;
+            if (used[c.a] || !c.t || c.f) return;
+            var s = String(c.t).replace(/[\u00a0\u3000]/g, " ");
             var bTok = false;
+            // "(인)" 만 있는 칸 (왼쪽이 성명 등) : 이름 + (인)
+            if (/^\s*\(인\)\s*$/.test(s)) { nTok++; s = "{nm" + nTok + ":text:이름:user} (인)"; bTok = true; }
+            else if (!/ {3,}/.test(s)) return;
             var DATE_GAP = /(?:(?:19|20)\d{0,2})?\s*(?: {2,})(년|\.)( {2,})(월|\.)( {2,})(일|\.)?/;
             if (DATE_GAP.test(s)) { s = s.replace(DATE_GAP, function () { nTok++; return "{d" + nTok + ":date}"; }); bTok = true; }
             if (/ {3,}\(인\)/.test(s)) { s = s.replace(/ {3,}\(인\)/, function () { nTok++; return " {nm" + nTok + ":text:이름:user} (인)"; }); bTok = true; }
             var mUnit = /^ {4,}([가-힣]{1,3})\s*$/.exec(s);
-            if (mUnit) { nTok++; s = "{v" + nTok + ":text:" + mUnit[1] + "명" + (/^(팀|부|과|실|본부|센터)$/.test(mUnit[1]) ? ":dept" : "") + "} " + mUnit[1]; bTok = true; }
+            if (mUnit) { nTok++; s = "{v" + nTok + ":text:" + mUnit[1] + "명" + (/^(부|본부)$/.test(mUnit[1]) ? ":updept" : (/^(팀|과|실|센터)$/.test(mUnit[1]) ? ":dept" : "")) + "} " + mUnit[1]; bTok = true; }
+            // 숫자 자리 : "   월   일   시   분부터", "(   시간   분)" → 빈칸마다 작은 입력칸
+            if (!mUnit && / {2,}(시간|월|일|시|분)/.test(s)) {
+                s = s.replace(/ {2,}(시간|월|일|시|분)/g, function (m, u) { nTok++; return " {t" + nTok + ":number:" + u + "} " + u; });
+                bTok = true;
+            }
             if (!bTok) return;
             s = s.replace(/ {3,}/g, "   ").trim();
             if (/\(인\)/.test(s)) s = s.replace(/\{(d\d+):date\}/g, "{$1:date::today}");   // 서명 줄 날짜 : 오늘
@@ -929,9 +1004,11 @@
                 } else if (fd) {
                     inner = fieldHtml(fd, cell, bEdit);
                     if (fd.type !== "sign" && fd.type !== "tpl" && bEdit) cls += "fill ";
+                if (fd.type === "tpl" && !bEdit && st.seal && String(fd.tpl).indexOf("(인)") >= 0) cls += "ov ";
                 } else {
-                    inner = esc(cell.t || "");
+                    inner = bEdit ? esc(cell.t || "") : sealText(cell.t || "");
                 }
+                if (st.seal && String(cell.t || "").indexOf("(인)") >= 0 && !bEdit) cls += "ov ";   // 도장이 칸 밖으로 조금 나와도 보이게
                 // 한 칸 글자가 비어 있는 오른쪽 칸으로 넘치게 (엑셀처럼)
                 if (cell.cs === 1 && cell.t && !fd && !cell.w && !(cell.bd && cell.bd.r) && cell.h !== "center" && cell.h !== "right") cls += "ov ";
 
@@ -946,33 +1023,54 @@
         });
         h += "</div>";
         elPaper.innerHTML = h;
+        fitAreas();
         recalc();
         fitZoom();
+    }
+
+    // 여러 줄 칸 (사유 등) : 처음부터 칸 높이만큼 (넘치면 스크롤)
+    function fitAreas() {
+        var arr = elPaper.querySelectorAll("textarea.xin.full");
+        for (var i = 0; i < arr.length; i++) {
+            var td = arr[i].parentNode;
+            if (!td || td.tagName !== "TD") continue;
+            var n = td.clientHeight - 4;
+            if (n > 22) arr[i].style.height = n + "px";
+        }
     }
 
     function fieldHtml(fd, cell, bEdit) {
         if (fd.type === "tpl") {
             return tplParts(fd.tpl).map(function (p) {
-                if (p.t != null) return esc(p.t);
-                return inputHtml({ key : fd.a + "." + p.key, type : p.type, ph : p.ph, req : fd.req, nf : "" }, bEdit, false);
+                if (p.t != null) return bEdit ? esc(p.t) : sealText(p.t);
+                return inputHtml({ key : fd.a + "." + p.key, type : p.type, ph : p.ph, req : fd.req, nf : "", def : p.def }, bEdit, false);
             }).join("");
         }
-        return inputHtml({ key : fd.a, type : fd.type, ph : fd.label, req : fd.req, nf : cell.nf, lite : fd.lite }, bEdit, true);
+        return inputHtml({ key : fd.a, type : fd.type, ph : fd.label, req : fd.req, nf : cell.nf, lite : fd.lite, def : fd.def, pick : fd.pick, any : fd.any }, bEdit, true);
     }
 
     function inputHtml(o, bEdit, bFull) {
         var v = st.values[o.key];
         v = v == null ? "" : String(v);
         if (!bEdit) {
-            var t = o.type === "number" ? (v === "" ? "" : fmtValue(parseFloat(v.replace(/,/g, "")), o.nf || "#,##0.##########")) : (o.type === "date" ? dateText(v) : v);
+            var bU = o.type === "number" && /^(시간|월|일|시|분)$/.test(o.ph || "");   // 숫자 자리는 쓴 그대로 (09 · 00)
+            var t = bU ? v : o.type === "number" ? (v === "" ? "" : fmtValue(parseFloat(v.replace(/,/g, "")), o.nf || "#,##0.##########")) : (o.type === "date" ? dateText(v) : v);
             return "<span class='val'" + (o.type === "textarea" ? " style='white-space:pre-wrap'" : "") + ">" + esc(t) + "</span>";
         }
-        var a = " data-key='" + esc(o.key) + "' data-type='" + o.type + "'" + (o.req ? " data-req='1'" : "") + " title='" + esc((o.ph || "") + (o.req ? " (필수)" : "")) + "'";
+        var a = " data-key='" + esc(o.key) + "' data-type='" + o.type + "'" + (o.req ? " data-req='1'" : "") + (o.def ? " data-def='" + esc(o.def) + "'" : "") + (o.any ? " data-any='1'" : "")
+              + " title='" + esc((o.ph || "") + (o.req ? " (필수)" : "") + (o.pick ? " : 눌러서 사원 선택" : (o.type === "date" && o.def !== "today" && !o.any ? " (토 · 일 · 휴무일 제외)" : ""))) + "'";
         var cls = "xin" + (bFull ? " full" : "") + (o.lite ? " lite" : "");
+        if (o.pick) return "<span class='pickw'><input type='text' readonly class='" + cls + " pick'" + a + " data-pick='" + esc(o.pick) + "' value='" + esc(v) + "' placeholder='" + esc((o.ph || "") + " (눌러서 선택)") + "'></span>";
         if (o.type === "textarea") return "<textarea rows='1' class='" + cls + "'" + a + " placeholder='" + esc(o.ph || "") + "'>" + esc(v) + "</textarea>";
-        if (o.type === "date")     return "<input type='date' class='" + cls + "'" + a + " value='" + esc(v) + "'" + (bFull ? "" : " style='width:9.5em'") + ">";
+        // 날짜 : 칸 가운데 (칸 전체 너비로 늘리지 않음)
+        if (o.type === "date")     return "<input type='date' class='" + cls + "'" + a + " value='" + esc(v) + "'" + (bFull ? " style='width:11em;margin:0 auto'" : " style='width:9.5em'") + ">";
+        // 숫자 자리 (월 · 일 · 시 · 분 · 시간) : 숫자만, 좁게 가운데, 2자리 (시간 3자리)
+        if (o.type === "number" && !bFull && /^(시간|월|일|시|분)$/.test(o.ph || "")) {
+            return "<input type='text' inputmode='numeric' class='" + cls + " num'" + a + " data-unit='1' maxlength='" + (o.ph === "시간" ? 3 : 2) + "' value='" + esc(v) + "' style='width:2.6em;text-align:center'>";
+        }
         if (o.type === "number")   return "<input type='text' inputmode='decimal' class='" + cls + " num'" + a + " value='" + esc(numText(v)) + "' placeholder='0'" + (bFull ? "" : " style='width:7em'") + ">";
-        return "<input type='text' class='" + cls + "'" + a + " value='" + esc(v) + "' placeholder='" + esc(o.ph || "") + "'" + (bFull ? "" : " style='width:" + Math.max(5, String(o.ph || "").length * 1.4 + 2) + "em'") + ">";
+        var bUnit = !bFull && /^(시간|월|일|시|분)$/.test(o.ph || "");   // 숫자 자리 (월 · 일 · 시 · 분) : 좁게, 가운데
+        return "<input type='text' class='" + cls + "'" + a + " value='" + esc(v) + "' placeholder='" + (bUnit ? "" : esc(o.ph || "")) + "'" + (bFull ? "" : " style='width:" + (bUnit ? "2.6em;text-align:center" : Math.max(5, String(o.ph || "").length * 1.4 + 2) + "em") + "'") + ">";
     }
 
     function numText(v) {
@@ -1018,9 +1116,25 @@
         return h + "</tr></table></div>";
     }
 
+    // 작성자 도장 이름 : 결재선 1번(작성) 결과가 상신 · 승인 (상신한 문서)
+    function calcSeal() {
+        st.seal = "";
+        (st.lines || []).forEach(function (ln) {
+            if (ln && +ln.seq === 1 && (ln.result === "SUBMIT" || ln.result === "APPR") && ln.user) st.seal = String(ln.user);
+        });
+    }
+
+    // 작성자 도장 : 글자 안 "(인)" 위에 도장 (상신한 문서만)
+    function sealText(s) {
+        var h = esc(s);
+        if (!st.seal || String(s).indexOf("(인)") < 0) return h;
+        var nm = st.seal.length > 3 ? st.seal.substring(0, 3) : st.seal;
+        return h.replace("(인)", "<span class='seal'>(인)<span class='sealimg'>" + esc(nm) + "</span></span>");
+    }
+
     // 문장 틀 : "{d1:date} 성명 : {nm1:text:이름:user} (인)" → [글자, 입력칸, ...]
     function tplParts(s) {
-        var out = [], re = /\{([A-Za-z0-9_]+)(?::(text|number|date))?(?::([^:}]*))?(?::(today|user|dept))?\}/g, i = 0, m;
+        var out = [], re = /\{([A-Za-z0-9_]+)(?::(text|number|date))?(?::([^:}]*))?(?::(today|user|dept|updept))?\}/g, i = 0, m;
         s = String(s || "");
         while ((m = re.exec(s))) {
             if (m.index > i) out.push({ t : s.substring(i, m.index) });
@@ -1038,7 +1152,7 @@
             var v = st.values[fd.a + "." + p.key];
             v = v == null ? "" : String(v);
             if (p.type === "date") return dateText(v);
-            if (p.type === "number") return numText(v);
+            if (p.type === "number") return /^(시간|월|일|시|분)$/.test(p.ph || "") ? v : numText(v);
             return v;
         }).join("");
     }
@@ -1070,7 +1184,10 @@
     elPaper.addEventListener("input", function (e) {
         var el = e.target;
         if (!el.dataset || !el.dataset.key) return;
-        if (el.dataset.type === "number") {
+        if (el.dataset.type === "number" && el.dataset.unit === "1") {
+            el.value = el.value.replace(/\D/g, "");
+            st.values[el.dataset.key] = el.value;
+        } else if (el.dataset.type === "number") {
             var nPos = el.value.length - (el.selectionStart || 0);
             el.value = numText(el.value);
             try { el.setSelectionRange(el.value.length - nPos, el.value.length - nPos); } catch (ex) {}
@@ -1085,10 +1202,27 @@
     elPaper.addEventListener("change", function (e) {
         var el = e.target;
         if (el.dataset && el.dataset.key && el.dataset.type === "date") {
+            // 토 · 일 · 회사 휴무일은 고를 수 없음 (오늘이 기본값인 작성일 · 신청일 · 서명 날짜 칸은 제외)
+            var sOff = (el.dataset.def === "today" || el.dataset.any === "1") ? "" : offReason(el.value);
+            if (sOff) {
+                toast(el.value + " 은(는) 휴무일(" + sOff + ")이라 고를 수 없습니다. 다른 날짜를 고르세요.");
+                el.value = "";
+                el.classList.add("miss");
+            } else {
+                el.classList.remove("miss");
+            }
             st.values[el.dataset.key] = el.value;
             recalc();
             changed();
         }
+    });
+
+    // 사원 고르는 칸 (업무 대행자 등) : 누르면 넥사크로에 알림 → 사원 선택 팝업 → setValue
+    elPaper.addEventListener("click", function (e) {
+        var el = e.target;
+        if (!el.dataset || !el.dataset.pick || st.readonly || sMode === "design") return;
+        var fd = st.fmap[String(el.dataset.key).split(".")[0]];
+        notify("pick", { key : el.dataset.key, kind : el.dataset.pick, label : fd ? (fd.label || "") : "", value : el.value });
     });
 
     // 기본값 (오늘 · 작성자 이름 · 부서) : 비어 있는 칸만
@@ -1097,7 +1231,11 @@
             if (fd.type === "tpl") {
                 tplParts(fd.tpl).forEach(function (p) {
                     var k = fd.a + "." + p.key;
-                    if (p.def && (st.values[k] == null || st.values[k] === "")) st.values[k] = defValue(p.def);
+                    if (!p.def || (st.values[k] != null && st.values[k] !== "")) return;
+                    var v = defValue(p.def);
+                    var mU = /^(.+)명$/.exec(p.ph || "");   // 뒤에 단위 글자가 따로 있는 칸 ("ERP 2팀" → "ERP 2" + 팀)
+                    if (mU && v.length > mU[1].length && v.slice(-mU[1].length) === mU[1]) v = v.slice(0, -mU[1].length).trim();
+                    st.values[k] = v;
                 });
             } else if (fd.def && (st.values[fd.a] == null || st.values[fd.a] === "")) {
                 st.values[fd.a] = defValue(fd.def);
@@ -1109,6 +1247,9 @@
         if (s === "today") return todayIso();
         if (s === "user")  return st.user.name || "";
         if (s === "dept")  return st.user.dept || "";
+        if (s === "updept") return st.user.updept || "";
+        if (s === "pos")   return st.user.pos  || "";
+        if (s === "duty")  return st.user.duty || "";
         return "";
     }
 
@@ -1149,6 +1290,59 @@
         try { miss.focus(); miss.scrollIntoView({ block : "center" }); } catch (e) {}
         var fd = st.fmap[String(miss.dataset.key).split(".")[0]];
         return { ok : false, label : fd ? (fd.label || fd.a) : miss.dataset.key };
+    }
+
+    // 날짜 확인 (저장 · 상신 전) : 휴무일 날짜가 있으면 { ok : false, label, text } (빨간 테두리 · 입력 위치), 오늘 기본값 칸 제외
+    function checkDates() {
+        var arr = elPaper.querySelectorAll("input.xin[data-type='date']");
+        for (var i = 0; i < arr.length; i++) {
+            var el = arr[i];
+            if (el.dataset.def === "today" || el.dataset.any === "1") continue;
+            var sOff = offReason(el.value);
+            if (!sOff) continue;
+            el.classList.add("miss");
+            try { el.focus(); el.scrollIntoView({ block : "center" }); } catch (e) {}
+            var fd = st.fmap[String(el.dataset.key).split(".")[0]];
+            return { ok : false, label : fd ? (fd.label || fd.a) : el.dataset.key, text : el.value + " " + sOff };
+        }
+        return { ok : true };
+    }
+
+    // 값 넣기 (사원 선택 팝업 결과 등) : o { key, value }
+    function setValue(o) {
+        if (!o || !o.key || st.readonly) return;
+        st.values[o.key] = o.value == null ? "" : String(o.value);
+        var el = elPaper.querySelector(".xin[data-key='" + String(o.key).replace(/'/g, "") + "']");
+        if (el) { el.value = st.values[o.key]; el.classList.remove("miss"); }
+        recalc();
+        changed();
+    }
+
+    // PDF 받기 : 양식만 인쇄 (입력값은 글자로, A4 너비에 맞춤) → 브라우저 인쇄 창에서 [PDF로 저장]
+    //   o : { title : 파일 이름 (인쇄 창 기본 파일 이름) }
+    function printDoc(o) {
+        if (!st.layout) return false;
+        o = o || {};
+        var bRo = st.readonly, sTitle = document.title, sTop = null, z = elPaper.style.zoom;
+        st.readonly = true;
+        render();
+        elPaper.style.zoom = 1;
+        elPaper.style.zoom = Math.min(1, 700 / Math.max(1, elPaper.offsetWidth));   // A4 (여백 10mm) 너비 약 718px
+        if (o.title) {
+            try { if (window.top !== window) { sTop = window.top.document.title; window.top.document.title = o.title; } } catch (e) { sTop = null; }
+            document.title = o.title;
+        }
+        try {
+            window.focus();
+            window.print();
+        } finally {
+            document.title = sTitle;
+            if (sTop != null) { try { window.top.document.title = sTop; } catch (e) {} }
+            st.readonly = bRo;
+            render();
+            if (elZoom.value !== "fit") elPaper.style.zoom = z;
+        }
+        return true;
     }
 
     /* =====================================================================
@@ -1195,10 +1389,15 @@
         st.readonly = !!o.readonly;
         st.lines    = o.lines || [];
         st.user     = o.user || { name : "", dept : "" };
+        st.holidays = {};
+        (o.holidays || []).forEach(function (h) { if (h && h.d) st.holidays[h.d] = h.n || "휴무일"; });
+        calcSeal();
         st.calc     = {};
         var val     = parseJson(o.value) || {};
         st.values   = val.v || {};
         indexLayout();
+        // 휴일 근무 · 휴일 출근 · 특근 양식이면 날짜 휴무일 막기 안 함
+        st.anyDay = !!(st.layout && st.layout.cells.some(function (c) { return c.t && /휴일(출근|근무)|휴일.{0,6}근무|특근/.test(norm(c.t)); }));
 
         setFields(sMode === "design" ? [] : buildFields());
         if (sMode !== "design" && !st.readonly) applyDefaults();
@@ -1222,7 +1421,10 @@
         isDirty   : function () { return st.dirty; },
         hasLayout : function () { return !!st.layout; },
         hasFields : function () { return !!st.layout; },
-        setLines  : function (arr) { st.lines = arr || []; if (st.layout) render(); },
+        setLines  : function (arr) { st.lines = arr || []; calcSeal(); if (st.layout) render(); },
+        checkDates: checkDates,
+        setValue  : setValue,
+        print     : printDoc,
         focus     : function () { var el = elPaper.querySelector(".xin"); if (el) el.focus(); }
     };
 

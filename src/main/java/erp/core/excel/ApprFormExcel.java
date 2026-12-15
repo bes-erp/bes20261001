@@ -77,6 +77,7 @@ import lombok.extern.slf4j.Slf4j;
  * ----------  --------  ---------------------------------------------
  * 2026.12.11  Built1    최초 생성 (결재양식 화면 작성 · 결재문서 엑셀 내려받기)
  * 2026.12.11  Built1    결재칸을 오른쪽 위에 붙임 (fill signs), xlsx 인라인 글자 칸 값 바꾸기
+ * 2026.12.15  Built1    작성자 도장 : 상신한 문서는 "(인)" 글자 위에 도장 그림 (fill 의 sWriterStamp)
  * 2026.12.14  Built1    글꼴 모두 맑은 고딕 (fill · malgun 양식 받기, 결재칸)
  * 2026.12.14  Built1    결재칸 도장 그림 (상신 · 승인 : 빨간 원 + 이름, signs[2]), xls 도 넣음, 글꼴 · 그림을 못 넣으면 글자 + 로그(warn)
  * 2026.12.14  Built1    그림 (로고 · 도장 등) 도 레이아웃에 넣음 (pics), 결재칸을 넣으려고 양식을 내릴 때 그림도 같이 내림
@@ -270,6 +271,18 @@ public final class ApprFormExcel {
      * @return 새 파일 내용
      */
     public static byte[] fill(byte[] template, Map<String, Map<String, Object>> cells, List<String[]> signs) throws Exception {
+        return fill(template, cells, signs, null);
+    }
+
+    /**
+     * 양식 파일에 입력값 + 오른쪽 위 결재칸 + 작성자 도장 ("(인)" 자리)을 넣은 엑셀 파일
+     * @param template     양식 파일 내용
+     * @param cells        주소(A1) → { t, v, txt }
+     * @param signs        결재선 순서대로 [칸 이름, 칸 글자, 도장 이름], null · 빈 목록이면 결재칸 없음
+     * @param sWriterStamp 작성자 도장 이름 (상신한 문서), null · 빈 값이면 넣지 않음
+     * @return 새 파일 내용
+     */
+    public static byte[] fill(byte[] template, Map<String, Map<String, Object>> cells, List<String[]> signs, String sWriterStamp) throws Exception {
 
         try (Workbook wb = open(template); ByteArrayOutputStream out = new ByteArrayOutputStream()) {
 
@@ -338,6 +351,9 @@ public final class ApprFormExcel {
 
             // 결재칸 (입력값을 넣은 뒤 : 양식이 아래로 내려가도 수식 · 병합은 같이 내려감)
             if (signs != null && !signs.isEmpty()) signBox(wb, sheet, signs);
+
+            // 작성자 도장 : "(인)" 글자 위 (결재칸을 넣은 뒤 : 내려간 위치 기준)
+            if (sWriterStamp != null && !sWriterStamp.trim().isEmpty()) writerStamps(wb, sheet, sWriterStamp.trim());
 
             // 수식 다시 계산 (열 때 엑셀도 다시 계산)
             wb.setForceFormulaRecalculation(true);
@@ -585,6 +601,125 @@ public final class ApprFormExcel {
     private static int dyOf(Sheet sheet, boolean bHssf, int r, double y) {
         double rh = Math.max(1, rowPx(sheet, r));
         return bHssf ? (int) Math.min(255, Math.round(y / rh * 256)) : (int) Math.round(Math.min(y, rh) * 9525);
+    }
+
+    // 작성자 도장 크기 (px)
+    private static final int SEAL_PX = 32;
+
+    /*
+     * 작성자 도장 : 시트에서 "(인)" 이 있는 글자 칸마다 "(인)" 글자 위에 도장 그림 (가로 위치는 글꼴로 글자 너비를 재서 계산)
+     */
+    private static void writerStamps(Workbook wb, Sheet sheet, String sName) {
+        Drawing<?> draw = stampDrawing(sheet);
+        if (draw == null) return;
+        byte[] png;
+        try {
+            png = stampPng(sName.length() > 3 ? sName.substring(0, 3) : sName);
+        } catch (Exception e) {
+            png = null;
+        }
+        if (png == null) {
+            log.warn("## [ ApprFormExcel ] 작성자 도장 : 이름({})을 그릴 한글 글꼴이 서버에 없어 넣지 않음", sName);
+            return;
+        }
+        boolean bHssf = wb instanceof HSSFWorkbook;
+        int nIdx = -1;
+        int nLast = Math.min(sheet.getLastRowNum(), MAX_ROWS + 50);
+        for (int r = 0; r <= nLast; r++) {
+            Row row = sheet.getRow(r);
+            if (row == null) continue;
+            for (Cell cell : row) {
+                if (cell.getCellType() != CellType.STRING) continue;
+                String sText = cell.getStringCellValue();
+                if (sText == null || !sText.contains("(인)")) continue;
+                try {
+                    if (nIdx < 0) nIdx = wb.addPicture(png, Workbook.PICTURE_TYPE_PNG);
+                    sealAt(wb, sheet, draw, bHssf, cell, sText, nIdx);
+                } catch (Exception ex) {
+                    log.warn("## [ ApprFormExcel ] 작성자 도장 : {} 칸에 넣지 못함", cell.getAddress(), ex);
+                }
+            }
+        }
+    }
+
+    // "(인)" 글자 가운데에 도장 (병합 칸이면 병합 범위 기준, 맞춤 : 가운데 · 오른쪽 · 왼쪽)
+    private static void sealAt(Workbook wb, Sheet sheet, Drawing<?> draw, boolean bHssf, Cell cell, String sText, int nIdx) {
+        int r1 = cell.getRowIndex(), r2 = r1, c1 = cell.getColumnIndex(), c2 = c1;
+        for (CellRangeAddress m : sheet.getMergedRegions()) {
+            if (m.isInRange(r1, c1)) { r1 = m.getFirstRow(); r2 = m.getLastRow(); c1 = m.getFirstColumn(); c2 = m.getLastColumn(); break; }
+        }
+        double w = colX(sheet, c1, c2 + 1), h = rowY(sheet, r1, r2 + 1);
+
+        // "(인)" 이 있는 줄 · 그 앞 글자
+        String[] arr = sText.split("\n", -1);
+        int nLine = 0;
+        for (int i = 0; i < arr.length; i++) if (arr[i].contains("(인)")) { nLine = i; break; }
+        String sLine = arr[nLine], sPre = sLine.substring(0, sLine.indexOf("(인)"));
+
+        CellStyle cs = cell.getCellStyle();
+        Font ft = wb.getFontAt(cs.getFontIndex());
+        float fPx = Math.max(8f, ft.getFontHeightInPoints() * 4f / 3f);
+        FontMetrics fm = metrics(fPx, ft.getBold());
+        double wLine = fm.stringWidth(sLine), wPre = fm.stringWidth(sPre), wIn = fm.stringWidth("(인)");
+        double lineH = fm.getHeight();
+
+        HorizontalAlignment ha = cs.getAlignment();
+        double x0;
+        if (ha == HorizontalAlignment.CENTER || ha == HorizontalAlignment.CENTER_SELECTION || ha == HorizontalAlignment.DISTRIBUTED) x0 = (w - wLine) / 2;
+        else if (ha == HorizontalAlignment.RIGHT) x0 = w - wLine - 3;
+        else x0 = 3 + cs.getIndention() * fPx;
+        double xc = x0 + wPre + wIn / 2;
+
+        VerticalAlignment va = cs.getVerticalAlignment();
+        double yTop;
+        if (va == VerticalAlignment.TOP) yTop = 2;
+        else if (va == VerticalAlignment.CENTER || va == VerticalAlignment.JUSTIFY || va == VerticalAlignment.DISTRIBUTED) yTop = (h - lineH * arr.length) / 2;
+        else yTop = h - lineH * arr.length - 2;
+        double yc = yTop + lineH * nLine + lineH / 2;
+
+        // 시트 전체 기준 px → 칸 · 칸 안 위치
+        double ax = colX(sheet, 0, c1) + xc - SEAL_PX / 2d, ay = rowY(sheet, 0, r1) + yc - SEAL_PX / 2d;
+        int[] px1 = absCol(sheet, bHssf, Math.max(0, ax)), px2 = absCol(sheet, bHssf, Math.max(0, ax) + SEAL_PX);
+        int[] py1 = absRow(sheet, bHssf, Math.max(0, ay)), py2 = absRow(sheet, bHssf, Math.max(0, ay) + SEAL_PX);
+
+        ClientAnchor a = wb.getCreationHelper().createClientAnchor();
+        a.setCol1(px1[0]); a.setDx1(px1[1]);
+        a.setCol2(px2[0]); a.setDx2(px2[1]);
+        a.setRow1(py1[0]); a.setDy1(py1[1]);
+        a.setRow2(py2[0]); a.setDy2(py2[1]);
+        a.setAnchorType(ClientAnchor.AnchorType.MOVE_DONT_RESIZE);
+        draw.createPicture(a, nIdx);
+    }
+
+    // 글자 너비 재기 (맑은 고딕, 없으면 기본 글꼴)
+    private static FontMetrics metrics(float fPx, boolean bBold) {
+        BufferedImage img = new BufferedImage(1, 1, BufferedImage.TYPE_INT_ARGB);
+        Graphics2D g = img.createGraphics();
+        try {
+            java.awt.Font f = new java.awt.Font("Malgun Gothic", bBold ? java.awt.Font.BOLD : java.awt.Font.PLAIN, 12);
+            if (f.canDisplayUpTo("가나다") != -1) f = new java.awt.Font(java.awt.Font.SANS_SERIF, f.getStyle(), 12);
+            g.setFont(f.deriveFont(fPx));
+            return g.getFontMetrics();
+        } finally {
+            g.dispose();
+        }
+    }
+
+    // 시트 왼쪽 끝에서 x px → [열, 열 안 위치]
+    private static int[] absCol(Sheet sheet, boolean bHssf, double x) {
+        int c = 0;
+        while (c < 255 && x >= colPx(sheet, c) && colPx(sheet, c) > 0) { x -= colPx(sheet, c); c++; }
+        while (c < 255 && colPx(sheet, c) <= 0) c++;
+        double cw = Math.max(1, colPx(sheet, c));
+        x = Math.min(x, cw);
+        return new int[] { c, bHssf ? (int) Math.min(1023, Math.round(x / cw * 1024)) : (int) Math.round(x * 9525) };
+    }
+
+    // 시트 위 끝에서 y px → [행, 행 안 위치]
+    private static int[] absRow(Sheet sheet, boolean bHssf, double y) {
+        int r = 0;
+        while (r < 65535 && y >= rowPx(sheet, r) && rowPx(sheet, r) > 0) { y -= rowPx(sheet, r); r++; }
+        return new int[] { r, dyOf(sheet, bHssf, r, y) };
     }
 
     /*

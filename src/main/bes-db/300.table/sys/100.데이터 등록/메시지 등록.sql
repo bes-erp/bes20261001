@@ -5132,3 +5132,34 @@ commit;
 select sm.message_num, sm.message_text_ko from sys_message sm
  where sm.message_num in ('NM-ALT-11050', 'NM-ALT-11060')
  order by sm.message_num;
+
+
+-- ------------------------------------------------------------------------------------------------
+-- [추가] 2026.12.15 전자결재 양식 날짜 휴무일 막기 (이 부분만 실행해도 됨)
+--   번호 : NM-ALT-11070 (pull 후 팀원 번호와 겹치면 바꿔서 화면도 같이 고침)
+-- ------------------------------------------------------------------------------------------------
+-- NM-ALT-11070 : 휴무일(토 · 일 · 회사 휴무일)은 고를 수 없습니다. ({1}) 다른 날짜를 고르세요.
+merge into sys_message sm
+using (select 'NM-ALT-11070' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'A'
+      ,sm.message_text_ko = '휴무일(토 · 일 · 회사 휴무일)은 고를 수 없습니다. ({1}) 다른 날짜를 고르세요.'
+      ,sm.message_text_en = 'Holidays (Saturday, Sunday, company holidays) cannot be selected. ({1}) Please choose another date.'
+      ,sm.message_text_zh = '不能选择休息日（周六、周日、公司休息日）。({1}) 请选择其他日期。'
+      ,sm.message_text_ja = '休日（土・日・会社休日）は選択できません。({1}) 別の日付を選んでください。'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: COM14020M [임시저장] · [상신] 화면 양식 날짜 칸이 휴무일 (작성일 · 신청일 같은 오늘 기본값 칸 제외)'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('NM-ALT-11070', 'A', '휴무일(토 · 일 · 회사 휴무일)은 고를 수 없습니다. ({1}) 다른 날짜를 고르세요.', 'Holidays (Saturday, Sunday, company holidays) cannot be selected. ({1}) Please choose another date.', '不能选择休息日（周六、周日、公司休息日）。({1}) 请选择其他日期。', '休日（土・日・会社休日）は選択できません。({1}) 別の日付を選んでください。', '기', '시스템 등록 데이터 / 사용: COM14020M [임시저장] · [상신] 화면 양식 날짜 칸이 휴무일 (작성일 · 신청일 같은 오늘 기본값 칸 제외)', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+commit;
+
+-- 확인 (1건)
+select sm.message_num, sm.message_text_ko from sys_message sm
+ where sm.message_num = 'NM-ALT-11070';

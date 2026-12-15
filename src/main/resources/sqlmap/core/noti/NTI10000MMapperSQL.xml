@@ -9,6 +9,7 @@
     - 보낼 일시(send_date)가 지난 알림만 보임 (업무담당자등록 알림 시점 · 회사 휴무일 제외)
     2026.12.10  Built1  최초 생성
     2026.12.10  Built1  담당자 변경(ASSIGN · UNASSIGN) · 요청자 확인 완료(CONFIRM) · 재요청(RETRY) 알림, 확인의견(confirm_content)
+    2026.12.15  Built1  selectDbNow : 화면수정요청 담당자 쪽 알림 보낼 일시 계산 (업무담당자등록 알림 시점 · 회사 휴무일 제외)
 -->
 <mapper namespace="NTI10000M">
 
@@ -89,6 +90,13 @@
                sp.profile_value
           from sys_profile sp
          where sp.profile_cd = #{PROFILE_CD}
+    </select>
+
+    <!-- DB 지금 시각 (보낼 일시 계산 기준 : 톰캣 PC 시계 대신) -->
+    <select id="selectDbNow" parameterType="map" resultType="string">
+        select /* NTI10000M.selectDbNow */
+               to_char(sysdate, 'yyyy-mm-dd hh24:mi:ss')
+          from dual
     </select>
 
     <!-- 알림 1건 저장 -->
