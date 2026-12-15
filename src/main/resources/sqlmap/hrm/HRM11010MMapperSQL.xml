@@ -8,11 +8,20 @@
      2026.12.02  Built1  위치 변경 : sqlmap/com → sqlmap/hrm
      2026.12.02  Built1  주민번호 마스킹 include(property) → 조회 컬럼에 직접 작성 (Eclipse 검증 오류)
      2026.12.02  Built1  번호 항목 숫자만 저장 · 조회 (화면 MaskEdit 적용)
+     2026.12.15  Built1  로그인 회사 법인만 조회 (LIMIT_YN · MY_CORP_CD, 전체 법인 사용자 제외), selectProfileValue 추가
      - 대표자 주민번호(ceo_ni1, ceo_ni2) : 조회 시 마스킹, 수정 시 마스킹 값(*)이면 기존 값 유지
      - 날짜 : 화면과 yyyymmdd 문자로 주고받음
      - 번호(법인등록 · 사업자 · 주민 · 전화 · 팩스) : 화면 MaskEdit 와 숫자만 주고받음 (하이픈 제거 저장, 기존 하이픈 데이터도 제거해서 조회)
 ************************************************************* -->
 <mapper namespace="HRM11010M">
+
+    <!-- 프로파일 값 (HRM_ALL_CORP_USER_LIST : 전체 법인 조회 · 수정 사용자, 2026-12-15) -->
+    <select id="selectProfileValue" parameterType="map" resultType="string">
+        select /* HRM11010M.selectProfileValue */
+               sp.profile_value
+          from sys_profile sp
+         where sp.profile_cd = #{PROFILE_CD}
+    </select>
 
 
     <!-- ************************************************************
@@ -50,6 +59,11 @@
               ,hc.remark
           from hrm_corp hc
          where 1=1
+
+        <!-- 로그인 회사 법인만 (전체 법인 사용자 HRM_ALL_CORP_USER_LIST 가 아니면, 2026-12-15) -->
+        <if test='LIMIT_YN == "Y"'>
+            and hc.corp_cd = #{MY_CORP_CD}
+        </if>
 
         <!-- 법인코드 · 법인명 -->
         <if test='CORP_TXT != null and CORP_TXT != ""'>

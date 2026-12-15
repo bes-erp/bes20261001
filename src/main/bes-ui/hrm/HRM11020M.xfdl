@@ -90,8 +90,41 @@
             <Layout>
               <GroupBox id="grb_base" taborder="0" text="기본 정보" left="4" top="4" right="4" height="160"/>
               <GroupBox id="grb_reg" taborder="1" text="사업자 정보" left="4" top="168" right="4" height="132"/>
-              <GroupBox id="grb_tel" taborder="2" text="연락처" left="4" top="304" right="4" height="104"/>
-              <GroupBox id="grb_ins" taborder="3" text="4대보험" left="4" top="412" right="4" bottom="8"/>
+              <Tab id="tab_info" taborder="60" left="4" top="304" right="4" height="136" tabindex="0" cssclass="tab_WF_box">
+                <Tabpages>
+                <Tabpage id="tpg_tel" text="연락처" border="1px solid #C9D4E3">
+                  <Layouts>
+                    <Layout>
+                      <Static id="sta_tel_num" taborder="34" text="전화번호" left="10" top="10" width="95" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF"/>
+                      <MaskEdit id="msk_tel_num" taborder="35" left="110" width="210" top="10" height="24" type="string" format="###-####-####" clipmode="excludespace" textAlign="left" onchanged="fn_tel_onchanged" cssclass="font_WF"/>
+                      <Static id="sta_fax_num" taborder="36" text="팩스번호" left="330" top="10" width="105" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF"/>
+                      <MaskEdit id="msk_fax_num" taborder="37" left="440" right="10" top="10" height="24" type="string" format="###-####-####" clipmode="excludespace" textAlign="left" onchanged="fn_tel_onchanged" cssclass="font_WF"/>
+                      <Static id="sta_addr1" taborder="38" text="주소" left="10" top="38" width="95" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF"/>
+                      <Edit id="edt_zip_cd" taborder="39" left="110" top="38" width="70" height="24" maxlength="10" cssclass="font_WF" displaynulltext="우편번호"/>
+                      <Edit id="edt_addr1" taborder="40" left="184" top="38" right="10" height="24" maxlength="300" cssclass="font_WF"/>
+                      <Static id="sta_addr2" taborder="41" text="상세주소" left="10" top="66" width="95" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF"/>
+                      <Edit id="edt_addr2" taborder="42" left="110" right="10" top="66" height="24" maxlength="300" cssclass="font_WF"/>
+                    </Layout>
+                  </Layouts>
+                </Tabpage>
+                <Tabpage id="tpg_ins" text="4대보험" border="1px solid #C9D4E3">
+                  <Layouts>
+                    <Layout>
+                      <Static id="sta_health_ins_num" taborder="43" text="건강보험" left="10" top="10" width="95" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF"/>
+                      <Edit id="edt_health_ins_num" taborder="44" left="110" width="210" top="10" height="24" maxlength="30" cssclass="font_WF"/>
+                      <Static id="sta_pension_num" taborder="45" text="국민연금" left="330" top="10" width="105" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF"/>
+                      <Edit id="edt_pension_num" taborder="46" left="440" right="10" top="10" height="24" maxlength="30" cssclass="font_WF"/>
+                      <Static id="sta_employ_ins_num" taborder="47" text="고용보험" left="10" top="38" width="95" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF"/>
+                      <Edit id="edt_employ_ins_num" taborder="48" left="110" width="210" top="38" height="24" maxlength="30" cssclass="font_WF"/>
+                      <Static id="sta_industrial_ins_num" taborder="49" text="산재보험" left="330" top="38" width="105" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF"/>
+                      <Edit id="edt_industrial_ins_num" taborder="50" left="440" right="10" top="38" height="24" maxlength="30" cssclass="font_WF"/>
+                    </Layout>
+                  </Layouts>
+                </Tabpage>
+                </Tabpages>
+              </Tab>
+              <Static id="sta_remark" taborder="51" text="비고" left="14" top="448" width="95" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF"/>
+              <TextArea id="txa_remark" taborder="52" left="114" top="448" right="14" bottom="14" maxlength="4000" lengthunit="utf8" wordWrap="char" scrollbartype="auto" cssclass="font_WF"/>
               <Static id="sta_corp_cd" taborder="4" text="*법인" left="14" top="24" width="95" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF"/>
               <Combo id="cbo_corp_cd" taborder="5" left="114" width="210" top="24" height="24" innerdataset="ds_cbo_corp" codecolumn="CODE" datacolumn="CODE_NM" text="" cssclass="font_WF"/>
               <Static id="sta_start_date" taborder="6" text="*유효시작일" left="334" top="24" width="105" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF"/>
@@ -122,25 +155,6 @@
               <Combo id="cbo_region_cd" taborder="31" left="444" right="14" top="244" height="24" innerdataset="ds_cbo_region_cd" codecolumn="CODE" datacolumn="CODE_NM" text="" cssclass="font_WF"/>
               <Static id="sta_biz_item" taborder="32" text="종목" left="14" top="272" width="95" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF"/>
               <Edit id="edt_biz_item" taborder="33" left="114" right="14" top="272" height="24" maxlength="200" cssclass="font_WF"/>
-              <Static id="sta_tel_num" taborder="34" text="전화번호" left="14" top="324" width="95" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF"/>
-              <MaskEdit id="msk_tel_num" taborder="35" left="114" width="210" top="324" height="24" type="string" format="###-####-####" clipmode="excludespace" textAlign="left" onchanged="fn_tel_onchanged" cssclass="font_WF"/>
-              <Static id="sta_fax_num" taborder="36" text="팩스번호" left="334" top="324" width="105" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF"/>
-              <MaskEdit id="msk_fax_num" taborder="37" left="444" right="14" top="324" height="24" type="string" format="###-####-####" clipmode="excludespace" textAlign="left" onchanged="fn_tel_onchanged" cssclass="font_WF"/>
-              <Static id="sta_addr1" taborder="38" text="주소" left="14" top="352" width="95" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF"/>
-              <Edit id="edt_zip_cd" taborder="39" left="114" top="352" width="70" height="24" maxlength="10" cssclass="font_WF" displaynulltext="우편번호"/>
-              <Edit id="edt_addr1" taborder="40" left="188" top="352" right="14" height="24" maxlength="300" cssclass="font_WF"/>
-              <Static id="sta_addr2" taborder="41" text="상세주소" left="14" top="380" width="95" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF"/>
-              <Edit id="edt_addr2" taborder="42" left="114" right="14" top="380" height="24" maxlength="300" cssclass="font_WF"/>
-              <Static id="sta_health_ins_num" taborder="43" text="건강보험" left="14" top="432" width="95" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF"/>
-              <Edit id="edt_health_ins_num" taborder="44" left="114" width="210" top="432" height="24" maxlength="30" cssclass="font_WF"/>
-              <Static id="sta_pension_num" taborder="45" text="국민연금" left="334" top="432" width="105" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF"/>
-              <Edit id="edt_pension_num" taborder="46" left="444" right="14" top="432" height="24" maxlength="30" cssclass="font_WF"/>
-              <Static id="sta_employ_ins_num" taborder="47" text="고용보험" left="14" top="460" width="95" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF"/>
-              <Edit id="edt_employ_ins_num" taborder="48" left="114" width="210" top="460" height="24" maxlength="30" cssclass="font_WF"/>
-              <Static id="sta_industrial_ins_num" taborder="49" text="산재보험" left="334" top="460" width="105" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF"/>
-              <Edit id="edt_industrial_ins_num" taborder="50" left="444" right="14" top="460" height="24" maxlength="30" cssclass="font_WF"/>
-              <Static id="sta_remark" taborder="51" text="비고" left="14" top="488" width="95" height="24" textAlign="right" verticalAlign="middle" cssclass="font_WF"/>
-              <TextArea id="txa_remark" taborder="52" left="114" top="488" right="14" bottom="14" maxlength="4000" lengthunit="utf8" wordWrap="char" scrollbartype="auto" cssclass="font_WF"/>
             </Layout>
           </Layouts>
         </Div>
@@ -163,6 +177,8 @@
  * 변경일            변경자            변경내역
  *---------------------------------------------------------------------------------------
  * 2026-12-10        Built1            최초작성 (법인등록 HRM11010M 화면 구성 기준)
+ * 2026-12-15        Built1            연락처 · 4대보험을 탭(tab_info)으로 (좁아서 4대보험이 잘림), 비고는 탭 아래
+ * 2026-12-15        Built1            로그인 회사 법인만 조회 · 수정 (전체 법인 사용자 제외, 프로파일 HRM_ALL_CORP_USER_LIST, 없으면 ADMIN)
  ***************************************************************************************/
 
 
@@ -371,8 +387,8 @@ this.fn_copyCorp = function(obj, e)
     }
 
     // 전화 · 팩스 번호 형식 다시 지정
-    this.fn_setTelFormat(this.div_edit.form.msk_tel_num);
-    this.fn_setTelFormat(this.div_edit.form.msk_fax_num);
+    this.fn_setTelFormat(this.fn_comp("msk_tel_num"));
+    this.fn_setTelFormat(this.fn_comp("msk_fax_num"));
 };
 
 
@@ -396,10 +412,15 @@ this.fn_callBack = function(sSvcID, nErrCd, sErrMsg)
     switch (sSvcID)
     {
         case "selectInit":
+            // 전체 법인 사용자만 "전체" · 다른 법인 선택 (그 외는 서버에서 로그인 회사 법인만 내려옴)
+            var bAll = this.fn_isAllCorp();
             this.ds_cbo_corp_s.clearData();
-            var nAll = this.ds_cbo_corp_s.addRow();
-            this.ds_cbo_corp_s.setColumn(nAll, "CODE"   , "");
-            this.ds_cbo_corp_s.setColumn(nAll, "CODE_NM", "전체");
+            if (bAll)
+            {
+                var nAll = this.ds_cbo_corp_s.addRow();
+                this.ds_cbo_corp_s.setColumn(nAll, "CODE"   , "");
+                this.ds_cbo_corp_s.setColumn(nAll, "CODE_NM", "전체");
+            }
             for (var i = 0; i < this.ds_cbo_corp.rowcount; i++)
             {
                 var nAdd = this.ds_cbo_corp_s.addRow();
@@ -407,6 +428,7 @@ this.fn_callBack = function(sSvcID, nErrCd, sErrMsg)
                 this.ds_cbo_corp_s.setColumn(nAdd, "CODE_NM", this.ds_cbo_corp.getColumn(i, "CODE_NM"));
             }
             this.div_search.form.cbo_corp_cd.set_value(this.fn_myCorp());
+            this.div_search.form.cbo_corp_cd.set_readonly(!bAll);
             this.fn_searchBiz();
             break;
 
@@ -508,7 +530,7 @@ this.fn_validate = function()
 
             this.ds_biz.set_rowposition(r);
             this.gfn_msgBox("NM-ALT-10010", [arr[2]]);   // {1} 항목은 필수입니다.
-            this.div_edit.form[arr[1]].setFocus();
+            this.fn_comp(arr[1]).setFocus();
             return false;
         }
 
@@ -577,8 +599,8 @@ this.fn_setEdit = function()
     this.div_titleEdit.form.sta_selBiz.set_text(sText);
 
     // 전화 · 팩스 번호 형식 (지역번호에 맞춤)
-    this.fn_setTelFormat(this.div_edit.form.msk_tel_num);
-    this.fn_setTelFormat(this.div_edit.form.msk_fax_num);
+    this.fn_setTelFormat(this.fn_comp("msk_tel_num"));
+    this.fn_setTelFormat(this.fn_comp("msk_fax_num"));
 };
 
 
@@ -634,6 +656,41 @@ this.fn_today = function()
 {
     var d = new Date();
     return String(d.getFullYear()) + ("0" + (d.getMonth() + 1)).slice(-2) + ("0" + d.getDate()).slice(-2);
+};
+
+
+/**
+ * @description  전체 법인 사용자 여부 (2026-12-15) : 프로파일 HRM_ALL_CORP_USER_LIST 사용자 (프로파일이 없으면 ADMIN)
+ *               - 아니면 로그인 회사 법인만 조회 · 수정 (서버에서도 다시 확인)
+ */
+this.fn_isAllCorp = function()
+{
+    if (this.gfn_isNull(this.gfn_getProfile("HRM_ALL_CORP_USER_LIST", ""))) return String(this.gfn_getUserInfo("USER_ID") || "").toUpperCase() == "ADMIN";
+    return this.gfn_isProfileUser("HRM_ALL_CORP_USER_LIST");
+};
+
+
+/**
+ * @description  상세 입력 컴포넌트 찾기 (2026-12-15) : div_edit 또는 연락처 · 4대보험 탭 (탭에 있으면 그 탭을 보여 줌)
+ * @param        {sId : String} 컴포넌트 ID
+ * @return       {Object} 컴포넌트 (없으면 null)
+ */
+this.fn_comp = function(sId)
+{
+    var objF = this.div_edit.form;
+    if (objF[sId]) return objF[sId];
+
+    var objTab = objF.tab_info;
+    for (var i = 0; i < objTab.tabpages.length; i++)
+    {
+        var objComp = objTab.tabpages[i].form[sId];
+        if (objComp)
+        {
+            objTab.set_tabindex(i);
+            return objComp;
+        }
+    }
+    return null;
 };
 
 
@@ -780,15 +837,15 @@ this.fn_search_onkeyup = function(obj, e)
       <BindItem id="item12" compid="div_edit.form.edt_biz_type" propid="value" datasetid="ds_biz" columnid="BIZ_TYPE"/>
       <BindItem id="item13" compid="div_edit.form.cbo_region_cd" propid="value" datasetid="ds_biz" columnid="REGION_CD"/>
       <BindItem id="item14" compid="div_edit.form.edt_biz_item" propid="value" datasetid="ds_biz" columnid="BIZ_ITEM"/>
-      <BindItem id="item15" compid="div_edit.form.msk_tel_num" propid="value" datasetid="ds_biz" columnid="TEL_NUM"/>
-      <BindItem id="item16" compid="div_edit.form.msk_fax_num" propid="value" datasetid="ds_biz" columnid="FAX_NUM"/>
-      <BindItem id="item17" compid="div_edit.form.edt_zip_cd" propid="value" datasetid="ds_biz" columnid="ZIP_CD"/>
-      <BindItem id="item18" compid="div_edit.form.edt_addr1" propid="value" datasetid="ds_biz" columnid="ADDR1"/>
-      <BindItem id="item19" compid="div_edit.form.edt_addr2" propid="value" datasetid="ds_biz" columnid="ADDR2"/>
-      <BindItem id="item20" compid="div_edit.form.edt_health_ins_num" propid="value" datasetid="ds_biz" columnid="HEALTH_INS_NUM"/>
-      <BindItem id="item21" compid="div_edit.form.edt_pension_num" propid="value" datasetid="ds_biz" columnid="PENSION_NUM"/>
-      <BindItem id="item22" compid="div_edit.form.edt_employ_ins_num" propid="value" datasetid="ds_biz" columnid="EMPLOY_INS_NUM"/>
-      <BindItem id="item23" compid="div_edit.form.edt_industrial_ins_num" propid="value" datasetid="ds_biz" columnid="INDUSTRIAL_INS_NUM"/>
+      <BindItem id="item15" compid="div_edit.form.tab_info.tpg_tel.form.msk_tel_num" propid="value" datasetid="ds_biz" columnid="TEL_NUM"/>
+      <BindItem id="item16" compid="div_edit.form.tab_info.tpg_tel.form.msk_fax_num" propid="value" datasetid="ds_biz" columnid="FAX_NUM"/>
+      <BindItem id="item17" compid="div_edit.form.tab_info.tpg_tel.form.edt_zip_cd" propid="value" datasetid="ds_biz" columnid="ZIP_CD"/>
+      <BindItem id="item18" compid="div_edit.form.tab_info.tpg_tel.form.edt_addr1" propid="value" datasetid="ds_biz" columnid="ADDR1"/>
+      <BindItem id="item19" compid="div_edit.form.tab_info.tpg_tel.form.edt_addr2" propid="value" datasetid="ds_biz" columnid="ADDR2"/>
+      <BindItem id="item20" compid="div_edit.form.tab_info.tpg_ins.form.edt_health_ins_num" propid="value" datasetid="ds_biz" columnid="HEALTH_INS_NUM"/>
+      <BindItem id="item21" compid="div_edit.form.tab_info.tpg_ins.form.edt_pension_num" propid="value" datasetid="ds_biz" columnid="PENSION_NUM"/>
+      <BindItem id="item22" compid="div_edit.form.tab_info.tpg_ins.form.edt_employ_ins_num" propid="value" datasetid="ds_biz" columnid="EMPLOY_INS_NUM"/>
+      <BindItem id="item23" compid="div_edit.form.tab_info.tpg_ins.form.edt_industrial_ins_num" propid="value" datasetid="ds_biz" columnid="INDUSTRIAL_INS_NUM"/>
       <BindItem id="item24" compid="div_edit.form.txa_remark" propid="value" datasetid="ds_biz" columnid="REMARK"/>
     </Bind>
   </Form>

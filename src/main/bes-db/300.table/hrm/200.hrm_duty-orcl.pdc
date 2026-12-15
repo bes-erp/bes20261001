@@ -1,0 +1,77 @@
+-- ------------------------------------------------------------------------------------------------
+conn system/manager@orcl;
+-- ------------------------------------------------------------------------------------------------
+-- [인사관리] 직책 (조직 + 직무) (bhrm.hrm_duty)
+--   사용 : 직책등록 (hrm::HRM12030M.xfdl)
+--   관계 : hrm_dept 1 : N hrm_duty, hrm_job 1 : N hrm_duty
+--   수정 이력
+--     2026.12.15  Built1  최초 생성
+--   ※ 먼저 120.hrm_dept.pdc (부서) · 190.hrm_job.pdc (직무) 가 있어야 함
+--   ※ 새 테이블 : drop 줄은 주석 (실수로 다시 실행해도 데이터가 지워지지 않음, 이미 있으면 ORA-00955 → 무시)
+-- ------------------------------------------------------------------------------------------------
+
+-- 테이블 삭제 (정말 다시 만들 때만 주석 해제)
+--drop table bhrm.hrm_duty cascade constraints;
+
+-- 테이블 생성
+create table bhrm.hrm_duty
+(
+     corp_cd      varchar2(30)   not null
+    ,duty_cd      varchar2(20)   not null
+    ,duty_nm      varchar2(100)  not null
+    ,duty_abbr_nm varchar2(50)
+    ,dept_cd      varchar2(20)   not null
+    ,job_cd       varchar2(20)   not null
+    ,sort_order   number
+    ,start_date   date           default trunc(sysdate) not null
+    ,end_date     date
+    ,remark       varchar2(4000)
+    ,create_date  date           default sysdate
+    ,create_by    varchar2(50)   default 'ADMIN'
+    ,update_date  date           default sysdate
+    ,update_by    varchar2(50)   default 'ADMIN'
+) tablespace bes_data;
+
+-- 테이블 설명
+comment on table  bhrm.hrm_duty                       is '[인사관리] 직책 (조직 + 직무)';
+comment on column bhrm.hrm_duty.corp_cd               is '법인코드 (hrm_corp.corp_cd)';
+comment on column bhrm.hrm_duty.duty_cd               is '직책코드 (법인 안에서 유일)';
+comment on column bhrm.hrm_duty.duty_nm               is '직책명';
+comment on column bhrm.hrm_duty.duty_abbr_nm          is '약칭';
+comment on column bhrm.hrm_duty.dept_cd               is '부서코드 (hrm_dept.dept_cd)';
+comment on column bhrm.hrm_duty.job_cd                is '직무코드 (hrm_job.job_cd : 이 부서나 상위 부서의 직무)';
+comment on column bhrm.hrm_duty.sort_order            is '정렬순서 (부서 안에서)';
+comment on column bhrm.hrm_duty.start_date            is '유효시작일';
+comment on column bhrm.hrm_duty.end_date              is '유효종료일 (null : 현재 유효)';
+comment on column bhrm.hrm_duty.remark                is '비고';
+comment on column bhrm.hrm_duty.create_date           is '생성일시';
+comment on column bhrm.hrm_duty.create_by             is '생성자';
+comment on column bhrm.hrm_duty.update_date           is '수정일시';
+comment on column bhrm.hrm_duty.update_by             is '수정자';
+
+-- primary 인덱스
+alter table bhrm.hrm_duty add constraint hrm_duty_pk primary key (corp_cd, duty_cd) using index tablespace bes_index;
+
+-- 외래키
+alter table bhrm.hrm_duty add constraint hrm_duty_fk01 foreign key (corp_cd, dept_cd) references bhrm.hrm_dept (corp_cd, dept_cd);   -- 직책이 있으면 부서 삭제 불가
+alter table bhrm.hrm_duty add constraint hrm_duty_fk02 foreign key (corp_cd, job_cd) references bhrm.hrm_job (corp_cd, job_cd);   -- 직책에서 쓰는 직무는 삭제 불가
+
+-- normal 인덱스
+create index bhrm.hrm_duty_ix01 on bhrm.hrm_duty (corp_cd, dept_cd) tablespace bes_index;
+create index bhrm.hrm_duty_ix02 on bhrm.hrm_duty (corp_cd, job_cd) tablespace bes_index;
+
+-- 권한부여
+grant all on bhrm.hrm_duty to bsys;
+
+-- 시노님 생성
+create or replace synonym bsys.hrm_duty for bhrm.hrm_duty;
+
+
+-- ----------------------------------------------------------------------------
+conn bsys/bsys@orcl;
+-- ----------------------------------------------------------------------------
+-- 데이터 조회
+select t.*
+  from hrm_duty t
+ order by t.corp_cd, t.dept_cd, t.sort_order, t.duty_cd
+;

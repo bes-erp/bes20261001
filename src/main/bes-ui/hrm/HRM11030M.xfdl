@@ -45,15 +45,15 @@
             </Layout>
           </Layouts>
         </Div>
-        <Grid id="grd_dept" taborder="7" left="10" top="div_title:0" right="10" bottom="10" binddataset="ds_dept" selecttype="row" autoenter="select" autofittype="none" cssclass="font_WF_grid" onheadclick="fn_grd_onheadclick" oncellclick="fn_grd_oncellclick" nodatatext="부서가 없습니다. [행추가] 로 추가하세요.">
+        <Grid id="grd_dept" taborder="7" left="10" top="div_title:0" right="10" bottom="10" binddataset="ds_dept" selecttype="row" autoenter="select" autofittype="none" cellsizingtype="col" cellsizebandtype="allband" cssclass="font_WF_grid" onheadclick="fn_grd_onheadclick" oncellclick="fn_grd_oncellclick" nodatatext="부서가 없습니다. [행추가] 로 추가하세요.">
           <Formats>
             <Format id="default">
               <Columns>
-                <Column size="40"/>
-                <Column size="30"/>
-                <Column size="90"/>
-                <Column size="150"/>
-                <Column size="160"/>
+                <Column size="40" band="left"/>
+                <Column size="30" band="left"/>
+                <Column size="90" band="left"/>
+                <Column size="170" band="left"/>
+                <Column size="150" band="left"/>
                 <Column size="230"/>
                 <Column size="64"/>
                 <Column size="100"/>
@@ -71,8 +71,8 @@
                 <Cell text="No"/>
                 <Cell col="1" text="0" edittype="checkbox" displaytype="checkboxcontrol" checkboxtruevalue="Y" checkboxfalsevalue="N"/>
                 <Cell col="2" text="*부서코드"/>
-                <Cell col="3" text="*부서명"/>
-                <Cell col="4" text="상위부서" tooltiptext="비우면 최상위 부서, 새 부서를 상위로 고르려면 먼저 저장"/>
+                <Cell col="3" text="상위부서" tooltiptext="비우면 최상위 부서, 새 부서를 상위로 고르려면 먼저 저장"/>
+                <Cell col="4" text="*부서명"/>
                 <Cell col="5" text="부서 경로" tooltiptext="최상위부터 이 부서까지 (저장 후 다시 계산)"/>
                 <Cell col="6" text="정렬순서" tooltiptext="같은 상위 부서 안에서 작은 순서가 위"/>
                 <Cell col="7" text="*유효시작일"/>
@@ -86,8 +86,8 @@
                 <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNewNo' : ''" text="expr:currow+1" edittype="none" textAlign="center"/>
                 <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="1" text="bind:CHK" displaytype="checkboxcontrol" edittype="checkbox" textAlign="center" checkboxtruevalue="Y" checkboxfalsevalue="N"/>
                 <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="2" text="bind:DEPT_CD" edittype="expr:dataset.getRowType(currow) == 2 ? 'text' : 'none'" editinputmode="upper" editmaxlength="20" textAlign="center"/>
-                <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="3" text="bind:DEPT_NM" edittype="text" editmaxlength="100" textAlign="left"/>
-                <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="4" text="bind:UPPER_DEPT_CD" displaytype="combotext" edittype="combo" combodataset="ds_cbo_upper" combocodecol="CODE" combodatacol="CODE_NM" combodisplayrowcount="15" textAlign="left"/>
+                <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="3" text="bind:UPPER_DEPT_CD" displaytype="combotext" edittype="combo" combodataset="ds_cbo_upper" combocodecol="CODE" combodatacol="CODE_NM" combodisplayrowcount="15" textAlign="left"/>
+                <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="4" text="bind:DEPT_NM" edittype="text" editmaxlength="100" textAlign="left"/>
                 <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="5" text="bind:DEPT_PATH" edittype="none" textAlign="left" color="#7A8699" tooltiptext="bind:DEPT_PATH"/>
                 <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="6" text="bind:SORT_ORDER" edittype="text" editinputtype="digit" editmaxlength="6" textAlign="right"/>
                 <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="7" text="bind:START_DATE" displaytype="date" edittype="date" calendardateformat="yyyy-MM-dd" calendardisplaynulltype="none" textAlign="center"/>
@@ -119,6 +119,9 @@
  * 변경일            변경자            변경내역
  *---------------------------------------------------------------------------------------
  * 2026-12-14        Built1            최초작성
+ * 2026-12-15        Built1            로그인 회사 법인만 (전체 법인 사용자 제외), 상위부서를 부서명 앞으로 · 부서명까지 가로 스크롤 고정,
+ * 2026-12-15        Built1            머리글 넓이 조절이 고정 컬럼(No ~ 부서명)에서도 되도록 cellsizebandtype allband
+ *                                     머리글 넓이 조절 · 클릭 정렬 (오름차순 → 내림차순 → 처음, gfn_gridSort)
  ***************************************************************************************/
 
 
@@ -317,7 +320,9 @@ this.fn_callBack = function(sSvcID, nErrCd, sErrMsg)
     switch (sSvcID)
     {
         case "selectInit":
+            // 전체 법인 사용자가 아니면 로그인 회사 법인만 (서버에서 그 법인만 내려옴, 바꿀 수 없음)
             this.div_search.form.cbo_corp_cd.set_value(this.fn_myCorp());
+            this.div_search.form.cbo_corp_cd.set_readonly(!this.fn_isAllCorp());
             this.fn_searchDept();
             break;
 
@@ -507,6 +512,17 @@ this.fn_myCorp = function()
 
 
 /**
+ * @description  전체 법인 사용자 여부 (2026-12-15) : 프로파일 HRM_ALL_CORP_USER_LIST 사용자 (프로파일이 없으면 ADMIN)
+ *               - 아니면 로그인 회사 법인만 조회 · 수정 (서버에서도 다시 확인)
+ */
+this.fn_isAllCorp = function()
+{
+    if (this.gfn_isNull(this.gfn_getProfile("HRM_ALL_CORP_USER_LIST", ""))) return String(this.gfn_getUserInfo("USER_ID") || "").toUpperCase() == "ADMIN";
+    return this.gfn_isProfileUser("HRM_ALL_CORP_USER_LIST");
+};
+
+
+/**
  * @description  오늘 날짜 (yyyyMMdd)
  */
 this.fn_today = function()
@@ -540,11 +556,14 @@ this.fn_search_onkeyup = function(obj, e)
 
 
 /**
- * @description  머리글 체크 : 전체 선택 / 해제
+ * @description  머리글 클릭 : 정렬 (오름차순 ▲ → 내림차순 ▼ → 처음 순서), 체크박스 머리글은 전체 선택 / 해제
+ *               - 상위부서는 이름, 상태는 사용 / 종료 기준으로 정렬
  * @event        grd_dept : onheadclick
+ * @see          gfn_gridSort, gfn_gridCheckAll
  */
 this.fn_grd_onheadclick = function(obj, e)
 {
+    if (this.gfn_gridSort(obj, e, { UPPER_DEPT_CD : "UPPER_DEPT_NM", "#9" : "END_YN" })) return;
     this.gfn_gridCheckAll(obj, e);
 };
 
@@ -576,6 +595,7 @@ this.fn_grd_oncellclick = function(obj, e)
           <Column id="DEPT_CD" type="STRING" size="20"/>
           <Column id="DEPT_NM" type="STRING" size="100"/>
           <Column id="UPPER_DEPT_CD" type="STRING" size="20"/>
+          <Column id="UPPER_DEPT_NM" type="STRING" size="100"/>
           <Column id="DEPT_PATH" type="STRING" size="4000"/>
           <Column id="SORT_ORDER" type="INT" size="10"/>
           <Column id="START_DATE" type="STRING" size="8"/>

@@ -9,6 +9,7 @@
      2026.12.14  Built1  사원 저장 시 연결 계정 사용자명 = 사원 성명 (updateLinkUserNm)
      2026.12.14  Built1  부서 등록 · 수정 · 삭제 SQL 을 부서등록(HRM11030MMapperSQL) 으로 옮김 (여기서는 부서 조회만)
      2026.12.14  Built1  selectProfileValue 추가 : 인원 수정 권한 확인 (ORG_EDIT_USER_LIST)
+     2026.12.15  Built1  조직도 차수 : 차수 목록 · 차수 조직도 · 새 차수(지금 조직 / 과거 차수 불러오기) · 임시저장 · 확정(hrm_dept 반영) · 삭제
      - 부서 트리 : connect by (상위부서코드), 같은 상위부서 안에서 정렬순서 · 부서코드 순, LVL 0 부터 (넥사크로 그리드 트리 레벨)
        상위부서가 없거나 지워진 부서도 맨 위에 표시 (start with)
      - 날짜 : 화면과 yyyymmdd 문자로 주고받음, 휴대폰은 숫자만
@@ -202,6 +203,259 @@
         delete /* HRM11040M.deleteEmp */ from hrm_emp
          where emp_no  = #{EMP_NO}
            and corp_cd = #{CORP_CD}
+    </delete>
+
+
+    <!-- ************************************************************
+         조직도 차수 (2026-12-15) : hrm_org_ver (차수) · hrm_org_ver_dept (차수 부서 트리) · hrm_org_ver_emp (차수 소속인원)
+         - 임시저장(DRAFT) 차수만 상위부서 · 정렬순서 · 차수명 · 유효일자 수정, 확정(CONF) 하면 hrm_dept 에 반영
+    ************************************************************* -->
+    <!-- 법인의 차수 목록 (최신 차수 먼저) -->
+    <select id="selectVerList" parameterType="map" resultType="map">
+        select /* HRM11040M.selectVerList */
+               to_char(hov.ver_no)                                 as "CODE"
+              ,hov.ver_no || '차 · ' || to_char(hov.apply_date, 'yyyy-mm-dd')
+               || ' · ' || decode(hov.status_cd, 'CONF', '확정', '임시저장') || ' · ' || hov.ver_nm as "CODE_NM"
+              ,hov.ver_no                                          as "VER_NO"
+              ,hov.ver_nm                                          as "VER_NM"
+              ,to_char(hov.apply_date, 'yyyymmdd')                 as "APPLY_DATE"
+              ,hov.status_cd                                       as "STATUS_CD"
+              ,hov.src_ver_no                                      as "SRC_VER_NO"
+              ,to_char(hov.confirm_date, 'yyyy-mm-dd hh24:mi')     as "CONFIRM_DATE"
+              ,hov.confirm_by                                      as "CONFIRM_BY"
+              ,hov.remark                                          as "REMARK"
+              ,to_char(hov.update_date, 'yyyy-mm-dd hh24:mi')      as "UPDATE_DATE"
+              ,hov.update_by                                       as "UPDATE_BY"
+          from hrm_org_ver hov
+         where hov.corp_cd = #{CORP_CD}
+         order by hov.ver_no desc
+    </select>
+
+    <!-- 차수 부서 트리 (부서등록에 없는 부서 · 종료 부서는 [종료] 표시) -->
+    <select id="selectVerDeptTree" parameterType="map" resultType="map">
+        select /* HRM11040M.selectVerDeptTree */
+               v.corp_cd
+              ,v.dept_cd
+              ,v.dept_nm
+              ,v.upper_dept_cd
+              ,(select up.dept_nm from hrm_org_ver_dept up
+                 where up.corp_cd = v.corp_cd and up.ver_no = v.ver_no and up.dept_cd = v.upper_dept_cd) as upper_dept_nm
+              ,v.sort_order
+              ,to_char(hd.start_date, 'yyyymmdd')                  as start_date
+              ,to_char(hd.end_date, 'yyyymmdd')                    as end_date
+              ,case when hd.dept_cd is null or hd.end_date &lt; trunc(sysdate) then 'Y' else 'N' end as end_yn
+              ,hd.remark
+              ,level - 1                                           as lvl
+              ,(select count(*) from hrm_org_ver_emp e
+                 where e.corp_cd = v.corp_cd and e.ver_no = v.ver_no and e.dept_cd = v.dept_cd and nvl(e.status_cd, 'WORK') &lt;&gt; 'RETIRE') as emp_cnt
+          from hrm_org_ver_dept v
+          left join hrm_dept hd
+            on hd.corp_cd = v.corp_cd
+           and hd.dept_cd = v.dept_cd
+         where v.corp_cd = #{CORP_CD}
+           and v.ver_no  = #{VER_NO}
+         start with v.corp_cd = #{CORP_CD}
+                and v.ver_no  = #{VER_NO}
+                and (v.upper_dept_cd is null
+                     or not exists (select 1 from hrm_org_ver_dept up
+                                     where up.corp_cd = v.corp_cd and up.ver_no = v.ver_no and up.dept_cd = v.upper_dept_cd))
+         connect by nocycle prior v.dept_cd = v.upper_dept_cd
+                and prior v.corp_cd = v.corp_cd
+                and prior v.ver_no  = v.ver_no
+         order siblings by v.sort_order nulls last, v.dept_cd
+    </select>
+
+    <!-- 차수 소속인원 (차수를 만들 때 명단, 화면 조회만) : 조직도 현재 사원 목록과 같은 컬럼 -->
+    <select id="selectVerEmpList" parameterType="map" resultType="map">
+        select /* HRM11040M.selectVerEmpList */
+               e.emp_no
+              ,e.emp_nm
+              ,e.corp_cd
+              ,e.dept_cd
+              ,e.pos_cd
+              ,e.duty_cd
+              ,e.status_cd
+              ,to_char(e.join_date, 'yyyymmdd')                    as join_date
+              ,e.user_id                                           as link_user_id
+              ,(select cu.user_name from com_user cu where cu.user_id = e.user_id) as link_user_nm
+              ,e.email_address
+              ,e.mobile_number
+              ,e.sort_order
+          from hrm_org_ver_emp e
+         where e.corp_cd = #{CORP_CD}
+           and e.ver_no  = #{VER_NO}
+         order by e.dept_cd
+                 ,decode(e.duty_cd, 'CEO', 1, 'EXEC', 2, 'DIV', 3, 'DEPT', 4, 'TEAM', 5, 9)
+                 ,nvl(e.sort_order, 999999)
+                 ,e.emp_no
+    </select>
+
+    <!-- 차수 상태 (DRAFT · CONF, 없으면 null) -->
+    <select id="selectVerStatus" parameterType="map" resultType="string">
+        select /* HRM11040M.selectVerStatus */
+               hov.status_cd
+          from hrm_org_ver hov
+         where hov.corp_cd = #{CORP_CD}
+           and hov.ver_no  = #{VER_NO}
+    </select>
+
+    <!-- 차수 부서 (상위부서 · 순환 확인) -->
+    <select id="selectVerDeptKeyList" parameterType="map" resultType="map">
+        select /* HRM11040M.selectVerDeptKeyList */
+               v.dept_cd
+              ,v.upper_dept_cd
+          from hrm_org_ver_dept v
+         where v.corp_cd = #{CORP_CD}
+           and v.ver_no  = #{VER_NO}
+    </select>
+
+    <!-- 확정 전 확인 : 부서등록(hrm_dept)에 없는 차수 부서 -->
+    <select id="selectVerMissingDept" parameterType="map" resultType="string">
+        select /* HRM11040M.selectVerMissingDept */
+               listagg(v.dept_cd || ' ' || v.dept_nm, ', ') within group (order by v.dept_cd)
+          from hrm_org_ver_dept v
+         where v.corp_cd = #{CORP_CD}
+           and v.ver_no  = #{VER_NO}
+           and not exists (select 1 from hrm_dept hd where hd.corp_cd = v.corp_cd and hd.dept_cd = v.dept_cd)
+    </select>
+
+    <!-- 새 차수 번호 -->
+    <select id="selectNextVerNo" parameterType="map" resultType="int">
+        select /* HRM11040M.selectNextVerNo */
+               nvl(max(hov.ver_no), 0) + 1
+          from hrm_org_ver hov
+         where hov.corp_cd = #{CORP_CD}
+    </select>
+
+    <!-- 새 차수 (임시저장) -->
+    <insert id="insertVer" parameterType="map">
+        insert /* HRM11040M.insertVer */ into hrm_org_ver (
+             corp_cd
+            ,ver_no
+            ,ver_nm
+            ,apply_date
+            ,status_cd
+            ,src_ver_no
+            ,remark
+            ,create_date
+            ,create_by
+            ,update_date
+            ,update_by
+        ) values (
+             #{CORP_CD}
+            ,#{VER_NO}
+            ,#{VER_NM}
+            ,nvl(to_date(#{APPLY_DATE, jdbcType=VARCHAR}, 'yyyymmdd'), trunc(sysdate))
+            ,'DRAFT'
+            ,#{SRC_VER_NO, jdbcType=NUMERIC}
+            ,#{REMARK, jdbcType=VARCHAR}
+            ,sysdate
+            ,#{USER_ID}
+            ,sysdate
+            ,#{USER_ID}
+        )
+    </insert>
+
+    <!-- 새 차수 부서 · 소속인원 복사 : SRC_VER_NO 가 없으면 지금 조직 (유효한 부서 · 모든 사원), 있으면 그 차수 -->
+    <insert id="insertVerCopy" parameterType="map">
+        begin
+        <choose>
+            <when test='SRC_VER_NO == null'>
+            insert /* HRM11040M.insertVerCopy (지금 조직) */ into hrm_org_ver_dept
+                  (corp_cd, ver_no, dept_cd, dept_nm, upper_dept_cd, sort_order, create_date, create_by, update_date, update_by)
+            select hd.corp_cd, #{VER_NO}, hd.dept_cd, hd.dept_nm, hd.upper_dept_cd, hd.sort_order, sysdate, #{USER_ID}, sysdate, #{USER_ID}
+              from hrm_dept hd
+             where hd.corp_cd = #{CORP_CD}
+               and (hd.end_date is null or hd.end_date &gt;= trunc(sysdate));
+
+            insert into hrm_org_ver_emp
+                  (corp_cd, ver_no, emp_no, emp_nm, dept_cd, pos_cd, duty_cd, status_cd, join_date, user_id, email_address, mobile_number, sort_order
+                  ,create_date, create_by, update_date, update_by)
+            select he.corp_cd, #{VER_NO}, he.emp_no, he.emp_nm, he.dept_cd, he.pos_cd, he.duty_cd, he.status_cd, he.join_date, he.user_id, he.email_address, he.mobile_number, he.sort_order
+                  ,sysdate, #{USER_ID}, sysdate, #{USER_ID}
+              from hrm_emp he
+             where he.corp_cd = #{CORP_CD};
+            </when>
+            <otherwise>
+            insert /* HRM11040M.insertVerCopy (과거 차수) */ into hrm_org_ver_dept
+                  (corp_cd, ver_no, dept_cd, dept_nm, upper_dept_cd, sort_order, create_date, create_by, update_date, update_by)
+            select v.corp_cd, #{VER_NO}, v.dept_cd, v.dept_nm, v.upper_dept_cd, v.sort_order, sysdate, #{USER_ID}, sysdate, #{USER_ID}
+              from hrm_org_ver_dept v
+             where v.corp_cd = #{CORP_CD}
+               and v.ver_no  = #{SRC_VER_NO};
+
+            insert into hrm_org_ver_emp
+                  (corp_cd, ver_no, emp_no, emp_nm, dept_cd, pos_cd, duty_cd, status_cd, join_date, user_id, email_address, mobile_number, sort_order
+                  ,create_date, create_by, update_date, update_by)
+            select e.corp_cd, #{VER_NO}, e.emp_no, e.emp_nm, e.dept_cd, e.pos_cd, e.duty_cd, e.status_cd, e.join_date, e.user_id, e.email_address, e.mobile_number, e.sort_order
+                  ,sysdate, #{USER_ID}, sysdate, #{USER_ID}
+              from hrm_org_ver_emp e
+             where e.corp_cd = #{CORP_CD}
+               and e.ver_no  = #{SRC_VER_NO};
+            </otherwise>
+        </choose>
+        end;
+    </insert>
+
+    <!-- 차수 정보 수정 (임시저장만) -->
+    <update id="updateVer" parameterType="map">
+        update /* HRM11040M.updateVer */ hrm_org_ver
+           set ver_nm      = #{VER_NM}
+              ,apply_date  = nvl(to_date(#{APPLY_DATE, jdbcType=VARCHAR}, 'yyyymmdd'), apply_date)
+              ,remark      = #{REMARK, jdbcType=VARCHAR}
+              ,update_date = sysdate
+              ,update_by   = #{USER_ID}
+         where corp_cd   = #{CORP_CD}
+           and ver_no    = #{VER_NO}
+           and status_cd = 'DRAFT'
+    </update>
+
+    <!-- 차수 부서 이동 · 정렬 (임시저장만) -->
+    <update id="updateVerDept" parameterType="map">
+        update /* HRM11040M.updateVerDept */ hrm_org_ver_dept
+           set upper_dept_cd = #{UPPER_DEPT_CD, jdbcType=VARCHAR}
+              ,sort_order    = #{SORT_ORDER, jdbcType=NUMERIC}
+              ,update_date   = sysdate
+              ,update_by     = #{USER_ID}
+         where corp_cd = #{CORP_CD}
+           and ver_no  = #{VER_NO}
+           and dept_cd = #{DEPT_CD}
+    </update>
+
+    <!-- 확정 : 차수 부서의 상위부서 · 정렬순서를 지금 부서(hrm_dept)에 반영 → 차수 상태 CONF -->
+    <update id="updateVerConfirm" parameterType="map">
+        begin
+            merge /* HRM11040M.updateVerConfirm */ into hrm_dept hd
+            using (select v.corp_cd, v.dept_cd, v.upper_dept_cd, v.sort_order
+                     from hrm_org_ver_dept v
+                    where v.corp_cd = #{CORP_CD}
+                      and v.ver_no  = #{VER_NO}) src
+               on (hd.corp_cd = src.corp_cd and hd.dept_cd = src.dept_cd)
+             when matched then update set
+                  hd.upper_dept_cd = src.upper_dept_cd
+                 ,hd.sort_order    = src.sort_order
+                 ,hd.update_date   = sysdate
+                 ,hd.update_by     = #{USER_ID};
+
+            update hrm_org_ver
+               set status_cd    = 'CONF'
+                  ,confirm_date = sysdate
+                  ,confirm_by   = #{USER_ID}
+                  ,update_date  = sysdate
+                  ,update_by    = #{USER_ID}
+             where corp_cd   = #{CORP_CD}
+               and ver_no    = #{VER_NO}
+               and status_cd = 'DRAFT';
+        end;
+    </update>
+
+    <!-- 차수 삭제 (임시저장만) : 소속인원 → 부서 → 차수 -->
+    <delete id="deleteVer" parameterType="map">
+        begin
+            delete /* HRM11040M.deleteVer */ from hrm_org_ver_emp where corp_cd = #{CORP_CD} and ver_no = #{VER_NO};
+            delete from hrm_org_ver_dept where corp_cd = #{CORP_CD} and ver_no = #{VER_NO};
+            delete from hrm_org_ver where corp_cd = #{CORP_CD} and ver_no = #{VER_NO} and status_cd = 'DRAFT';
+        end;
     </delete>
 
 </mapper>

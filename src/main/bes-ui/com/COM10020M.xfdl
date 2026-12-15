@@ -13,8 +13,8 @@
               <Static id="sta_title" taborder="0" text="휴무일등록" left="29" top="2" width="229" height="24" cssclass="font_WF_title" fittocontents="width"/>
               <Button id="btn_pageTitle" taborder="1" left="0" top="2" width="24" height="24" onclick="nfn_searchOpen_onclick" cssclass="btn_WF_pageTitle"/>
               <Button id="btn_save" taborder="4" text="저장" top="2" height="24" right="4" width="68" onclick="fn_save" tooltiptext="저장" cssclass="btn_WF_save"/>
-              <Button id="btn_copy" taborder="3" text="작년 휴무일 복사" top="2" height="24" right="btn_save:2" width="120" onclick="fn_copy" tooltiptext="작년 창립기념일 · 기타 휴무일을 올해 같은 날짜로 추가 (토 · 일 · 이미 있는 날짜 제외)" cssclass="btn_WF_process"/>
-              <Button id="btn_legal" taborder="2" text="법정공휴일 불러오기" top="2" height="24" right="btn_copy:2" width="136" onclick="fn_legal" tooltiptext="선택한 연도의 평일 법정공휴일 · 대체공휴일 · 임시공휴일을 목록에 추가" cssclass="btn_WF_process"/>
+              <Button id="btn_copy" taborder="3" text="년 휴무일 불러오기" top="2" height="24" right="btn_save:2" width="128" onclick="fn_copy" tooltiptext="왼쪽에서 고른 연도의 창립기념일 · 기타 휴무일을 조회 연도 같은 날짜로 추가 (토 · 일 · 이미 있는 날짜 제외)" cssclass="btn_WF_process"/>
+              <Spin id="spn_fromYear" taborder="2" top="2" height="24" right="btn_copy:2" width="80" min="2000" max="2099" increment="1" displaycomma="false" textAlign="center" cssclass="font_WF,spin_WF_center" tooltiptext="휴무일을 불러올 연도 (기본 : 조회 연도 - 1)"/>
             </Layout>
           </Layouts>
         </Div>
@@ -588,8 +588,7 @@
  *                   - 왼쪽 : 휴무일 목록 (휴무일자 · 요일 · 휴무일명 · 구분 · 휴무 · 비고), 오른쪽 : 1 ~ 12월 달력 (휴무 · 근무 · 저장 전 색 표시)
  *                   - 토 · 일은 기본 휴무라 등록하지 않음 (화면 · 서버 확인)
  *                   - 휴무 체크 해제 : 공휴일이지만 근무하는 날 (예 : 선거일 근무)
- *                   - [법정공휴일 불러오기] : 기준 데이터(bcom.com_legal_holiday)의 평일 공휴일을 목록에 추가 → [저장]
- *                   - [작년 휴무일 복사] : 작년 창립기념일 · 기타 휴무일을 올해 같은 날짜로 추가 (토 · 일 · 이미 있는 날짜 제외) → [저장]
+ *                   - [n년 휴무일 불러오기] : 고른 연도의 창립기념일 · 기타 휴무일을 조회 연도 같은 날짜로 추가 (토 · 일 · 이미 있는 날짜 제외) → [저장]
  *                   - 법인 : 관리자(프로파일 CORP_ALL_USER_LIST, 기본 ADMIN)는 전체, 그 외는 로그인 사용자 회사만 (서버에서 확인)
  *                   - 달력에서 평일을 누르면 그 날짜로 행추가, 등록된 날짜를 누르면 목록에서 선택
  *---------------------------------------------------------------------------------------
@@ -603,6 +602,7 @@
  * 2026-12-11        Built1            엑셀업로드 덮어쓰기 : 이미 등록된 휴무일자는 엑셀 내용으로 수정 (목록에 있으면 그 행 수정, 없으면 MERGE_YN → 서버 수정), NM-INF-10050
  * 2026-12-11        Built1            엑셀업로드 안내 한 번만 (불러온 건수 · 덮어쓴 건수를 NM-INF-10050 하나로)
  * 2026-12-14        Built1            연도 가운데 정렬이 실행 화면에서 안 되던 문제 : 테마(.Spin .spinedit 오른쪽 정렬)가 우선 → cssclass spin_WF_center (bes_WF_css.xcss)
+ * 2026-12-15        Built1            [법정공휴일 불러오기] 삭제 (기준 테이블 com_legal_holiday 삭제), [작년 휴무일 복사] → 연도를 골라 [n년 휴무일 불러오기]
  ***************************************************************************************/
 
 
@@ -617,8 +617,11 @@ this.fv_svcUrl  = "svcUrl::com/COM10020M/";
 this.fv_corp    = "";
 this.fv_year    = "";
 
-// 확인 메시지 후 처리 : search(조회) · legal(법정공휴일 불러오기) · copy(작년 휴무일 복사)
+// 확인 메시지 후 처리 : search(조회) · copy(n년 휴무일 불러오기)
 this.fv_pending = "";
+
+// 휴무일을 불러올 연도 ([n년 휴무일 불러오기] 확인 시점)
+this.fv_fromYear = "";
 
 // 달력 다시 그리는 중 (Dataset 이벤트 무시)
 this.fv_painting = false;
@@ -743,28 +746,30 @@ this.fn_del_row = function(obj, e)
  * 4. 추가 공통 버튼
  ***************************************************************************************/
 /**
- * @description  법정공휴일 불러오기 : 확인 (NM-CNF-10180) → 선택한 연도 평일 법정공휴일 조회 → 없는 날짜만 새 행
- * @event        div_com.btn_legal : onclick
- */
-this.fn_legal = function(obj, e)
-{
-    if (!this.fn_checkCorp()) return;
-
-    this.fv_pending = "legal";
-    this.gfn_msgBox("NM-CNF-10180", [this.fv_year], "fn_msgCallback", "YN");   // {1}년 법정공휴일을 불러오시겠습니까? (토 · 일과 이미 있는 날짜는 제외)
-};
-
-
-/**
- * @description  작년 휴무일 복사 : 확인 (NM-CNF-10190) → 작년 창립기념일 · 기타 휴무일 조회 → 올해 같은 날짜로 새 행
+ * @description  n년 휴무일 불러오기 : 연도 확인 → 확인 (NM-CNF-10190) → 그 해 창립기념일 · 기타 휴무일 조회 → 조회 연도 같은 날짜로 새 행
  * @event        div_com.btn_copy : onclick
  */
 this.fn_copy = function(obj, e)
 {
     if (!this.fn_checkCorp()) return;
 
-    this.fv_pending = "copy";
-    this.gfn_msgBox("NM-CNF-10190", [parseInt(this.fv_year, 10) - 1, this.fv_year], "fn_msgCallback", "YN");   // {1}년 회사 휴무일을 {2}년으로 복사하시겠습니까?
+    var sFrom = String(this.div_com.form.spn_fromYear.value || "");
+    if (!/^(19|20|21)\d{2}$/.test(sFrom))
+    {
+        this.gfn_msgBox("NM-ALT-10010", ["불러올 연도"]);   // {1} 항목은 필수입니다.
+        this.div_com.form.spn_fromYear.setFocus();
+        return;
+    }
+    if (sFrom == this.fv_year)
+    {
+        this.gfn_msgBox("NM-ALT-10800", [sFrom]);   // 불러올 연도({1})는 조회 연도와 다른 연도로 골라 주세요.
+        this.div_com.form.spn_fromYear.setFocus();
+        return;
+    }
+
+    this.fv_fromYear = sFrom;
+    this.fv_pending  = "copy";
+    this.gfn_msgBox("NM-CNF-10190", [sFrom, this.fv_year], "fn_msgCallback", "YN");   // {1}년 회사 휴무일을 {2}년으로 복사하시겠습니까?
 };
 
 
@@ -819,13 +824,9 @@ this.fn_callBack = function(sSvcID, nErrCd, sErrMsg)
             this.fn_drawCalendar(this.fv_year);
             break;
 
-        // 법정공휴일 · 작년 휴무일 → 새 행
-        case "selectLegalList":
-            this.fn_addRows(this.ds_legal, "legal");
-            break;
-
+        // 고른 연도 휴무일 → 새 행
         case "selectCopyList":
-            this.fn_addRows(this.ds_copy, "copy");
+            this.fn_addRows(this.ds_copy);
             break;
 
         // 저장 → 다시 조회
@@ -857,13 +858,9 @@ this.fn_msgCallback = function(sMessageNum, sReturn)
             this.fn_doSearch();
             break;
 
-        case "legal":
-            this.fn_setSearch(this.fv_year);
-            this.gfn_transaction("selectLegalList", this.fv_svcUrl + "selectLegalList.do", "inSearch=ds_search", "ds_legal=outSelectLegalList", "", "fn_callBack");
-            break;
-
         case "copy":
             this.fn_setSearch(this.fv_year);
+            this.ds_search.setColumn(0, "FROM_YEAR", this.fv_fromYear);
             this.gfn_transaction("selectCopyList", this.fv_svcUrl + "selectCopyList.do", "inSearch=ds_search", "ds_copy=outSelectCopyList", "", "fn_callBack");
             break;
     }
@@ -959,6 +956,9 @@ this.fn_doSearch = function()
         this.gfn_msgBox("NM-ALT-10010", ["연도"]);   // {1} 항목은 필수입니다.
         return;
     }
+
+    // 연도가 바뀌면 불러올 연도 기본값 = 조회 연도 - 1
+    if (sYear != this.fv_year) this.div_com.form.spn_fromYear.set_value(parseInt(sYear, 10) - 1);
 
     this.fv_corp = sCorp;
     this.fv_year = sYear;
@@ -1103,11 +1103,10 @@ this.fn_setNewRow = function(nRow, sDate, sName, sType, sOff, sRemark)
 
 
 /**
- * @description  법정공휴일 · 작년 휴무일 → 새 행 (토 · 일 · 이미 있는 날짜 제외)
- * @param        {objSrc : Dataset} ds_legal · ds_copy
- * @param        {sKind  : String } legal · copy
+ * @description  고른 연도 휴무일 → 새 행 (토 · 일 · 이미 있는 날짜 제외)
+ * @param        {objSrc : Dataset} ds_copy
  */
-this.fn_addRows = function(objSrc, sKind)
+this.fn_addRows = function(objSrc)
 {
     var objDs  = this.ds_holiday;
     var nAdd   = 0;
@@ -1137,17 +1136,9 @@ this.fn_addRows = function(objSrc, sKind)
     this.gfn_setRowCount(objDs, this.div_title.form.sta_titleCnt);
     this.fn_calPaint();
 
-    if (sKind == "legal")
-    {
-        if (nAdd == 0) this.gfn_msgBox("NM-ALT-10560", [this.fv_year]);         // {1}년에 추가할 법정공휴일이 없습니다. ...
-        else           this.gfn_msgBox("NM-INF-10030", [this.fv_year, nAdd]);   // {1}년 법정공휴일 {2}건을 목록에 추가했습니다. 확인 후 저장해 주세요.
-    }
-    else
-    {
-        var sFrom = parseInt(this.fv_year, 10) - 1;
-        if (objSrc.rowcount == 0) this.gfn_msgBox("NM-ALT-10570", [sFrom]);                         // 복사할 {1}년 회사 휴무일이 없습니다. ...
-        else                      this.gfn_msgBox("NM-INF-10040", [sFrom, this.fv_year, nAdd, nSkip]);   // {1}년 휴무일 {3}건을 {2}년으로 복사했습니다. ...
-    }
+    var sFrom = this.fv_fromYear;
+    if (objSrc.rowcount == 0) this.gfn_msgBox("NM-ALT-10570", [sFrom]);                         // 복사할 {1}년 회사 휴무일이 없습니다. ...
+    else                      this.gfn_msgBox("NM-INF-10040", [sFrom, this.fv_year, nAdd, nSkip]);   // {1}년 휴무일 {3}건을 {2}년으로 복사했습니다. ...
 };
 
 
@@ -1446,6 +1437,7 @@ this.fn_grd_oncellclick = function(obj, e)
           <Column id="CORP_CD" type="STRING" size="30"/>
           <Column id="YEAR" type="STRING" size="4"/>
           <Column id="HOLIDAY_TYPE_CD" type="STRING" size="30"/>
+          <Column id="FROM_YEAR" type="STRING" size="4"/>
         </ColumnInfo>
         <Rows>
           <Row/>
@@ -1464,16 +1456,6 @@ this.fn_grd_oncellclick = function(obj, e)
           <Column id="UPDATE_DATE" type="STRING" size="20"/>
           <Column id="UPDATE_BY" type="STRING" size="50"/>
           <Column id="MERGE_YN" type="STRING" size="1"/>
-        </ColumnInfo>
-      </Dataset>
-      <Dataset id="ds_legal">
-        <ColumnInfo>
-          <Column id="HOLIDAY_DATE" type="STRING" size="8"/>
-          <Column id="DOW" type="STRING" size="10"/>
-          <Column id="HOLIDAY_NM" type="STRING" size="200"/>
-          <Column id="HOLIDAY_TYPE_CD" type="STRING" size="30"/>
-          <Column id="OFF_YN" type="STRING" size="1"/>
-          <Column id="REMARK" type="STRING" size="4000"/>
         </ColumnInfo>
       </Dataset>
       <Dataset id="ds_copy">

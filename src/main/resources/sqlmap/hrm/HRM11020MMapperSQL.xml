@@ -5,11 +5,20 @@
 <!-- ************************************************************
      사업장등록 (HRM11020M) : 사업장정보(hrm_biz_place), 법인(hrm_corp) 아래
      2026.12.10  Built1  최초 생성
+     2026.12.15  Built1  로그인 회사 법인만 (법인 콤보 LIMIT_YN · MY_CORP_CD, 목록은 서버에서 CORP_CD 고정), selectProfileValue 추가
      - 날짜 : 화면과 yyyymmdd 문자로 주고받음
      - 번호(사업자 · 전화 · 팩스) : 숫자만 주고받음 (하이픈 제거 저장 · 조회, 법인등록과 같은 방식)
      - 본점 : 법인당 1개 (화면 · 서버 확인 + DB unique 인덱스 hrm_biz_place_uk01)
 ************************************************************* -->
 <mapper namespace="HRM11020M">
+
+    <!-- 프로파일 값 (HRM_ALL_CORP_USER_LIST : 전체 법인 조회 · 수정 사용자, 2026-12-15) -->
+    <select id="selectProfileValue" parameterType="map" resultType="string">
+        select /* HRM11020M.selectProfileValue */
+               sp.profile_value
+          from sys_profile sp
+         where sp.profile_cd = #{PROFILE_CD}
+    </select>
 
 
     <!-- 법인 콤보 : 유효한 법인 (CODE · CODE_NM = 약칭), [법인정보 가져오기] 용 상세 항목 포함 -->
@@ -32,6 +41,11 @@
               ,hc.employ_ins_num                                   as "EMPLOY_INS_NUM"
           from hrm_corp hc
          where trunc(sysdate) between hc.start_date and nvl(hc.end_date, to_date('99991231', 'yyyymmdd'))
+
+        <!-- 로그인 회사 법인만 (전체 법인 사용자 HRM_ALL_CORP_USER_LIST 가 아니면, 2026-12-15) -->
+        <if test='LIMIT_YN == "Y"'>
+            and hc.corp_cd = #{MY_CORP_CD}
+        </if>
          order by hc.corp_cd
     </select>
 

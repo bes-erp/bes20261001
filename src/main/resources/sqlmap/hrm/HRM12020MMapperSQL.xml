@@ -1,0 +1,156 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+                     "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!-- ************************************************************
+     직무등록 (HRM12020M) : 부서(조직도)별 직무(hrm_job) 등록 · 수정 · 삭제
+     2026.12.15  Built1  최초 생성
+     - 부서 트리는 조회만 (부서는 부서등록 HRM11030M)
+     - 날짜 : 화면과 yyyymmdd 문자로 주고받음
+************************************************************* -->
+<mapper namespace="HRM12020M">
+
+    <!-- 프로파일 값 (HRM_ALL_CORP_USER_LIST : 전체 법인 조회 · 수정 사용자) -->
+    <select id="selectProfileValue" parameterType="map" resultType="string">
+        select /* HRM12020M.selectProfileValue */
+               sp.profile_value
+          from sys_profile sp
+         where sp.profile_cd = #{PROFILE_CD}
+    </select>
+
+    <!-- 법인 콤보 : 유효한 법인 (CODE · CODE_NM = 전칭), 전체 법인 사용자가 아니면 로그인 회사 법인만 -->
+    <select id="selectCorpList" parameterType="map" resultType="map">
+        select /* HRM12020M.selectCorpList */
+               hc.corp_cd                                          as "CODE"
+              ,hc.corp_nm                                          as "CODE_NM"
+          from hrm_corp hc
+         where trunc(sysdate) between hc.start_date and nvl(hc.end_date, to_date('99991231', 'yyyymmdd'))
+        <if test='LIMIT_YN == "Y"'>
+           and hc.corp_cd = #{MY_CORP_CD}
+        </if>
+         order by hc.corp_cd
+    </select>
+
+    <!-- 부서 트리 (조직 순서, LVL 0 부터, 조회만) -->
+    <select id="selectDeptTree" parameterType="map" resultType="map">
+        select /* HRM12020M.selectDeptTree */
+               hd.corp_cd
+              ,hd.dept_cd
+              ,hd.dept_nm
+              ,hd.upper_dept_cd
+              ,case when hd.end_date &lt; trunc(sysdate) then 'Y' else 'N' end as end_yn
+              ,level - 1                                           as lvl
+              ,0                                                   as cnt
+          from hrm_dept hd
+         where hd.corp_cd = #{CORP_CD}
+         start with hd.corp_cd = #{CORP_CD}
+                and (hd.upper_dept_cd is null
+                     or not exists (select 1 from hrm_dept up where up.corp_cd = hd.corp_cd and up.dept_cd = hd.upper_dept_cd))
+         connect by nocycle prior hd.dept_cd = hd.upper_dept_cd
+                and prior hd.corp_cd = hd.corp_cd
+         order siblings by hd.sort_order nulls last, hd.dept_cd
+    </select>
+
+    <!-- 직무 목록 (법인 · 사용여부, 화면에서 부서별로 걸러 봄), DUTY_CNT : 이 직무를 쓰는 직책 수 -->
+    <select id="selectJobList" parameterType="map" resultType="map">
+        select /* HRM12020M.selectJobList */
+               'N'                                                 as chk
+              ,hj.corp_cd
+              ,hj.job_cd
+              ,hj.job_nm
+              ,hj.job_abbr_nm
+              ,hj.dept_cd
+              ,hj.job_desc
+              ,hj.sort_order
+              ,to_char(hj.start_date, 'yyyymmdd')                  as start_date
+              ,to_char(hj.end_date, 'yyyymmdd')                    as end_date
+              ,case when hj.end_date &lt; trunc(sysdate) then 'Y' else 'N' end as end_yn
+              ,hj.remark
+              ,to_char(hj.update_date, 'yyyy-mm-dd hh24:mi')       as update_date
+              ,hj.update_by
+              ,(select count(*) from hrm_duty du where du.corp_cd = hj.corp_cd and du.job_cd = hj.job_cd) as duty_cnt
+          from hrm_job hj
+         where hj.corp_cd = #{CORP_CD}
+        <if test='USE_YN == "Y"'>
+           and (hj.end_date is null or hj.end_date &gt;= trunc(sysdate))
+        </if>
+        <if test='USE_YN == "N"'>
+           and hj.end_date &lt; trunc(sysdate)
+        </if>
+         order by hj.dept_cd, hj.sort_order nulls last, hj.job_cd
+    </select>
+
+    <!-- 저장 전 확인 : 법인의 부서 · 직무 · 직책에서 쓰는 직무 -->
+    <select id="selectDeptKeyList" parameterType="map" resultType="map">
+        select /* HRM12020M.selectDeptKeyList */ hd.dept_cd from hrm_dept hd where hd.corp_cd = #{CORP_CD}
+    </select>
+
+    <select id="selectJobKeyList" parameterType="map" resultType="map">
+        select /* HRM12020M.selectJobKeyList */ hj.job_cd from hrm_job hj where hj.corp_cd = #{CORP_CD}
+    </select>
+
+    <select id="selectDutyJobList" parameterType="map" resultType="map">
+        select /* HRM12020M.selectDutyJobList */ distinct du.job_cd from hrm_duty du where du.corp_cd = #{CORP_CD}
+    </select>
+
+
+    <!-- =========================================================
+         직무 등록 · 수정 · 삭제
+    ========================================================= -->
+    <insert id="insertJob" parameterType="map">
+        insert /* HRM12020M.insertJob */ into hrm_job (
+             corp_cd
+            ,job_cd
+            ,job_nm
+            ,job_abbr_nm
+            ,dept_cd
+            ,job_desc
+            ,sort_order
+            ,start_date
+            ,end_date
+            ,remark
+            ,create_date
+            ,create_by
+            ,update_date
+            ,update_by
+        ) values (
+             #{CORP_CD}
+            ,upper(trim(#{JOB_CD}))
+            ,#{JOB_NM}
+            ,#{JOB_ABBR_NM, jdbcType=VARCHAR}
+            ,#{DEPT_CD}
+            ,#{JOB_DESC, jdbcType=VARCHAR}
+            ,#{SORT_ORDER, jdbcType=NUMERIC}
+            ,nvl(to_date(#{START_DATE, jdbcType=VARCHAR}, 'yyyymmdd'), trunc(sysdate))
+            ,to_date(#{END_DATE, jdbcType=VARCHAR}, 'yyyymmdd')
+            ,#{REMARK, jdbcType=VARCHAR}
+            ,sysdate
+            ,#{USER_ID}
+            ,sysdate
+            ,#{USER_ID}
+        )
+    </insert>
+
+    <update id="updateJob" parameterType="map">
+        update /* HRM12020M.updateJob */ hrm_job
+           set job_nm      = #{JOB_NM}
+              ,job_abbr_nm = #{JOB_ABBR_NM, jdbcType=VARCHAR}
+              ,dept_cd     = #{DEPT_CD}
+              ,job_desc    = #{JOB_DESC, jdbcType=VARCHAR}
+              ,sort_order  = #{SORT_ORDER, jdbcType=NUMERIC}
+              ,start_date  = nvl(to_date(#{START_DATE, jdbcType=VARCHAR}, 'yyyymmdd'), start_date)
+              ,end_date    = to_date(#{END_DATE, jdbcType=VARCHAR}, 'yyyymmdd')
+              ,remark      = #{REMARK, jdbcType=VARCHAR}
+              ,update_date = sysdate
+              ,update_by   = #{USER_ID}
+         where corp_cd = #{CORP_CD}
+           and job_cd  = #{JOB_CD}
+    </update>
+
+    <delete id="deleteJob" parameterType="map">
+        delete /* HRM12020M.deleteJob */ from hrm_job
+         where corp_cd = #{CORP_CD}
+           and job_cd  = #{JOB_CD}
+    </delete>
+
+</mapper>

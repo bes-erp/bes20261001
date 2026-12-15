@@ -5,11 +5,20 @@
 <!-- ************************************************************
      부서등록 (HRM11030M) : 부서(hrm_dept) 목록 등록 · 수정 · 삭제 (부서 정보만, 인원은 조직도등록)
      2026.12.14  Built1  최초 생성 (조직도등록 HRM11040M 의 부서 편집을 옮김)
+     2026.12.15  Built1  로그인 회사 법인만 (법인 콤보 LIMIT_YN · MY_CORP_CD, 목록 · 저장은 서버에서 CORP_CD 고정), 상위부서명(정렬용), selectProfileValue 추가
      - 목록 순서 : connect by (상위부서코드), 같은 상위부서 안에서 정렬순서 · 부서코드 순
        상위부서가 없거나 지워진 부서도 맨 위에 표시 (start with)
      - 날짜 : 화면과 yyyymmdd 문자로 주고받음
 ************************************************************* -->
 <mapper namespace="HRM11030M">
+
+    <!-- 프로파일 값 (HRM_ALL_CORP_USER_LIST : 전체 법인 조회 · 수정 사용자, 2026-12-15) -->
+    <select id="selectProfileValue" parameterType="map" resultType="string">
+        select /* HRM11030M.selectProfileValue */
+               sp.profile_value
+          from sys_profile sp
+         where sp.profile_cd = #{PROFILE_CD}
+    </select>
 
     <!-- 법인 콤보 : 유효한 법인 (CODE · CODE_NM = 전칭) -->
     <select id="selectCorpList" parameterType="map" resultType="map">
@@ -18,6 +27,11 @@
               ,hc.corp_nm                                          as "CODE_NM"
           from hrm_corp hc
          where trunc(sysdate) between hc.start_date and nvl(hc.end_date, to_date('99991231', 'yyyymmdd'))
+
+        <!-- 로그인 회사 법인만 (전체 법인 사용자 HRM_ALL_CORP_USER_LIST 가 아니면, 2026-12-15) -->
+        <if test='LIMIT_YN == "Y"'>
+            and hc.corp_cd = #{MY_CORP_CD}
+        </if>
          order by hc.corp_cd
     </select>
 
@@ -33,6 +47,7 @@
               ,t.dept_cd
               ,t.dept_nm
               ,t.upper_dept_cd
+              ,(select up.dept_nm from hrm_dept up where up.corp_cd = t.corp_cd and up.dept_cd = t.upper_dept_cd) as upper_dept_nm   <!-- 정렬용 -->
               ,t.dept_path
               ,t.sort_order
               ,t.start_date

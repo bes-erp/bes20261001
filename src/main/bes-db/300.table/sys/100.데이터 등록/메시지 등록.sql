@@ -5057,13 +5057,13 @@ values
       ('NM-ALT-10780', 'A', '조직도 인원을 수정할 권한이 없습니다.', 'You do not have permission to edit organization members.', '您没有修改组织人员的权限。', '組織図の人員を修正する権限がありません。', '기', '시스템 등록 데이터 / 사용: HRM11040M fn_noAuth_onclick (권한 없는 버튼 풍선 도움말, 프로파일 ORG_EDIT_USER_LIST)', sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
 
--- JM-ALT-10600 : 조직도 인원을 수정할 권한이 없습니다.
+-- JM-ALT-10600 : 조직도 인원 수정 권한이 없습니다.
 merge into sys_message sm
 using (select 'JM-ALT-10600' message_num from dual) src
    on (sm.message_num = src.message_num)
 when matched then update set
        sm.message_type_cd = 'A'
-      ,sm.message_text_ko = '조직도 인원을 수정할 권한이 없습니다.'
+      ,sm.message_text_ko = '조직도 인원 수정 권한이 없습니다.'
       ,sm.message_text_en = 'You do not have permission to edit organization members.'
       ,sm.message_text_zh = '您没有修改组织人员的权限。'
       ,sm.message_text_ja = '組織図の人員を修正する権限がありません。'
@@ -5074,7 +5074,7 @@ when matched then update set
 when not matched then insert
       (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
 values
-      ('JM-ALT-10600', 'A', '조직도 인원을 수정할 권한이 없습니다.', 'You do not have permission to edit organization members.', '您没有修改组织人员的权限。', '組織図の人員を修正する権限がありません。', '기', '시스템 등록 데이터 / 사용: HRM11040MController.checkEditUser (프로파일 ORG_EDIT_USER_LIST)', sysdate, 'ADMIN', sysdate, 'ADMIN')
+      ('JM-ALT-10600', 'A', '조직도 인원 수정 권한이 없습니다.', 'You do not have permission to edit organization members.', '您没有修改组织人员的权限。', '組織図の人員を修正する権限がありません。', '기', '시스템 등록 데이터 / 사용: HRM11040MController.checkEditUser (프로파일 ORG_EDIT_USER_LIST)', sysdate, 'ADMIN', sysdate, 'ADMIN')
 ;
 
 commit;
@@ -5131,4 +5131,401 @@ commit;
 -- 확인 (2건)
 select sm.message_num, sm.message_text_ko from sys_message sm
  where sm.message_num in ('NM-ALT-11050', 'NM-ALT-11060')
+ order by sm.message_num;
+
+-- ------------------------------------------------------------------------------------------------
+-- [추가] 2026.12.15 법인등록 · 사업장등록 · 부서등록 로그인 회사 법인만 (이 부분만 실행)
+-- ------------------------------------------------------------------------------------------------
+-- JM-ALT-10610 : 다른 법인의 정보는 조회 · 수정할 수 없습니다. ({1})
+merge into sys_message sm
+using (select 'JM-ALT-10610' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'A'
+      ,sm.message_text_ko = '다른 법인의 정보는 조회 · 수정할 수 없습니다. ({1})'
+      ,sm.message_text_en = 'You cannot view or edit information of another corporation. ({1})'
+      ,sm.message_text_zh = '不能查询或修改其他法人的信息。（{1}）'
+      ,sm.message_text_ja = '他の法人の情報は照会・修正できません。（{1}）'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: HRM11010M · HRM11020M · HRM11030M Controller.checkCorp (프로파일 HRM_ALL_CORP_USER_LIST 아닌 사용자)'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('JM-ALT-10610', 'A', '다른 법인의 정보는 조회 · 수정할 수 없습니다. ({1})', 'You cannot view or edit information of another corporation. ({1})', '不能查询或修改其他法人的信息。（{1}）', '他の法人の情報は照会・修正できません。（{1}）', '기', '시스템 등록 데이터 / 사용: HRM11010M · HRM11020M · HRM11030M Controller.checkCorp (프로파일 HRM_ALL_CORP_USER_LIST 아닌 사용자)', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- JM-ALT-10620 : 법인 추가 · 삭제 권한이 없습니다.
+merge into sys_message sm
+using (select 'JM-ALT-10620' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'A'
+      ,sm.message_text_ko = '법인 추가 · 삭제 권한이 없습니다.'
+      ,sm.message_text_en = 'You do not have permission to add or delete corporations.'
+      ,sm.message_text_zh = '您没有添加或删除法人的权限。'
+      ,sm.message_text_ja = '法人の追加・削除権限がありません。'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: HRM11010MController.saveCorp (프로파일 HRM_ALL_CORP_USER_LIST 아닌 사용자)'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('JM-ALT-10620', 'A', '법인 추가 · 삭제 권한이 없습니다.', 'You do not have permission to add or delete corporations.', '您没有添加或删除法人的权限。', '法人の追加・削除権限がありません。', '기', '시스템 등록 데이터 / 사용: HRM11010MController.saveCorp (프로파일 HRM_ALL_CORP_USER_LIST 아닌 사용자)', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+commit;
+
+-- 확인 (2건)
+select sm.message_num, sm.message_text_ko from sys_message sm where sm.message_num in ('JM-ALT-10610', 'JM-ALT-10620');
+
+-- ------------------------------------------------------------------------------------------------
+-- [추가] 2026.12.15 조직도등록(HRM11040M) 조직도 차수 (이 부분만 실행, NM-ALT-10780 · JM-ALT-10600 은 문구 변경)
+-- ------------------------------------------------------------------------------------------------
+-- NM-ALT-10780 : 조직도를 수정할 권한이 없습니다.
+merge into sys_message sm
+using (select 'NM-ALT-10780' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'A'
+      ,sm.message_text_ko = '조직도를 수정할 권한이 없습니다.'
+      ,sm.message_text_en = 'You do not have permission to edit the organization chart.'
+      ,sm.message_text_zh = '您没有修改组织图的权限。'
+      ,sm.message_text_ja = '組織図を修正する権限がありません。'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: HRM11040M fn_noAuth_onclick (권한 없는 버튼 풍선 도움말, 프로파일 ORG_EDIT_USER_LIST) - 2026.12.15 문구 변경'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('NM-ALT-10780', 'A', '조직도를 수정할 권한이 없습니다.', 'You do not have permission to edit the organization chart.', '您没有修改组织图的权限。', '組織図を修正する権限がありません。', '기', '시스템 등록 데이터 / 사용: HRM11040M fn_noAuth_onclick (권한 없는 버튼 풍선 도움말, 프로파일 ORG_EDIT_USER_LIST) - 2026.12.15 문구 변경', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- JM-ALT-10600 : 조직도 수정 권한이 없습니다.
+merge into sys_message sm
+using (select 'JM-ALT-10600' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'A'
+      ,sm.message_text_ko = '조직도 수정 권한이 없습니다.'
+      ,sm.message_text_en = 'You do not have permission to edit the organization chart.'
+      ,sm.message_text_zh = '您没有修改组织图的权限。'
+      ,sm.message_text_ja = '組織図を修正する権限がありません。'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: HRM11040MController.checkEditUser (프로파일 ORG_EDIT_USER_LIST) - 2026.12.15 문구 변경'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('JM-ALT-10600', 'A', '조직도 수정 권한이 없습니다.', 'You do not have permission to edit the organization chart.', '您没有修改组织图的权限。', '組織図を修正する権限がありません。', '기', '시스템 등록 데이터 / 사용: HRM11040MController.checkEditUser (프로파일 ORG_EDIT_USER_LIST) - 2026.12.15 문구 변경', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- NM-ALT-10790 : 저장하지 않은 변경사항이 있습니다. 먼저 [임시저장] 하세요.
+merge into sys_message sm
+using (select 'NM-ALT-10790' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'A'
+      ,sm.message_text_ko = '저장하지 않은 변경사항이 있습니다. 먼저 [임시저장] 하세요.'
+      ,sm.message_text_en = 'There are unsaved changes. Please save the draft first.'
+      ,sm.message_text_zh = '有未保存的修改。请先[临时保存]。'
+      ,sm.message_text_ja = '保存していない変更があります。先に[一時保存]してください。'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: HRM11040M fn_confirm (확정 전)'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('NM-ALT-10790', 'A', '저장하지 않은 변경사항이 있습니다. 먼저 [임시저장] 하세요.', 'There are unsaved changes. Please save the draft first.', '有未保存的修改。请先[临时保存]。', '保存していない変更があります。先に[一時保存]してください。', '기', '시스템 등록 데이터 / 사용: HRM11040M fn_confirm (확정 전)', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- NM-CNF-10260 : 확정하면 이 차수의 상위부서 · 정렬순서가 지금 조직(부서등록)에 반영되고, 이 차수는 수정할 수 없습니다. 확정할까요?
+merge into sys_message sm
+using (select 'NM-CNF-10260' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'C'
+      ,sm.message_text_ko = '확정하면 이 차수의 상위부서 · 정렬순서가 지금 조직(부서등록)에 반영되고, 이 차수는 수정할 수 없습니다. 확정할까요?'
+      ,sm.message_text_en = 'Confirming applies the upper departments and sort order to the current organization (department registration), and the version can no longer be edited. Confirm?'
+      ,sm.message_text_zh = '确定后，此版本的上级部门和排序将反映到当前组织（部门登记），且此版本不能再修改。要确定吗？'
+      ,sm.message_text_ja = '確定すると、この版の上位部署・並び順が現在の組織（部署登録）に反映され、この版は修正できなくなります。確定しますか？'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: HRM11040M fn_confirm'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('NM-CNF-10260', 'C', '확정하면 이 차수의 상위부서 · 정렬순서가 지금 조직(부서등록)에 반영되고, 이 차수는 수정할 수 없습니다. 확정할까요?', 'Confirming applies the upper departments and sort order to the current organization (department registration), and the version can no longer be edited. Confirm?', '确定后，此版本的上级部门和排序将反映到当前组织（部门登记），且此版本不能再修改。要确定吗？', '確定すると、この版の上位部署・並び順が現在の組織（部署登録）に反映され、この版は修正できなくなります。確定しますか？', '기', '시스템 등록 데이터 / 사용: HRM11040M fn_confirm', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- NM-CNF-10270 : 고른 조직도를 불러와 새 임시저장 차수를 만들까요?
+merge into sys_message sm
+using (select 'NM-CNF-10270' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'C'
+      ,sm.message_text_ko = '고른 조직도를 불러와 새 임시저장 차수를 만들까요?'
+      ,sm.message_text_en = 'Create a new draft version from the selected organization chart?'
+      ,sm.message_text_zh = '要导入所选组织图并创建新的临时保存版本吗？'
+      ,sm.message_text_ja = '選択した組織図を読み込み、新しい一時保存の版を作成しますか？'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: HRM11040M fn_new (지금 조직 또는 과거 차수 불러오기)'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('NM-CNF-10270', 'C', '고른 조직도를 불러와 새 임시저장 차수를 만들까요?', 'Create a new draft version from the selected organization chart?', '要导入所选组织图并创建新的临时保存版本吗？', '選択した組織図を読み込み、新しい一時保存の版を作成しますか？', '기', '시스템 등록 데이터 / 사용: HRM11040M fn_new (지금 조직 또는 과거 차수 불러오기)', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- NM-CNF-10280 : 임시저장 차수를 삭제할까요?
+merge into sys_message sm
+using (select 'NM-CNF-10280' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'C'
+      ,sm.message_text_ko = '임시저장 차수를 삭제할까요?'
+      ,sm.message_text_en = 'Delete the draft version?'
+      ,sm.message_text_zh = '要删除临时保存的版本吗？'
+      ,sm.message_text_ja = '一時保存の版を削除しますか？'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: HRM11040M fn_delete'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('NM-CNF-10280', 'C', '임시저장 차수를 삭제할까요?', 'Delete the draft version?', '要删除临时保存的版本吗？', '一時保存の版を削除しますか？', '기', '시스템 등록 데이터 / 사용: HRM11040M fn_delete', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- JM-ALT-10630 : 임시저장 상태의 차수만 수정 · 확정 · 삭제할 수 있습니다. ({1})
+merge into sys_message sm
+using (select 'JM-ALT-10630' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'A'
+      ,sm.message_text_ko = '임시저장 상태의 차수만 수정 · 확정 · 삭제할 수 있습니다. ({1})'
+      ,sm.message_text_en = 'Only draft versions can be edited, confirmed, or deleted. ({1})'
+      ,sm.message_text_zh = '只能修改、确定或删除临时保存状态的版本。（{1}）'
+      ,sm.message_text_ja = '一時保存状態の版のみ修正・確定・削除できます。（{1}）'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: HRM11040MController.checkDraft'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('JM-ALT-10630', 'A', '임시저장 상태의 차수만 수정 · 확정 · 삭제할 수 있습니다. ({1})', 'Only draft versions can be edited, confirmed, or deleted. ({1})', '只能修改、确定或删除临时保存状态的版本。（{1}）', '一時保存状態の版のみ修正・確定・削除できます。（{1}）', '기', '시스템 등록 데이터 / 사용: HRM11040MController.checkDraft', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- JM-ALT-10640 : 부서등록에 없는 부서가 있어 확정할 수 없습니다. ({1})
+merge into sys_message sm
+using (select 'JM-ALT-10640' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'A'
+      ,sm.message_text_ko = '부서등록에 없는 부서가 있어 확정할 수 없습니다. ({1})'
+      ,sm.message_text_en = 'Cannot confirm because some departments are not registered. ({1})'
+      ,sm.message_text_zh = '存在未在部门登记中的部门，无法确定。（{1}）'
+      ,sm.message_text_ja = '部署登録にない部署があるため確定できません。（{1}）'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: HRM11040MController.confirmVer'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('JM-ALT-10640', 'A', '부서등록에 없는 부서가 있어 확정할 수 없습니다. ({1})', 'Cannot confirm because some departments are not registered. ({1})', '存在未在部门登记中的部门，无法确定。（{1}）', '部署登録にない部署があるため確定できません。（{1}）', '기', '시스템 등록 데이터 / 사용: HRM11040MController.confirmVer', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+commit;
+
+-- 확인 (8건)
+select sm.message_num, sm.message_text_ko from sys_message sm
+ where sm.message_num in ('NM-ALT-10780', 'JM-ALT-10600', 'NM-ALT-10790', 'NM-CNF-10260', 'NM-CNF-10270', 'NM-CNF-10280', 'JM-ALT-10630', 'JM-ALT-10640')
+ order by sm.message_num;
+
+-- ------------------------------------------------------------------------------------------------
+-- [추가] 2026.12.15 휴무일등록(COM10020M) 고른 연도 휴무일 불러오기 (이 부분만 실행)
+--   법정공휴일 불러오기 삭제로 안 쓰는 메시지 : NM-CNF-10180 · NM-ALT-10560 · NM-INF-10030 (남겨 둬도 됨)
+-- ------------------------------------------------------------------------------------------------
+-- NM-ALT-10800 : 불러올 연도({1})는 조회 연도와 다른 연도로 골라 주세요.
+merge into sys_message sm
+using (select 'NM-ALT-10800' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'A'
+      ,sm.message_text_ko = '불러올 연도({1})는 조회 연도와 다른 연도로 골라 주세요.'
+      ,sm.message_text_en = 'Please choose a year ({1}) different from the search year.'
+      ,sm.message_text_zh = '请选择与查询年度不同的年度（{1}）。'
+      ,sm.message_text_ja = '照会年度と異なる年度（{1}）を選択してください。'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: COM10020M fn_copy (n년 휴무일 불러오기)'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('NM-ALT-10800', 'A', '불러올 연도({1})는 조회 연도와 다른 연도로 골라 주세요.', 'Please choose a year ({1}) different from the search year.', '请选择与查询年度不同的年度（{1}）。', '照会年度と異なる年度（{1}）を選択してください。', '기', '시스템 등록 데이터 / 사용: COM10020M fn_copy (n년 휴무일 불러오기)', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+commit;
+
+-- 확인 (1건)
+select sm.message_num, sm.message_text_ko from sys_message sm where sm.message_num = 'NM-ALT-10800';
+
+-- ------------------------------------------------------------------------------------------------
+-- [추가] 2026.12.15 직급등록(HRM12010M) · 직무등록(HRM12020M) · 직책등록(HRM12030M) (이 부분만 실행)
+-- ------------------------------------------------------------------------------------------------
+-- NM-ALT-10810 : 직급이 있는 직급분류는 삭제할 수 없습니다. 직급을 먼저 삭제해 주세요. ({1})
+merge into sys_message sm
+using (select 'NM-ALT-10810' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'A'
+      ,sm.message_text_ko = '직급이 있는 직급분류는 삭제할 수 없습니다. 직급을 먼저 삭제해 주세요. ({1})'
+      ,sm.message_text_en = 'A grade group that has ranks cannot be deleted. Delete the ranks first. ({1})'
+      ,sm.message_text_zh = '有职级的职级分类无法删除。请先删除职级。（{1}）'
+      ,sm.message_text_ja = '職級がある職級分類は削除できません。先に職級を削除してください。（{1}）'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: HRM12010M fn_delGrade'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('NM-ALT-10810', 'A', '직급이 있는 직급분류는 삭제할 수 없습니다. 직급을 먼저 삭제해 주세요. ({1})', 'A grade group that has ranks cannot be deleted. Delete the ranks first. ({1})', '有职级的职级分类无法删除。请先删除职级。（{1}）', '職級がある職級分類は削除できません。先に職級を削除してください。（{1}）', '기', '시스템 등록 데이터 / 사용: HRM12010M fn_delGrade', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- NM-ALT-10820 : 직책에서 쓰고 있는 직무는 삭제할 수 없습니다. ({1})
+merge into sys_message sm
+using (select 'NM-ALT-10820' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'A'
+      ,sm.message_text_ko = '직책에서 쓰고 있는 직무는 삭제할 수 없습니다. ({1})'
+      ,sm.message_text_en = 'A job used by a position cannot be deleted. ({1})'
+      ,sm.message_text_zh = '职责中正在使用的职务无法删除。（{1}）'
+      ,sm.message_text_ja = '職責で使用中の職務は削除できません。（{1}）'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: HRM12020M fn_delJob'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('NM-ALT-10820', 'A', '직책에서 쓰고 있는 직무는 삭제할 수 없습니다. ({1})', 'A job used by a position cannot be deleted. ({1})', '职责中正在使用的职务无法删除。（{1}）', '職責で使用中の職務は削除できません。（{1}）', '기', '시스템 등록 데이터 / 사용: HRM12020M fn_delJob', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- NM-ALT-10830 : {1}을(를) 먼저 선택해 주세요.
+merge into sys_message sm
+using (select 'NM-ALT-10830' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'A'
+      ,sm.message_text_ko = '{1}을(를) 먼저 선택해 주세요.'
+      ,sm.message_text_en = 'Please select {1} first.'
+      ,sm.message_text_zh = '请先选择{1}。'
+      ,sm.message_text_ja = '先に{1}を選択してください。'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: HRM12010M fn_addPos · HRM12020M fn_addJob · HRM12030M fn_addDuty'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('NM-ALT-10830', 'A', '{1}을(를) 먼저 선택해 주세요.', 'Please select {1} first.', '请先选择{1}。', '先に{1}を選択してください。', '기', '시스템 등록 데이터 / 사용: HRM12010M fn_addPos · HRM12020M fn_addJob · HRM12030M fn_addDuty', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- NM-ALT-10840 : 직무는 직책의 부서나 그 상위 부서의 직무만 고를 수 있습니다. ({1})
+merge into sys_message sm
+using (select 'NM-ALT-10840' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'A'
+      ,sm.message_text_ko = '직무는 직책의 부서나 그 상위 부서의 직무만 고를 수 있습니다. ({1})'
+      ,sm.message_text_en = 'Only jobs of the position''s department or its upper departments can be selected. ({1})'
+      ,sm.message_text_zh = '只能选择职责所属部门或其上级部门的职务。（{1}）'
+      ,sm.message_text_ja = '職務は職責の部署またはその上位部署の職務のみ選択できます。（{1}）'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: HRM12030M fn_validate'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('NM-ALT-10840', 'A', '직무는 직책의 부서나 그 상위 부서의 직무만 고를 수 있습니다. ({1})', 'Only jobs of the position''s department or its upper departments can be selected. ({1})', '只能选择职责所属部门或其上级部门的职务。（{1}）', '職務は職責の部署またはその上位部署の職務のみ選択できます。（{1}）', '기', '시스템 등록 데이터 / 사용: HRM12030M fn_validate', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- JM-ALT-10650 : 직급이 있는 직급분류는 삭제할 수 없습니다. ({1})
+merge into sys_message sm
+using (select 'JM-ALT-10650' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'A'
+      ,sm.message_text_ko = '직급이 있는 직급분류는 삭제할 수 없습니다. ({1})'
+      ,sm.message_text_en = 'A grade group that has ranks cannot be deleted. ({1})'
+      ,sm.message_text_zh = '有职级的职级分类无法删除。（{1}）'
+      ,sm.message_text_ja = '職級がある職級分類は削除できません。（{1}）'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: HRM12010MController.saveGrade'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('JM-ALT-10650', 'A', '직급이 있는 직급분류는 삭제할 수 없습니다. ({1})', 'A grade group that has ranks cannot be deleted. ({1})', '有职级的职级分类无法删除。（{1}）', '職級がある職級分類は削除できません。（{1}）', '기', '시스템 등록 데이터 / 사용: HRM12010MController.saveGrade', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- JM-ALT-10660 : 직책에서 사용 중인 직무라 삭제할 수 없습니다. ({1})
+merge into sys_message sm
+using (select 'JM-ALT-10660' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'A'
+      ,sm.message_text_ko = '직책에서 사용 중인 직무라 삭제할 수 없습니다. ({1})'
+      ,sm.message_text_en = 'A job used by a position cannot be deleted. ({1})'
+      ,sm.message_text_zh = '职责中正在使用的职务无法删除。（{1}）'
+      ,sm.message_text_ja = '職責で使用中の職務は削除できません。（{1}）'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: HRM12020MController.saveJob'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('JM-ALT-10660', 'A', '직책에서 사용 중인 직무라 삭제할 수 없습니다. ({1})', 'A job used by a position cannot be deleted. ({1})', '职责中正在使用的职务无法删除。（{1}）', '職責で使用中の職務は削除できません。（{1}）', '기', '시스템 등록 데이터 / 사용: HRM12020MController.saveJob', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- JM-ALT-10670 : 직책에는 그 부서나 상위 부서의 직무만 지정할 수 있습니다. ({1})
+merge into sys_message sm
+using (select 'JM-ALT-10670' message_num from dual) src
+   on (sm.message_num = src.message_num)
+when matched then update set
+       sm.message_type_cd = 'A'
+      ,sm.message_text_ko = '직책에는 그 부서나 상위 부서의 직무만 지정할 수 있습니다. ({1})'
+      ,sm.message_text_en = 'Only jobs of the position''s department or its upper departments can be selected. ({1})'
+      ,sm.message_text_zh = '只能选择职责所属部门或其上级部门的职务。（{1}）'
+      ,sm.message_text_ja = '職務は職責の部署またはその上位部署の職務のみ選択できます。（{1}）'
+      ,sm.message_text_ot = '기'
+      ,sm.remark          = '시스템 등록 데이터 / 사용: HRM12030MController.saveDuty'
+      ,sm.update_date     = sysdate
+      ,sm.update_by       = 'ADMIN'
+when not matched then insert
+      (message_num, message_type_cd, message_text_ko, message_text_en, message_text_zh, message_text_ja, message_text_ot, remark, create_date, create_by, update_date, update_by)
+values
+      ('JM-ALT-10670', 'A', '직책에는 그 부서나 상위 부서의 직무만 지정할 수 있습니다. ({1})', 'Only jobs of the position''s department or its upper departments can be selected. ({1})', '只能选择职责所属部门或其上级部门的职务。（{1}）', '職務は職責の部署またはその上位部署の職務のみ選択できます。（{1}）', '기', '시스템 등록 데이터 / 사용: HRM12030MController.saveDuty', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+commit;
+
+-- 확인 (7건)
+select sm.message_num, sm.message_text_ko from sys_message sm
+ where sm.message_num in ('NM-ALT-10810', 'NM-ALT-10820', 'NM-ALT-10830', 'NM-ALT-10840', 'JM-ALT-10650', 'JM-ALT-10660', 'JM-ALT-10670')
  order by sm.message_num;

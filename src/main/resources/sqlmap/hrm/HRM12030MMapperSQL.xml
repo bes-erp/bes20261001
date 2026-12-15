@@ -1,0 +1,169 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+                     "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!-- ************************************************************
+     직책등록 (HRM12030M) : 부서(조직) + 직무 = 직책(hrm_duty) 등록 · 수정 · 삭제
+     2026.12.15  Built1  최초 생성
+     - 부서 트리는 조회만, 직무는 직책 부서나 그 상위 부서의 직무만 (화면 · 서버 확인)
+     - 날짜 : 화면과 yyyymmdd 문자로 주고받음
+************************************************************* -->
+<mapper namespace="HRM12030M">
+
+    <!-- 프로파일 값 (HRM_ALL_CORP_USER_LIST : 전체 법인 조회 · 수정 사용자) -->
+    <select id="selectProfileValue" parameterType="map" resultType="string">
+        select /* HRM12030M.selectProfileValue */
+               sp.profile_value
+          from sys_profile sp
+         where sp.profile_cd = #{PROFILE_CD}
+    </select>
+
+    <!-- 법인 콤보 : 유효한 법인 (CODE · CODE_NM = 전칭), 전체 법인 사용자가 아니면 로그인 회사 법인만 -->
+    <select id="selectCorpList" parameterType="map" resultType="map">
+        select /* HRM12030M.selectCorpList */
+               hc.corp_cd                                          as "CODE"
+              ,hc.corp_nm                                          as "CODE_NM"
+          from hrm_corp hc
+         where trunc(sysdate) between hc.start_date and nvl(hc.end_date, to_date('99991231', 'yyyymmdd'))
+        <if test='LIMIT_YN == "Y"'>
+           and hc.corp_cd = #{MY_CORP_CD}
+        </if>
+         order by hc.corp_cd
+    </select>
+
+    <!-- 부서 트리 (조직 순서, LVL 0 부터, 조회만) -->
+    <select id="selectDeptTree" parameterType="map" resultType="map">
+        select /* HRM12030M.selectDeptTree */
+               hd.corp_cd
+              ,hd.dept_cd
+              ,hd.dept_nm
+              ,hd.upper_dept_cd
+              ,case when hd.end_date &lt; trunc(sysdate) then 'Y' else 'N' end as end_yn
+              ,level - 1                                           as lvl
+              ,0                                                   as cnt
+          from hrm_dept hd
+         where hd.corp_cd = #{CORP_CD}
+         start with hd.corp_cd = #{CORP_CD}
+                and (hd.upper_dept_cd is null
+                     or not exists (select 1 from hrm_dept up where up.corp_cd = hd.corp_cd and up.dept_cd = hd.upper_dept_cd))
+         connect by nocycle prior hd.dept_cd = hd.upper_dept_cd
+                and prior hd.corp_cd = hd.corp_cd
+         order siblings by hd.sort_order nulls last, hd.dept_cd
+    </select>
+
+    <!-- 직책 목록 (법인 · 사용여부, 화면에서 부서별로 걸러 봄), JOB_NM : 정렬용 -->
+    <select id="selectDutyList" parameterType="map" resultType="map">
+        select /* HRM12030M.selectDutyList */
+               'N'                                                 as chk
+              ,du.corp_cd
+              ,du.duty_cd
+              ,du.duty_nm
+              ,du.duty_abbr_nm
+              ,du.dept_cd
+              ,du.job_cd
+              ,(select hj.job_nm from hrm_job hj where hj.corp_cd = du.corp_cd and hj.job_cd = du.job_cd) as job_nm
+              ,du.sort_order
+              ,to_char(du.start_date, 'yyyymmdd')                  as start_date
+              ,to_char(du.end_date, 'yyyymmdd')                    as end_date
+              ,case when du.end_date &lt; trunc(sysdate) then 'Y' else 'N' end as end_yn
+              ,du.remark
+              ,to_char(du.update_date, 'yyyy-mm-dd hh24:mi')       as update_date
+              ,du.update_by
+          from hrm_duty du
+         where du.corp_cd = #{CORP_CD}
+        <if test='USE_YN == "Y"'>
+           and (du.end_date is null or du.end_date &gt;= trunc(sysdate))
+        </if>
+        <if test='USE_YN == "N"'>
+           and du.end_date &lt; trunc(sysdate)
+        </if>
+         order by du.dept_cd, du.sort_order nulls last, du.duty_cd
+    </select>
+
+    <!-- 직무 콤보 (법인 전체, 화면에서 부서 · 상위 부서 직무만 골라 씀) -->
+    <select id="selectJobList" parameterType="map" resultType="map">
+        select /* HRM12030M.selectJobList */
+               hj.job_cd
+              ,hj.job_nm
+              ,hj.dept_cd
+              ,(select hd.dept_nm from hrm_dept hd where hd.corp_cd = hj.corp_cd and hd.dept_cd = hj.dept_cd) as dept_nm
+              ,case when hj.end_date &lt; trunc(sysdate) then 'Y' else 'N' end as end_yn
+          from hrm_job hj
+         where hj.corp_cd = #{CORP_CD}
+         order by hj.sort_order nulls last, hj.job_cd
+    </select>
+
+    <!-- 저장 전 확인 : 법인의 부서(상위부서) · 직무(부서) · 직책 -->
+    <select id="selectDeptKeyList" parameterType="map" resultType="map">
+        select /* HRM12030M.selectDeptKeyList */ hd.dept_cd, hd.upper_dept_cd from hrm_dept hd where hd.corp_cd = #{CORP_CD}
+    </select>
+
+    <select id="selectJobKeyList" parameterType="map" resultType="map">
+        select /* HRM12030M.selectJobKeyList */ hj.job_cd, hj.dept_cd from hrm_job hj where hj.corp_cd = #{CORP_CD}
+    </select>
+
+    <select id="selectDutyKeyList" parameterType="map" resultType="map">
+        select /* HRM12030M.selectDutyKeyList */ du.duty_cd from hrm_duty du where du.corp_cd = #{CORP_CD}
+    </select>
+
+
+    <!-- =========================================================
+         직책 등록 · 수정 · 삭제
+    ========================================================= -->
+    <insert id="insertDuty" parameterType="map">
+        insert /* HRM12030M.insertDuty */ into hrm_duty (
+             corp_cd
+            ,duty_cd
+            ,duty_nm
+            ,duty_abbr_nm
+            ,dept_cd
+            ,job_cd
+            ,sort_order
+            ,start_date
+            ,end_date
+            ,remark
+            ,create_date
+            ,create_by
+            ,update_date
+            ,update_by
+        ) values (
+             #{CORP_CD}
+            ,upper(trim(#{DUTY_CD}))
+            ,#{DUTY_NM}
+            ,#{DUTY_ABBR_NM, jdbcType=VARCHAR}
+            ,#{DEPT_CD}
+            ,#{JOB_CD}
+            ,#{SORT_ORDER, jdbcType=NUMERIC}
+            ,nvl(to_date(#{START_DATE, jdbcType=VARCHAR}, 'yyyymmdd'), trunc(sysdate))
+            ,to_date(#{END_DATE, jdbcType=VARCHAR}, 'yyyymmdd')
+            ,#{REMARK, jdbcType=VARCHAR}
+            ,sysdate
+            ,#{USER_ID}
+            ,sysdate
+            ,#{USER_ID}
+        )
+    </insert>
+
+    <update id="updateDuty" parameterType="map">
+        update /* HRM12030M.updateDuty */ hrm_duty
+           set duty_nm      = #{DUTY_NM}
+              ,duty_abbr_nm = #{DUTY_ABBR_NM, jdbcType=VARCHAR}
+              ,dept_cd      = #{DEPT_CD}
+              ,job_cd       = #{JOB_CD}
+              ,sort_order   = #{SORT_ORDER, jdbcType=NUMERIC}
+              ,start_date   = nvl(to_date(#{START_DATE, jdbcType=VARCHAR}, 'yyyymmdd'), start_date)
+              ,end_date     = to_date(#{END_DATE, jdbcType=VARCHAR}, 'yyyymmdd')
+              ,remark       = #{REMARK, jdbcType=VARCHAR}
+              ,update_date  = sysdate
+              ,update_by    = #{USER_ID}
+         where corp_cd = #{CORP_CD}
+           and duty_cd = #{DUTY_CD}
+    </update>
+
+    <delete id="deleteDuty" parameterType="map">
+        delete /* HRM12030M.deleteDuty */ from hrm_duty
+         where corp_cd = #{CORP_CD}
+           and duty_cd = #{DUTY_CD}
+    </delete>
+
+</mapper>

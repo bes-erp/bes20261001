@@ -3,12 +3,13 @@
                      "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 
 <!-- ************************************************************
-     휴무일등록 (COM10020M) : 법인별 휴무일(com_holiday), 법정공휴일(com_legal_holiday), 법인(hrm_corp)
+     휴무일등록 (COM10020M) : 법인별 휴무일(com_holiday), 법인(hrm_corp)
      - 날짜는 화면 · 서버 모두 yyyymmdd 문자열
      - 토 · 일 판단 : to_char(날짜, 'DY', 'NLS_DATE_LANGUAGE=ENGLISH') in ('SAT', 'SUN') (DB 언어 설정과 무관)
      2026.12.08  Built1  최초 생성
      2026.12.09  Built1  본인 법인만 (MY_CORP_CD : 전체법인사용자가 아니면 로그인 사용자 회사), 복사 대상 회사휴무 → 창립기념일 · 기타
      2026.12.11  Built1  법인 콤보 CODE_NM 약칭 → 전칭 (corp_nm)
+     2026.12.15  Built1  법정공휴일 불러오기(selectLegalList · com_legal_holiday) 삭제, 복사 : 작년 → 고른 연도(FROM_YEAR)
 ************************************************************* -->
 <mapper namespace="COM10020M">
 
@@ -61,23 +62,7 @@
          order by ch.holiday_date
     </select>
 
-    <!-- 법정공휴일 (연도, 토 · 일 제외) : [법정공휴일 불러오기] -->
-    <select id="selectLegalList" parameterType="map" resultType="map">
-        select /* COM10020M.selectLegalList */
-               to_char(clh.holiday_date, 'yyyymmdd')               as "HOLIDAY_DATE"
-              ,to_char(clh.holiday_date, 'DY', 'NLS_DATE_LANGUAGE=KOREAN') as "DOW"
-              ,clh.holiday_nm                                      as "HOLIDAY_NM"
-              ,clh.holiday_type_cd                                 as "HOLIDAY_TYPE_CD"
-              ,'Y'                                                 as "OFF_YN"
-              ,clh.remark                                          as "REMARK"
-          from com_legal_holiday clh
-         where clh.holiday_date &gt;= to_date(#{YEAR} || '0101', 'yyyymmdd')
-           and clh.holiday_date &lt;  to_date((#{YEAR} + 1) || '0101', 'yyyymmdd')
-           and not (<include refid="weekend"><property name="col" value="clh.holiday_date"/></include>)
-         order by clh.holiday_date
-    </select>
-
-    <!-- 작년 휴무일 → 올해 날짜 (창립기념일 FOUNDING · 기타 ETC 만, 2/29 · 올해 토 · 일 제외) : [작년 휴무일 복사] -->
+    <!-- 고른 연도(FROM_YEAR) 휴무일 → 조회 연도(YEAR) 같은 날짜 (창립기념일 FOUNDING · 기타 ETC 만, 2/29 제외, 조회 연도 토 · 일 표시) : [n년 휴무일 불러오기] -->
     <select id="selectCopyList" parameterType="map" resultType="map">
         select /* COM10020M.selectCopyList */
                to_char(t.copy_date, 'yyyymmdd')                    as "HOLIDAY_DATE"
@@ -87,15 +72,15 @@
               ,t.off_yn                                            as "OFF_YN"
               ,t.remark                                            as "REMARK"
               ,case when <include refid="weekend"><property name="col" value="t.copy_date"/></include> then 'Y' else 'N' end as "WEEKEND_YN"
-          from (select add_months(ch.holiday_date, 12) copy_date
+          from (select add_months(ch.holiday_date, 12 * (to_number(#{YEAR}) - to_number(#{FROM_YEAR}))) copy_date
                       ,ch.holiday_nm
                       ,ch.holiday_type_cd
                       ,ch.off_yn
                       ,ch.remark
                   from com_holiday ch
                  where ch.corp_cd         = #{CORP_CD}
-                   and ch.holiday_date    &gt;= to_date((#{YEAR} - 1) || '0101', 'yyyymmdd')
-                   and ch.holiday_date    &lt;  to_date(#{YEAR} || '0101', 'yyyymmdd')
+                   and ch.holiday_date    &gt;= to_date(#{FROM_YEAR} || '0101', 'yyyymmdd')
+                   and ch.holiday_date    &lt;  to_date((to_number(#{FROM_YEAR}) + 1) || '0101', 'yyyymmdd')
                    and ch.holiday_type_cd in ('FOUNDING', 'ETC')
                    and to_char(ch.holiday_date, 'mmdd') != '0229') t
          order by t.copy_date

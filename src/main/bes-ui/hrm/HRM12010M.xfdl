@@ -1,0 +1,845 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<FDL version="2.1">
+  <Form id="HRM12010M" width="1080" height="705" titletext="직급등록" onload="fn_init">
+    <Layouts>
+      <Layout height="705" mobileorientation="landscape" width="1080">
+        <Static id="sta_margin_left" taborder="0" text="10" left="0" top="0" width="10" height="705" background="aqua" textAlign="center" visible="false"/>
+        <Static id="sta_margin_top" taborder="1" text="10" left="0" top="0" width="1080" height="10" background="aqua" textAlign="center" visible="false"/>
+        <Static id="sta_margin_right" taborder="2" text="10" left="1070" top="0" width="10" height="705" background="aqua" textAlign="center" visible="false"/>
+        <Static id="sta_margin_bottom" taborder="3" text="10" left="0" top="695" width="1080" height="10" background="aqua" textAlign="center" visible="false"/>
+        <Div id="div_com" taborder="4" text="28" left="10" top="sta_margin_top:0" height="28" right="10">
+          <Layouts>
+            <Layout>
+              <Static id="sta_title" taborder="0" text="직급등록" left="29" top="2" width="229" height="24" cssclass="font_WF_title" fittocontents="width"/>
+              <Button id="btn_pageTitle" taborder="1" left="0" top="2" width="24" height="24" onclick="nfn_searchOpen_onclick" cssclass="btn_WF_pageTitle"/>
+              <Button id="btn_save" taborder="2" text="저장" top="2" height="24" right="4" width="68" onclick="fn_save" tooltiptext="저장" cssclass="btn_WF_save"/>
+            </Layout>
+          </Layouts>
+        </Div>
+        <Div id="div_search" taborder="5" left="10" top="div_com:5" height="46" background="#EEF2F9" right="10" formscrolltype="none" formscrollbartype="none" text="" border="1px solid #D5DEEA">
+          <Layouts>
+            <Layout>
+              <Static id="sta_marginTop" taborder="20" text="11" background="aqua" textAlign="center" visible="false" height="11" left="0" top="0" right="0"/>
+              <Static id="sta_marginBottom" taborder="21" text="11" background="aqua" textAlign="center" visible="false" left="0" right="0" height="11" top="35"/>
+              <Static id="sta_margin_left" taborder="22" text="10" left="0" top="0" width="10" background="aqua" textAlign="center" visible="false" bottom="0"/>
+              <Static id="sta_corp_cd" taborder="0" text="*법인" left="sta_margin_left:0" top="11" width="100" height="24" verticalAlign="middle" textAlign="right" cssclass="font_WF"/>
+              <Combo id="cbo_corp_cd" taborder="1" left="sta_corp_cd:5" top="sta_marginTop:0" width="220" bottom="sta_marginBottom:0" innerdataset="ds_cbo_corp" codecolumn="CODE" datacolumn="CODE_NM" cssclass="font_WF" text="" onitemchanged="fn_search_onitemchanged"/>
+              <Static id="sta_emp_type_cd" taborder="2" text="고용구분" left="cbo_corp_cd:10" top="11" width="100" height="24" verticalAlign="middle" textAlign="right" cssclass="font_WF"/>
+              <Combo id="cbo_emp_type_cd" taborder="3" left="sta_emp_type_cd:5" top="sta_marginTop:0" width="130" bottom="sta_marginBottom:0" innerdataset="ds_cbo_emp_type_s" codecolumn="CODE" datacolumn="CODE_NM" cssclass="font_WF" text="" onitemchanged="fn_search_onitemchanged"/>
+              <Static id="sta_use_yn" taborder="4" text="사용여부" left="cbo_emp_type_cd:10" top="11" width="100" height="24" verticalAlign="middle" textAlign="right" cssclass="font_WF"/>
+              <Combo id="cbo_use_yn" taborder="5" left="sta_use_yn:5" top="sta_marginTop:0" width="110" bottom="sta_marginBottom:0" innerdataset="ds_cbo_use_yn" codecolumn="CODE" datacolumn="CODE_NM" cssclass="font_WF" text="" index="0" onitemchanged="fn_search_onitemchanged"/>
+              <Button id="btn_searchClear" taborder="7" text="초기화" top="11" height="24" width="68" right="4" tooltiptext="초기화" onclick="fn_searchClear" cssclass="btn_WF_searchClear"/>
+              <Button id="btn_search" taborder="6" text="조회" top="11" height="24" width="68" right="btn_searchClear:2" tooltiptext="조회" onclick="fn_search" cssclass="btn_WF_search"/>
+            </Layout>
+          </Layouts>
+        </Div>
+        <Div id="div_titleGrade" taborder="6" text="32" left="10" top="div_search:5" height="32" width="520">
+          <Layouts>
+            <Layout>
+              <Button id="btn_gridTitle" taborder="0" left="0" top="4" width="24" height="24" cssclass="btn_WF_gridTitle"/>
+              <Static id="sta_gridTitle" taborder="1" text="직급분류" left="btn_gridTitle:5" top="4" width="68" height="24" cssclass="font_WF_listTitle" fittocontents="width" verticalAlign="middle"/>
+              <Static id="sta_titleCnt" taborder="2" text="| 0건" left="sta_gridTitle:4" top="4" width="40" height="24" cssclass="font_WF_titleCnt" fittocontents="width" verticalAlign="middle"/>
+              <Button id="btn_delGrade" taborder="10" text="행삭제" top="4" width="68" height="24" right="4" tooltiptext="체크한 직급분류 삭제 (직급이 없을 때, 저장해야 반영)" onclick="fn_delGrade" cssclass="btn_WF_delRow"/>
+              <Button id="btn_addGrade" taborder="9" text="행추가" top="4" width="68" height="24" right="btn_delGrade:2" tooltiptext="새 직급분류 추가" onclick="fn_addGrade" cssclass="btn_WF_addRow"/>
+            </Layout>
+          </Layouts>
+        </Div>
+        <Grid id="grd_grade" taborder="7" left="10" top="div_titleGrade:0" width="520" bottom="10" binddataset="ds_grade" selecttype="row" autoenter="select" autofittype="none" cellsizingtype="col" cellsizebandtype="allband" cssclass="font_WF_grid" onheadclick="fn_grd_onheadclick" oncellclick="fn_grd_oncellclick" nodatatext="직급분류가 없습니다. [행추가] 로 추가하세요.">
+          <Formats>
+            <Format id="default">
+              <Columns>
+                <Column size="40" band="left"/>
+                <Column size="30" band="left"/>
+                <Column size="90" band="left"/>
+                <Column size="140" band="left"/>
+                <Column size="100"/>
+                <Column size="60"/>
+                <Column size="100"/>
+                <Column size="100"/>
+                <Column size="50"/>
+                <Column size="180"/>
+                <Column size="120"/>
+                <Column size="80"/>
+              </Columns>
+              <Rows>
+                <Row size="28" band="head"/>
+                <Row size="28"/>
+              </Rows>
+              <Band id="head">
+                <Cell text="No"/>
+                <Cell col="1" text="0" edittype="checkbox" displaytype="checkboxcontrol" checkboxtruevalue="Y" checkboxfalsevalue="N"/>
+                <Cell col="2" text="*분류코드" tooltiptext="영문 · 숫자 (저장 후에는 바꿀 수 없음)"/>
+                <Cell col="3" text="*직급분류명"/>
+                <Cell col="4" text="*고용구분" tooltiptext="정규직 · 비정규직 (공통코드 HRM_EMP_TYPE_CD)"/>
+                <Cell col="5" text="정렬순서" tooltiptext="작은 순서가 위"/>
+                <Cell col="6" text="*유효시작일"/>
+                <Cell col="7" text="유효종료일"/>
+                <Cell col="8" text="상태"/>
+                <Cell col="9" text="비고"/>
+                <Cell col="10" text="수정일시"/>
+                <Cell col="11" text="수정자"/>
+              </Band>
+              <Band id="body">
+                <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNewNo' : ''" text="expr:currow+1" edittype="none" textAlign="center"/>
+                <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="1" text="bind:CHK" displaytype="checkboxcontrol" edittype="checkbox" textAlign="center" checkboxtruevalue="Y" checkboxfalsevalue="N"/>
+                <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="2" text="bind:GRADE_CD" edittype="expr:dataset.getRowType(currow) == 2 ? 'text' : 'none'" editinputmode="upper" editmaxlength="20" textAlign="center"/>
+                <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="3" text="bind:GRADE_NM" edittype="text" editmaxlength="100" textAlign="left"/>
+                <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="4" text="bind:EMP_TYPE_CD" displaytype="combotext" edittype="combo" combodataset="ds_cbo_emp_type" combocodecol="CODE" combodatacol="CODE_NM" combodisplayrowcount="15" textAlign="left"/>
+                <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="5" text="bind:SORT_ORDER" edittype="text" editinputtype="digit" editmaxlength="6" textAlign="right"/>
+                <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="6" text="bind:START_DATE" displaytype="date" edittype="date" calendardateformat="yyyy-MM-dd" calendardisplaynulltype="none" textAlign="center"/>
+                <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="7" text="bind:END_DATE" displaytype="date" edittype="date" calendardateformat="yyyy-MM-dd" calendardisplaynulltype="none" textAlign="center"/>
+                <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : (END_YN == 'Y' ? 'cellStop' : '')" col="8" text="expr:END_YN == 'Y' ? '종료' : '사용'" edittype="none" textAlign="center"/>
+                <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="9" text="bind:REMARK" edittype="text" editmaxlength="1000" textAlign="left" tooltiptext="bind:REMARK"/>
+                <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="10" text="bind:UPDATE_DATE" edittype="none" textAlign="center"/>
+                <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="11" text="bind:UPDATE_BY" edittype="none" textAlign="center"/>
+              </Band>
+            </Format>
+          </Formats>
+        </Grid>
+        <Div id="div_titlePos" taborder="8" text="32" left="grd_grade:10" top="div_search:5" height="32" right="10">
+          <Layouts>
+            <Layout>
+              <Button id="btn_gridTitle" taborder="0" left="0" top="4" width="24" height="24" cssclass="btn_WF_gridTitle"/>
+              <Static id="sta_gridTitle" taborder="1" text="직급" left="btn_gridTitle:5" top="4" width="68" height="24" cssclass="font_WF_listTitle" fittocontents="width" verticalAlign="middle"/>
+              <Static id="sta_titleCnt" taborder="2" text="| 0건" left="sta_gridTitle:4" top="4" width="40" height="24" cssclass="font_WF_titleCnt" fittocontents="width" verticalAlign="middle"/>
+              <Static id="sta_sel" taborder="3" text="" left="sta_titleCnt:8" top="4" width="300" height="24" cssclass="font_WF_titleCnt" verticalAlign="middle"/>
+              <Button id="btn_delPos" taborder="10" text="행삭제" top="4" width="68" height="24" right="4" tooltiptext="체크한 직급 삭제 (저장해야 반영)" onclick="fn_delPos" cssclass="btn_WF_delRow"/>
+              <Button id="btn_addPos" taborder="9" text="행추가" top="4" width="68" height="24" right="btn_delPos:2" tooltiptext="선택한 직급분류에 새 직급 추가" onclick="fn_addPos" cssclass="btn_WF_addRow"/>
+              <Button id="btn_excel_down" taborder="8" text="엑셀다운로드" top="4" width="100" height="24" right="btn_addPos:2" tooltiptext="보이는 직급 목록 엑셀 다운로드" onclick="fn_excelDown" cssclass="btn_WF_excelDown"/>
+            </Layout>
+          </Layouts>
+        </Div>
+        <Grid id="grd_pos" taborder="9" left="grd_grade:10" top="div_titlePos:0" right="10" bottom="10" binddataset="ds_pos" selecttype="row" autoenter="select" autofittype="none" cellsizingtype="col" cellsizebandtype="allband" cssclass="font_WF_grid" onheadclick="fn_grd_onheadclick" oncellclick="fn_grd_oncellclick" nodatatext="직급이 없습니다. 왼쪽에서 직급분류를 고르고 [행추가] 로 추가하세요.">
+          <Formats>
+            <Format id="default">
+              <Columns>
+                <Column size="40" band="left"/>
+                <Column size="30" band="left"/>
+                <Column size="90" band="left"/>
+                <Column size="130" band="left"/>
+                <Column size="90"/>
+                <Column size="60"/>
+                <Column size="100"/>
+                <Column size="100"/>
+                <Column size="50"/>
+                <Column size="180"/>
+                <Column size="120"/>
+                <Column size="80"/>
+              </Columns>
+              <Rows>
+                <Row size="28" band="head"/>
+                <Row size="28"/>
+              </Rows>
+              <Band id="head">
+                <Cell text="No"/>
+                <Cell col="1" text="0" edittype="checkbox" displaytype="checkboxcontrol" checkboxtruevalue="Y" checkboxfalsevalue="N"/>
+                <Cell col="2" text="*직급코드" tooltiptext="영문 · 숫자 (저장 후에는 바꿀 수 없음)"/>
+                <Cell col="3" text="*직급명"/>
+                <Cell col="4" text="약칭"/>
+                <Cell col="5" text="정렬순서" tooltiptext="작은 순서가 위"/>
+                <Cell col="6" text="*유효시작일"/>
+                <Cell col="7" text="유효종료일"/>
+                <Cell col="8" text="상태"/>
+                <Cell col="9" text="비고"/>
+                <Cell col="10" text="수정일시"/>
+                <Cell col="11" text="수정자"/>
+              </Band>
+              <Band id="body">
+                <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNewNo' : ''" text="expr:currow+1" edittype="none" textAlign="center"/>
+                <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="1" text="bind:CHK" displaytype="checkboxcontrol" edittype="checkbox" textAlign="center" checkboxtruevalue="Y" checkboxfalsevalue="N"/>
+                <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="2" text="bind:POS_CD" edittype="expr:dataset.getRowType(currow) == 2 ? 'text' : 'none'" editinputmode="upper" editmaxlength="20" textAlign="center"/>
+                <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="3" text="bind:POS_NM" edittype="text" editmaxlength="100" textAlign="left"/>
+                <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="4" text="bind:POS_ABBR_NM" edittype="text" editmaxlength="50" textAlign="center"/>
+                <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="5" text="bind:SORT_ORDER" edittype="text" editinputtype="digit" editmaxlength="6" textAlign="right"/>
+                <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="6" text="bind:START_DATE" displaytype="date" edittype="date" calendardateformat="yyyy-MM-dd" calendardisplaynulltype="none" textAlign="center"/>
+                <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="7" text="bind:END_DATE" displaytype="date" edittype="date" calendardateformat="yyyy-MM-dd" calendardisplaynulltype="none" textAlign="center"/>
+                <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : (END_YN == 'Y' ? 'cellStop' : '')" col="8" text="expr:END_YN == 'Y' ? '종료' : '사용'" edittype="none" textAlign="center"/>
+                <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="9" text="bind:REMARK" edittype="text" editmaxlength="1000" textAlign="left" tooltiptext="bind:REMARK"/>
+                <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="10" text="bind:UPDATE_DATE" edittype="none" textAlign="center"/>
+                <Cell cssclass="expr:dataset.getRowType(currow) == 2 ? 'cellNew' : ''" col="11" text="bind:UPDATE_BY" edittype="none" textAlign="center"/>
+              </Band>
+            </Format>
+          </Formats>
+        </Grid>
+      </Layout>
+    </Layouts>
+    <Script type="xscript5.1"><![CDATA[/***************************************************************************************
+ * 프로젝트        : Built1 Enterprise System 구축 프로젝트
+ * 업무구분        : 인사관리
+ * 파일명          : HRM12010M.xfdl
+ * 작성자          : Built1
+ * 작성일          : 2026-12-15
+ *
+ * 화면            : 직급등록
+ * 설명            : 법인의 직급분류(bhrm.hrm_grade) · 직급(bhrm.hrm_pos) 등록 · 수정 · 삭제
+ *                   - 왼쪽 직급분류 : 고용구분(정규직 · 비정규직, 공통코드 HRM_EMP_TYPE_CD)으로 직급을 묶음 (승진심사 · 평가 기준)
+ *                   - 오른쪽 직급 : 왼쪽에서 고른 직급분류의 직급
+ *                   - 행추가 · 행삭제 후 [저장] 한 번에 (서버에서 코드 중복 · 삭제 조건 다시 확인)
+ *                   - 직급이 있는 직급분류는 삭제 불가 (NM-ALT-10810)
+ *                   - 법인 : 로그인 회사 법인만 (전체 법인 사용자 HRM_ALL_CORP_USER_LIST 제외)
+ *                   - 사원(조직도)의 직급은 아직 공통코드 HRM_POS_CD 를 씀 (연결은 나중에)
+ *---------------------------------------------------------------------------------------
+ * 변경일            변경자            변경내역
+ *---------------------------------------------------------------------------------------
+ * 2026-12-15        Built1            최초작성
+ ***************************************************************************************/
+
+
+/***************************************************************************************
+ * 1. 폼 변수
+ ***************************************************************************************/
+
+// 서버 URL 접두어 : [업무구분ID]/[프로그램ID]/ (HRM12010MController)
+this.fv_svcUrl   = "svcUrl::hrm/HRM12010M/";
+
+// 조회한 법인, 저장 후 다시 선택할 직급분류
+this.fv_corp      = "";
+this.fv_keepGrade = "";
+
+// 화면 고유 행 번호 (ROW_KEY), 값을 바꾸는 중 (Dataset 이벤트 무시)
+this.fv_rowKey   = 0;
+this.fv_painting = false;
+
+// 머리글 정렬 : 콤보 · 상태 칸은 이름 · 종료여부로
+this.fv_sortMap  = { EMP_TYPE_CD : "EMP_TYPE_NM", "#8" : "END_YN" };
+
+
+/***************************************************************************************
+ * 2. 폼 오픈
+ ***************************************************************************************/
+/**
+ * @description  화면 초기화 : 사용여부 · 고용구분 콤보 → 법인 콤보 조회 → 콜백에서 로그인 사용자 회사로 조회
+ * @event        Form : onload
+ */
+this.fn_init = function(obj:Form, e:nexacro.LoadEventInfo)
+{
+    this.gfn_showProgramId(this);
+    this.fn_initUseCombo();
+
+    this.gfn_getCode(this, "ds_cbo_emp_type"  , "HRM_EMP_TYPE_CD", "Y", "N");   // 고용구분 (목록)
+    this.gfn_getCode(this, "ds_cbo_emp_type_s", "HRM_EMP_TYPE_CD", "Y", "Y");   // 고용구분 (조회조건, 전체)
+
+    this.gfn_essential(this);
+
+    this.gfn_transaction("selectInit", this.fv_svcUrl + "selectInit.do", "", "ds_cbo_corp=outSelectCorpList", "", "fn_callBack");
+};
+
+
+/***************************************************************************************
+ * 3. 공통 버튼
+ ***************************************************************************************/
+/**
+ * @description  조회 : 저장하지 않은 변경이 있으면 확인 후 조회
+ * @event        div_search.btn_search : onclick
+ */
+this.fn_search = function(obj, e)
+{
+    if (this.fn_isChanged())
+    {
+        this.gfn_msgConfirm("NM-CNF-10020", "저장하지 않은 변경사항이 있습니다. 다시 조회하시겠습니까?", function() { this.fn_searchData(); });
+        return;
+    }
+    this.fn_searchData();
+};
+
+
+/**
+ * @description  조회초기화 : 법인은 로그인 사용자 회사, 고용구분 · 사용여부 전체
+ * @event        div_search.btn_searchClear : onclick
+ */
+this.fn_searchClear = function(obj, e)
+{
+    var objF = this.div_search.form;
+    objF.cbo_corp_cd.set_value(this.fn_myCorp());
+    objF.cbo_emp_type_cd.set_value("");
+    objF.cbo_use_yn.set_value("");
+};
+
+
+/**
+ * @description  저장 : 직급분류 · 직급 한 번에 (서버 : 직급 삭제 → 분류 삭제 → 분류 신규 · 수정 → 직급 신규 · 수정)
+ * @event        div_com.btn_save : onclick
+ */
+this.fn_save = function(obj, e)
+{
+    if (!this.fn_isChanged())
+    {
+        this.gfn_msgBox("NM-ALT-10020");   // 변경된 데이터가 존재하지 않습니다.
+        return;
+    }
+    if (!this.fn_validate()) return;
+
+    var nRow = this.ds_grade.rowposition;
+    this.fv_keepGrade = nRow >= 0 ? String(this.ds_grade.getColumn(nRow, "GRADE_CD") || "") : "";
+
+    this.ds_search.setColumn(0, "CORP_CD", this.fv_corp);
+
+    // 걸러 보던 직급도 모두 보냄 (실패하면 다시 걸러 봄)
+    this.ds_pos.filter("");
+    this.gfn_transaction("saveGrade", this.fv_svcUrl + "saveGrade.do", "inSearch=ds_search inGrade=ds_grade:U inPos=ds_pos:U", "", "", "fn_callBack");
+};
+
+
+/***************************************************************************************
+ * 4. 화면 버튼
+ ***************************************************************************************/
+/**
+ * @description  직급분류 행추가 : 선택한 행 바로 아래 (고용구분 첫 번째, 정렬순서 = 최대 + 10, 유효시작일 오늘)
+ * @event        div_titleGrade.btn_addGrade : onclick
+ */
+this.fn_addGrade = function(obj, e)
+{
+    if (this.gfn_isNull(this.fv_corp))
+    {
+        this.gfn_msgBox("NM-ALT-10010", ["법인"]);   // {1} 항목은 필수입니다.
+        return;
+    }
+
+    var nSel = this.ds_grade.rowposition;
+    this.fv_painting = true;
+    var nRow = this.ds_grade.insertRow(nSel >= 0 ? nSel + 1 : 0);
+    this.ds_grade.setColumn(nRow, "CHK"        , "N");
+    this.ds_grade.setColumn(nRow, "CORP_CD"    , this.fv_corp);
+    this.ds_grade.setColumn(nRow, "EMP_TYPE_CD", this.ds_cbo_emp_type.rowcount > 0 ? this.ds_cbo_emp_type.getColumn(0, "CODE") : "");
+    this.ds_grade.setColumn(nRow, "SORT_ORDER" , this.fn_nextSort(this.ds_grade, "", ""));
+    this.ds_grade.setColumn(nRow, "START_DATE" , this.fn_today());
+    this.ds_grade.setColumn(nRow, "END_YN"     , "N");
+    this.ds_grade.setColumn(nRow, "ROW_KEY"    , ++this.fv_rowKey);
+    this.fv_painting = false;
+
+    this.ds_grade.set_rowposition(nRow);
+    this.fn_filterPos();
+    this.gfn_setRowCount(this.ds_grade, this.div_titleGrade.form.sta_titleCnt);
+    this.gfn_gridFocusCell(this.grd_grade, nRow, this.gfn_getGridColumnIndex(this.grd_grade, "GRADE_CD"));
+};
+
+
+/**
+ * @description  직급분류 행삭제 : 체크한 분류 (직급이 남아 있으면 NM-ALT-10810), 저장해야 반영
+ * @event        div_titleGrade.btn_delGrade : onclick
+ */
+this.fn_delGrade = function(obj, e)
+{
+    var objDs = this.ds_grade;
+    for (var r = 0; r < objDs.rowcount; r++)
+    {
+        if (objDs.getColumn(r, "CHK") != "Y") continue;
+
+        var sCd = String(objDs.getColumn(r, "GRADE_CD") || "");
+        if (sCd != "" && this.fn_posCount(sCd) > 0)
+        {
+            objDs.set_rowposition(r);
+            this.gfn_msgBox("NM-ALT-10810", [sCd + " " + (objDs.getColumn(r, "GRADE_NM") || "")]);   // 직급이 있는 직급분류는 삭제할 수 없습니다. 직급을 먼저 삭제해 주세요. ({1})
+            return;
+        }
+    }
+
+    this.gfn_gridDelRow(this.grd_grade, this.div_titleGrade.form.sta_titleCnt);
+    this.fn_filterPos();
+};
+
+
+/**
+ * @description  직급 행추가 : 선택한 직급분류에 (분류코드를 먼저 입력), 선택한 행 바로 아래
+ * @event        div_titlePos.btn_addPos : onclick
+ */
+this.fn_addPos = function(obj, e)
+{
+    var nGrade = this.ds_grade.rowposition;
+    var sGrade = nGrade >= 0 ? String(this.ds_grade.getColumn(nGrade, "GRADE_CD") || "") : "";
+    if (sGrade == "")
+    {
+        this.gfn_msgBox("NM-ALT-10830", ["직급분류(분류코드 입력)"]);   // {1}을(를) 먼저 선택해 주세요.
+        return;
+    }
+
+    var nSel = this.ds_pos.rowposition;
+    this.fv_painting = true;
+    var nRow = this.ds_pos.insertRow(nSel >= 0 ? nSel + 1 : this.ds_pos.rowcount);
+    this.ds_pos.setColumn(nRow, "CHK"       , "N");
+    this.ds_pos.setColumn(nRow, "CORP_CD"   , this.fv_corp);
+    this.ds_pos.setColumn(nRow, "GRADE_CD"  , sGrade);
+    this.ds_pos.setColumn(nRow, "SORT_ORDER", this.fn_nextSort(this.ds_pos, "GRADE_CD", sGrade));
+    this.ds_pos.setColumn(nRow, "START_DATE", this.fn_today());
+    this.ds_pos.setColumn(nRow, "END_YN"    , "N");
+    this.ds_pos.setColumn(nRow, "ROW_KEY"   , ++this.fv_rowKey);
+    this.fv_painting = false;
+
+    this.ds_pos.set_rowposition(nRow);
+    this.fn_setPosCount();
+    this.gfn_gridFocusCell(this.grd_pos, nRow, this.gfn_getGridColumnIndex(this.grd_pos, "POS_CD"));
+};
+
+
+/**
+ * @description  직급 행삭제 : 체크한 직급, 저장해야 반영
+ * @event        div_titlePos.btn_delPos : onclick
+ */
+this.fn_delPos = function(obj, e)
+{
+    this.gfn_gridDelRow(this.grd_pos, null);
+    this.fn_setPosCount();
+};
+
+
+/**
+ * @description  엑셀다운로드 : 보이는 직급 목록
+ * @event        div_titlePos.btn_excel_down : onclick
+ */
+this.fn_excelDown = function(obj, e)
+{
+    this.gfn_excelExport(this.grd_pos, "", "직급");
+};
+
+
+/***************************************************************************************
+ * 5. 콜백
+ ***************************************************************************************/
+/**
+ * @description  트랜잭션 콜백
+ */
+this.fn_callBack = function(sSvcID, nErrCd, sErrMsg)
+{
+    if (nErrCd < 0)
+    {
+        if (sSvcID == "saveGrade") this.fn_filterPos();
+        this.gfn_msgBox("NM-ERR-10030", [sErrMsg]);   // 처리 중 오류가 발생했습니다. {1}
+        return;
+    }
+
+    switch (sSvcID)
+    {
+        case "selectInit":
+            // 전체 법인 사용자가 아니면 로그인 회사 법인만 (서버에서 그 법인만 내려옴, 바꿀 수 없음)
+            this.div_search.form.cbo_corp_cd.set_value(this.fn_myCorp());
+            this.div_search.form.cbo_corp_cd.set_readonly(!this.fn_isAllCorp());
+            this.fn_searchData();
+            break;
+
+        case "selectGrade":
+            this.fv_painting = true;
+            this.fn_setRowKeys(this.ds_grade);
+            this.fn_setRowKeys(this.ds_pos);
+            this.fv_painting = false;
+            this.gfn_gridSearchAfter(this.grd_grade, this.div_titleGrade.form.sta_titleCnt, false);
+
+            var nRow = this.gfn_isNull(this.fv_keepGrade) ? -1 : this.ds_grade.findRow("GRADE_CD", this.fv_keepGrade);
+            this.fv_keepGrade = "";
+            this.ds_grade.set_rowposition(nRow >= 0 ? nRow : (this.ds_grade.rowcount > 0 ? 0 : -1));
+            this.fn_filterPos();
+            break;
+
+        case "saveGrade":
+            this.gfn_msgBox("NM-ALT-10000");   // 정상적으로 저장 되었습니다.
+            this.fn_searchData();
+            break;
+    }
+};
+
+
+/***************************************************************************************
+ * 7. 기타 함수
+ ***************************************************************************************/
+/**
+ * @description  조회 (변경 확인 없이) : 직급분류 + 직급 (법인 · 고용구분 · 사용여부)
+ */
+this.fn_searchData = function()
+{
+    var objF = this.div_search.form;
+    this.fv_corp = String(objF.cbo_corp_cd.value || "");
+    if (this.gfn_isNull(this.fv_corp))
+    {
+        this.gfn_msgBox("NM-ALT-10010", ["법인"]);   // {1} 항목은 필수입니다.
+        return;
+    }
+
+    this.ds_search.setColumn(0, "CORP_CD"    , this.fv_corp);
+    this.ds_search.setColumn(0, "EMP_TYPE_CD", String(objF.cbo_emp_type_cd.value || ""));
+    this.ds_search.setColumn(0, "USE_YN"     , String(objF.cbo_use_yn.value || ""));
+
+    this.ds_pos.filter("");
+    this.gfn_transaction("selectGrade", this.fv_svcUrl + "selectGrade.do", "inSearch=ds_search", "ds_grade=outSelectGradeList ds_pos=outSelectPosList", "", "fn_callBack");
+};
+
+
+/**
+ * @description  변경 여부 (직급분류 · 직급, 직급은 숨은 행 포함)
+ */
+this.fn_isChanged = function()
+{
+    return this.gfn_dataSetChange(this.ds_grade) || this.fn_dsChanged(this.ds_pos);
+};
+
+
+/**
+ * @description  선택한 직급분류의 직급만 보기, 건수 · 선택 표시
+ */
+this.fn_filterPos = function()
+{
+    var nRow   = this.ds_grade.rowposition;
+    var sGrade = nRow >= 0 ? String(this.ds_grade.getColumn(nRow, "GRADE_CD") || "") : "";
+
+    this.ds_pos.filter("GRADE_CD == '" + (sGrade == "" ? "#NONE#" : sGrade) + "'");
+    this.gfn_gridCheckReset(this.grd_pos);
+    this.fn_setPosCount();
+};
+
+
+/** 직급 건수 · 선택한 직급분류 표시 */
+this.fn_setPosCount = function()
+{
+    var objT = this.div_titlePos.form;
+    var nRow = this.ds_grade.rowposition;
+    this.gfn_setRowCount(this.ds_pos, objT.sta_titleCnt);
+    objT.sta_sel.set_text(nRow >= 0 ? "· " + (this.ds_grade.getColumn(nRow, "GRADE_NM") || this.ds_grade.getColumn(nRow, "GRADE_CD") || "(새 직급분류)") : "");
+};
+
+
+/** 직급분류의 직급 수 (숨은 행 포함, 삭제한 행 제외) */
+this.fn_posCount = function(sGrade)
+{
+    var nCnt = 0;
+    for (var i = 0; i < this.ds_pos.getRowCountNF(); i++)
+    {
+        if (String(this.ds_pos.getColumnNF(i, "GRADE_CD") || "") == sGrade) nCnt++;
+    }
+    return nCnt;
+};
+
+
+/**
+ * @description  저장 전 확인
+ *               - 직급분류 : 분류코드 · 직급분류명 · 고용구분 · 유효시작일 필수, 코드 형식 · 중복, 종료일은 시작일 이후
+ *               - 직급 : 직급코드 · 직급명 · 유효시작일 필수, 코드 형식 · 중복, 종료일은 시작일 이후 (숨은 행 포함)
+ * @return       {Boolean}
+ */
+this.fn_validate = function()
+{
+    // 직급분류
+    var objFail = this.fn_checkDetail(this.ds_grade, "GRADE_CD", "분류코드", "GRADE_NM", "직급분류명", function(r)
+    {
+        if (this.gfn_isNull(this.ds_grade.getColumnNF(r, "EMP_TYPE_CD"))) return { row : r, col : "EMP_TYPE_CD", msg : "NM-ALT-10010", args : ["고용구분"] };
+        return null;
+    });
+    if (objFail)
+    {
+        var objGrid = this.grd_grade;
+        var nCell   = this.gfn_getGridColumnIndex(objGrid, objFail.col);
+        this.ds_grade.set_rowposition(objFail.row);
+        var objForm = this;
+        this.gfn_msgBox(objFail.msg, objFail.args, function() { objForm.gfn_gridFocusCell(objGrid, objFail.row, nCell); });
+        return false;
+    }
+
+    // 직급 (숨은 행 포함)
+    objFail = this.fn_checkDetail(this.ds_pos, "POS_CD", "직급코드", "POS_NM", "직급명");
+    if (objFail)
+    {
+        var sGrade = String(this.ds_pos.getColumnNF(objFail.row, "GRADE_CD") || "");
+        var nKey   = this.ds_pos.getColumnNF(objFail.row, "ROW_KEY");
+        var nGrade = this.ds_grade.findRow("GRADE_CD", sGrade);
+        if (nGrade >= 0) this.ds_grade.set_rowposition(nGrade);
+        this.fn_filterPos();
+
+        var objPos = this.grd_pos;
+        var nPos   = this.ds_pos.findRow("ROW_KEY", nKey);
+        var nCellP = this.gfn_getGridColumnIndex(objPos, objFail.col);
+        if (nPos >= 0) this.ds_pos.set_rowposition(nPos);
+        var objForm2 = this;
+        this.gfn_msgBox(objFail.msg, objFail.args, function() { objForm2.gfn_gridFocusCell(objPos, nPos, nCellP); });
+        return false;
+    }
+    return true;
+};
+
+
+/**
+ * @description  Dataset 변경 여부 (걸러 보는 중이라 숨은 행까지 NF)
+ * @return       {Boolean}
+ */
+this.fn_dsChanged = function(objDs)
+{
+    if (objDs.getDeletedRowCount() > 0) return true;
+    for (var i = 0; i < objDs.getRowCountNF(); i++)
+    {
+        var nType = objDs.getRowTypeNF(i);
+        if (nType == Dataset.ROWTYPE_INSERT || nType == Dataset.ROWTYPE_UPDATE) return true;
+    }
+    return false;
+};
+
+
+/**
+ * @description  상세 저장 전 확인 (NF : 숨은 행 포함) : 코드 형식 · 중복, 이름 · 유효시작일 필수, 종료일은 시작일 이후 + 화면별 확인(fnExtra)
+ * @return       {Object} 실패 { row : NF 행, col : 컬럼, msg : 메시지, args : 인자 }, 정상이면 null
+ */
+this.fn_checkDetail = function(objDs, sCdCol, sCdNm, sNmCol, sNmNm, fnExtra)
+{
+    // 남아 있는 행의 코드 (저장된 것 + 새로 입력한 것)
+    var objCnt = {};
+    for (var i = 0; i < objDs.getRowCountNF(); i++)
+    {
+        var sKey = String(objDs.getColumnNF(i, sCdCol) || "").trim().toUpperCase();
+        if (sKey != "") objCnt[sKey] = (objCnt[sKey] || 0) + 1;
+    }
+
+    for (var r = 0; r < objDs.getRowCountNF(); r++)
+    {
+        var nType = objDs.getRowTypeNF(r);
+        if (nType != Dataset.ROWTYPE_INSERT && nType != Dataset.ROWTYPE_UPDATE) continue;
+
+        var sCd = String(objDs.getColumnNF(r, sCdCol) || "").trim().toUpperCase();
+        if (sCd == "")                              return { row : r, col : sCdCol, msg : "NM-ALT-10010", args : [sCdNm] };   // {1} 항목은 필수입니다.
+        if (!/^[A-Z0-9_\-]{1,20}$/.test(sCd))       return { row : r, col : sCdCol, msg : "NM-ALT-10280", args : [sCdNm, "(영문 · 숫자 · _ · -, 20자 이내)"] };   // {1} 형식이 올바르지 않습니다. {2}
+        if (objCnt[sCd] > 1)                        return { row : r, col : sCdCol, msg : "NM-ALT-10120", args : [sCdNm, sCd] };   // 중복된 {1}입니다. {2}
+        if (this.gfn_isNull(objDs.getColumnNF(r, sNmCol)))      return { row : r, col : sNmCol, msg : "NM-ALT-10010", args : [sNmNm] };
+        if (this.gfn_isNull(objDs.getColumnNF(r, "START_DATE"))) return { row : r, col : "START_DATE", msg : "NM-ALT-10010", args : ["유효시작일"] };
+
+        var sStart = String(objDs.getColumnNF(r, "START_DATE") || "");
+        var sEnd   = String(objDs.getColumnNF(r, "END_DATE") || "");
+        if (sEnd != "" && sEnd < sStart)            return { row : r, col : "END_DATE", msg : "NM-ALT-10280", args : ["유효종료일", "유효시작일 이후 날짜"] };
+
+        if (fnExtra)
+        {
+            var objFail = fnExtra.call(this, r);
+            if (objFail) return objFail;
+        }
+        if (nType == Dataset.ROWTYPE_INSERT && objDs.getColumnNF(r, sCdCol) != sCd) objDs.setColumnNF(r, sCdCol, sCd);
+    }
+    return null;
+};
+
+
+/**
+ * @description  로그인 사용자 회사(gds_user_info.COMPANY_CD) 법인코드 (없으면 첫 번째, 법인이 없으면 "")
+ */
+this.fn_myCorp = function()
+{
+    if (this.ds_cbo_corp.rowcount == 0) return "";
+
+    var sMyCorp = String(this.gfn_getUserInfo("COMPANY_CD") || "");
+    if (!this.gfn_isNull(sMyCorp) && this.ds_cbo_corp.findRow("CODE", sMyCorp) >= 0) return sMyCorp;
+
+    return this.ds_cbo_corp.getColumn(0, "CODE");
+};
+
+
+/**
+ * @description  전체 법인 사용자 여부 : 프로파일 HRM_ALL_CORP_USER_LIST 사용자 (프로파일이 없으면 ADMIN), 아니면 로그인 회사 법인만 (서버에서도 확인)
+ */
+this.fn_isAllCorp = function()
+{
+    if (this.gfn_isNull(this.gfn_getProfile("HRM_ALL_CORP_USER_LIST", ""))) return String(this.gfn_getUserInfo("USER_ID") || "").toUpperCase() == "ADMIN";
+    return this.gfn_isProfileUser("HRM_ALL_CORP_USER_LIST");
+};
+
+
+/**
+ * @description  사용여부 콤보 (전체 · 사용 · 종료)
+ */
+this.fn_initUseCombo = function()
+{
+    var arrUse = [["", "전체"], ["Y", "사용"], ["N", "종료"]];
+    for (var i = 0; i < arrUse.length; i++)
+    {
+        var nRow = this.ds_cbo_use_yn.addRow();
+        this.ds_cbo_use_yn.setColumn(nRow, "CODE"   , arrUse[i][0]);
+        this.ds_cbo_use_yn.setColumn(nRow, "CODE_NM", arrUse[i][1]);
+    }
+    this.div_search.form.cbo_use_yn.set_value("");
+};
+
+
+/**
+ * @description  오늘 날짜 (yyyyMMdd)
+ */
+this.fn_today = function()
+{
+    var d = new Date();
+    return String(d.getFullYear()) + ("0" + (d.getMonth() + 1)).slice(-2) + ("0" + d.getDate()).slice(-2);
+};
+
+
+/**
+ * @description  새 행 정렬순서 : 같은 묶음(sKeyCol == sKey) 안 가장 큰 값 + 10 (NF)
+ */
+this.fn_nextSort = function(objDs, sKeyCol, sKey)
+{
+    var nMax = 0;
+    for (var i = 0; i < objDs.getRowCountNF(); i++)
+    {
+        if (sKeyCol && String(objDs.getColumnNF(i, sKeyCol) || "") != sKey) continue;
+        nMax = Math.max(nMax, nexacro.toNumber(objDs.getColumnNF(i, "SORT_ORDER"), 0));
+    }
+    return nMax + 10;
+};
+
+
+/**
+ * @description  화면 고유 행 번호 (걸러 본 뒤에도 같은 행을 찾기 위해, ROW_KEY)
+ */
+this.fn_setRowKeys = function(objDs)
+{
+    for (var i = 0; i < objDs.getRowCountNF(); i++) objDs.setColumnNF(i, "ROW_KEY", ++this.fv_rowKey);
+    objDs.applyChange();
+};
+
+
+/***************************************************************************************
+ * 8. 이벤트
+ ***************************************************************************************/
+/**
+ * @description  직급분류 선택 : 그 분류의 직급만 보기
+ * @event        ds_grade : onrowposchanged
+ */
+this.fn_ds_grade_onrowposchanged = function(obj, e)
+{
+    if (this.fv_painting) return;
+    this.fn_filterPos();
+};
+
+
+/**
+ * @description  새 직급분류 코드 입력 : 대문자로, 그 분류에 먼저 추가한 직급도 새 코드로 따라감
+ * @event        ds_grade : oncolumnchanged
+ */
+this.fn_ds_grade_oncolumnchanged = function(obj, e)
+{
+    if (this.fv_painting) return;
+
+    if (e.columnid == "GRADE_CD")
+    {
+        var sOld = String(e.oldvalue || "");
+        var sNew = String(e.newvalue || "").trim().toUpperCase();
+
+        this.fv_painting = true;
+        if (sNew != String(e.newvalue || "")) obj.setColumn(e.row, "GRADE_CD", sNew);
+        if (sOld != "")
+        {
+            for (var i = 0; i < this.ds_pos.getRowCountNF(); i++)
+            {
+                if (String(this.ds_pos.getColumnNF(i, "GRADE_CD") || "") == sOld) this.ds_pos.setColumnNF(i, "GRADE_CD", sNew);
+            }
+        }
+        this.fv_painting = false;
+        this.fn_filterPos();
+    }
+    else if (e.columnid == "GRADE_NM")
+    {
+        this.fn_setPosCount();
+    }
+    else if (e.columnid == "EMP_TYPE_CD")
+    {
+        var nCode = this.ds_cbo_emp_type.findRow("CODE", e.newvalue);
+        this.fv_painting = true;
+        obj.setColumn(e.row, "EMP_TYPE_NM", nCode >= 0 ? this.ds_cbo_emp_type.getColumn(nCode, "CODE_NM") : "");
+        this.fv_painting = false;
+    }
+};
+
+
+/**
+ * @description  법인 · 조회조건 변경 : 다시 조회 (변경 확인)
+ * @event        div_search.cbo_corp_cd · cbo_use_yn : onitemchanged
+ */
+this.fn_search_onitemchanged = function(obj, e)
+{
+    this.fn_search();
+};
+
+
+/**
+ * @description  머리글 클릭 : 정렬 (오름차순 ▲ → 내림차순 ▼ → 처음 순서), 체크박스 머리글은 전체 선택 / 해제
+ * @event        목록 그리드 : onheadclick
+ */
+this.fn_grd_onheadclick = function(obj, e)
+{
+    if (this.gfn_gridSort(obj, e, this.fv_sortMap)) return;
+    this.gfn_gridCheckAll(obj, e);
+};
+
+
+/**
+ * @description  셀 클릭 : 콤보 · 날짜 바로 펼치기
+ * @event        목록 그리드 : oncellclick
+ */
+this.fn_grd_oncellclick = function(obj, e)
+{
+    this.gfn_gridComboDropdown(obj, e);
+};
+]]></Script>
+    <Objects>
+      <Dataset id="ds_search">
+        <ColumnInfo>
+          <Column id="CORP_CD" type="STRING" size="30"/>
+          <Column id="EMP_TYPE_CD" type="STRING" size="30"/>
+          <Column id="USE_YN" type="STRING" size="1"/>
+        </ColumnInfo>
+        <Rows>
+          <Row/>
+        </Rows>
+      </Dataset>
+      <Dataset id="ds_grade" useclientlayout="true" onrowposchanged="fn_ds_grade_onrowposchanged" oncolumnchanged="fn_ds_grade_oncolumnchanged">
+        <ColumnInfo>
+          <Column id="CHK" type="STRING" size="1"/>
+          <Column id="CORP_CD" type="STRING" size="30"/>
+          <Column id="GRADE_CD" type="STRING" size="20"/>
+          <Column id="GRADE_NM" type="STRING" size="100"/>
+          <Column id="EMP_TYPE_CD" type="STRING" size="30"/>
+          <Column id="EMP_TYPE_NM" type="STRING" size="100"/>
+          <Column id="SORT_ORDER" type="INT" size="10"/>
+          <Column id="START_DATE" type="STRING" size="8"/>
+          <Column id="END_DATE" type="STRING" size="8"/>
+          <Column id="END_YN" type="STRING" size="1"/>
+          <Column id="REMARK" type="STRING" size="4000"/>
+          <Column id="UPDATE_DATE" type="STRING" size="20"/>
+          <Column id="UPDATE_BY" type="STRING" size="50"/>
+          <Column id="ROW_KEY" type="INT" size="10"/>
+          <Column id="POS_CNT" type="INT" size="10"/>
+        </ColumnInfo>
+      </Dataset>
+      <Dataset id="ds_pos" useclientlayout="true">
+        <ColumnInfo>
+          <Column id="CHK" type="STRING" size="1"/>
+          <Column id="CORP_CD" type="STRING" size="30"/>
+          <Column id="POS_CD" type="STRING" size="20"/>
+          <Column id="POS_NM" type="STRING" size="100"/>
+          <Column id="POS_ABBR_NM" type="STRING" size="50"/>
+          <Column id="GRADE_CD" type="STRING" size="20"/>
+          <Column id="SORT_ORDER" type="INT" size="10"/>
+          <Column id="START_DATE" type="STRING" size="8"/>
+          <Column id="END_DATE" type="STRING" size="8"/>
+          <Column id="END_YN" type="STRING" size="1"/>
+          <Column id="REMARK" type="STRING" size="4000"/>
+          <Column id="UPDATE_DATE" type="STRING" size="20"/>
+          <Column id="UPDATE_BY" type="STRING" size="50"/>
+          <Column id="ROW_KEY" type="INT" size="10"/>
+        </ColumnInfo>
+      </Dataset>
+      <Dataset id="ds_cbo_corp">
+        <ColumnInfo>
+          <Column id="CODE" type="STRING" size="30"/>
+          <Column id="CODE_NM" type="STRING" size="200"/>
+        </ColumnInfo>
+      </Dataset>
+      <Dataset id="ds_cbo_emp_type">
+        <ColumnInfo>
+          <Column id="CODE" type="STRING" size="30"/>
+          <Column id="CODE_NM" type="STRING" size="200"/>
+        </ColumnInfo>
+      </Dataset>
+      <Dataset id="ds_cbo_emp_type_s">
+        <ColumnInfo>
+          <Column id="CODE" type="STRING" size="30"/>
+          <Column id="CODE_NM" type="STRING" size="200"/>
+        </ColumnInfo>
+      </Dataset>
+      <Dataset id="ds_cbo_use_yn">
+        <ColumnInfo>
+          <Column id="CODE" type="STRING" size="30"/>
+          <Column id="CODE_NM" type="STRING" size="200"/>
+        </ColumnInfo>
+      </Dataset>
+    </Objects>
+  </Form>
+</FDL>

@@ -28,11 +28,11 @@ import erp.core.util.SessionUserInfo;
 import lombok.extern.slf4j.Slf4j;
 
 /**
- * 휴무일등록 : 법인별 휴무일(com_holiday) 조회 · 저장, 법정공휴일 불러오기, 작년 휴무일 복사
+ * 휴무일등록 : 법인별 휴무일(com_holiday) 조회 · 저장, 고른 연도 휴무일 불러오기
  * <pre>
  * - 조회 · 저장 : 공통 서비스 (패턴 A : saveList)
  * - 토 · 일은 휴무일로 등록하지 않음 (기본 휴무) : 화면 + 서버 확인
- * - 법정공휴일 불러오기 · 작년 휴무일 복사 : 목록만 돌려주고 화면에서 새 행으로 추가 → [저장]
+ * - n년 휴무일 불러오기 : 목록만 돌려주고 화면에서 새 행으로 추가 → [저장]
  * - 법인 : 프로파일 CORP_ALL_USER_LIST 사용자(기본 ADMIN)는 전체, 그 외는 로그인 사용자 회사(COMPANY_CD)만 (조회 · 저장 모두)
  *
  * 수정일자      수정자    수정내용
@@ -41,6 +41,7 @@ import lombok.extern.slf4j.Slf4j;
  * 2026.12.09  Built1    본인 법인만 (JM-ALT-10440), 휴무일구분 회사휴무 → 연차 · 창립기념일
  * 2026.12.11  Built1    휴무일구분 연차(ANNUAL) 제거 (법인 휴무 관리 목적)
  * 2026.12.11  Built1    엑셀업로드 덮어쓰기 : 신규 행 MERGE_YN = Y 이고 DB 에 같은 날짜가 있으면 수정으로 저장
+ * 2026.12.15  Built1    법정공휴일 불러오기(selectLegalList) 삭제, 작년 휴무일 복사 → 고른 연도(FROM_YEAR)에서 불러오기
  * </pre>
  */
 @Slf4j
@@ -99,24 +100,8 @@ public class COM10020MController {
     }
 
     /**
-     * 법정공휴일 불러오기 (연도, 토 · 일 제외)
-     * @param inSearch 조회조건 (YEAR)
-     * @return outSelectLegalList
-     */
-    @RequestMapping(value = "selectLegalList.do")
-    public NexacroResult selectLegalList(@ParamDataSet(name = "inSearch") Map<String, Object> inSearch) throws Exception {
-
-        NexacroResult result = new NexacroResult();
-
-        checkYear(inSearch);
-        commonService.select(result, PROGRAM_ID, inSearch, "selectLegalList");
-
-        return result;
-    }
-
-    /**
-     * 작년 휴무일 복사 : 작년 회사휴무 · 기타 휴무일을 올해 같은 날짜로 (WEEKEND_YN : 올해 토 · 일)
-     * @param inSearch 조회조건 (CORP_CD, YEAR = 복사해 올 연도)
+     * n년 휴무일 불러오기 : 고른 연도(FROM_YEAR)의 창립기념일 · 기타 휴무일을 조회 연도(YEAR) 같은 날짜로 (WEEKEND_YN : 조회 연도 토 · 일)
+     * @param inSearch 조회조건 (CORP_CD, YEAR = 넣을 연도, FROM_YEAR = 불러올 연도)
      * @return outSelectCopyList
      */
     @RequestMapping(value = "selectCopyList.do")
@@ -125,6 +110,8 @@ public class COM10020MController {
         NexacroResult result = new NexacroResult();
 
         checkYear(inSearch);
+        String sFrom = str(inSearch.get("FROM_YEAR"));
+        if (!sFrom.matches("^(19|20|21)\\d{2}$") || sFrom.equals(str(inSearch.get("YEAR")))) fail("불러올 연도", sFrom);
         checkCorp(str(inSearch.get("CORP_CD")));
         commonService.select(result, PROGRAM_ID, inSearch, "selectCopyList");
 

@@ -1,0 +1,216 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+                     "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!-- ************************************************************
+     직급등록 (HRM12010M) : 직급분류(hrm_grade) · 직급(hrm_pos) 등록 · 수정 · 삭제
+     2026.12.15  Built1  최초 생성
+     - 직급분류 : 고용구분(공통코드 HRM_EMP_TYPE_CD)으로 직급을 묶음, 직급은 분류 아래
+     - 날짜 : 화면과 yyyymmdd 문자로 주고받음
+************************************************************* -->
+<mapper namespace="HRM12010M">
+
+    <!-- 프로파일 값 (HRM_ALL_CORP_USER_LIST : 전체 법인 조회 · 수정 사용자) -->
+    <select id="selectProfileValue" parameterType="map" resultType="string">
+        select /* HRM12010M.selectProfileValue */
+               sp.profile_value
+          from sys_profile sp
+         where sp.profile_cd = #{PROFILE_CD}
+    </select>
+
+    <!-- 법인 콤보 : 유효한 법인 (CODE · CODE_NM = 전칭), 전체 법인 사용자가 아니면 로그인 회사 법인만 -->
+    <select id="selectCorpList" parameterType="map" resultType="map">
+        select /* HRM12010M.selectCorpList */
+               hc.corp_cd                                          as "CODE"
+              ,hc.corp_nm                                          as "CODE_NM"
+          from hrm_corp hc
+         where trunc(sysdate) between hc.start_date and nvl(hc.end_date, to_date('99991231', 'yyyymmdd'))
+        <if test='LIMIT_YN == "Y"'>
+           and hc.corp_cd = #{MY_CORP_CD}
+        </if>
+         order by hc.corp_cd
+    </select>
+
+    <!-- 직급분류 목록 (법인 · 고용구분 · 사용여부), POS_CNT : 저장된 직급 수 -->
+    <select id="selectGradeList" parameterType="map" resultType="map">
+        select /* HRM12010M.selectGradeList */
+               'N'                                                 as chk
+              ,hg.corp_cd
+              ,hg.grade_cd
+              ,hg.grade_nm
+              ,hg.emp_type_cd
+              ,(select cc.code_nm from com_code cc where cc.code_type = 'HRM_EMP_TYPE_CD' and cc.code = hg.emp_type_cd) as emp_type_nm
+              ,hg.sort_order
+              ,to_char(hg.start_date, 'yyyymmdd')                  as start_date
+              ,to_char(hg.end_date, 'yyyymmdd')                    as end_date
+              ,case when hg.end_date &lt; trunc(sysdate) then 'Y' else 'N' end as end_yn
+              ,hg.remark
+              ,to_char(hg.update_date, 'yyyy-mm-dd hh24:mi')       as update_date
+              ,hg.update_by
+              ,(select count(*) from hrm_pos hp where hp.corp_cd = hg.corp_cd and hp.grade_cd = hg.grade_cd) as pos_cnt
+          from hrm_grade hg
+         where hg.corp_cd = #{CORP_CD}
+        <if test='EMP_TYPE_CD != null and EMP_TYPE_CD != ""'>
+           and hg.emp_type_cd = #{EMP_TYPE_CD}
+        </if>
+        <if test='USE_YN == "Y"'>
+           and (hg.end_date is null or hg.end_date &gt;= trunc(sysdate))
+        </if>
+        <if test='USE_YN == "N"'>
+           and hg.end_date &lt; trunc(sysdate)
+        </if>
+         order by hg.sort_order nulls last, hg.grade_cd
+    </select>
+
+    <!-- 직급 목록 (법인 · 사용여부, 화면에서 직급분류별로 걸러 봄) -->
+    <select id="selectPosList" parameterType="map" resultType="map">
+        select /* HRM12010M.selectPosList */
+               'N'                                                 as chk
+              ,hp.corp_cd
+              ,hp.pos_cd
+              ,hp.pos_nm
+              ,hp.pos_abbr_nm
+              ,hp.grade_cd
+              ,hp.sort_order
+              ,to_char(hp.start_date, 'yyyymmdd')                  as start_date
+              ,to_char(hp.end_date, 'yyyymmdd')                    as end_date
+              ,case when hp.end_date &lt; trunc(sysdate) then 'Y' else 'N' end as end_yn
+              ,hp.remark
+              ,to_char(hp.update_date, 'yyyy-mm-dd hh24:mi')       as update_date
+              ,hp.update_by
+          from hrm_pos hp
+         where hp.corp_cd = #{CORP_CD}
+        <if test='USE_YN == "Y"'>
+           and (hp.end_date is null or hp.end_date &gt;= trunc(sysdate))
+        </if>
+        <if test='USE_YN == "N"'>
+           and hp.end_date &lt; trunc(sysdate)
+        </if>
+         order by hp.grade_cd, hp.sort_order nulls last, hp.pos_cd
+    </select>
+
+    <!-- 고용구분 (공통코드, 저장 확인) -->
+    <select id="selectEmpTypeList" parameterType="map" resultType="map">
+        select /* HRM12010M.selectEmpTypeList */
+               cc.code
+          from com_code cc
+         where cc.code_type = 'HRM_EMP_TYPE_CD'
+    </select>
+
+    <!-- 저장 전 확인 : 법인의 직급분류 · 직급 -->
+    <select id="selectGradeKeyList" parameterType="map" resultType="map">
+        select /* HRM12010M.selectGradeKeyList */ hg.grade_cd from hrm_grade hg where hg.corp_cd = #{CORP_CD}
+    </select>
+
+    <select id="selectPosKeyList" parameterType="map" resultType="map">
+        select /* HRM12010M.selectPosKeyList */ hp.pos_cd, hp.grade_cd from hrm_pos hp where hp.corp_cd = #{CORP_CD}
+    </select>
+
+
+    <!-- =========================================================
+         직급분류 · 직급 등록 · 수정 · 삭제
+    ========================================================= -->
+    <insert id="insertGrade" parameterType="map">
+        insert /* HRM12010M.insertGrade */ into hrm_grade (
+             corp_cd
+            ,grade_cd
+            ,grade_nm
+            ,emp_type_cd
+            ,sort_order
+            ,start_date
+            ,end_date
+            ,remark
+            ,create_date
+            ,create_by
+            ,update_date
+            ,update_by
+        ) values (
+             #{CORP_CD}
+            ,upper(trim(#{GRADE_CD}))
+            ,#{GRADE_NM}
+            ,#{EMP_TYPE_CD}
+            ,#{SORT_ORDER, jdbcType=NUMERIC}
+            ,nvl(to_date(#{START_DATE, jdbcType=VARCHAR}, 'yyyymmdd'), trunc(sysdate))
+            ,to_date(#{END_DATE, jdbcType=VARCHAR}, 'yyyymmdd')
+            ,#{REMARK, jdbcType=VARCHAR}
+            ,sysdate
+            ,#{USER_ID}
+            ,sysdate
+            ,#{USER_ID}
+        )
+    </insert>
+
+    <update id="updateGrade" parameterType="map">
+        update /* HRM12010M.updateGrade */ hrm_grade
+           set grade_nm    = #{GRADE_NM}
+              ,emp_type_cd = #{EMP_TYPE_CD}
+              ,sort_order  = #{SORT_ORDER, jdbcType=NUMERIC}
+              ,start_date  = nvl(to_date(#{START_DATE, jdbcType=VARCHAR}, 'yyyymmdd'), start_date)
+              ,end_date    = to_date(#{END_DATE, jdbcType=VARCHAR}, 'yyyymmdd')
+              ,remark      = #{REMARK, jdbcType=VARCHAR}
+              ,update_date = sysdate
+              ,update_by   = #{USER_ID}
+         where corp_cd = #{CORP_CD}
+           and grade_cd = #{GRADE_CD}
+    </update>
+
+    <delete id="deleteGrade" parameterType="map">
+        delete /* HRM12010M.deleteGrade */ from hrm_grade
+         where corp_cd = #{CORP_CD}
+           and grade_cd = #{GRADE_CD}
+    </delete>
+
+    <insert id="insertPos" parameterType="map">
+        insert /* HRM12010M.insertPos */ into hrm_pos (
+             corp_cd
+            ,pos_cd
+            ,pos_nm
+            ,pos_abbr_nm
+            ,grade_cd
+            ,sort_order
+            ,start_date
+            ,end_date
+            ,remark
+            ,create_date
+            ,create_by
+            ,update_date
+            ,update_by
+        ) values (
+             #{CORP_CD}
+            ,upper(trim(#{POS_CD}))
+            ,#{POS_NM}
+            ,#{POS_ABBR_NM, jdbcType=VARCHAR}
+            ,#{GRADE_CD}
+            ,#{SORT_ORDER, jdbcType=NUMERIC}
+            ,nvl(to_date(#{START_DATE, jdbcType=VARCHAR}, 'yyyymmdd'), trunc(sysdate))
+            ,to_date(#{END_DATE, jdbcType=VARCHAR}, 'yyyymmdd')
+            ,#{REMARK, jdbcType=VARCHAR}
+            ,sysdate
+            ,#{USER_ID}
+            ,sysdate
+            ,#{USER_ID}
+        )
+    </insert>
+
+    <update id="updatePos" parameterType="map">
+        update /* HRM12010M.updatePos */ hrm_pos
+           set pos_nm      = #{POS_NM}
+              ,pos_abbr_nm = #{POS_ABBR_NM, jdbcType=VARCHAR}
+              ,grade_cd    = #{GRADE_CD}
+              ,sort_order  = #{SORT_ORDER, jdbcType=NUMERIC}
+              ,start_date  = nvl(to_date(#{START_DATE, jdbcType=VARCHAR}, 'yyyymmdd'), start_date)
+              ,end_date    = to_date(#{END_DATE, jdbcType=VARCHAR}, 'yyyymmdd')
+              ,remark      = #{REMARK, jdbcType=VARCHAR}
+              ,update_date = sysdate
+              ,update_by   = #{USER_ID}
+         where corp_cd = #{CORP_CD}
+           and pos_cd  = #{POS_CD}
+    </update>
+
+    <delete id="deletePos" parameterType="map">
+        delete /* HRM12010M.deletePos */ from hrm_pos
+         where corp_cd = #{CORP_CD}
+           and pos_cd  = #{POS_CD}
+    </delete>
+
+</mapper>

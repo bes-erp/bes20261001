@@ -1,0 +1,67 @@
+﻿-- ------------------------------------------------------------------------------------------------
+conn system/manager@bes;
+-- ------------------------------------------------------------------------------------------------
+-- [인사관리] 조직도 차수 부서 (차수별 부서 트리) (bhrm.hrm_org_ver_dept)
+--   사용 : 조직도등록 (hrm::HRM11040M.xfdl) 차수 조직도 · 임시저장 차수의 상위부서 · 정렬순서 변경, 확정 시 hrm_dept 에 반영
+--   관계 : hrm_org_ver 1 : N hrm_org_ver_dept
+--   수정 이력
+--     2026.12.15  Built1  최초 생성
+--   ※ 먼저 100.hrm_corp.pdc (법인), 140.hrm_org_ver.pdc (조직도 차수, 150 · 160 의 경우) 가 있어야 함
+--   ※ 새 테이블 : drop 줄은 주석 (실수로 다시 실행해도 데이터가 지워지지 않음, 이미 있으면 ORA-00955 → 무시)
+-- ------------------------------------------------------------------------------------------------
+
+-- 테이블 삭제 (정말 다시 만들 때만 주석 해제)
+--drop table bhrm.hrm_org_ver_dept cascade constraints;
+
+-- 테이블 생성
+create table bhrm.hrm_org_ver_dept
+(
+     corp_cd              varchar2(30)   not null
+    ,ver_no               number         not null
+    ,dept_cd              varchar2(20)   not null
+    ,dept_nm              varchar2(100)  not null
+    ,upper_dept_cd        varchar2(20)
+    ,sort_order           number
+    ,create_date          date           default sysdate
+    ,create_by            varchar2(50)   default 'ADMIN'
+    ,update_date          date           default sysdate
+    ,update_by            varchar2(50)   default 'ADMIN'
+) tablespace bes_data;
+
+-- 테이블 설명
+comment on table  bhrm.hrm_org_ver_dept        is '[인사관리] 조직도 차수 부서 (차수별 부서 트리)';
+comment on column bhrm.hrm_org_ver_dept.corp_cd is '법인코드';
+comment on column bhrm.hrm_org_ver_dept.ver_no  is '차수 (hrm_org_ver.ver_no)';
+comment on column bhrm.hrm_org_ver_dept.dept_cd is '부서코드 (hrm_dept.dept_cd)';
+comment on column bhrm.hrm_org_ver_dept.dept_nm is '부서명 (차수를 만들 때 이름)';
+comment on column bhrm.hrm_org_ver_dept.upper_dept_cd is '상위부서코드 (이 차수의 조직도, null : 최상위)';
+comment on column bhrm.hrm_org_ver_dept.sort_order is '정렬순서 (같은 상위부서 안에서)';
+comment on column bhrm.hrm_org_ver_dept.create_date is '생성일시';
+comment on column bhrm.hrm_org_ver_dept.create_by is '생성자';
+comment on column bhrm.hrm_org_ver_dept.update_date is '수정일시';
+comment on column bhrm.hrm_org_ver_dept.update_by is '수정자';
+
+-- primary 인덱스
+alter table bhrm.hrm_org_ver_dept add constraint hrm_org_ver_dept_pk primary key (corp_cd, ver_no, dept_cd) using index tablespace bes_index;
+
+-- 외래키
+alter table bhrm.hrm_org_ver_dept add constraint hrm_org_ver_dept_fk01 foreign key (corp_cd, ver_no) references bhrm.hrm_org_ver (corp_cd, ver_no);
+
+-- normal 인덱스
+create index bhrm.hrm_org_ver_dept_ix01 on bhrm.hrm_org_ver_dept (corp_cd, ver_no, upper_dept_cd) tablespace bes_index;
+
+-- 권한부여
+grant all on bhrm.hrm_org_ver_dept to bsys;
+
+-- 시노님 생성
+create or replace synonym bsys.hrm_org_ver_dept for bhrm.hrm_org_ver_dept;
+
+
+-- ----------------------------------------------------------------------------
+conn bsys/bsys@bes;
+-- ----------------------------------------------------------------------------
+-- 데이터 조회
+select hovd.*
+  from hrm_org_ver_dept hovd
+ order by hovd.corp_cd, hovd.ver_no, hovd.upper_dept_cd nulls first, hovd.sort_order, hovd.dept_cd
+;

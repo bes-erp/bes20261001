@@ -1,0 +1,68 @@
+-- ------------------------------------------------------------------------------------------------
+conn system/manager@orcl;
+-- ------------------------------------------------------------------------------------------------
+-- [인사관리] 직급분류 (직급을 묶는 분류 : 고용구분 정규직 · 비정규직, 승진심사 · 평가 기준) (bhrm.hrm_grade)
+--   사용 : 직급등록 (hrm::HRM12010M.xfdl)
+--   관계 : hrm_corp 1 : N hrm_grade, hrm_grade 1 : N hrm_pos
+--   수정 이력
+--     2026.12.15  Built1  최초 생성
+--   ※ 먼저 100.hrm_corp.pdc (법인) 가 있어야 함
+--   ※ 새 테이블 : drop 줄은 주석 (실수로 다시 실행해도 데이터가 지워지지 않음, 이미 있으면 ORA-00955 → 무시)
+-- ------------------------------------------------------------------------------------------------
+
+-- 테이블 삭제 (정말 다시 만들 때만 주석 해제)
+--drop table bhrm.hrm_grade cascade constraints;
+
+-- 테이블 생성
+create table bhrm.hrm_grade
+(
+     corp_cd     varchar2(30)   not null
+    ,grade_cd    varchar2(20)   not null
+    ,grade_nm    varchar2(100)  not null
+    ,emp_type_cd varchar2(30)   not null
+    ,sort_order  number
+    ,start_date  date           default trunc(sysdate) not null
+    ,end_date    date
+    ,remark      varchar2(4000)
+    ,create_date date           default sysdate
+    ,create_by   varchar2(50)   default 'ADMIN'
+    ,update_date date           default sysdate
+    ,update_by   varchar2(50)   default 'ADMIN'
+) tablespace bes_data;
+
+-- 테이블 설명
+comment on table  bhrm.hrm_grade                      is '[인사관리] 직급분류 (직급을 묶는 분류 : 고용구분 정규직 · 비정규직, 승진심사 · 평가 기준)';
+comment on column bhrm.hrm_grade.corp_cd              is '법인코드 (hrm_corp.corp_cd)';
+comment on column bhrm.hrm_grade.grade_cd             is '직급분류코드 (법인 안에서 유일)';
+comment on column bhrm.hrm_grade.grade_nm             is '직급분류명';
+comment on column bhrm.hrm_grade.emp_type_cd          is '고용구분 (공통코드 HRM_EMP_TYPE_CD : REGULAR 정규직 · NONREG 비정규직)';
+comment on column bhrm.hrm_grade.sort_order           is '정렬순서';
+comment on column bhrm.hrm_grade.start_date           is '유효시작일';
+comment on column bhrm.hrm_grade.end_date             is '유효종료일 (null : 현재 유효)';
+comment on column bhrm.hrm_grade.remark               is '비고';
+comment on column bhrm.hrm_grade.create_date          is '생성일시';
+comment on column bhrm.hrm_grade.create_by            is '생성자';
+comment on column bhrm.hrm_grade.update_date          is '수정일시';
+comment on column bhrm.hrm_grade.update_by            is '수정자';
+
+-- primary 인덱스
+alter table bhrm.hrm_grade add constraint hrm_grade_pk primary key (corp_cd, grade_cd) using index tablespace bes_index;
+
+-- 외래키
+alter table bhrm.hrm_grade add constraint hrm_grade_fk01 foreign key (corp_cd) references bhrm.hrm_corp (corp_cd);   -- 법인
+
+-- 권한부여
+grant all on bhrm.hrm_grade to bsys;
+
+-- 시노님 생성
+create or replace synonym bsys.hrm_grade for bhrm.hrm_grade;
+
+
+-- ----------------------------------------------------------------------------
+conn bsys/bsys@orcl;
+-- ----------------------------------------------------------------------------
+-- 데이터 조회
+select t.*
+  from hrm_grade t
+ order by t.corp_cd, t.sort_order, t.grade_cd
+;

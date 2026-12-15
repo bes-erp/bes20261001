@@ -27,6 +27,7 @@
  * 2026-12-11  Built1  새 알림 효과 시안 4 : besTopNotiFx0 ~ 19 (빨간 종 + 퍼지는 빨간 물결, img_TF_notiFx0 ~ 19.png), besTopNotiOn 은 아이콘 없음 (종은 효과 그림에)
  * 2026-12-11  Built1  건수 배지 besTopNotiBadge 흰 테두리 1px (화면 배지 높이 16 과 함께 오른쪽 끝 검은 점 방지)
  * 2026-12-11  Built1  알림 목록 읽음 구분 : 안 읽음 연한 파랑 바탕(#EEF4FF) + 왼쪽 빨간 줄 + 굵은 제목, 읽음 흰 바탕 · 보통 글자 (notiEventRead · notiEventStopRead · notiTimeRead 추가, 회색 글자 제거)
+ * 2026-12-15  Built1  알림 묶음 펼친 줄 : 회색 바탕(#F3F5F9) notiChildEvent · EventStop · EventRead · EventStopRead · Title · TitleRead · Time · Sub · SubRead
  ***************************************************************************************/
 
 /***************************************************************************************
@@ -797,6 +798,143 @@
 .Grid.besNotiGrid .body .row .cell.notiReadSub[status=mouseover][userstatus=selected]
 {
     background : #F1F4F9;
+}
+
+/* =========================================================
+   알림 목록 묶음 (2026-12-15) : 묶음 줄 아래 펼친 알림(같은 요청)은 회색 바탕으로 구분
+   - 안 읽음 : 왼쪽 빨간 줄 + 굵은 글자 (바탕은 회색 그대로), 읽음 : 보통 글자
+   - 사용 : Form_Top grd_notiList 의 GRP_HEAD == 'C' 줄
+   ========================================================= */
+.Grid.besNotiGrid .body .row .cell.notiChildEvent,
+.Grid.besNotiGrid .body .row .cell.notiChildEvent[userstatus=selected]
+{
+    background : #F3F5F9;
+    color : #1F5FAF;
+    font : bold 11px "BESFont", "Malgun Gothic", "Arial";
+    -nexa-border : 0px none, 0px none, 0px none, 3px solid #E5484D;
+}
+
+.Grid.besNotiGrid .body .row .cell.notiChildEvent[status=mouseover],
+.Grid.besNotiGrid .body .row .cell.notiChildEvent[status=mouseover][userstatus=selected]
+{
+    background : #E8ECF3;
+}
+
+.Grid.besNotiGrid .body .row .cell.notiChildEventStop,
+.Grid.besNotiGrid .body .row .cell.notiChildEventStop[userstatus=selected]
+{
+    background : #F3F5F9;
+    color : #B35C00;
+    font : bold 11px "BESFont", "Malgun Gothic", "Arial";
+    -nexa-border : 0px none, 0px none, 0px none, 3px solid #E5484D;
+}
+
+.Grid.besNotiGrid .body .row .cell.notiChildEventStop[status=mouseover],
+.Grid.besNotiGrid .body .row .cell.notiChildEventStop[status=mouseover][userstatus=selected]
+{
+    background : #E8ECF3;
+}
+
+.Grid.besNotiGrid .body .row .cell.notiChildEventRead,
+.Grid.besNotiGrid .body .row .cell.notiChildEventRead[userstatus=selected]
+{
+    background : #F3F5F9;
+    color : #1F5FAF;
+    font : 11px "BESFont", "Malgun Gothic", "Arial";
+    -nexa-border : 0px none, 0px none, 0px none, 3px solid #F3F5F9;
+}
+
+.Grid.besNotiGrid .body .row .cell.notiChildEventRead[status=mouseover],
+.Grid.besNotiGrid .body .row .cell.notiChildEventRead[status=mouseover][userstatus=selected]
+{
+    background : #E8ECF3;
+}
+
+.Grid.besNotiGrid .body .row .cell.notiChildEventStopRead,
+.Grid.besNotiGrid .body .row .cell.notiChildEventStopRead[userstatus=selected]
+{
+    background : #F3F5F9;
+    color : #B35C00;
+    font : 11px "BESFont", "Malgun Gothic", "Arial";
+    -nexa-border : 0px none, 0px none, 0px none, 3px solid #F3F5F9;
+}
+
+.Grid.besNotiGrid .body .row .cell.notiChildEventStopRead[status=mouseover],
+.Grid.besNotiGrid .body .row .cell.notiChildEventStopRead[status=mouseover][userstatus=selected]
+{
+    background : #E8ECF3;
+}
+
+.Grid.besNotiGrid .body .row .cell.notiChildTitle,
+.Grid.besNotiGrid .body .row .cell.notiChildTitle[userstatus=selected]
+{
+    background : #F3F5F9;
+    color : #1A2333;
+    font : bold 12px "BESFont", "Malgun Gothic", "Arial";
+}
+
+.Grid.besNotiGrid .body .row .cell.notiChildTitle[status=mouseover],
+.Grid.besNotiGrid .body .row .cell.notiChildTitle[status=mouseover][userstatus=selected]
+{
+    background : #E8ECF3;
+}
+
+.Grid.besNotiGrid .body .row .cell.notiChildTitleRead,
+.Grid.besNotiGrid .body .row .cell.notiChildTitleRead[userstatus=selected]
+{
+    background : #F3F5F9;
+    color : #334155;
+    font : 12px "BESFont", "Malgun Gothic", "Arial";
+}
+
+.Grid.besNotiGrid .body .row .cell.notiChildTitleRead[status=mouseover],
+.Grid.besNotiGrid .body .row .cell.notiChildTitleRead[status=mouseover][userstatus=selected]
+{
+    background : #E8ECF3;
+}
+
+.Grid.besNotiGrid .body .row .cell.notiChildTime,
+.Grid.besNotiGrid .body .row .cell.notiChildTime[userstatus=selected]
+{
+    background : #F3F5F9;
+    color : #6B7588;
+    font : 11px "BESFont", "Malgun Gothic", "Arial";
+}
+
+.Grid.besNotiGrid .body .row .cell.notiChildTime[status=mouseover],
+.Grid.besNotiGrid .body .row .cell.notiChildTime[status=mouseover][userstatus=selected]
+{
+    background : #E8ECF3;
+}
+
+.Grid.besNotiGrid .body .row .cell.notiChildSub,
+.Grid.besNotiGrid .body .row .cell.notiChildSub[userstatus=selected]
+{
+    background : #F3F5F9;
+    color : #334155;
+    font : 12px "BESFont", "Malgun Gothic", "Arial";
+    -nexa-border : 0px none, 0px none, 1px solid #E3E8F0, 3px solid #E5484D;
+}
+
+.Grid.besNotiGrid .body .row .cell.notiChildSub[status=mouseover],
+.Grid.besNotiGrid .body .row .cell.notiChildSub[status=mouseover][userstatus=selected]
+{
+    background : #E8ECF3;
+}
+
+.Grid.besNotiGrid .body .row .cell.notiChildSubRead,
+.Grid.besNotiGrid .body .row .cell.notiChildSubRead[userstatus=selected]
+{
+    background : #F3F5F9;
+    color : #4A5568;
+    font : 12px "BESFont", "Malgun Gothic", "Arial";
+    -nexa-border : 0px none, 0px none, 1px solid #E3E8F0, 3px solid #F3F5F9;
+}
+
+.Grid.besNotiGrid .body .row .cell.notiChildSubRead[status=mouseover],
+.Grid.besNotiGrid .body .row .cell.notiChildSubRead[status=mouseover][userstatus=selected]
+{
+    background : #E8ECF3;
 }
 ]]></CSSData>
 </XCSS>

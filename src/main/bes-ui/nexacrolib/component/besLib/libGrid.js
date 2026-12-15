@@ -16,6 +16,7 @@
  ● this.gfn_gridCheckAll			: 그리드 헤더 체크박스 클릭 시 전체 행 선택/해제 처리 함수
  ● this.gfn_gridCheckReset 			: 그리드 헤더 체크박스 초기화 함수
  ● this.gfn_gridCopyCell 			: 그리드 셀 더블클릭 값 복사 + 셀 아래 풍선 도움말 5초 표시 (oncelldblclick 에 연결)
+ ● this.gfn_gridSort              : 그리드 머리글 클릭 정렬 (오름차순 ▲ → 내림차순 ▼ → 처음 순서, onheadclick 에 연결) - 2026-12-15
  ● this.gfn_gridFitCol            : 그리드 컬럼을 화면 폭에 맞춤 (No · 체크박스 등 지정 컬럼은 넓이 고정, 화면 크기 변경 시 자동)
  ● this.gfn_gridAlign             : 그리드 공통 정렬 (ID 컬럼 : 쉼표 없이 가운데, 넓이 고정 컬럼 : 가운데) - gfn_gridFitCol 에서 자동 호출
  ● this.gfn_excelExport           : 그리드 → 엑셀 다운로드 (xlsx, 체크박스 컬럼 제외, 파일명 화면제목_일시, 그리드 배열 → 한 파일 여러 시트) - 2026-12-02
@@ -266,6 +267,94 @@ pForm.gfn_gridCheckReset = function(objGrid)
 
     // 헤더 체크박스 초기화
     objGrid.setCellProperty("head", nHeadCell, "text", "N");
+};
+
+
+/**
+ * @description     그리드 머리글 클릭 정렬 (2026-12-15)
+ *                  - 같은 머리글을 누를 때마다 오름차순(▲) → 내림차순(▼) → 처음 순서 (다른 머리글을 누르면 그 컬럼 오름차순부터)
+ *                  - 체크박스 머리글 · 바인드 컬럼이 없는 셀(No 등)은 정렬하지 않음 (false 반환 → 체크 전체 선택 등은 화면에서 처리)
+ *                  - 정렬은 Dataset keystring (화면 보기만 바뀜, 저장 · 행 상태 영향 없음), 머리글 글자 뒤에 ▲ · ▼ 표시
+ *                  - 엑셀 다운로드(gfn_excelExport) 때는 ▲ · ▼ 를 빼고 내려받음
+ * @param           {objGrid   : nexacro.Grid}               대상 그리드 : obj
+ * @param           {e         : nexacro.GridClickEventInfo} 머리글 클릭 이벤트 : e
+ * @param           {objColMap : Object}                     (생략 가능) 정렬 컬럼 바꾸기 { 바인드컬럼 또는 "#컬럼번호" : 정렬할 Dataset 컬럼 }
+ *                                                           예) 콤보 코드 대신 이름 { UPPER_DEPT_CD : "UPPER_DEPT_NM" }, expr 셀 { "#9" : "END_YN" }
+ * @return          {Boolean} 정렬했으면 true
+ * @example         this.fn_grd_onheadclick = function(obj, e)
+ *                  {
+ *                      if (this.gfn_gridSort(obj, e)) return;
+ *                      this.gfn_gridCheckAll(obj, e);
+ *                  };
+ */
+pForm.gfn_gridSort = function(objGrid, e, objColMap)
+{
+    if (!objGrid || !e || e.cell < 0) return false;
+
+    var objDs = objGrid.getBindDataset();
+    if (!objDs) return false;
+
+    // 체크박스 머리글 제외
+    if (String(objGrid.getCellProperty("head", e.cell, "displaytype") || "") == "checkboxcontrol") return false;
+
+    // 같은 컬럼의 body 셀 → 정렬 컬럼
+    var nCol  = objGrid.getCellProperty("head", e.cell, "col");
+    var sSort = "";
+    for (var i = 0; i < objGrid.getCellCount("body"); i++)
+    {
+        if (objGrid.getCellProperty("body", i, "col") != nCol) continue;
+        var sText = String(objGrid.getCellProperty("body", i, "text") || "");
+        if (sText.indexOf("bind:") == 0) sSort = sText.substr(5);
+        if (objColMap && objColMap[sSort]) sSort = objColMap[sSort];
+        else if (objColMap && objColMap["#" + nCol]) sSort = objColMap["#" + nCol];
+        break;
+    }
+    if (this.gfn_isNull(sSort) || objDs.getColIndex(sSort) < 0) return false;
+
+    // 상태 : 같은 머리글이면 다음 단계, 다른 머리글이면 오름차순
+    var objState = objGrid._bsSort || { cell : -1, dir : 0, orig : {} };
+    var nDir = (objState.cell == e.cell) ? (objState.dir + 1) % 3 : 1;
+
+    // 머리글 글자 원래대로 → 정렬 표시
+    this._gfn_gridSortMarkOff(objGrid);
+    objState = objGrid._bsSort || { cell : -1, dir : 0, orig : {} };
+    if (objState.orig[e.cell] == null) objState.orig[e.cell] = String(objGrid.getCellProperty("head", e.cell, "text") || "");
+    objState.cell = nDir == 0 ? -1 : e.cell;
+    objState.dir  = nDir;
+    objGrid._bsSort = objState;
+
+    objDs.set_keystring(nDir == 0 ? "" : "S:" + (nDir == 1 ? "+" : "-") + sSort);
+    this._gfn_gridSortMarkOn(objGrid);
+
+    return true;
+};
+
+/**
+ * @description     정렬 표시(▲ · ▼) 빼기 (내부) : 머리글 글자를 원래대로
+ * @param           {objGrid : nexacro.Grid}
+ * @return          {Boolean} 표시가 있었으면 true
+ */
+pForm._gfn_gridSortMarkOff = function(objGrid)
+{
+    var objState = objGrid ? objGrid._bsSort : null;
+    if (!objState || objState.cell < 0) return false;
+
+    var sOrig = objState.orig[objState.cell];
+    if (sOrig != null) objGrid.setCellProperty("head", objState.cell, "text", sOrig);
+    return true;
+};
+
+/**
+ * @description     정렬 표시(▲ · ▼) 넣기 (내부)
+ * @param           {objGrid : nexacro.Grid}
+ */
+pForm._gfn_gridSortMarkOn = function(objGrid)
+{
+    var objState = objGrid ? objGrid._bsSort : null;
+    if (!objState || objState.cell < 0 || objState.dir == 0) return;
+
+    var sOrig = objState.orig[objState.cell];
+    if (sOrig != null) objGrid.setCellProperty("head", objState.cell, "text", sOrig + (objState.dir == 1 ? " ▲" : " ▼"));
 };
 
 
@@ -699,15 +788,19 @@ pForm.gfn_excelExport = function(vGrid, sFileName, vSheetName)
     {
         var sSheet = this._gfn_excelSheetName(arrSheet[g], "Sheet" + (g + 1), arrUsed);
 
-        // 체크박스 컬럼 제외 : 넓이 0 → 끝나면 원래 넓이
-        arrHide.push({ grid : arrGrid[g], cols : this._gfn_excelHideCheckCol(arrGrid[g]) });
+        // 체크박스 컬럼 제외 : 넓이 0 → 끝나면 원래 넓이, 정렬 표시(▲ · ▼) 빼고 → 끝나면 다시 (2026-12-15)
+        arrHide.push({ grid : arrGrid[g], cols : this._gfn_excelHideCheckCol(arrGrid[g]), mark : this._gfn_gridSortMarkOff(arrGrid[g]) });
 
         objExp.addExportItem(nexacro.ExportItemTypes.GRID, arrGrid[g], sSheet + "!A1");
     }
 
     var fnRestore = function()
     {
-        for (var r = 0; r < arrHide.length; r++) this._gfn_excelRestoreCol(arrHide[r].grid, arrHide[r].cols);
+        for (var r = 0; r < arrHide.length; r++)
+        {
+            this._gfn_excelRestoreCol(arrHide[r].grid, arrHide[r].cols);
+            if (arrHide[r].mark) this._gfn_gridSortMarkOn(arrHide[r].grid);
+        }
     };
 
     objExp.addEventHandler("onsuccess", function(obj, e)

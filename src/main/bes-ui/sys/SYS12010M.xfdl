@@ -176,12 +176,17 @@
             </Format>
           </Formats>
         </Grid>
-        <PopupDiv id="pdv_text" taborder="10" visible="false" left="0" top="0" width="620" height="360" background="#FFFFFF" border="1px solid #8E9AAD">
+        <PopupDiv id="pdv_text" taborder="10" visible="false" left="0" top="0" width="620" height="400" background="transparent">
           <Layouts>
             <Layout>
-              <Static id="sta_textTitle" taborder="0" text="매개변수" left="12" top="8" right="44" height="24" verticalAlign="middle" cssclass="font_WF_listTitle"/>
-              <Button id="btn_textClose" taborder="1" text="✕" top="8" right="10" width="28" height="24" onclick="fn_textClose" tooltiptext="닫기 (Esc)" cssclass="font_WF"/>
-              <TextArea id="txa_text" taborder="2" left="12" top="38" right="12" bottom="12" readonly="true" wordWrap="char" scrollbartype="auto" cssclass="font_WF" onkeydown="fn_txa_text_onkeydown"/>
+              <Static id="sta_frame" taborder="0" left="0" top="0" right="0" bottom="0" cssclass="sta_POP_msgFrame"/>
+              <Static id="sta_head" taborder="1" left="1" top="1" right="1" height="44" cssclass="sta_POP_helpHead"/>
+              <Static id="sta_foot" taborder="2" left="1" right="1" bottom="1" height="53" cssclass="sta_POP_msgFoot"/>
+              <Static id="sta_textTitle" taborder="3" text="매개변수" left="20" top="10" right="50" height="24" verticalAlign="middle" cssclass="sta_POP_helpTitle"/>
+              <Button id="btn_textClose" taborder="4" text="×" top="10" right="13" width="24" height="24" onclick="fn_textClose" tooltiptext="닫기 (Esc)" cssclass="btn_POP_msgClose"/>
+              <Static id="sta_textSub" taborder="5" text="" left="20" top="54" right="20" height="22" verticalAlign="middle" cssclass="font_WF_titleCnt"/>
+              <TextArea id="txa_text" taborder="6" left="16" top="80" right="16" bottom="64" readonly="true" wordWrap="char" scrollbartype="auto" cssclass="font_WF" onkeydown="fn_txa_text_onkeydown"/>
+              <Button id="btn_textOk" taborder="7" text="닫기" bottom="12" right="16" width="80" height="30" onclick="fn_textClose" cssclass="btn_POP_no"/>
             </Layout>
           </Layouts>
         </PopupDiv>
@@ -221,6 +226,7 @@
  * 2026-12-11        Built1            조회조건 3줄 → 2줄 (작업구분 조건 제거, 조건이 목록 제목과 겹치던 문제), 로그구분 기본값 배치 (배치 실행 로그만, 화면 로그는 로그구분 변경)
  *                                     배치 로그 프로그램명 = 배치명 (sys_batch)
  * 2026-12-11        Built1            조회조건 입력칸 넓이 고정 (기간 236 · 로그구분 100 · 결과 100 · 프로그램 236 · 사용자ID 120 · 실행구분 100), 기간 날짜 잘림 해결
+ * 2026-12-15        Built1            매개변수 · 메시지 창(pdv_text) 디자인 : 다른 팝업(사용자 선택 등)과 같은 모양 (팝업 머리글 · 테두리 · 아래 [닫기])
  ***************************************************************************************/
 
 
@@ -613,7 +619,8 @@ this.fn_grd_detail_oncelldblclick = function(obj, e)
     var sText  = String(this.ds_detail.getColumn(e.row, bParam ? "PARAM_TXT" : "MESSAGE") || "");
     var objF   = this.pdv_text.form;
 
-    objF.sta_textTitle.set_text((bParam ? "매개변수" : "메시지") + "  |  " + (e.row + 1) + "번째 줄 · " + (this.ds_detail.getColumn(e.row, "CALLER_NM") || ""));
+    objF.sta_textTitle.set_text(bParam ? "매개변수" : "메시지");
+    objF.sta_textSub.set_text((e.row + 1) + "번째 줄 · " + (this.ds_detail.getColumn(e.row, "CALLER_NM") || "") + "  (글자를 선택해 복사할 수 있습니다)");
     objF.txa_text.set_value(this.fn_prettyText(sText));
 
     var nW = this.pdv_text.getOffsetWidth();

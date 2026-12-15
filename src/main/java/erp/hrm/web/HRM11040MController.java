@@ -36,6 +36,8 @@ import lombok.extern.slf4j.Slf4j;
  * 2026.12.14    Built1      사원 저장 시 연결된 로그인 계정의 사용자명(com_user.user_name) = 사원 성명 (updateLinkUserNm)
  * 2026.12.14    Built1      부서 저장을 부서등록(HRM11030MController) 으로 옮김 → 사원만 저장
  * 2026.12.14    Built1      인원 수정 권한 : 프로파일 ORG_EDIT_USER_LIST 사용자만 저장 (아니면 JM-ALT-10600)
+ * 2026.12.15    Built1      조직도 차수 : 차수 목록 · 차수 조직도 조회, 새 차수(지금 조직 / 과거 차수 불러오기) · 임시저장 · 확정(부서 반영) · 삭제
+ *                           (수정은 ORG_EDIT_USER_LIST 사용자, 임시저장 차수만 JM-ALT-10630, 확정 시 부서등록에 없는 부서 JM-ALT-10640)
  * </pre>
  */
 @Slf4j
@@ -67,9 +69,9 @@ public class HRM11040MController {
     }
 
     /**
-     * 조직도 조회 : 부서 트리 + 사원
-     * @param inSearch 조회조건 (CORP_CD)
-     * @return outSelectDeptTree, outSelectEmpList
+     * 조직도 조회 : 부서 트리 + 사원 (차수를 고르면 그 차수)
+     * @param inSearch 조회조건 (CORP_CD, VER_NO : 빈 값이면 지금 조직)
+     * @return outSelectDeptTree, outSelectEmpList (지금 조직) / outSelectVerDeptTree, outSelectVerEmpList (차수)
      */
     @RequestMapping(value = "selectOrg.do")
     public NexacroResult selectOrg(@ParamDataSet(name = "inSearch") Map<String, Object> inSearch) throws Exception {
@@ -77,7 +79,15 @@ public class HRM11040MController {
         NexacroResult result = new NexacroResult();
 
         if (inSearch == null || str(inSearch.get("CORP_CD")).isEmpty()) fail("법인", "");
-        commonService.select(result, PROGRAM_ID, inSearch, "selectDeptTree", "selectEmpList");
+
+        // 차수가 없으면 지금 조직, 있으면 그 차수의 조직도 · 소속인원 (2026-12-15)
+        String sVer = str(inSearch.get("VER_NO"));
+        if (sVer.isEmpty()) {
+            commonService.select(result, PROGRAM_ID, inSearch, "selectDeptTree", "selectEmpList");
+        } else {
+            inSearch.put("VER_NO", toInt(sVer));
+            commonService.select(result, PROGRAM_ID, inSearch, "selectVerDeptTree", "selectVerEmpList");
+        }
 
         return result;
     }
@@ -183,6 +193,202 @@ public class HRM11040MController {
 
         return result;
     }
+
+    /**
+     * 차수 목록 (2026-12-15)
+     * @param inSearch 법인 (CORP_CD)
+     * @return outSelectVerList
+     */
+    @RequestMapping(value = "selectVerList.do")
+    public NexacroResult selectVerList(@ParamDataSet(name = "inSearch") Map<String, Object> inSearch) throws Exception {
+
+        NexacroResult result = new NexacroResult();
+
+        if (inSearch == null || str(inSearch.get("CORP_CD")).isEmpty()) fail("법인", "");
+        commonService.select(result, PROGRAM_ID, inSearch, "selectVerList");
+
+        return result;
+    }
+
+    /**
+     * 새 차수 (임시저장) : 지금 조직 또는 고른 차수(과거 조직도 불러오기)의 부서 트리 · 소속인원을 복사
+     * @param inSearch CORP_CD, SRC_VER_NO (빈 값이면 지금 조직), VER_NM (빈 값이면 "n차 조직도"), APPLY_DATE (빈 값이면 오늘)
+     * @return outNewVer (VER_NO)
+     */
+    @RequestMapping(value = "createVer.do")
+    public NexacroResult createVer(@ParamDataSet(name = "inSearch") Map<String, Object> inSearch) throws Exception {
+
+        NexacroResult result = new NexacroResult();
+        checkEditUser();
+
+        String sCorp = inSearch == null ? "" : str(inSearch.get("CORP_CD"));
+        if (sCorp.isEmpty()) fail("법인", "");
+        String sSrc = str(inSearch.get("SRC_VER_NO"));
+
+        Map<String, Object> pCorp = new HashMap<>();
+        pCorp.put("CORP_CD", sCorp);
+        int nVer = toInt(commonService.selectOne(PROGRAM_ID + ".selectNextVerNo", pCorp));
+
+        Map<String, Object> row = new HashMap<>();
+        row.put(ROW_TYPE_KEY, DataSet.ROW_TYPE_INSERTED);
+        row.put("CORP_CD"   , sCorp);
+        row.put("VER_NO"    , nVer);
+        row.put("SRC_VER_NO", sSrc.isEmpty() ? null : Integer.valueOf(toInt(sSrc)));
+        row.put("VER_NM"    , str(inSearch.get("VER_NM")).isEmpty() ? nVer + "차 조직도" : str(inSearch.get("VER_NM")));
+        row.put("APPLY_DATE", str(inSearch.get("APPLY_DATE")));
+        row.put("REMARK"    , sSrc.isEmpty() ? "지금 조직에서 만듦" : sSrc + "차에서 불러옴");
+
+        // 한 트랜잭션 : 차수 → 부서 · 소속인원 복사
+        commonService.saveAll(PROGRAM_ID, "Ver", Collections.singletonList(row), "VerCopy", Collections.singletonList(new HashMap<>(row)));
+
+        log.debug("## [ HRM11040M.createVer ] {} : {}차 (불러온 차수 {})", sCorp, nVer, sSrc.isEmpty() ? "지금 조직" : sSrc);
+
+        result.addDataSet("outNewVer", Collections.singletonList(Collections.singletonMap("VER_NO", nVer)));
+        commonService.addSaveCount(result, 1);
+
+        return result;
+    }
+
+    /**
+     * 차수 임시저장 : 차수명 · 유효일자 · 비고, 부서 상위부서 · 정렬순서 (임시저장 차수만)
+     * @param inSearch CORP_CD, VER_NO
+     * @param inVer    차수 정보 (1행)
+     * @param inDept   부서 변경 행 (상위부서 · 정렬순서)
+     * @return saveCount
+     */
+    @RequestMapping(value = "saveVer.do")
+    public NexacroResult saveVer(@ParamDataSet(name = "inSearch") Map<String, Object> inSearch
+                               , @ParamDataSet(name = "inVer",  required = false) List<Map<String, Object>> inVer
+                               , @ParamDataSet(name = "inDept", required = false) List<Map<String, Object>> inDept) throws Exception {
+
+        NexacroResult result = new NexacroResult();
+        checkEditUser();
+
+        Map<String, Object> pVer = verParam(inSearch);
+        checkDraft(pVer);
+
+        // 차수 정보
+        List<Map<String, Object>> verSave = new ArrayList<>();
+        if (inVer != null) {
+            for (Map<String, Object> row : inVer) {
+                if (str(row.get("VER_NM")).isEmpty())     fail("차수명", "");
+                if (str(row.get("APPLY_DATE")).isEmpty()) fail("유효일자", "");
+                row.putAll(pVer);
+                row.put(ROW_TYPE_KEY, DataSet.ROW_TYPE_UPDATED);
+                verSave.add(row);
+            }
+        }
+
+        // 부서 : 저장 후 모양 (DB + 변경) → 상위부서는 차수 안에 있어야 하고 순환 불가
+        Map<String, String> tree = new HashMap<>();
+        for (Map<String, Object> m : commonService.selectList(PROGRAM_ID + ".selectVerDeptKeyList", pVer)) {
+            tree.put(str(m.get("DEPT_CD")), str(m.get("UPPER_DEPT_CD")));
+        }
+        List<Map<String, Object>> deptSave = new ArrayList<>();
+        if (inDept != null) {
+            for (Map<String, Object> row : inDept) {
+                if (rowType(row) != DataSet.ROW_TYPE_UPDATED) continue;   // 차수에서는 이동 · 순서만
+                String sCd = str(row.get("DEPT_CD"));
+                if (!tree.containsKey(sCd)) fail("부서코드", sCd);
+                String sUp = str(row.get("UPPER_DEPT_CD"));
+                row.put("UPPER_DEPT_CD", sUp.isEmpty() ? null : sUp);
+                row.putAll(pVer);
+                tree.put(sCd, sUp);
+                deptSave.add(row);
+            }
+        }
+        for (Map.Entry<String, String> e : tree.entrySet()) {
+            Set<String> seen = new HashSet<>();
+            String sCur = e.getKey();
+            while (true) {
+                if (!seen.add(sCur)) throw new IllegalArgumentException(MessageFinder.getMessage("JM-ALT-10590", e.getKey()));   // 상위 부서가 올바르지 않습니다. ({1})
+                String sUp = tree.get(sCur);
+                if (sUp == null || sUp.isEmpty()) break;
+                if (!tree.containsKey(sUp)) throw new IllegalArgumentException(MessageFinder.getMessage("JM-ALT-10590", e.getKey() + " → " + sUp));
+                sCur = sUp;
+            }
+        }
+
+        commonService.saveAll(PROGRAM_ID, "Ver", verSave, "VerDept", deptSave);
+        int saveCount = verSave.size() + deptSave.size();
+
+        log.debug("## [ HRM11040M.saveVer ] {} {}차 : 차수 {}, 부서 {}", pVer.get("CORP_CD"), pVer.get("VER_NO"), verSave.size(), deptSave.size());
+
+        commonService.addSaveCount(result, saveCount);
+        return result;
+    }
+
+    /**
+     * 차수 확정 : 차수 부서의 상위부서 · 정렬순서를 지금 부서(부서등록)에 반영, 차수는 확정(수정 불가)
+     * @param inSearch CORP_CD, VER_NO
+     * @return saveCount
+     */
+    @RequestMapping(value = "confirmVer.do")
+    public NexacroResult confirmVer(@ParamDataSet(name = "inSearch") Map<String, Object> inSearch) throws Exception {
+
+        NexacroResult result = new NexacroResult();
+        checkEditUser();
+
+        Map<String, Object> pVer = verParam(inSearch);
+        checkDraft(pVer);
+
+        String sMissing = commonService.selectOne(PROGRAM_ID + ".selectVerMissingDept", pVer);
+        if (sMissing != null && !sMissing.trim().isEmpty()) {
+            throw new IllegalArgumentException(MessageFinder.getMessage("JM-ALT-10640", sMissing));   // 부서등록에 없는 부서가 있어 확정할 수 없습니다. ({1})
+        }
+
+        Map<String, Object> row = new HashMap<>(pVer);
+        row.put(ROW_TYPE_KEY, DataSet.ROW_TYPE_UPDATED);
+        commonService.saveAll(PROGRAM_ID, "VerConfirm", Collections.singletonList(row));
+
+        log.info("## [ HRM11040M.confirmVer ] {} {}차 확정", pVer.get("CORP_CD"), pVer.get("VER_NO"));
+
+        commonService.addSaveCount(result, 1);
+        return result;
+    }
+
+    /**
+     * 차수 삭제 (임시저장 차수만)
+     * @param inSearch CORP_CD, VER_NO
+     * @return saveCount
+     */
+    @RequestMapping(value = "deleteVer.do")
+    public NexacroResult deleteVer(@ParamDataSet(name = "inSearch") Map<String, Object> inSearch) throws Exception {
+
+        NexacroResult result = new NexacroResult();
+        checkEditUser();
+
+        Map<String, Object> pVer = verParam(inSearch);
+        checkDraft(pVer);
+
+        Map<String, Object> row = new HashMap<>(pVer);
+        row.put(ROW_TYPE_KEY, DataSet.ROW_TYPE_DELETED);
+        commonService.saveAll(PROGRAM_ID, "Ver", Collections.singletonList(row));
+
+        commonService.addSaveCount(result, 1);
+        return result;
+    }
+
+    /** 차수 조건 (CORP_CD · VER_NO) */
+    private Map<String, Object> verParam(Map<String, Object> inSearch) {
+        String sCorp = inSearch == null ? "" : str(inSearch.get("CORP_CD"));
+        String sVer  = inSearch == null ? "" : str(inSearch.get("VER_NO"));
+        if (sCorp.isEmpty()) fail("법인", "");
+        if (sVer.isEmpty())  fail("차수", "");
+        Map<String, Object> m = new HashMap<>();
+        m.put("CORP_CD", sCorp);
+        m.put("VER_NO" , toInt(sVer));
+        return m;
+    }
+
+    /** 임시저장 차수만 수정 · 확정 · 삭제 */
+    private void checkDraft(Map<String, Object> pVer) {
+        String sStatus = commonService.selectOne(PROGRAM_ID + ".selectVerStatus", pVer);
+        if (!"DRAFT".equals(sStatus)) {
+            throw new IllegalArgumentException(MessageFinder.getMessage("JM-ALT-10630", pVer.get("VER_NO") + "차"));   // 임시저장 상태의 차수만 수정 · 확정 · 삭제할 수 있습니다. ({1})
+        }
+    }
+
 
     /**
      * 인원 수정 권한 확인 : 로그인 사용자가 프로파일 ORG_EDIT_USER_LIST 에 없으면 오류

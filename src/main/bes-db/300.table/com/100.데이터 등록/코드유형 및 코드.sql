@@ -3514,7 +3514,8 @@ commit;
 
 -- ------------------------------------------------------------------------------------------------
 -- [추가] 2026.12.08 휴무일구분 코드 (휴무일등록 COM10020M, 이 부분만 실행해도 됨)
---   LEGAL · SUBST · TEMP : 법정공휴일 기준 데이터(com_legal_holiday)와 같은 값, ANNUAL 연차 (행추가 기본값), FOUNDING · ETC : [작년 휴무일 복사] 대상
+--   LEGAL · SUBST · TEMP : 법정 · 대체 · 임시공휴일 (직접 등록), ANNUAL 연차 (행추가 기본값), FOUNDING · ETC : [n년 휴무일 불러오기] 대상
+--   2026.12.15 : 법정공휴일 기준 데이터(com_legal_holiday) · [법정공휴일 불러오기] 삭제
 --   2026.12.09 : 회사휴무(COMPANY) 삭제, 연차(ANNUAL) · 창립기념일(FOUNDING) 추가 (com_holiday 를 만든 뒤 실행)
 -- ------------------------------------------------------------------------------------------------
 -- HOLIDAY_TYPE_CD : 휴무일구분코드
@@ -4816,3 +4817,71 @@ select ap.code, ap.code_nm, ap.sort_order, du.code as duty_cd, du.code_nm as dut
    and du.code      = ap.code
  where ap.code_type = 'APPR_LINE_POS'
  order by ap.sort_order;
+
+-- ------------------------------------------------------------------------------------------------
+-- [추가] 2026.12.15 고용구분 코드 (직급등록 HRM12010M 직급분류, 이 부분만 실행해도 됨)
+-- ------------------------------------------------------------------------------------------------
+-- [코드유형] HRM_EMP_TYPE_CD
+merge into com_code_type cct
+using (select 'HRM_EMP_TYPE_CD' code_type from dual) src
+   on (cct.code_type = src.code_type)
+when not matched then insert
+      (code_type, code_type_nm, code_type_nm_s, start_date, end_date, create_type_cd, remark, create_date, create_by, update_date, update_by)
+values
+      ('HRM_EMP_TYPE_CD', '고용구분코드', '고용구분', to_date('19000101', 'yyyymmdd'), null, 'S', '직급분류(hrm_grade) 고용구분 : 승진심사 · 평가 기준', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+-- [코드] HRM_EMP_TYPE_CD
+-- HRM_EMP_TYPE_CD REGULAR : 정규직
+merge into com_code cc
+using (select 'HRM_EMP_TYPE_CD' code_type, 'REGULAR' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when matched then update set
+       cc.code_nm     = '정규직'
+      ,cc.code_nm_s   = '정규'
+      ,cc.sort_order  = 1000
+      ,cc.remark      = null
+      ,cc.update_date = sysdate
+      ,cc.update_by   = 'ADMIN'
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('HRM_EMP_TYPE_CD', 'REGULAR', '정규직', '정규', to_date('19000101', 'yyyymmdd'), null, 1000
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+-- HRM_EMP_TYPE_CD NONREG : 비정규직
+merge into com_code cc
+using (select 'HRM_EMP_TYPE_CD' code_type, 'NONREG' code from dual) src
+   on (cc.code_type = src.code_type and cc.code = src.code)
+when matched then update set
+       cc.code_nm     = '비정규직'
+      ,cc.code_nm_s   = '비정규'
+      ,cc.sort_order  = 1010
+      ,cc.remark      = '계약직 · 파견 · 인턴 등'
+      ,cc.update_date = sysdate
+      ,cc.update_by   = 'ADMIN'
+when not matched then insert
+      (code_type, code, code_nm, code_nm_s, start_date, end_date, sort_order
+      ,attr_chr1, attr_chr2, attr_chr3, attr_chr4, attr_chr5
+      ,attr_num1, attr_num2, attr_num3, attr_num4, attr_num5
+      ,attr_date1, attr_date2, attr_date3, attr_date4, attr_date5
+      ,remark, create_date, create_by, update_date, update_by)
+values
+      ('HRM_EMP_TYPE_CD', 'NONREG', '비정규직', '비정규', to_date('19000101', 'yyyymmdd'), null, 1010
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,null, null, null, null, null
+      ,'계약직 · 파견 · 인턴 등', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+commit;
+
+-- 확인 (2건)
+select cc.code, cc.code_nm, cc.sort_order from com_code cc where cc.code_type = 'HRM_EMP_TYPE_CD' order by cc.sort_order;

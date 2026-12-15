@@ -690,3 +690,36 @@ values
 ;
 
 commit;
+
+-- ------------------------------------------------------------------------------------------------
+-- [추가] 2026.12.15 HRM_ALL_CORP_USER_LIST : 전체법인사용자 (이 부분만 실행, 이미 등록된 경우 값은 바꾸지 않음)
+-- ------------------------------------------------------------------------------------------------
+merge into sys_profile sp
+using (select 'HRM_ALL_CORP_USER_LIST' profile_cd from dual) src
+   on (sp.profile_cd = src.profile_cd)
+when matched then update set
+       sp.profile_name = '전체법인사용자'
+      ,sp.init_yn      = 'Y'
+      ,sp.remark       = '법인등록 · 사업장등록 · 부서등록(HRM11010M · HRM11020M · HRM11030M)에서 모든 법인을 조회 · 수정할 사용자ID, 쉼표(,) 구분, * : 전체 사용자 (그 외 사용자는 로그인 회사 법인만, 법인 추가 · 삭제 불가, 다음 로그인부터 적용)'
+      ,sp.update_date  = sysdate
+      ,sp.update_by    = 'ADMIN'
+when not matched then insert
+      (profile_cd, profile_name, profile_value, init_yn, remark, create_date, create_by, update_date, update_by)
+values
+      ('HRM_ALL_CORP_USER_LIST', '전체법인사용자', 'ADMIN', 'Y', '법인등록 · 사업장등록 · 부서등록(HRM11010M · HRM11020M · HRM11030M)에서 모든 법인을 조회 · 수정할 사용자ID, 쉼표(,) 구분, * : 전체 사용자 (그 외 사용자는 로그인 회사 법인만, 법인 추가 · 삭제 불가, 다음 로그인부터 적용)', sysdate, 'ADMIN', sysdate, 'ADMIN')
+;
+
+commit;
+
+-- ------------------------------------------------------------------------------------------------
+-- [변경] 2026.12.15 ORG_EDIT_USER_LIST : 조직도 차수 수정 권한으로 설명 변경 (이 부분만 실행, 값은 바꾸지 않음)
+-- ------------------------------------------------------------------------------------------------
+update sys_profile sp
+   set sp.profile_name = '조직도수정권한자'
+      ,sp.remark       = '조직도등록(HRM11040M) 새 차수 · 임시저장 · 확정 · 차수삭제 가능 사용자ID, 쉼표(,) 구분, * : 전체 사용자 (그 외 사용자는 조회만, 다음 로그인부터 적용)'
+      ,sp.update_date  = sysdate
+      ,sp.update_by    = 'ADMIN'
+ where sp.profile_cd = 'ORG_EDIT_USER_LIST'
+;
+
+commit;

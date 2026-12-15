@@ -28,7 +28,7 @@
           <Column id="CREATE_BY" type="STRING" size="50"/>
         </ColumnInfo>
       </Dataset>
-      <Dataset id="ds_notiList">
+      <Dataset id="ds_notiList" useclientlayout="true">
         <ColumnInfo>
           <Column id="NOTI_ID" type="STRING" size="20"/>
           <Column id="NOTI_TYPE_CD" type="STRING" size="10"/>
@@ -42,6 +42,13 @@
           <Column id="SEND_TXT" type="STRING" size="16"/>
           <Column id="READ_YN" type="STRING" size="1"/>
           <Column id="CREATE_BY" type="STRING" size="50"/>
+          <Column id="GRP_CNT" type="INT" size="10"/>
+          <Column id="GRP_UNREAD_IDS" type="STRING" size="4000"/>
+          <Column id="GRP_KEY" type="STRING" size="100"/>
+          <Column id="GRP_HEAD" type="STRING" size="1"/>
+          <Column id="GRP_STEPS" type="STRING" size="2000"/>
+          <Column id="OPEN_YN" type="STRING" size="1"/>
+          <Column id="VISIBLE_YN" type="STRING" size="1"/>
         </ColumnInfo>
       </Dataset>
       <Dataset id="ds_notiCnt">
@@ -171,10 +178,10 @@
                       <Cell col="2"/>
                     </Band>
                     <Band id="body">
-                      <Cell text="bind:EVENT_NM" textAlign="center" cursor="pointer" cssclass="expr:EVENT_CD == 'REJECT' || EVENT_CD == 'RETRY' ? (READ_YN == 'Y' ? 'notiEventStopRead' : 'notiEventStop') : (READ_YN == 'Y' ? 'notiEventRead' : 'notiEvent')"/>
-                      <Cell col="1" text="bind:NOTI_TITLE" textAlign="left" cursor="pointer" tooltiptext="bind:NOTI_TITLE" cssclass="expr:READ_YN == 'Y' ? 'notiRead' : 'notiUnread'"/>
-                      <Cell col="2" text="bind:SEND_TXT" textAlign="right" cursor="pointer" tooltiptext="bind:SEND_DATE" cssclass="expr:READ_YN == 'Y' ? 'notiTimeRead' : 'notiTime'"/>
-                      <Cell row="1" colspan="3" text="bind:NOTI_CONTENT" textAlign="left" cursor="pointer" tooltiptext="bind:NOTI_CONTENT" cssclass="expr:READ_YN == 'Y' ? 'notiReadSub' : 'notiSub'"/>
+                      <Cell text="bind:EVENT_NM" textAlign="center" cursor="pointer" cssclass="expr:(GRP_HEAD == 'C' ? 'notiChild' : 'noti') + (EVENT_CD == 'REJECT' || EVENT_CD == 'RETRY' || EVENT_CD == 'APPR_REJ' ? (READ_YN == 'Y' ? 'EventStopRead' : 'EventStop') : (READ_YN == 'Y' ? 'EventRead' : 'Event'))"/>
+                      <Cell col="1" text="expr:GRP_HEAD == 'Y' ? (OPEN_YN == 'Y' ? '▼ ' : '▶ ') + NOTI_TITLE + '  (' + GRP_CNT + '건)' : (GRP_HEAD == 'C' ? '　└ ' + NOTI_TITLE : NOTI_TITLE)" textAlign="left" cursor="pointer" tooltiptext="expr:GRP_HEAD == 'Y' ? '같은 요청 알림 ' + GRP_CNT + '건 : 누르면 접기 / 펼치기' : NOTI_TITLE" cssclass="expr:GRP_HEAD == 'C' ? (READ_YN == 'Y' ? 'notiChildTitleRead' : 'notiChildTitle') : (READ_YN == 'Y' ? 'notiRead' : 'notiUnread')"/>
+                      <Cell col="2" text="bind:SEND_TXT" textAlign="right" cursor="pointer" tooltiptext="bind:SEND_DATE" cssclass="expr:GRP_HEAD == 'C' ? 'notiChildTime' : (READ_YN == 'Y' ? 'notiTimeRead' : 'notiTime')"/>
+                      <Cell row="1" colspan="3" text="expr:GRP_HEAD == 'Y' ? GRP_STEPS : (GRP_HEAD == 'C' ? '　　' + NOTI_CONTENT : NOTI_CONTENT)" textAlign="left" cursor="pointer" tooltiptext="expr:GRP_HEAD == 'Y' ? GRP_STEPS : NOTI_CONTENT" cssclass="expr:GRP_HEAD == 'C' ? (READ_YN == 'Y' ? 'notiChildSubRead' : 'notiChildSub') : (READ_YN == 'Y' ? 'notiReadSub' : 'notiSub')"/>
                     </Band>
                   </Format>
                 </Formats>
@@ -238,6 +245,10 @@
  * 2026-12-11        Built1            로그인 직후 종 깜빡임 : 효과 그림 20장을 그때그때 받느라 빈 화면이 끼던 문제 → 그림 20장을 미리 받아 두고(sta_notiFx0 ~ 19, 투명) 한 장씩 보이게
  * 2026-12-11        Built1            효과 중 건수 배지 오른쪽에 검은 점이 가끔 보이던 문제 : 투명도(opacity) 변경 → 보이기 · 숨기기(visible)로 장 바꿈
  * 2026-12-11        Built1            건수 배지 높이 15 → 16 (둥근 모서리 8 과 맞춤) + 흰 테두리 1px (bes_TF_css.xcss) : 배지 가장자리 검은 점 방지
+ * 2026-12-15        Built1            알림 목록 : 같은 화면 · 같은 대상(요청 · 결재문서) 알림을 한 줄로 묶음 (최신 내용 + "(외 n건)", 누르면 묶인 알림 모두 읽음)
+ * 2026-12-15        Built1            알림 묶음이 안 되던 문제 : ds_notiList useclientlayout (조회 시 서버 컬럼으로 바뀌어 묶음용 GRP_CNT · GRP_UNREAD_IDS 컬럼이 없어졌음)
+ * 2026-12-15        Built1            알림 묶음 펼치기 : 묶음 줄(▶ 제목 (n건) + 진행 단계 "새 요청 → 담당 → 완료")을 누르면 아래에 묶인 알림이 펼쳐짐 · 다시 누르면 접힘, 펼친 알림을 누르면 이동
+ * 2026-12-15        Built1            알림 묶음 : 처음부터 펼침, 펼친 알림 회색 바탕(notiChild*), 처음 열 때 맨 위부터 보이게 (스크롤이 맨 아래로 가던 문제)
  ***************************************************************************************/
 
 
@@ -913,6 +924,7 @@ this.fn_notiCallBack = function(sSvcID, nErrCd, sErrMsg)
             break;
 
         case "selectNotiList":
+            this.fn_groupNotiList();
             this.fn_setNotiBadge();
             this.fn_showNotiList();
             break;
@@ -1077,6 +1089,113 @@ this.fn_searchNotiList = function()
 };
 
 /**
+ * @description  알림 목록 묶기 (2026-12-15) : 같은 화면 · 같은 대상(요청 · 결재문서)의 알림을 묶음 줄 + 펼침 줄로
+ *               - 묶음 줄(GRP_HEAD Y) : 가장 최근 알림 제목 + (n건), 내용 줄에 진행 단계 "새 요청 → 담당 → 완료" (오래된 순)
+ *                 처음에는 펼쳐져 있고 (묶인 알림 GRP_HEAD C 는 회색 바탕), 누르면 접힘 · 다시 누르면 펼침 (접은 상태는 다시 조회해도 유지)
+ *               - 펼친 알림을 누르면 그 화면으로 이동, 묶인 안 읽은 알림 모두 읽음 (GRP_UNREAD_IDS)
+ *               - 알림이 1건뿐이거나 대상(REF_ID)이 없는 알림은 지금처럼 한 줄 (GRP_HEAD S)
+ *               - 보이는 줄만 걸러 봄 : filter VISIBLE_YN == 'Y'
+ */
+this.fn_groupNotiList = function()
+{
+    var objDs   = this.ds_notiList;
+    var arrCols = ["NOTI_ID", "NOTI_TYPE_CD", "EVENT_CD", "EVENT_NM", "REF_ID", "PROGRAM_ID", "NOTI_TITLE", "NOTI_CONTENT", "SEND_DATE", "SEND_TXT", "READ_YN", "CREATE_BY"];
+    var arrKeys = [], objGrp = {};
+
+    if (!this.fv_notiOpen) this.fv_notiOpen = {};
+
+    // 1) 묶음 만들기 (목록은 최신순)
+    objDs.filter("");
+    for (var i = 0; i < objDs.rowcount; i++)
+    {
+        var objRow = {};
+        for (var c = 0; c < arrCols.length; c++) objRow[arrCols[c]] = objDs.getColumn(i, arrCols[c]);
+
+        var sRef = String(objRow.REF_ID || "");
+        var sKey = sRef == "" ? "#" + objRow.NOTI_ID : String(objRow.PROGRAM_ID || "") + "|" + sRef;
+        if (!objGrp[sKey])
+        {
+            objGrp[sKey] = { rows : [], unread : [] };
+            arrKeys.push(sKey);
+        }
+        objGrp[sKey].rows.push(objRow);
+        if (objRow.READ_YN != "Y") objGrp[sKey].unread.push(String(objRow.NOTI_ID));
+    }
+
+    // 2) 다시 채우기 : 묶음 줄 → 묶인 알림 (최신순)
+    objDs.set_enableevent(false);
+    objDs.clearData();
+    for (var k = 0; k < arrKeys.length; k++)
+    {
+        var sGrp  = arrKeys[k];
+        var objG  = objGrp[sGrp];
+        var bOpen = this.fv_notiOpen[sGrp] !== false;   // 처음에는 펼침 (접은 묶음만 접힌 채로)
+        var sIds  = objG.unread.join(",");
+
+        if (objG.rows.length == 1)
+        {
+            this.fn_addNotiRow(objDs, objG.rows[0], arrCols, { GRP_KEY : sGrp, GRP_HEAD : "S", GRP_CNT : 1, GRP_UNREAD_IDS : sIds, VISIBLE_YN : "Y" });
+            continue;
+        }
+
+        var arrSteps = [];
+        for (var s = objG.rows.length - 1; s >= 0; s--) arrSteps.push(objG.rows[s].EVENT_NM || objG.rows[s].EVENT_CD);
+
+        var objHead = {};
+        for (var h = 0; h < arrCols.length; h++) objHead[arrCols[h]] = objG.rows[0][arrCols[h]];
+        objHead.READ_YN = objG.unread.length > 0 ? "N" : "Y";
+        this.fn_addNotiRow(objDs, objHead, arrCols, { GRP_KEY : sGrp, GRP_HEAD : "Y", GRP_CNT : objG.rows.length, GRP_UNREAD_IDS : sIds,
+                                                      GRP_STEPS : arrSteps.join(" → "), OPEN_YN : bOpen ? "Y" : "N", VISIBLE_YN : "Y" });
+
+        for (var r = 0; r < objG.rows.length; r++)
+        {
+            this.fn_addNotiRow(objDs, objG.rows[r], arrCols, { GRP_KEY : sGrp, GRP_HEAD : "C", GRP_CNT : objG.rows.length, GRP_UNREAD_IDS : sIds, VISIBLE_YN : bOpen ? "Y" : "N" });
+        }
+    }
+    objDs.applyChange();
+    objDs.set_enableevent(true);
+    objDs.filter("VISIBLE_YN == 'Y'");
+
+    // 맨 위(가장 최근 알림)부터 보이게 : 줄을 추가하면 마지막 줄이 선택되어 스크롤이 맨 아래로 가던 문제
+    objDs.set_rowposition(objDs.rowcount > 0 ? 0 : -1);
+    var objGrid = this.pdv_noti.form.grd_notiList;
+    if (objGrid && objGrid.vscrollbar && typeof objGrid.vscrollbar.set_pos == "function") objGrid.vscrollbar.set_pos(0);
+};
+
+/** 알림 목록 한 줄 추가 (원래 값 + 묶음 값) */
+this.fn_addNotiRow = function(objDs, objRow, arrCols, objExtra)
+{
+    var nRow = objDs.addRow();
+    for (var c = 0; c < arrCols.length; c++) objDs.setColumn(nRow, arrCols[c], objRow[arrCols[c]]);
+    for (var sCol in objExtra) objDs.setColumn(nRow, sCol, objExtra[sCol]);
+};
+
+/**
+ * @description  묶음 줄 펼치기 · 접기 (2026-12-15) : 같은 묶음의 알림 줄 보이기 / 숨기기
+ * @param        {sKey : String} 묶음 키 (GRP_KEY)
+ */
+this.fn_toggleNotiGroup = function(sKey)
+{
+    var objDs = this.ds_notiList;
+    var bOpen = (this.fv_notiOpen[sKey] === false);   // 지금 접혀 있으면 펼침
+    this.fv_notiOpen[sKey] = bOpen;
+
+    objDs.set_enableevent(false);
+    for (var i = 0; i < objDs.getRowCountNF(); i++)
+    {
+        if (objDs.getColumnNF(i, "GRP_KEY") != sKey) continue;
+        if (objDs.getColumnNF(i, "GRP_HEAD") == "Y") objDs.setColumnNF(i, "OPEN_YN", bOpen ? "Y" : "N");
+        else                                         objDs.setColumnNF(i, "VISIBLE_YN", bOpen ? "Y" : "N");
+    }
+    objDs.applyChange();
+    objDs.set_enableevent(true);
+    objDs.filter("VISIBLE_YN == 'Y'");
+
+    var nHead = objDs.findRowExpr("GRP_KEY == '" + String(sKey).replace(/'/g, "") + "' && GRP_HEAD == 'Y'");
+    if (nHead >= 0) objDs.set_rowposition(nHead);
+};
+
+/**
  * @description  알림 목록 표시 : 종 아이콘 아래, 오른쪽 끝을 종 아이콘 오른쪽에 맞춤
  */
 this.fn_showNotiList = function()
@@ -1103,13 +1222,20 @@ this.pdv_noti_grd_notiList_oncellclick = function(obj, e)
 {
     if (e.row < 0) return;
 
-    var sId  = String(this.ds_notiList.getColumn(e.row, "NOTI_ID") || "");
+    // 묶음 줄 : 펼치기 · 접기 (이동 안 함)
+    if (this.ds_notiList.getColumn(e.row, "GRP_HEAD") == "Y")
+    {
+        this.fn_toggleNotiGroup(String(this.ds_notiList.getColumn(e.row, "GRP_KEY") || ""));
+        return;
+    }
+
     var sPgm = String(this.ds_notiList.getColumn(e.row, "PROGRAM_ID") || "");
     var sRef = String(this.ds_notiList.getColumn(e.row, "REF_ID") || "");
+    var sIds = String(this.ds_notiList.getColumn(e.row, "GRP_UNREAD_IDS") || "");   // 묶인 알림 중 안 읽은 것 모두
 
     this.pdv_noti.closePopup();
 
-    if (this.ds_notiList.getColumn(e.row, "READ_YN") != "Y") this.fn_notiUpdate("updateNotiRead", [sId]);
+    if (sIds != "") this.fn_notiUpdate("updateNotiRead", sIds.split(","));
     this.fn_openNoti(sPgm, sRef);
 };
 
