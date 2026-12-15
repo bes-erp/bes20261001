@@ -12,7 +12,7 @@
      2026.12.14  Built1  조직도로 결재자 자동 (selectOrgLine : hrm_emp · hrm_dept, 직책 duty_cd = 결재선 직급 pos_cd)
      2026.12.14  Built1  결재칸 · 결재선 이름 = 사원 이름 (hrm_emp, 없으면 로그인 이름)
      2026.12.14  Built1  selectDocList : 양식 관리자(ADMIN_YN) 는 모든 사람의 상신한 문서, 작성자 이름 · MINE_YN, 검색어에 작성자
-     2026.12.15  Built1  selectMyInfo (양식 소속 · 직위 미리 채움), selectHolidayList (양식 날짜 칸 휴무일 막기 : 휴무달력 + 법정공휴일)
+     2026.12.15  Built1  selectMyInfo (양식 소속 · 직위 미리 채움), selectHolidayList (양식 날짜 칸 휴무일 막기 : 휴무달력)
      - 테이블 : com_appr_doc (문서) · com_appr_line (결재선) · com_appr_file (첨부, file_data blob), com_appr_form (양식)
      - USER_ID : 로그인 사용자 (공통 서비스 · 컨트롤러가 채움), 저장 SQL 은 모두 "작성자 본인 · 고칠 수 있는 상태" 조건
        고칠 수 있는 상태 : TMP 임시저장 · REJ 반려 · RET 회수
@@ -142,7 +142,7 @@
 
     <!-- 회사 휴무일 (양식 날짜 칸 막기, 토 · 일은 화면에서) : 작년 1월 1일 ~ 내후년 12월 31일
          회사 = 사용자 정보 뷰 company_cd (업무담당자등록 알림 휴무일과 같은 기준), 없으면 재직 사원 법인
-         휴무달력(com_holiday) 휴무여부 Y + 법정공휴일(com_legal_holiday) 중 휴무달력에서 근무(N)로 바꾸지 않은 날
+         휴무달력(com_holiday, 휴무일등록 COM10020M) 휴무여부 Y 인 날 (법정공휴일은 휴무일등록에서 불러와 휴무달력에 있음)
          HOLIDAY_DATE yyyy-mm-dd · HOLIDAY_NM -->
     <select id="selectHolidayList" parameterType="map" resultType="map">
         with cp as (
@@ -153,26 +153,14 @@
               from dual
         )
         select /* COM14020M.selectHolidayList */
-               to_char(h.holiday_date, 'yyyy-mm-dd')                     as holiday_date
-              ,max(h.holiday_nm)                                         as holiday_nm
-          from (select ch.holiday_date
-                      ,ch.holiday_nm
-                  from com_holiday ch, cp
-                 where ch.corp_cd = cp.corp_cd
-                   and ch.off_yn  = 'Y'
-                   and ch.holiday_date between cp.start_date and cp.end_date
-                 union all
-                select clh.holiday_date
-                      ,clh.holiday_nm
-                  from com_legal_holiday clh, cp
-                 where clh.holiday_date between cp.start_date and cp.end_date
-                   and not exists (select 1
-                                     from com_holiday ch
-                                    where ch.corp_cd      = cp.corp_cd
-                                      and ch.holiday_date = clh.holiday_date
-                                      and ch.off_yn       = 'N')) h
-         group by h.holiday_date
-         order by h.holiday_date
+               to_char(ch.holiday_date, 'yyyy-mm-dd')                    as holiday_date
+              ,max(ch.holiday_nm)                                        as holiday_nm
+          from com_holiday ch, cp
+         where ch.corp_cd = cp.corp_cd
+           and ch.off_yn  = 'Y'
+           and ch.holiday_date between cp.start_date and cp.end_date
+         group by ch.holiday_date
+         order by ch.holiday_date
     </select>
 
     <!-- 조직도 결재자 (결재선 직급마다 1건) : 작성자(USER_ID) 부서부터 위로 올라가며 그 직책(duty_cd = 직급 코드)인 재직 사원

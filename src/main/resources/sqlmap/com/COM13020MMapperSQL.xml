@@ -9,7 +9,6 @@
      2026.12.09  Built1  담당자 콤보 SQL(selectDevUserList) 삭제 → 사용자 선택 팝업 COM90020P, 화면별 담당자 화면명(program_nm)
      2026.12.10  Built1  알림 설정 업무별 : selectNotiConfig · updateNotiConfig (com_req_noti_config) 삭제 → selectBizConfig, 업무별 조회 · 저장에 알림 설정 컬럼
      2026.12.15  Built1  조회 조건 BIZ_CD (업무) · SEARCH_TXT (담당자 이름 · ID, 화면ID · 화면명)
-     2026.12.15  Built1  selectHolidayOffCnt : 법정공휴일도 휴무 (휴무달력에서 근무 N 으로 바꾼 날 제외)
      - 업무별 담당 · 알림 설정 : com_req_biz_handler (업무 = 공통코드 BIZ_CD, 코드에 있는 업무는 행이 없어도 기본값으로 보임)
        알림 시점 send_time_cd + send_time_val (보내기까지 초 = 값 x NOTI_TIME_CD attr_num1), 회사 휴무일 제외 holiday_skip_yn
      - 화면별 담당 : com_req_pgm_handler (업무 담당자 대신 받는 사람, 화면 1개 = 1명)
@@ -222,7 +221,6 @@
     </select>
 
     <!-- 회사 휴무일 여부 : 토 · 일 또는 휴무달력(com_holiday) 휴무여부 Y 면 1 이상
-         법정공휴일(com_legal_holiday)도 휴무 (휴무달력에서 그날을 근무 N 으로 바꾼 법인은 제외, 2026.12.15)
          CORP_CD : 요청 작성자 회사 (selectUserCorp, 비어 있으면 토 · 일만), BASE_DATE : yyyymmdd -->
     <select id="selectHolidayOffCnt" parameterType="map" resultType="int">
         select /* COM13020M.selectHolidayOffCnt */
@@ -232,14 +230,6 @@
                            where ch.corp_cd      = #{CORP_CD}
                              and ch.holiday_date = to_date(#{BASE_DATE}, 'yyyymmdd')
                              and ch.off_yn       = 'Y')
-                       + (select count(*)
-                            from com_legal_holiday clh
-                           where clh.holiday_date = to_date(#{BASE_DATE}, 'yyyymmdd')
-                             and not exists (select 1
-                                               from com_holiday ch
-                                              where ch.corp_cd      = #{CORP_CD}
-                                                and ch.holiday_date = clh.holiday_date
-                                                and ch.off_yn       = 'N'))
                end
           from dual
     </select>

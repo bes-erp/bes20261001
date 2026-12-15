@@ -127,8 +127,16 @@ public class COM14020MController {
         // 양식 관리자 : 모든 사람의 상신한 문서도 (다른 사람 임시저장은 빼고), 서버에서 정함
         param.put("ADMIN_YN", COM14010MController.isFormAdmin(sUserId, commonService) ? "Y" : "N");
 
-        // 내 사원 정보 (양식 소속 · 직위 미리 채움) · 회사 휴무일 (양식 날짜 칸 : 토 · 일 · 휴무일은 고를 수 없음)
-        commonService.select(result, PROGRAM_ID, param, "selectDocList", "selectFormList", "selectLinePosList", "selectOrgLine", "selectMyInfo", "selectHolidayList");
+        // 내 사원 정보 (양식 소속 · 직위 미리 채움)
+        commonService.select(result, PROGRAM_ID, param, "selectDocList", "selectFormList", "selectLinePosList", "selectOrgLine", "selectMyInfo");
+
+        // 회사 휴무일 (양식 날짜 칸 : 토 · 일 · 휴무일은 고를 수 없음)
+        //   휴무달력 테이블이 아직 없는 DB 여도 화면은 열리게 : 실패하면 빈 목록 (토 · 일만 막음) + 로그
+        try {
+            commonService.select(result, PROGRAM_ID, param, "selectHolidayList");
+        } catch (Exception e) {
+            log.warn("## [ COM14020M.selectHolidayList ] 회사 휴무일 조회 실패 → 토 · 일만 막음 : {}", e.getMessage());
+        }
 
         return result;
     }

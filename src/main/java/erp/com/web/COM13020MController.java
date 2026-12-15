@@ -54,6 +54,7 @@ import lombok.extern.slf4j.Slf4j;
  * 2026.12.10  Built1    알림 시점 · 회사 휴무일 제외를 업무별로 (com_req_noti_config → com_req_biz_handler), inConfig 제거
  *                       휴무일 처리 : 건너뜀 → 다음 근무일 09:00 으로 미룸 (calcSendTime), isHolidaySkip → isHoliday
  * 2026.12.15  Built1    조회 조건 (inSearch : BIZ_CD 업무 · SEARCH_TXT 담당자 · 화면)
+ * 2026.12.15  Built1    calcSendTime : 회사 휴무일 조회가 실패해도 알림 시점(지연)은 지킴
  * </pre>
  */
 @Slf4j
@@ -248,13 +249,18 @@ public class COM13020MController {
 
         if (config == null || !"Y".equals(String.valueOf(config.get("HOLIDAY_SKIP_YN")))) return dtSend;
 
-        String sCorp = writerCorp(sWriterId, service);
-        if (!isHolidayCorp(sCorp, dtSend.toLocalDate(), service)) return dtSend;
+        // 휴무일 조회가 실패해도 알림 시점(지연)은 지킴 : 예전에는 오류 → 바로 보냄
+        try {
+            String sCorp = writerCorp(sWriterId, service);
+            if (!isHolidayCorp(sCorp, dtSend.toLocalDate(), service)) return dtSend;
 
-        LocalDate day = dtSend.toLocalDate();
-        for (int i = 0; i < HOLIDAY_MAX_DAYS; i++) {
-            day = day.plusDays(1);
-            if (!isHolidayCorp(sCorp, day, service)) return LocalDateTime.of(day, WORK_START);
+            LocalDate day = dtSend.toLocalDate();
+            for (int i = 0; i < HOLIDAY_MAX_DAYS; i++) {
+                day = day.plusDays(1);
+                if (!isHolidayCorp(sCorp, day, service)) return LocalDateTime.of(day, WORK_START);
+            }
+        } catch (Exception e) {
+            log.warn("## [ NOTI ] 회사 휴무일 조회 실패 → 휴무일 제외 없이 알림 시점만 : {} - {}", sProgramId, e.getMessage());
         }
         return dtSend;   // 60일 안에 근무일이 없으면 (휴무달력 오류) 원래 시각
     }

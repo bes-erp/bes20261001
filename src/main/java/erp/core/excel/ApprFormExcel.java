@@ -346,6 +346,9 @@ public final class ApprFormExcel {
                 }
             }
 
+            // 입력칸 표시 노란색 지우기 (양식에서 입력할 칸만 노란색으로 칠한 경우)
+            clearMarks(wb, sheet);
+
             // 글꼴 : 모두 맑은 고딕
             setFonts(wb);
 
@@ -1044,6 +1047,47 @@ public final class ApprFormExcel {
             return hssfIndex(wb, n);
         } catch (Exception e) {
             return null;
+        }
+    }
+
+    /**
+     * 입력칸 표시 노란색인지 (FFFF00 · FFFF99 · FFFFCC · FFF2CC 등 : 빨강 · 초록 높고 파랑 낮음), besApprForm.html isMark 와 같은 기준
+     * @param sHex #rrggbb
+     * @return 노란 계열이면 true
+     */
+    public static boolean isMarkColor(String sHex) {
+        if (sHex == null || !sHex.matches("#?[0-9a-fA-F]{6}")) return false;
+        String s = sHex.startsWith("#") ? sHex.substring(1) : sHex;
+        int r = Integer.parseInt(s.substring(0, 2), 16);
+        int g = Integer.parseInt(s.substring(2, 4), 16);
+        int b = Integer.parseInt(s.substring(4, 6), 16);
+        return r >= 0xF0 && g >= 0xD0 && b <= 0xCC && r - b >= 0x30;
+    }
+
+    // 노란 칸 채우기 없앰 (같은 서식 칸끼리 새 서식 하나)
+    private static void clearMarks(Workbook wb, Sheet sheet) {
+        Map<Short, CellStyle> done = new HashMap<>();
+        Map<Short, Boolean>   mark = new HashMap<>();
+        for (Row row : sheet) {
+            for (Cell cell : row) {
+                CellStyle st = cell.getCellStyle();
+                if (st == null) continue;
+                short nIdx = st.getIndex();
+                Boolean bMark = mark.get(nIdx);
+                if (bMark == null) {
+                    bMark = isMarkColor(fillColor(wb, st));
+                    mark.put(nIdx, bMark);
+                }
+                if (!bMark) continue;
+                CellStyle plain = done.get(nIdx);
+                if (plain == null) {
+                    plain = wb.createCellStyle();
+                    plain.cloneStyleFrom(st);
+                    plain.setFillPattern(FillPatternType.NO_FILL);
+                    done.put(nIdx, plain);
+                }
+                cell.setCellStyle(plain);
+            }
         }
     }
 

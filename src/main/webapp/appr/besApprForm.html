@@ -46,6 +46,8 @@
  * 2026-12-15        Built1            여러 줄 칸(사유 등)은 처음부터 칸 높이만큼, 직위 · 직급 · 직책 미리 채움 (user.pos · duty)
  * 2026-12-15        Built1            업무 대행자 · 대리자 칸 : 누르면 사원 선택 (notify pick → setValue)
  * 2026-12-15        Built1            작성자 도장 : 상신한 문서는 "(인)" 글자 위에 작성자 도장, PDF 받기 (print : 인쇄 창 → PDF 로 저장)
+ *                                     PDF 받기는 새 창 (printHtml : 문서만 있는 HTML → 넥사크로가 새 창에 써 넣고 인쇄 창, 창은 옮기기 · 크기 바꾸기 가능)
+ *                                     용지 방향은 인쇄 창 [레이아웃] 세로 · 가로 (@page size 없음, 방향마다 크기 맞춤)
  ***************************************************************************************
 -->
 <html lang="ko">
@@ -789,6 +791,15 @@
         return st.rcMap[r + "," + c] || st.cover[r + "," + c] || null;
     }
 
+    // 노란색 칸 = 입력칸 표시 (양식 엑셀에서 입력할 칸만 노란색으로 칠해 올리면 그 칸만 입력, 노란색은 화면 · PDF · 엑셀에 안 나옴)
+    //   FFFF00 · FFFF99 · FFFFCC · FFF2CC 같은 노란 계열 (빨강 · 초록 높고 파랑 낮음)
+    function isMark(c) {
+        var m = /^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(String((c && c.bg) || ""));
+        if (!m) return false;
+        var r = parseInt(m[1], 16), g = parseInt(m[2], 16), b = parseInt(m[3], 16);
+        return r >= 0xF0 && g >= 0xD0 && b <= 0xCC && r - b >= 0x30;
+    }
+
     // 항목 이름 → 기본값 (작성자 · 부서 · 오늘)
     var DEF_USER = /^(성명|이름|작성자|신청인|신청자|기안자|청구인|청구자|담당자)$/;
     var DEF_DEPT = /^(소속|부서|부서명|소속부서|소속팀|팀명)$/;
@@ -807,6 +818,7 @@
         auto.forEach(function (f) {
             used[f.a] = true;
             if (f.type === "sign") return;
+            if (st.marked && !isMark(st.cellMap[f.a])) return;   // 노란색 표시 양식 : 노란 칸만
             f.req = false;
             var sBase = String(f.label || "").replace(/\s\d+$/, "").replace(/\s/g, "");
             if (f.type !== "tpl" && !f.def) {
@@ -825,6 +837,16 @@
         // 나머지 빈 칸 : 형식은 표시 형식 · 높이로 (글자 한 줄이 안 들어가는 낮은 줄 · 좁은 열 제외)
         L.cells.forEach(function (c) {
             if (used[c.a] || c.f || (c.t && String(c.t).trim() !== "")) return;
+            if (st.marked) {
+                // 노란색 표시 양식 : 노란 빈 칸은 크기 · 선과 관계없이 입력칸
+                if (!isMark(c)) return;
+                var sTp = "text";
+                if (isDateFmt(splitSections(c.nf || "")[0] || "")) sTp = "date";
+                else if (/[#0]/.test(stripQuoted(c.nf || ""))) sTp = "number";
+                else if (cellHeight(c) >= 50 || c.w) sTp = "textarea";
+                out.push({ a : c.a, type : sTp, label : "", req : false, lite : false });
+                return;
+            }
             var w = 0;
             for (var k = c.c; k < c.c + c.cs; k++) w += L.cols[k] || 0;
             if (w < 16 || cellHeight(c) < 19) return;   // 띄움 줄 · 여백 열
@@ -875,7 +897,8 @@
         // 2. 빈 칸 : 왼쪽 항목 이름 → 형식, 없으면 위쪽 머리글
         var nRow = {};
         L.cells.forEach(function (c) {
-            if (used[c.a] || c.t || c.f || !boxed(c)) return;
+            if (used[c.a] || c.t || c.f) return;
+            if (st.marked ? !isMark(c) : !boxed(c)) return;   // 노란색 표시 양식이면 노란 칸만 (선 없어도)
             var left = c.c > 0 ? cellAtRC(c.r, c.c - 1) : null;
             var sLabel = left && left.t && !left.f ? norm(left.t) : "";
             if (!sLabel) {
@@ -903,6 +926,7 @@
         var nTok = 0;
         L.cells.forEach(function (c) {
             if (used[c.a] || !c.t || c.f) return;
+            if (st.marked && !isMark(c)) return;
             var s = String(c.t).replace(/[\u00a0\u3000]/g, " ");
             var bTok = false;
             // "(인)" 만 있는 칸 (왼쪽이 성명 등) : 이름 + (인)
@@ -939,7 +963,9 @@
      * ===================================================================== */
     function indexLayout() {
         st.cellMap = {}; st.rcMap = {}; st.cover = {}; astCache = {};
+        st.marked = false;
         if (!st.layout) return;
+        st.marked = st.layout.cells.some(isMark);   // 노란 칸이 하나라도 있으면 노란 칸만 입력
         st.layout.cells.forEach(function (c) {
             st.cellMap[c.a] = c;
             st.rcMap[c.r + "," + c.c] = c;
@@ -971,7 +997,7 @@
         if (f.i) s += "font-style:italic;";
         if (f.u) s += "text-decoration:underline;";
         if (f.c) s += "color:" + f.c + ";";
-        if (c.bg) s += "background:" + c.bg + ";";
+        if (c.bg && !(st.marked && isMark(c) && sMode !== "design")) s += "background:" + c.bg + ";";   // 입력칸 표시 노란색은 그리지 않음 (양식 관리 화면에서는 보임)
         return s.replace(/"/g, "'");
     }
 
@@ -1345,6 +1371,52 @@
         return true;
     }
 
+    // PDF 받기 (새 창) : 문서만 들어 있는 HTML 전체 (읽기 전용 모양, 창을 열면 바로 인쇄 창)
+    //   넥사크로가 클릭 때 빈 새 창을 열고 이 내용을 써 넣음 (gfn_apprFormPrint) → 창은 옮기기 · 크기 바꾸기 가능, 닫아도 화면은 그대로
+    //   용지 방향 : 크롬 인쇄 창 [레이아웃] 에서 세로 · 가로 (방향마다 A4 용지를 채우게 크기 맞춤)
+    //   o : { title : 창 제목 · PDF 파일 이름 }
+    function printHtml(o) {
+        if (!st.layout) return "";
+        o = o || {};
+        var bRo = st.readonly, z = elPaper.style.zoom, sPaper, nW, nH;
+        st.readonly = true;
+        render();
+        elPaper.style.zoom = 1;
+        nW = elPaper.offsetWidth;
+        nH = elPaper.offsetHeight;
+        sPaper = elPaper.outerHTML.replace(/^<div id="paper"[^>]*>/, "<div id='paper'>");
+        st.readonly = bRo;
+        render();
+        if (elZoom.value !== "fit") elPaper.style.zoom = z;
+
+        var sCss = Array.prototype.map.call(document.querySelectorAll("style"), function (s) { return s.textContent; }).join("\n")
+                 .replace(/@page\s*\{[^}]*\}/g, "");   // 용지는 아래에서 (방향 바꿈)
+        var sTitle = esc(o.title || "결재문서");
+        // 용지 방향은 크롬 인쇄 창의 [레이아웃] (세로 · 가로) 에서 고름 : @page 에 size 를 쓰지 않아야 그 항목이 보임
+        // 방향마다 A4 (여백 10mm 안 : 세로 약 718 x 1047px · 가로 약 1047 x 718px) 를 꽉 채우게 키우거나 줄임
+        //   너비에 맞추되 한 장 높이를 넘으면 높이에 맞춤 (아주 긴 문서는 너비 기준으로 여러 장), 너무 커지지 않게 최대 1.8배
+        function pageZoom(nPw, nPh) {
+            var zw = nPw / Math.max(1, nW), zh = nPh / Math.max(1, nH);
+            var zz = (zh < zw && zh >= zw * 0.6) ? zh : zw;
+            return Math.round(Math.min(1.8, zz) * 1000) / 1000;
+        }
+        var nP = pageZoom(700, 1020), nL = pageZoom(1030, 690);
+        var sPage = "@page { margin: 10mm; }"
+                  + " @media print and (orientation: portrait)  { #paper { zoom: " + nP + " !important; } }"
+                  + " @media print and (orientation: landscape) { #paper { zoom: " + nL + " !important; } }";
+        return "<!DOCTYPE html><html lang='ko'><head><meta charset='utf-8'><title>" + sTitle + "</title><style>" + sCss
+             + " #bar .pbtn { height: 24px; padding: 0 12px; border: 1px solid #9AA8BC; border-radius: 3px; background: #FFFFFF; color: #1F3F73; font-size: 12px; cursor: pointer; }"
+             + " #bar .pbtn.main { background: #4F76B5; border-color: #4F76B5; color: #FFFFFF; }"
+             + " #bar .ptitle { font-size: 13px; font-weight: bold; color: #1F3F73; }"
+             + " #paper { zoom: " + nP + "; }"
+             + "</style><style>" + sPage + "</style></head><body>"
+             + "<div id='bar'><span class='ptitle'>" + sTitle + "</span><span class='msg'>인쇄 창에서 대상 [PDF로 저장], 레이아웃 [세로 · 가로] 를 고르면 PDF 파일로 저장됩니다.</span>"
+             + "<span class='sp'><button class='pbtn main' onclick='window.print()'>인쇄 · PDF 저장</button><button class='pbtn' onclick='window.close()'>닫기</button></span></div>"
+             + "<div id='main'><div id='scroll'>" + sPaper + "</div></div>"
+             + "<script>window.addEventListener('load',function(){setTimeout(function(){window.focus();window.print();},300);});<\/script>"
+             + "</body></html>";
+    }
+
     /* =====================================================================
      * 10. 양식 미리보기 (design) : 엑셀 양식 올리기
      * ===================================================================== */
@@ -1425,6 +1497,7 @@
         checkDates: checkDates,
         setValue  : setValue,
         print     : printDoc,
+        printHtml : printHtml,
         focus     : function () { var el = elPaper.querySelector(".xin"); if (el) el.focus(); }
     };
 
